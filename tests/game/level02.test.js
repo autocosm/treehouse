@@ -4,8 +4,8 @@ import { tunables } from '../../src/game/tunables.js';
 import { feet } from '../../src/game/entities/player.js';
 import { FLAG } from '../../src/engine/world/index.js';
 
-const L1 = await loadDefs('level-01');
-const makeSim = () => make(L1, (T) => { T.raccoon.aggroRange = 0; }); // raccoons stay out of these runs
+const L2 = await loadDefs('level-02');
+const makeSim = () => make(L2, (T) => { T.raccoon.aggroRange = 0; }); // raccoons stay out of these runs
 const tap = (sim, held) => { sim.run(1, held); sim.run(1, {}); };
 
 test('take a beam from the pile', () => {
@@ -43,7 +43,7 @@ test('falling off the map returns the beam to its pile and costs 2 nails', () =>
   sim.player.body.y = 2000; sim.run(2);
   eq(pile.count, before + 1); eq(sim.player.inv.nails, tunables.supplies.nailsStart - 2); eq(sim.player.carry, null);
 });
-test('Level 1 completes when all 3 beam sockets are filled', () => {
+test('Level 2 completes when all 3 beam sockets are filled', () => {
   const sim = makeSim();
   for (let i = 0; i < 3; i++) {
     if (sim.player.inv.nails < 2) { sim.put(1235, 640); sim.run(10); tap(sim, { interact: true }); }
@@ -51,7 +51,7 @@ test('Level 1 completes when all 3 beam sockets are filled', () => {
     sim.put(1745 + 64 * i, 384); sim.run(10);
     sim.run(Math.ceil(tunables.build.placeTime / DT) + 5, { interact: true });
   }
-  ok(sim.complete, 'level complete'); eq(sim.applied, ['l1-platform-1', 'l1-platform-2', 'l1-platform-3']);
+  ok(sim.complete, 'level complete'); eq(sim.applied, ['l2-platform-1', 'l2-platform-2', 'l2-platform-3']);
 });
 test('walk a beam from the pile up all three switchback flights', () => {
   const sim = makeSim(); sim.put(380, 640); sim.run(10); tap(sim, { interact: true });
@@ -68,12 +68,12 @@ test('walk a beam from the pile up all three switchback flights', () => {
 });
 test('the string lights hang on the scaffold top from the start, and the socket is a carry target', async () => {
   const { targetsFor } = await import('../../src/game/entities/socket.js');
-  const sim = makeSim(await loadDefs('level-01'), (T) => { T.raccoon.aggroRange = 0; });
+  const sim = makeSim(await loadDefs('level-02'), (T) => { T.raccoon.aggroRange = 0; });
   sim.put(1600, 384); sim.run(10);
   sim.player.carry = { kind: 'lights', weight: 0.2 };
-  eq(targetsFor(sim.world, sim.player.carry).map((s) => s.id).join(), 'l1-lights');
+  eq(targetsFor(sim.world, sim.player.carry).map((s) => s.id).join(), 'l2-lights');
   sim.run(Math.ceil(1.2 / (1 / 60)) + 5, { interact: true });
-  ok(sim.applied.includes('l1-string-lights'), 'lights hung');
+  ok(sim.applied.includes('l2-string-lights'), 'lights hung');
 });
 test('the saw will not cut a beam the platform still needs (no false "lost beam" failure)', async () => {
   const { spareOf } = await import('../../src/game/systems/objectives.js');
@@ -91,5 +91,5 @@ test('the saw will not cut a beam the platform still needs (no false "lost beam"
 test('the next beam socket is a goal even with empty hands', async () => {
   const { goalSockets } = await import('../../src/game/entities/socket.js');
   const sim = makeSim();
-  eq(goalSockets(sim.world).map((s) => s.id).join(), 'l1-beam-1');
+  eq(goalSockets(sim.world).map((s) => s.id).join(), 'l2-beam-1');
 });

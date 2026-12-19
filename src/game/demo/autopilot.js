@@ -4,7 +4,7 @@
 // re-checked against the sim each frame, so losing a beam to a raccoon, a wind stumble, a respawn
 // or the 11 PM lights-out just sends Luke to fetch it again. Reflexes run before the goal: wait
 // while asleep, brace on the bridge in a gust, set a load down and shoo a raccoon that comes for it, patch a
-// weak spot in reach. Level 3: a plank in hand thwacks a raccoon instead of setting the plank down;
+// weak spot in reach. Level 4: a plank in hand thwacks a raccoon instead of setting the plank down;
 // squirrels get shooed like raccoons, live frays in reach get taped (rubber gloves on), and the switch
 // step resets a tripped breaker first.
 // The pulley is used when a load can't go up a ladder. Feel values: tunables.demo. Milestone: demo.

@@ -55,9 +55,9 @@ export class PixelBuffer {
   }
   /** Thick tapered stroke, shaded across its width by fn(u across -1..1, v along 0..1, x, y). */
   limb(ax, ay, bx, by, r0, r1, fn) {
-    const m = Math.max(r0, r1), vx = bx - ax, vy = by - ay, L2 = vx * vx + vy * vy || 1e-6, len = Math.sqrt(L2), nx = -vy / len, ny = vx / len;
+    const m = Math.max(r0, r1), vx = bx - ax, vy = by - ay, L3 = vx * vx + vy * vy || 1e-6, len = Math.sqrt(L3), nx = -vy / len, ny = vx / len;
     this.fill(Math.min(ax, bx) - m - 1, Math.min(ay, by) - m - 1, Math.max(ax, bx) + m + 2, Math.max(ay, by) + m + 2, (x, y) => {
-      const px = x + 0.5 - ax, py = y + 0.5 - ay, u = clamp01((px * vx + py * vy) / L2), cx = px - u * vx, cy = py - u * vy, d = Math.hypot(cx, cy), r = lerp(r0, r1, u);
+      const px = x + 0.5 - ax, py = y + 0.5 - ay, u = clamp01((px * vx + py * vy) / L3), cx = px - u * vx, cy = py - u * vy, d = Math.hypot(cx, cy), r = lerp(r0, r1, u);
       return d <= r ? fn((cx * nx + cy * ny) / r, u, x, y) : null;
     });
   }

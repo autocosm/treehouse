@@ -6,6 +6,8 @@
 //  - "terrain": hills and dips. Always followed when walking, and bodies land on them from the air.
 //  - any segment with `walkable: true` and its own heightAt(x) (a rope bridge) behaves like terrain.
 // The game decides when a body attaches; this module only does geometry. Milestone: M2 (stairs), M3 (terrain).
+// M10: a stair carries a `surface` ("rough": a bare stringer, "tread": finished steps; later "smooth",
+// "icy") that the game reads as speed and drain multipliers.
 
 /**
  * @typedef {{x0: number, y0: number, x1: number, y1: number, kind?: 'stair'|'terrain'}} Ramp
@@ -17,6 +19,9 @@ export function normalizeRamp(r) {
   const flip = r.y0 < r.y1;
   return { ...r, kind: r.kind ?? 'stair', x0: flip ? r.x1 : r.x0, y0: flip ? r.y1 : r.y0, x1: flip ? r.x0 : r.x1, y1: flip ? r.y0 : r.y1 };
 }
+
+/** A ramp's surface: its own `surface`, else "tread" for stairs and "ground" for terrain. @param {Ramp} r */
+export const rampSurface = (r) => r.surface ?? (r.kind === 'terrain' ? 'ground' : 'tread');
 
 /** Height (feet y) of the ramp surface at x, or null when x is outside the ramp. @param {Ramp} r */
 export function rampHeightAt(r, x) {

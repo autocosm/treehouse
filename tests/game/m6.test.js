@@ -4,11 +4,11 @@ import { createRng } from '../../src/engine/core/index.js';
 import { createParticles } from '../../src/engine/render/index.js';
 import { createEffects } from '../../src/game/systems/effects.js';
 
-const L1 = await loadDefs('level-01');
+const L2 = await loadDefs('level-02');
 const presets = await readJson('data/fx/particles.json');
 const fakeLighting = () => ({ ambient: 0, lights: [], addLight(...a) { this.lights.push(a); }, update() {}, get count() { return this.lights.length; } });
 const setup = () => {
-  const sim = makeSim(L1, (T) => { T.raccoon.aggroRange = 0; });
+  const sim = makeSim(L2, (T) => { T.raccoon.aggroRange = 0; });
   const rand = createRng(9).next;
   const particles = createParticles({ capacity: 400, rand }), lighting = fakeLighting();
   return { sim, particles, lighting, fx: createEffects(sim, { particles, lighting, presets, rand }) };
@@ -28,7 +28,7 @@ test('effects: sawing throws sawdust; effects never touch the simulation', () =>
 });
 test('effects: night turns on the lighting with lights from the house and string lights', () => {
   const { sim, lighting, fx } = setup();
-  sim.applyAddition('l1-string-lights');
+  sim.applyAddition('l2-string-lights');
   fx.update(DT, { x: 0, y: 0 }); eq(lighting.ambient, 0, 'afternoon: no darkness');
   sim.clock.t = 0.9; sim.run(2); fx.update(DT, { x: 0, y: 0 });
   ok(lighting.ambient > 0.5 && lighting.ambient <= 0.75, `ambient ${lighting.ambient}`);

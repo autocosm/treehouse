@@ -1,8 +1,8 @@
 // Demo mode glue for the scenes: the play scene runs a level with its own scripted input (so real
 // keys never reach the sim), its own seeded rng (every demo plays the same), no save writes, the
 // autopilot's caption banner, and any key back to the title. The title starts it from its menu or
-// after tunables.demo.attractAfter idle seconds; ?demo in the URL starts it too. Level 1 -> ... -> Level 3 ->
-// level-complete card -> intermission -> Level 2 (on the default Level 1 build) -> title.
+// after tunables.demo.attractAfter idle seconds; ?demo in the URL starts it too. Level 2 -> ... -> Level 4 ->
+// level-complete card -> intermission -> Level 3 (on the default Level 2 build) -> title.
 // Milestone: demo mode.
 
 import { createInput, createRng } from '../engine.js';
@@ -16,8 +16,8 @@ export const EXIT_ACTIONS = ['left', 'right', 'up', 'down', 'run', 'jump', 'inte
 /** Did the person press a gameplay key this step? */
 export const exitPressed = (input) => EXIT_ACTIONS.some((a) => input.pressed(a));
 
-/** Params for the play scene that start the demo at `level` (Level 1 by default). */
-export const demoParams = (level = 'level-01') => ({ level, demo: true, fresh: true });
+/** Params for the play scene that start the demo at `level` (Level 2 by default). */
+export const demoParams = (level = 'level-02') => ({ level, demo: true, fresh: true });
 
 /**
  * Load a level's demo script and make the demo's input and rng (before the sim is built).

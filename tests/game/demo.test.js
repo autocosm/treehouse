@@ -5,9 +5,9 @@ import { createAutopilot } from '../../src/game/demo/autopilot.js';
 import { floorOf, planRoute, createNav } from '../../src/game/demo/navigate.js';
 import { exitPressed } from '../../src/game/demo/demo-mode.js';
 
-const L1 = await loadDefs('level-01'), L2 = await loadDefs('level-02');
-const D1 = await readJson('data/demo/level-01.json'), D2 = await readJson('data/demo/level-02.json');
-const L3 = await loadDefs('level-03'), D3 = await readJson('data/demo/level-03.json');
+const L2 = await loadDefs('level-02'), L3 = await loadDefs('level-03');
+const D1 = await readJson('data/demo/level-02.json'), D2 = await readJson('data/demo/level-03.json');
+const L4 = await loadDefs('level-04'), D3 = await readJson('data/demo/level-04.json');
 
 /** Run the autopilot until its script ends (or `secs` of sim time). Watches what happened on the way. */
 function play(defs, demo, { secs = 400, start } = {}) {
@@ -27,35 +27,35 @@ function play(defs, demo, { secs = 400, start } = {}) {
 }
 
 test('demo floors and routes: beams take the stairs, empty hands take the ladder', () => {
-  const sim = makeSim(L1), nav = createNav(D1);
+  const sim = makeSim(L2), nav = createNav(D1);
   eq(floorOf(D1.floors, 300, 640), 'ground'); eq(floorOf(D1.floors, 1700, 384), 'top'); eq(floorOf(D1.floors, 1500, 500), null);
   eq(planRoute(nav, sim, 'ground', 400, 'top').map((l) => l.kind).join(), 'ladder');
   sim.player.carry = { kind: 'beam', weight: 1 };
   eq(planRoute(nav, sim, 'ground', 400, 'top').map((l) => l.kind).join(), 'stair,stair,stair');
 });
-test('Level 1 demo: every socket filled, extras too, by the stairs and the ladder, no step skipped', () => {
-  const { sim, bot, seen } = play(L1, D1);
+test('Level 2 demo: every socket filled, extras too, by the stairs and the ladder, no step skipped', () => {
+  const { sim, bot, seen } = play(L2, D1);
   ok(sim.complete, `complete (${sim.progress.filled}/${sim.progress.required})`);
-  for (const id of ['l1-string-lights', 'l1-keep-out-sign']) ok(sim.applied.includes(id), id);
+  for (const id of ['l2-string-lights', 'l2-keep-out-sign']) ok(sim.applied.includes(id), id);
   ok(sim.player.armor.hat && sim.player.armor.gloves, 'hat and gloves on');
   ok(seen.stair && seen.ladder, 'used stairs and the ladder');
   eq(bot.skipped, 0); ok(!sim.over, 'no game over');
 });
-test('Level 2 demo: bridge, railing, pulley, beams hoisted in the crate, before lights out', () => {
-  const { sim, bot, seen } = play(L2, D2);
+test('Level 3 demo: bridge, railing, pulley, beams hoisted in the crate, before lights out', () => {
+  const { sim, bot, seen } = play(L3, D2);
   ok(sim.complete, `complete (${sim.progress.filled}/${sim.progress.required})`);
   ok(seen.crate, 'beams went up in the crate'); ok(seen.bridge, 'walked the bridge');
   eq(seen.nights, 0, 'done on day 1'); eq(bot.skipped, 0);
 });
-test('Level 2 demo started at 10:30 PM: sleeps through lights out, finishes on day 2', () => {
-  const { sim, bot, seen } = play(L2, D2, { start: 22.5 });
+test('Level 3 demo started at 10:30 PM: sleeps through lights out, finishes on day 2', () => {
+  const { sim, bot, seen } = play(L3, D2, { start: 22.5 });
   eq(seen.nights, 1); eq(sim.day, 2);
   ok(sim.complete, 'complete'); eq(bot.skipped, 0);
 });
 test('the ladder under the bridge end (second oak) can be climbed down from the bridge', () => {
-  const sim = makeSim(L2, (T) => { T.raccoon.aggroRange = 0; T.wind.pushScale = 0; });
+  const sim = makeSim(L3, (T) => { T.raccoon.aggroRange = 0; T.wind.pushScale = 0; });
   sim.player.inv.rope = 4; sim.player.inv.nails = 8;
-  for (const id of sim.world.query('socket')) { const s = sim.world.get(id, 'socket'); if (s.id === 'l2-anchor' || s.id === 'l2-planks') { s.have = s.need; s.filled = true; sim.applyAddition(s.addition); } }
+  for (const id of sim.world.query('socket')) { const s = sim.world.get(id, 'socket'); if (s.id === 'l3-anchor' || s.id === 'l3-planks') { s.have = s.need; s.filled = true; sim.applyAddition(s.addition); } }
   ok(sim.bridge, 'bridge up');
   sim.put(2420, 384); sim.run(10);
   sim.until(() => sim.player.body.x + 12 <= 2392, 120, { left: true }); sim.run(5);
@@ -68,14 +68,14 @@ test('demo exit keys are gameplay actions, not debug digits', () => {
   ok(exitPressed(fake('jump')) && exitPressed(fake('pause')), 'jump, pause');
   ok(!exitPressed(fake('debugOverlay')) && !exitPressed(fake('mute')), 'debug and mute ignored');
 });
-test('Level 3 demo: loft built up, a plank thwack, generator, 3 cable runs, breaker, lamp, power on', () => {
-  const { sim, bot } = play(L3, D3);
+test('Level 4 demo: loft built up, a plank thwack, generator, 3 cable runs, breaker, lamp, power on', () => {
+  const { sim, bot } = play(L4, D3);
   ok(sim.complete, `complete (${sim.progress.filled}/${sim.progress.required})`);
   ok(bot.thwacks >= 1, 'thwacked the raccoon with a plank');
   ok(sim.power.live, 'power on'); eq(Object.keys(sim.power.runs).length, 3);
-  ok(sim.applied.includes('l3-loft-ladder'), 'loft ladder'); eq(bot.skipped, 0);
+  ok(sim.applied.includes('l4-loft-ladder'), 'loft ladder'); eq(bot.skipped, 0);
 });
-test('Level 3 demo started at 9 PM: sleeps through lights out and still powers up', () => {
-  const { sim, bot, seen } = play(L3, D3, { start: 21, secs: 600 });
+test('Level 4 demo started at 9 PM: sleeps through lights out and still powers up', () => {
+  const { sim, bot, seen } = play(L4, D3, { start: 21, secs: 600 });
   ok(seen.nights >= 1, 'slept'); ok(sim.complete, 'complete'); eq(bot.skipped, 0);
 });

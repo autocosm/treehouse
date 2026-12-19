@@ -26,11 +26,12 @@ export const tunables = {
   dropThroughTime: 0.18,         // s that one-way platforms ignore you after S + jump
 
   sprint: { mult: 1.45, doubleTap: 0.25, staminaDrain: 0.06 },
-  slope: { rampGrade: 15, upMult: 0.94, downMult: 1.04, footReach: 12, terrainSnap: 6 }, // 15° (was 30°, Mike 2026-12-19); speed mults halved to match
+  slope: { rampGrade: 15, upMult: 0.94, downMult: 1.04, footReach: 12, terrainSnap: 6, // 15° (was 30°, Mike 2026-12-19); speed mults halved to match
+    surfaceMult: { rough: 0.7, tread: 1 }, roughDrain: 0.05 }, // M10: a stringer without treads is slow and tiring
   carry: { speedMult: 0.7, jumpMult: 0.75, climbMult: 0.7, accelMult: 0.75, ladderMaxWeight: 0.8,
     reach: 30, dropToss: 60 },
   // weight per material, in "units" that scale the carry penalties (multiplier ^ weight)
-  materials: { beam: 1.0, plank: 0.4, lights: 0.2, sign: 0.3, hammock: 0.5, gascan: 0.5, cable: 0.6, breaker: 0.3, lamp: 0.3, fridge: 1.2 }, // L3: the fridge is too heavy for ladders
+  materials: { beam: 1.0, plank: 0.4, lights: 0.2, sign: 0.3, hammock: 0.5, gascan: 0.5, cable: 0.6, breaker: 0.3, lamp: 0.3, fridge: 1.2 }, // L4: the fridge is too heavy for ladders
   supplies: { nailsStart: 4, nailsMax: 8, boltsStart: 0, boltsMax: 4, ropeStart: 0, ropeMax: 4, tapeStart: 0, tapeMax: 4 },
   strength: { steps: 5, tokensPerStep: 3, mitigationPerStep: 0.12 },
   stamina: { carryDrain: 0.04, uphillDrain: 0.06, // 0.10 / 0.40 before 15° switchbacks (longer climbs)
@@ -57,7 +58,7 @@ export const tunables = {
   saw: { cutTime: 1.2 },
   structure: { wearAboveLoad: 0.7, wearRate: 0.06, windWear: 0.5, rainWear: 0.6, weakAt: 0.7, playerLoad: 2, collapseGravity: 2000 },
   repair: { reach: 40, nails: 1 },
-  swing: { quickTime: 0.25, bigTime: 0.4, cooldown: 0.15, plankTime: 0.35, plankReach: 84 }, // plank thwack (Level 3): one tap, longer reach
+  swing: { quickTime: 0.25, bigTime: 0.4, cooldown: 0.15, plankTime: 0.35, plankReach: 84 }, // plank thwack (Level 4): one tap, longer reach
   pulley: { hoistSpeed: 60, strengthBonus: 0.25, staminaDrain: 0.12, rope: 2, reach: 36, lowerSpeed: 160 },
   board: { maxSpeed: 440, accel: 520, brake: 900, coast: 220, hop: 0.55, balanceRecover: 0.45,
     landImpact: 520, roughness: 0.5, chargeDrain: 0.035, idleDrain: 0.004, chargeRate: 0.12,
@@ -71,12 +72,12 @@ export const tunables = {
   raccoon: { speed: 130, fleeSpeed: 230, scareReach: 52, bigReach: 96, biteRange: 22, biteCooldown: 1.4,
     gnawRate: 0.004, pullDamage: 0.35, boldAt: 0.45, aggroRange: 220, hideTime: 8, knockToss: 140, w: 28, h: 20,
     thwackKnock: 420, thwackLift: 300, thwackDaze: 0.7, thwackHide: 1.5 }, // plank thwack: px/s back and up, s dazed, hideTime multiplier
-  // Level 3 power: capacity in load units; fuel 0..1 drains at fuelDrain x (idleFuel + load) per s;
+  // Level 4 power: capacity in load units; fuel 0..1 drains at fuelDrain x (idleFuel + load) per s;
   // over capacity for tripAfter s trips; frays past frayAt spark (sparkLoad each, shock within shockReach px)
   power: { capacity: 1, fuelDrain: 0.0025, idleFuel: 0.2, tripAfter: 0.8, sparkLoad: 0.15, frayAt: 0.6, shockReach: 26,
     rushedFray: 1.5, loads: { lamp: 0.3, lights: 0.15, fridge: 0.25 }, surgeEvery: 18, surgeLoad: 0.25, surgeTime: 1.5,
     reach: 36, refuelBelow: 0.9, pullTime: 1.2, pullStamina: 0.15, genNoise: 0.01, tapeTime: 1.0, tape: 1 },
-  // squirrel (Level 3): runs its deck, chews cable (fray per s), drops acorns on Luke below (every s, x reach), hides up the trunk
+  // squirrel (Level 4): runs its deck, chews cable (fray per s), drops acorns on Luke below (every s, x reach), hides up the trunk
   squirrel: { speed: 170, fleeSpeed: 280, w: 18, h: 14, chewRate: 0.02, aggroRange: 150, acornEvery: 3.5, acornRange: 64,
     acornGravity: 900, dropTime: 0.5, hideTime: 10, zapTime: 1.2, scareReach: 52, chewCooldown: 8 },
   objective: { lostBelow: 64 },

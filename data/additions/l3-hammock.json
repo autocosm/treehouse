@@ -1,12 +1,12 @@
 {
-  "level": 2,
+  "level": 3,
   "tiles": [],
-  "id": "l2-hammock",
+  "id": "l3-hammock",
   "name": "hammock",
   "load": 2,
   "capacity": 8,
   "requires": [
-    "l2-second-platform"
+    "l3-second-platform"
   ],
   "spawns": [
     {

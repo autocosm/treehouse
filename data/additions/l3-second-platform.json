@@ -1,5 +1,5 @@
 {
-  "level": 2,
+  "level": 3,
   "tiles": [
     {
       "layer": "geometry",
@@ -10,7 +10,7 @@
       "type": "oneway"
     }
   ],
-  "id": "l2-second-platform",
+  "id": "l3-second-platform",
   "name": "second platform",
   "load": 8,
   "capacity": 30,
@@ -23,7 +23,7 @@
       "y0": 396,
       "x1": 2662,
       "y1": 396,
-      "owner": "l2-second-platform"
+      "owner": "l3-second-platform"
     }
   ]
 }

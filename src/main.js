@@ -73,8 +73,8 @@ const JUMPS = [
     ...(i > 0 ? [{ label: `Level ${i + 1} (default earlier build)`, scene: 'play', level, fresh: true }] : []),
   ]),
   ...LEVEL_ORDER.map((level, i) => ({ label: `Demo: Level ${i + 1}`, scene: 'play', ...demoParams(level) })),
-  { label: 'Intermission (after Level 1)', scene: 'intermission', from: 'level-01', next: 'level-02' },
   { label: 'Intermission (after Level 2)', scene: 'intermission', from: 'level-02', next: 'level-03' },
+  { label: 'Intermission (after Level 3)', scene: 'intermission', from: 'level-03', next: 'level-04' },
   { label: 'Test room', scene: 'play', level: 'test-room' },
 ];
 function jumpTo(j) { time.paused = false; game.scenes.go(j.scene, { level: j.level, fresh: j.fresh, from: j.from, next: j.next, demo: j.demo }); }
@@ -82,7 +82,7 @@ function levelChoices() {
   const cur = game.scenes.top()?.levelId;
   return JUMPS.map((j) => ({ label: j.label, current: !j.fresh && !j.demo && j.level && j.level === cur, run: () => jumpTo(j) }));
 }
-/** Digit9: the next level in the list after the one being played (wraps; from other screens, Level 1). */
+/** Digit9: the next level in the list after the one being played (wraps; from other screens, Level 2). */
 function nextJump() {
   const cur = game.scenes.top()?.levelId;
   const plays = JUMPS.filter((j) => j.scene === 'play' && !j.fresh && !j.demo);
@@ -127,8 +127,8 @@ function whilePaused() {
 
 const loop = new Loop({ time, update, render, whilePaused, onFrameStats: (s) => game.profiler.frame(s) });
 // ?level= starts that level directly (as before M8); ?demo starts the autoplay demo (at ?level= if given); otherwise the title screen.
-if (params.has('demo')) game.scenes.go('play', demoParams(params.get('level') ?? 'level-01'));
-else game.scenes.go(params.get('scene') ?? (params.has('level') ? 'play' : 'title'), { level: params.get('level') ?? 'level-01' });
+if (params.has('demo')) game.scenes.go('play', demoParams(params.get('level') ?? 'level-02'));
+else game.scenes.go(params.get('scene') ?? (params.has('level') ? 'play' : 'title'), { level: params.get('level') ?? 'level-02' });
 loop.start();
 
 if (debug) window.debug = { game, loop };

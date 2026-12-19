@@ -1,12 +1,12 @@
 // Level order and persistent additions. applyAddition() patches the tilemap (solid / one-way / ladder
 // tiles), adds ramps, spawns decor, and records the id, so finishing a level can save the list and
 // the next level can re-apply it in order on top of its base map (the treehouse grows). Milestone: M3
-// (apply + record), M5 (re-apply saved Level 1 additions in Level 2), M8 (save to localStorage).
+// (apply + record), M5 (re-apply saved Level 2 additions in Level 3), M8 (save to localStorage).
 
 import { normalizeRamp } from './engine.js';
 import { spawnStation } from './entities/stations.js';
 
-export const LEVEL_ORDER = Object.freeze(['level-01', 'level-02', 'level-03']);
+export const LEVEL_ORDER = Object.freeze(['level-02', 'level-03', 'level-04']);
 
 /**
  * @param {object} addition JSON from data/additions/
@@ -34,7 +34,7 @@ export function additionsFor(levelDef, extra = []) {
 
 /**
  * Addition ids a level inherits from the levels before it: what the save recorded for each level in
- * `def.inherits`, or the level's `defaultInherited` list when there is no save (a fresh start at L2).
+ * `def.inherits`, or the level's `defaultInherited` list when there is no save (a fresh start at L3).
  * @param {object} levelDef @param {{additions?: Record<string, string[]>}} [save]
  */
 export function inheritedFor(levelDef, save) {

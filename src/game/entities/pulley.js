@@ -1,4 +1,4 @@
-// Crate pulley (L2). Its socket takes no material, only rope (cost), so it is built empty-handed.
+// Crate pulley (L3). Its socket takes no material, only rope (cost), so it is built empty-handed.
 // Then: at the ground, put a carried item in the crate (L); up top, hold L to hoist it (speed grows
 // with strength, costs stamina; let go and it stays); take the item out at the top (L). An empty
 // crate lowers itself. This is how beams, too heavy for ladders, get up. Milestone: M5.
@@ -7,7 +7,7 @@ const near = (fx, fy, x, y, reach) => Math.abs(fx - x) <= reach && Math.abs(fy -
 
 /** @param {object} sim @param {{x: number, y: number, groundY: number}} s */
 export function spawnPulley(sim, s, addition) {
-  sim.pulley = { node: addition?.id ?? 'l2-pulley', x: s.x, top: s.y, ground: s.groundY, y: s.groundY, load: null, w: 36, h: 26, hoisting: false };
+  sim.pulley = { node: addition?.id ?? 'l3-pulley', x: s.x, top: s.y, ground: s.groundY, y: s.groundY, load: null, w: 36, h: 26, hoisting: false };
   return sim.pulley;
 }
 

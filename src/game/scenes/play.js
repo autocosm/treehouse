@@ -5,7 +5,7 @@
 // board, wind, inherited additions from the save), M6 (theme sky and
 // plates with parallax, lighting overlay, particles, foreground, pixel-font HUD and bubbles), M7 (baked
 // art kit for tiles, decor, props and creatures, Luke on his sprite sheet, procedural sound), M8 (Esc pushes the pause menu; level complete pushes its screen).
-// Level 3: shed, generator, cables, breaker, lamp, fridge, frays and squirrels (art/draw-power.js), power debug.
+// Level 4: shed, generator, cables, breaker, lamp, fridge, frays and squirrels (art/draw-power.js), power debug.
 // M9: the support debug view (key 5) over everything but the HUD; supports readout in the overlay.
 // Demo mode (params.demo, game/demo/): the autopilot drives its own input, nothing is saved, any key returns to the title.
 
@@ -54,7 +54,7 @@ export function createPlayScene(game) {
   return {
     async enter(ctx, params = {}) {
       sim = null; fx = null; plates = []; shownComplete = false; demo = null;
-      levelId = params.level ?? 'level-01';
+      levelId = params.level ?? 'level-02';
       const dm = params.demo ? await loadDemo(game, levelId) : null;
       const level = await loadLevel(levelId, game.assets);
       const table = await game.assets.json('strings:en', 'data/strings/en.json');

@@ -1,4 +1,4 @@
-// Power (Level 3, electrification). The generator burns fuel (faster under load) and is noisy at
+// Power (Level 4, electrification). The generator burns fuel (faster under load) and is noisy at
 // night. Cable runs carry its power along the level's `power.route` to the breaker box; once the
 // breaker is switched on, devices (the work lamp, the string lights, the mini fridge) draw load.
 // Values: fuel 0..1, load 0..capacity, fray 0..1 per cable run. Load over capacity for
@@ -6,7 +6,7 @@
 // the breaker box (or at the generator before the box is up) resets it. A run frayed past
 // power.frayAt sparks: it adds load and shocks Luke when he is near it, unless he wears rubber
 // gloves. Tape (J at the spark) patches a fray. Rushed cable runs start frayed; squirrels chew them.
-// Feel values: tunables.power. Milestone: Level 3.
+// Feel values: tunables.power. Milestone: Level 4.
 
 import { hurt } from './damage.js';
 
@@ -157,7 +157,7 @@ export function debugPower(sim, overlay) {
   overlay.value('generator', `${P.gen.running ? 'running' : P.gen.started ? 'stalled' : 'off'}${P.tripped ? ' · TRIPPED' : ''}${P.live ? ' · live' : ''}`);
   overlay.meter('fuel', P.gen.fuel, { color: '#e0a04a' });
   overlay.meter('load', Math.min(1, P.load / W.capacity), { note: `${P.load.toFixed(2)}/${W.capacity}${P.over > 0 ? ' OVER' : ''}`, color: P.load > W.capacity ? '#ff5a4a' : '#8fe08a' });
-  for (const r of Object.values(P.runs)) overlay.meter(r.id.replace('l3-cable-', 'fray '), r.fray, { color: r.fray >= W.frayAt ? '#ff5a4a' : '#ffd24a' });
+  for (const r of Object.values(P.runs)) overlay.meter(r.id.replace('l4-cable-', 'fray '), r.fray, { color: r.fray >= W.frayAt ? '#ff5a4a' : '#ffd24a' });
   overlay.value('breaker', P.breaker ? (P.on ? 'on' : 'off') : 'not mounted');
   if (P.lastTrip) overlay.value('last trip', P.lastTrip);
   for (const s of fraySpots(sim)) { overlay.box(s.x - W.shockReach, s.y - 30, W.shockReach * 2, 30, '#ff0'); overlay.label(s.x - 10, s.y - 40, `fray ${s.fray.toFixed(2)}`); }

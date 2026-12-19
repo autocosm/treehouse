@@ -1,11 +1,11 @@
 {
-  "id": "l1-platform-3",
-  "level": 1,
+  "id": "l2-platform-3",
+  "level": 2,
   "load": 4,
   "name": "platform 3",
   "capacity": 10,
   "requires": [
-    "l1-platform-2"
+    "l2-platform-2"
   ],
   "tiles": [
     {
@@ -25,7 +25,7 @@
       "y0": 396,
       "x1": 1980,
       "y1": 396,
-      "owner": "l1-platform-3"
+      "owner": "l2-platform-3"
     }
   ],
   "art": {

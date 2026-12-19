@@ -1,12 +1,12 @@
 {
-  "level": 2,
+  "level": 3,
   "tiles": [],
-  "id": "l2-bridge-railing",
+  "id": "l3-bridge-railing",
   "name": "bridge railing",
   "load": 1,
   "capacity": 6,
   "requires": [
-    "l2-bridge-planks"
+    "l3-bridge-planks"
   ],
   "span": {
     "x": 2140,

@@ -1,12 +1,12 @@
 {
-  "level": 3,
+  "level": 4,
   "tiles": [],
-  "id": "l3-lamp",
+  "id": "l4-lamp",
   "name": "work lamp",
   "load": 1,
   "capacity": 6,
   "requires": [
-    "l3-loft"
+    "l4-loft"
   ],
   "spawns": [
     {

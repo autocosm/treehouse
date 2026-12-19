@@ -1,8 +1,8 @@
 // Build socket: a slot that accepts one material kind (`count` of them), costs supplies, and needs
 // other sockets filled first (`requires`). Holding interact with the right item builds it (an
 // interruptible hold, faster but weaker when rushed). When full, it applies its addition and sets a
-// checkpoint. Level 3: a socket can name its prompt `verb` ("Lay cable", "Pull start"), its own hold
-// `time` in s, and `needsPower` (the switch: only once power reaches it). Milestone: M3, Level 3.
+// checkpoint. Level 4: a socket can name its prompt `verb` ("Lay cable", "Pull start"), its own hold
+// `time` in s, and `needsPower` (the switch: only once power reaches it). Milestone: M3, Level 4.
 
 /** @returns {number} entity id */
 export function spawnSocket(world, def) {

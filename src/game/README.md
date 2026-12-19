@@ -13,7 +13,7 @@ Everything specific to Luke's Treehouse. Imports engines only through [`engine.j
 | [`save.js`](save.js) | localStorage save with versioning: unlocked levels and additions per level | levels + additions (M5); v2: settings (volume, mute, key remaps), the level to continue, v1 migration, new game keeps settings | done (M8) |
 | [`scenes/`](scenes/README.md) | Boot, play, and the screens around it | |
 | [`entities/`](entities/README.md) | Player, materials, sockets, stations, raccoon, squirrel, neighbor, pickups, bridge, pulley, board | |
-| [`systems/`](systems/README.md) | Stamina, haste, carrying, checkpoints, objectives, damage, structure, clock, wind, workday, power (Level 3) | |
+| [`systems/`](systems/README.md) | Stamina, haste, carrying, checkpoints, objectives, damage, structure, clock, wind, workday, power (Level 4) | |
 | [`ui/`](ui/README.md) | HUD layout and strings | |
 | [`demo/`](demo/README.md) | Autoplay demo: route planner, goal-step autopilot with reflexes, scene glue | done (demo mode) |
-| [`art/`](art/README.md) | Procedural art baked at load (ported from the sandbox); Level 3 power art | done (M7, Level 3) |
+| [`art/`](art/README.md) | Procedural art baked at load (ported from the sandbox); Level 4 power art | done (M7, Level 4) |

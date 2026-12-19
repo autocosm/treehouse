@@ -1,51 +1,18 @@
 {
   "id": "level-02",
-  "name": "Expansion Phase",
-  "theme": "overcast",
+  "name": "Ground Work",
+  "theme": "dusk",
   "clock": {
-    "start": 0.45,
-    "rate": 1,
-    "cloud": 0.4
-  },
-  "wind": {
-    "seed": 7,
-    "base": 0.35,
-    "gusts": [
-      {
-        "at": 40,
-        "strength": 0.9,
-        "duration": 3
-      },
-      {
-        "at": 95,
-        "strength": 1.0,
-        "duration": 4
-      }
-    ]
-  },
-  "supplies": {
-    "rope": true
-  },
-  "delivery": {
-    "plank": 2,
-    "beam": 1
+    "start": 0.64,
+    "rate": 0.5,
+    "cloud": 0
   },
   "tileSize": 32,
-  "width": 100,
+  "width": 70,
   "height": 22,
   "spawn": {
     "x": 300,
     "y": 640
-  },
-  "inherits": [
-    "level-01"
-  ],
-  "defaultInherited": {
-    "level-01": [
-      "l1-platform-1",
-      "l1-platform-2",
-      "l1-platform-3"
-    ]
   },
   "tileTypes": {
     ".": "empty",
@@ -117,28 +84,28 @@
     {
       "name": "geometry",
       "rows": [
-        "#..................................................................................................#",
-        "#..................................................................................................#",
-        "#..................................................................................................#",
-        "#..................................................................................................#",
-        "#..................................................................................................#",
-        "#..................................................................................................#",
-        "#..................................................................................................#",
-        "#..................................................................................................#",
-        "#..................................................................................................#",
-        "#..................................................................................................#",
-        "#..................................................................................................#",
-        "#..................................................................................................#",
-        "#...............................................H======...................H=====...................#",
-        "#...............................................H.........................H........................#",
-        "#.........................................===...H.........................H.........sss............#",
-        "#...............................................H.........................H.........sss............#",
-        "#...............................................H.........................H.........sss............#",
-        "#...............................................H..====...................H.........sss............#",
-        "#...............................................H.........................H.........sss............#",
-        "#................####...........................H.........................H.........sss............#",
-        "##########################........##################################################################",
-        "####################################################################################################"
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#...............................................H======..............#",
+        "#...............................................H....................#",
+        "#.........................................===...H....................#",
+        "#...............................................H....................#",
+        "#...............................................H....................#",
+        "#...............................................H..====..............#",
+        "#...............................................H....................#",
+        "#................####...........................H....................#",
+        "##########################........####################################",
+        "######################################################################"
       ]
     }
   ],
@@ -260,24 +227,6 @@
       "note": "scaffold top's outer post stands on landing 1"
     },
     {
-      "type": "support",
-      "kind": "post",
-      "x0": 2406,
-      "y0": 393,
-      "x1": 2406,
-      "y1": 640,
-      "knees": "right"
-    },
-    {
-      "type": "support",
-      "kind": "post",
-      "x0": 2554,
-      "y0": 393,
-      "x1": 2554,
-      "y1": 640,
-      "knees": "left"
-    },
-    {
       "type": "oak",
       "x": 2010,
       "y": 640,
@@ -285,15 +234,6 @@
       "canopyY": 300,
       "canopyW": 420,
       "canopyH": 260
-    },
-    {
-      "type": "oak",
-      "x": 2690,
-      "y": 640,
-      "trunkW": 90,
-      "canopyY": 280,
-      "canopyW": 460,
-      "canopyH": 280
     },
     {
       "type": "playhouse",
@@ -305,16 +245,14 @@
       "x": 340,
       "y": 640,
       "material": "beam",
-      "count": 2,
+      "count": 4,
       "w": 96
     },
     {
-      "type": "lumberPile",
-      "x": 1060,
-      "y": 640,
-      "material": "plank",
-      "count": 3,
-      "w": 40
+      "type": "item",
+      "kind": "lights",
+      "x": 200,
+      "y": 640
     },
     {
       "type": "saw",
@@ -327,101 +265,13 @@
       "y": 640
     },
     {
-      "type": "toolbox",
-      "x": 2160,
-      "y": 640
-    },
-    {
-      "type": "lumberPile",
-      "x": 2236,
-      "y": 640,
-      "material": "beam",
-      "count": 3,
-      "w": 96
-    },
-    {
-      "type": "outlet",
-      "x": 200,
-      "y": 640
-    },
-    {
-      "type": "board",
-      "x": 250,
-      "y": 640
-    },
-    {
-      "type": "item",
-      "kind": "hammock",
-      "x": 150,
-      "y": 640
-    },
-    {
       "type": "socket",
-      "id": "l2-anchor",
-      "x": 1888,
+      "id": "l2-beam-1",
+      "x": 1760,
       "y": 384,
       "w": 64,
-      "accepts": null,
-      "cost": {
-        "rope": 2
-      },
-      "addition": "l2-bridge-anchor",
-      "required": true
-    },
-    {
-      "type": "socket",
-      "id": "l2-planks",
-      "x": 1888,
-      "y": 384,
-      "w": 64,
-      "accepts": "plank",
-      "count": 2,
-      "cost": {
-        "nails": 1
-      },
-      "addition": "l2-bridge-planks",
-      "requires": [
-        "l2-anchor"
-      ],
-      "required": true
-    },
-    {
-      "type": "socket",
-      "id": "l2-railing",
-      "x": 2400,
-      "y": 384,
-      "w": 48,
-      "accepts": null,
-      "cost": {
-        "rope": 1
-      },
-      "addition": "l2-bridge-railing",
-      "requires": [
-        "l2-planks"
-      ],
-      "required": true
-    },
-    {
-      "type": "socket",
-      "id": "l2-pulley",
-      "x": 2496,
-      "y": 384,
-      "w": 48,
-      "accepts": null,
-      "cost": {
-        "rope": 2
-      },
-      "addition": "l2-pulley",
-      "required": true
-    },
-    {
-      "type": "socket",
-      "id": "l2-frame",
-      "x": 2560,
-      "y": 384,
-      "w": 128,
       "accepts": "beam",
-      "count": 2,
+      "addition": "l2-platform-1",
       "cost": {
         "nails": 2
       },
@@ -430,38 +280,92 @@
         "y": 384,
         "h": 10
       },
-      "addition": "l2-second-platform",
+      "requires": [],
+      "required": true
+    },
+    {
+      "type": "socket",
+      "id": "l2-beam-2",
+      "x": 1824,
+      "y": 384,
+      "w": 64,
+      "accepts": "beam",
+      "addition": "l2-platform-2",
+      "cost": {
+        "nails": 2
+      },
+      "ghost": {
+        "type": "deck",
+        "y": 384,
+        "h": 10
+      },
       "requires": [
-        "l2-pulley"
+        "l2-beam-1"
       ],
       "required": true
     },
     {
       "type": "socket",
-      "id": "l2-hammock",
-      "x": 2600,
+      "id": "l2-beam-3",
+      "x": 1888,
       "y": 384,
       "w": 64,
-      "accepts": "hammock",
-      "addition": "l2-hammock",
+      "accepts": "beam",
+      "addition": "l2-platform-3",
+      "cost": {
+        "nails": 2
+      },
+      "ghost": {
+        "type": "deck",
+        "y": 384,
+        "h": 10
+      },
       "requires": [
-        "l2-frame"
+        "l2-beam-2"
       ],
+      "required": true
+    },
+    {
+      "type": "socket",
+      "id": "l2-lights",
+      "x": 1568,
+      "y": 384,
+      "w": 96,
+      "accepts": "lights",
+      "addition": "l2-string-lights",
+      "requires": [],
+      "required": false,
+      "ghost": {
+        "type": "lights",
+        "y": 330
+      },
+      "note": "by the stair tree at the scaffold top: a cup hook on the tree, strung down to the house gutter (M9); open from the start (Mike: no obvious place before)"
+    },
+    {
+      "type": "socket",
+      "id": "l2-sign",
+      "x": 1780,
+      "y": 640,
+      "w": 48,
+      "accepts": "plank",
+      "addition": "l2-keep-out-sign",
+      "cost": {
+        "nails": 1
+      },
       "required": false
     },
     {
       "type": "raccoonSpawn",
-      "x": 2300,
+      "x": 1500,
       "y": 640,
       "patrol": [
-        2080,
-        2500
-      ],
-      "gnaws": "l2-bridge-anchor"
+        1150,
+        1750
+      ]
     },
     {
       "type": "neighborFence",
-      "x": 3100,
+      "x": 2180,
       "y": 640
     },
     {
@@ -473,23 +377,35 @@
     {
       "type": "pickup",
       "kind": "gloves",
-      "x": 2120,
+      "x": 1255,
       "y": 640
     },
     {
       "type": "pickup",
       "kind": "token",
-      "x": 2470,
-      "y": 384
+      "x": 608,
+      "y": 608
+    },
+    {
+      "type": "pickup",
+      "kind": "token",
+      "x": 1392,
+      "y": 448
+    },
+    {
+      "type": "pickup",
+      "kind": "token",
+      "x": 1000,
+      "y": 672
     }
   ],
   "objectives": {
     "main": "l2-main",
     "extras": [
-      "l2-hammock"
+      "l2-lights",
+      "l2-sign"
     ]
   },
-  "beat": "l2.beat.permit",
-  "teaser": "l3.teaser.extensionCord",
-  "notes": "Greybox. Level 1's yard and treehouse (its saved additions are re-applied), widened to a second oak. Rope from the toolboxes builds the bridge anchor, railing and pulley; 2 planks make the bridge deck (the pile holds 3, so one spare); beams go up by the crate pulley (too heavy for the ladder) to frame the second platform. A raccoon gnaws the anchor stake; the wind gusts. Lights out at 11 PM; from day 2 lumber arrives at 11 AM."
+  "beat": "l2.beat.nextTree",
+  "notes": "Greybox. House on the left, a hill and a dip in the yard, then a scaffold with three 15\u00b0 switchback flights (beams are too heavy for the ladder). Three beam sockets extend the platform toward the oak, one after another. Extras: string lights from the house, a sign from a plank cut at the saw. M9: the stair tree (a tulip poplar) stands in the scaffold; landings ledger into it or stand on posts, the platforms kick onto landing 1 and ledger into the oak, and the lights hang from a cup hook on the tree to the house gutter."
 }

@@ -5,7 +5,7 @@
 //   objectives -> neighbor -> texts -> camera
 // Milestone: M3 (carrying), M4 (raccoons, health, structure, clock, neighbor), M5 (wind, bridge,
 // precarity, pulley, board, inherited additions), tuning (workday: lights out at 11 PM, sleep freezes
-// every other system, next-day lumber delivery), Level 3 (squirrels, power: generator, cable, breaker,
+// every other system, next-day lumber delivery), Level 4 (squirrels, power: generator, cable, breaker,
 // devices, frays and shocks).
 
 import { createWorld, createSystems, createPrompts, createEvents } from './engine.js';
@@ -82,8 +82,8 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
   sim.inherited = [...sim.applied];
   events.on('collapsed', ({ id }) => {
     if (id === sim.bridge?.node) removeBridge(sim);
-    if (id === 'l2-bridge-railing' && sim.bridge) sim.bridge.railing = false;
-    if (id === 'l2-bridge-anchor' || (sim.bridgeAnchor && !sim.structure.has('l2-bridge-anchor'))) sim.bridgeAnchor = null;
+    if (id === 'l3-bridge-railing' && sim.bridge) sim.bridge.railing = false;
+    if (id === 'l3-bridge-anchor' || (sim.bridgeAnchor && !sim.structure.has('l3-bridge-anchor'))) sim.bridgeAnchor = null;
     if (sim.pulley && !sim.structure.has(sim.pulley.node)) { if (sim.pulley.load) spawnItem(world, sim.pulley.load.kind, sim.pulley.x, sim.pulley.ground); sim.pulley = null; }
   });
   events.on('levelComplete', () => { sim.beatLine = strings.all(level.def.beat ?? '').join(' '); });

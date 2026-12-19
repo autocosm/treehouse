@@ -1,7 +1,7 @@
 {
-  "level": 3,
+  "level": 4,
   "tiles": [],
-  "id": "l3-breaker",
+  "id": "l4-breaker",
   "name": "breaker box",
   "load": 1,
   "capacity": 6,

@@ -2,13 +2,13 @@ import { test, eq, ok } from '../harness.js';
 import { loadDefs, makeSim } from './helpers.js';
 import { tunables } from '../../src/game/tunables.js';
 
-const L2 = await loadDefs('level-02');
+const L3 = await loadDefs('level-03');
 const calm = (T) => { T.raccoon.aggroRange = 0; T.wind.pushScale = 0; };
 const pile = (sim, kind) => { for (const id of sim.world.query('pile')) { const p = sim.world.get(id, 'pile'); if (p.kind === kind) return p; } return null; };
 const hour = (sim) => sim.clock.t * 24;
 
-test('Level 2 needs 4 pieces of lumber (2 planks + 2 beams) and the plank pile has a spare', () => {
-  const sim = makeSim(L2, calm);
+test('Level 3 needs 4 pieces of lumber (2 planks + 2 beams) and the plank pile has a spare', () => {
+  const sim = makeSim(L3, calm);
   let need = 0;
   for (const id of sim.world.query('socket')) { const s = sim.world.get(id, 'socket'); if (s.required && s.accepts) need += s.need; }
   eq(need, 4);
@@ -17,7 +17,7 @@ test('Level 2 needs 4 pieces of lumber (2 planks + 2 beams) and the plank pile h
 
 test('lights out at 11 PM: Luke drops his load, the world freezes, he wakes on day 2 at 7 AM', () => {
   const W = tunables.workday;
-  const sim = makeSim(L2, calm);
+  const sim = makeSim(L3, calm);
   sim.clock.t = (W.quitHour - 0.05) / 24;
   sim.player.carry = { kind: 'plank', weight: 0.4, home: null };
   ok(sim.until(() => !!sim.sleep, 600), 'asleep at lights out');
@@ -30,30 +30,30 @@ test('lights out at 11 PM: Luke drops his load, the world freezes, he wakes on d
 });
 
 test('asleep, nothing wears: a gnawed anchor keeps its integrity overnight', () => {
-  const sim = makeSim(L2, (T) => { calm(T); T.raccoon.gnawRate = 1; });
-  sim.applyAddition('l2-bridge-anchor');
+  const sim = makeSim(L3, (T) => { calm(T); T.raccoon.gnawRate = 1; });
+  sim.applyAddition('l3-bridge-anchor');
   sim.clock.t = tunables.workday.quitHour / 24;
   sim.run(2); ok(!!sim.sleep, 'asleep');
-  const i = sim.structure.get('l2-bridge-anchor').integrity;
+  const i = sim.structure.get('l3-bridge-anchor').integrity;
   sim.run(60);
-  eq(sim.structure.get('l2-bridge-anchor').integrity, i);
+  eq(sim.structure.get('l3-bridge-anchor').integrity, i);
 });
 
 test('lumber is delivered at 11 AM from day 2, not on day 1', () => {
   const W = tunables.workday;
-  const sim = makeSim(L2, calm);
+  const sim = makeSim(L3, calm);
   const planks = pile(sim, 'plank').count, beams = pile(sim, 'beam').count;
   sim.clock.t = (W.deliveryHour + 0.2) / 24; sim.run(5);
   eq(pile(sim, 'plank').count, planks, 'no delivery on day 1');
   sim.day = 2; sim.clock.t = (W.deliveryHour - 0.02) / 24;
   ok(sim.until(() => sim.workdayLog.delivered, 600), 'delivered');
-  eq(pile(sim, 'plank').count, planks + L2.def.delivery.plank);
-  eq(pile(sim, 'beam').count, beams + L2.def.delivery.beam);
+  eq(pile(sim, 'plank').count, planks + L3.def.delivery.plank);
+  eq(pile(sim, 'beam').count, beams + L3.def.delivery.beam);
 });
 
 test('an untended raccoon can no longer bring the bridge down in one day', () => {
-  const sim = makeSim(L2, (T) => { T.wind.pushScale = 0; });
-  sim.applyAddition('l2-bridge-anchor');
+  const sim = makeSim(L3, (T) => { T.wind.pushScale = 0; });
+  sim.applyAddition('l3-bridge-anchor');
   sim.run(60 * 240); // ~11 AM to past 10 PM of gnawing, light dropping all evening
-  ok(sim.structure.has('l2-bridge-anchor'), 'anchor still up');
+  ok(sim.structure.has('l3-bridge-anchor'), 'anchor still up');
 });

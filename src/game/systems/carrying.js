@@ -146,7 +146,7 @@ export const carryingSystem = {
     }
     if (tool?.type === 'toolbox') {
       const S = T.supplies;
-      const rope = !!sim.level.def.supplies?.rope, tape = !!sim.level.def.supplies?.tape; // L2 on: rope; L3 on: electrical tape
+      const rope = !!sim.level.def.supplies?.rope, tape = !!sim.level.def.supplies?.tape; // L3 on: rope; L4 on: electrical tape
       const full = p.inv.nails >= S.nailsMax && (!rope || p.inv.rope >= S.ropeMax) && (!tape || p.inv.tape >= S.tapeMax);
       if (!full) sim.prompts.show('L', 'Restock', head);
       if (I.pressed('interact') && !full) {

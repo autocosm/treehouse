@@ -1,7 +1,7 @@
 {
-  "level": 2,
+  "level": 3,
   "tiles": [],
-  "id": "l2-bridge-anchor",
+  "id": "l3-bridge-anchor",
   "name": "bridge anchor ropes",
   "load": 2,
   "capacity": 30,

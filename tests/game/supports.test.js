@@ -53,7 +53,7 @@ for (const id of LEVEL_ORDER) {
 }
 
 test('the stair tree runs above the top of the level and its limbs are dormant', async () => {
-  const { def } = await loadDefs('level-01');
+  const { def } = await loadDefs('level-02');
   const tree = def.objects.find((o) => o.type === 'poplar');
   ok(tree && tree.species === 'tulip poplar', 'tulip poplar (Q2.1 default)');
   const limbs = def.objects.filter((o) => o.type === 'limb');
@@ -62,9 +62,9 @@ test('the stair tree runs above the top of the level and its limbs are dormant',
 });
 
 test('string lights hang from a cup hook on the stair tree to the house gutter, with a readable sag', async () => {
-  const defs = await loadDefs('level-01');
+  const defs = await loadDefs('level-02');
   const sim = makeSim(defs);
-  sim.applyAddition('l1-string-lights');
+  sim.applyAddition('l2-string-lights');
   const d = [...sim.world.query('deco')].map((e) => sim.world.get(e, 'deco')).find((x) => x.type === 'lights');
   const pts = lightsPath(d), mid = pts[pts.length >> 1], straight = (d.y0 + d.y1) / 2;
   ok(mid.y - straight > 40, `sags (${(mid.y - straight).toFixed(0)} px)`);
@@ -73,11 +73,11 @@ test('string lights hang from a cup hook on the stair tree to the house gutter, 
 });
 
 test('a collapsed platform takes its own supports with it', async () => {
-  const defs = await loadDefs('level-01');
+  const defs = await loadDefs('level-02');
   const sim = makeSim(defs);
-  sim.applyAddition('l1-platform-1');
+  sim.applyAddition('l2-platform-1');
   const before = supportReport(sim).links.length;
-  sim.events.emit('structure:collapse', { id: 'l1-platform-1' });
+  sim.events.emit('structure:collapse', { id: 'l2-platform-1' });
   ok(supportReport(sim).links.length < before, "the post went with it");
   ok(clean(sim), report(sim));
 });

@@ -21,8 +21,8 @@ export function createTitleScene(game) {
       vig = await addVignette(game, { theme: 'dusk', stage: 2 });
       const save = loadSave();
       menu = createMenu([
-        { label: 'Continue', disabled: () => !hasProgress(loadSave()), run: () => { const s = loadSave(); start(s.current ?? s.unlocked.at(-1) ?? 'level-01', false); } },
-        { label: 'New game', run: () => { writeSave(newGame(loadSave())); start('level-01', true); } },
+        { label: 'Continue', disabled: () => !hasProgress(loadSave()), run: () => { const s = loadSave(); start(s.current ?? s.unlocked.at(-1) ?? 'level-02', false); } },
+        { label: 'New game', run: () => { writeSave(newGame(loadSave())); start('level-02', true); } },
         { label: 'Watch demo', run: watch },
         { label: 'Settings', run: () => game.scenes.push('settings', { from: 'title' }) },
       ], menuSounds(game));

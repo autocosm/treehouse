@@ -1,6 +1,6 @@
 // Level-complete screen (an overlay over the finished level): what was built, rewards earned, the
 // comedic beat, and Continue (intermission, then the next level) or Back to title. The save was
-// already written by the play scene when the level completed. The last level teases Level 3
+// already written by the play scene when the level completed. The last level teases Level 4
 // (an extension cord up the tree) and Continue returns to the title. Milestone: M8. In the demo
 // (params.demo) it runs itself after tunables.demo.completeHold s, and any key returns to the title.
 

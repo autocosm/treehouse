@@ -1,6 +1,6 @@
-"""Shared M9 decor for the levels built on Level 1's yard: the stair tree (a tall tulip poplar where
+"""Shared M9 decor for the levels built on Level 2's yard: the stair tree (a tall tulip poplar where
 the scaffold stands), its dormant limbs, and the supports that hold up the scaffold, the second
-oak's perch and the additions. Imported by level01.py, level02.py and level03.py.
+oak's perch and the additions. Imported by level02.py, level03.py and level04.py.
 
 A support is a line from its held end (x0, y0), on the piece it holds, to its holder end (x1, y1),
 on the ground, a trunk, the house or another held piece. src/game/systems/supports.js checks that
@@ -43,21 +43,21 @@ SCAFFOLD_SUPPORTS = [
     ledger(1572, 1526, 384), post(1754, 384, 544, knees="left", note="scaffold top's outer post stands on landing 1"),
 ]
 
-# Level 1 additions toward the oak (trunk x 1970-2050): a post to the ground (clear of the playhouse at
+# Level 2 additions toward the oak (trunk x 1970-2050): a post to the ground (clear of the playhouse at
 # x 1860), a kicker onto that post, then a ledger into the oak
 PLATFORM_SUPPORTS = {
-    "l1-platform-1": [post(1818, 384, GY, knees="left", owner="l1-platform-1")],
-    "l1-platform-2": [support("brace", 1880, 396, 1820, 452, owner="l1-platform-2")],
-    "l1-platform-3": [ledger(1944, 1980, 384, owner="l1-platform-3")],
+    "l2-platform-1": [post(1818, 384, GY, knees="left", owner="l2-platform-1")],
+    "l2-platform-2": [support("brace", 1880, 396, 1820, 452, owner="l2-platform-2")],
+    "l2-platform-3": [ledger(1944, 1980, 384, owner="l2-platform-3")],
 }
 
 # string lights: a cup hook on the stair tree, a long sag, the house gutter (house x 32-256, eave y 484)
 LIGHTS = {"type": "lights", "x0": 1528, "y0": 326, "x1": 268, "y1": 486, "sag": 70}
 
-# Level 2's perch in the second oak (x 2400-2560, y 384): two posts beside the ladder
+# Level 3's perch in the second oak (x 2400-2560, y 384): two posts beside the ladder
 PERCH_SUPPORTS = [post(2406, 384, GY, knees="right"), post(2554, 384, GY, knees="left")]
 
 
 def scaffold_decor():
-    """The stair tree, its limbs and the scaffold's supports, for every level on Level 1's yard."""
+    """The stair tree, its limbs and the scaffold's supports, for every level on Level 2's yard."""
     return [STAIR_TREE, *LIMBS, *SCAFFOLD_SUPPORTS]

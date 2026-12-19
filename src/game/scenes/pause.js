@@ -10,7 +10,7 @@ export function createPauseScene(game) {
   return {
     overlay: true,
     async enter(ctx, params = {}) {
-      level = params.level ?? 'level-01';
+      level = params.level ?? 'level-02';
       fonts = await uiFonts(game);
       menu = createMenu([
         { label: 'Resume', run: () => game.scenes.pop() },
