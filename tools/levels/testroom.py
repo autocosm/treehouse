@@ -27,7 +27,7 @@ ramps=[
  r(1088+RUN1,512,1088,480, kind='terrain', note='dip down'),
  r(1408-RUN1,512,1408,480, kind='terrain', note='dip up'),
 ]
-lvl={"id":"test-room","name":"Movement test room","theme":"afternoon","tileSize":32,"width":W,"height":H,
+lvl={"id":"test-room","name":"Movement test room","theme":"afternoon","workday":False,"tileSize":32,"width":W,"height":H,
  "spawn":{"x":64,"y":480},
  "tileTypes":{".":"empty","#":"solid","=":"oneway","H":"ladder","^":"hazard"},
  "ramps":ramps,

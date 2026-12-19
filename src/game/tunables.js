@@ -43,7 +43,7 @@ export const tunables = {
   wind: { baseForce: 2.5 * TILE, gustMax: 8.75 * TILE, groundExposure: 0.35, bridgeExposure: 1.6, braceAt: 0.7, braceTime: 0.8,
     pushScale: 0.3, airScale: 0.6, footing: 300 }, // push = force x pushScale px/s on foot; airScale while airborne; footing: force a standing Luke resists
   bridge: { segments: 12, stiffness: 0.9, damping: 0.985, iterations: 8, slack: 1.015, gravity: 900, // slack 1.03 -> 1.015: 58 px sag was a ditch, now ~34
-    windLift: 1400, loadPull: 2600, swayThreshold: 0.55, swayWear: 0.05, stumbleCooldown: 2.5, braceSway: 0.4 },
+    windLift: 1400, loadPull: 2600, swayThreshold: 0.55, swayWear: 0.012, stumbleCooldown: 2.5, braceSway: 0.4 },
 
   hurt: { knockback: 10 * TILE, iFrames: 1.0, stun: 0.3 },
   damage: { bite: 2, fallingObject: 2, ropeBurn: 1, fall: 4, fallMinPx: 6 * TILE, bail: 1 }, // quarters of a heart
@@ -65,9 +65,11 @@ export const tunables = {
     pivotSpeed: 40, pivotTime: 0.22, slopeGain: 0.5, leapCarry: 0.6, boardKeep: 0.8, rollFriction: 240 },
 
   clock: { dayLengthSec: 480, sunrise: 0.25, sunset: 0.8, nightLight: 0.06 },
+  // lights out at quitHour (hard stop, Luke sleeps), wake at wakeHour, lumber from day 2 at deliveryHour (Mike 2026-12-19)
+  workday: { quitHour: 23, warnHour: 22.5, wakeHour: 7, deliveryHour: 11, sleepTime: 3, delivery: { plank: 2, beam: 1 } },
   neighbor: { quietBelowLight: 0.35, hammerNoise: 0.12, buildNoise: 0.15, sawNoise: 0.45, decay: 0.02, appearAt: 0.6 },
   raccoon: { speed: 130, fleeSpeed: 230, scareReach: 52, bigReach: 96, biteRange: 22, biteCooldown: 1.4,
-    gnawRate: 0.045, pullDamage: 0.35, boldAt: 0.45, aggroRange: 220, hideTime: 8, knockToss: 140, w: 28, h: 20 },
+    gnawRate: 0.004, pullDamage: 0.35, boldAt: 0.45, aggroRange: 220, hideTime: 8, knockToss: 140, w: 28, h: 20 },
   objective: { lostBelow: 64 },
 
   camera: { deadzoneX: 48, deadzoneY: 32, lookAhead: 40, lerp: 8 },

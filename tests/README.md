@@ -17,4 +17,5 @@ Zero-dependency tests that run in Node (`node tests/run.js`, also part of `tools
 | [`game/m6.test.js`](game/m6.test.js) | effects: sawdust, the sim is untouched by effects, night lights and ambient, build puff, landing dust |
 | [`engine/m7-assets-audio.test.js`](engine/m7-assets-audio.test.js) | atlas parsing and fallbacks, animator loop / hold / events / speed, luke.json clips on the grid, sfx presets resolve, audio is a silent no-op without Web Audio |
 | [`game/m7.test.js`](game/m7.test.js) | palette ramps, packing, wrapping noise, dither; pixel buffer drawing without a DOM; Luke's clip choice; sound plays on jumps, landings and events and never changes the sim |
+| [`game/workday.test.js`](game/workday.test.js) | Level 2 lumber count and spare, lights out and wake on day 2, nothing wears asleep, 11 AM delivery from day 2 only, an untended raccoon can't drop the bridge in one day |
 | [`game/level01.test.js`](game/level01.test.js) | take, ladder weight limit, build, interrupt, saw, respawn, Level 1 completion, carrying a beam up all three flights |

@@ -30,7 +30,7 @@ objects = [
   {"type": "outlet", "x": 200, "y": GY}, {"type": "board", "x": 250, "y": GY},
   {"type": "item", "kind": "hammock", "x": 150, "y": GY},
   {"type": "socket", "id": "l2-anchor", "x": 1888, "y": 384, "w": 64, "accepts": None, "cost": {"rope": 2}, "addition": "l2-bridge-anchor", "required": True},
-  {"type": "socket", "id": "l2-planks", "x": 1888, "y": 384, "w": 64, "accepts": "plank", "count": 3, "cost": {"nails": 1}, "addition": "l2-bridge-planks", "requires": ["l2-anchor"], "required": True},
+  {"type": "socket", "id": "l2-planks", "x": 1888, "y": 384, "w": 64, "accepts": "plank", "count": 2, "cost": {"nails": 1}, "addition": "l2-bridge-planks", "requires": ["l2-anchor"], "required": True},
   {"type": "socket", "id": "l2-railing", "x": 2400, "y": 384, "w": 48, "accepts": None, "cost": {"rope": 1}, "addition": "l2-bridge-railing", "requires": ["l2-planks"], "required": True},
   {"type": "socket", "id": "l2-pulley", "x": 2496, "y": 384, "w": 48, "accepts": None, "cost": {"rope": 2}, "addition": "l2-pulley", "required": True},
   {"type": "socket", "id": "l2-frame", "x": 2560, "y": 384, "w": 128, "accepts": "beam", "count": 2, "cost": {"nails": 2}, "ghost": {"type": "deck", "y": 384, "h": 10}, "addition": "l2-second-platform", "requires": ["l2-pulley"], "required": True},
@@ -45,6 +45,7 @@ lvl = {"id": "level-02", "name": "Expansion Phase", "theme": "overcast",
   "clock": {"start": 0.45, "rate": 1, "cloud": 0.4},
   "wind": {"seed": 7, "base": 0.35, "gusts": [{"at": 40, "strength": 0.9, "duration": 3}, {"at": 95, "strength": 1.0, "duration": 4}]},
   "supplies": {"rope": True},
+  "delivery": {"plank": 2, "beam": 1},  # restocked at 11 AM from day 2 (systems/workday.js)
   "tileSize": T, "width": W, "height": H, "spawn": {"x": 300, "y": GY},
   "inherits": ["level-01"],
   "defaultInherited": {"level-01": ["l1-platform-1", "l1-platform-2", "l1-platform-3"]},
@@ -52,7 +53,7 @@ lvl = {"id": "level-02", "name": "Expansion Phase", "theme": "overcast",
   "layers": [{"name": "geometry", "rows": [''.join(r) for r in rows]}],
   "objects": objects, "objectives": {"main": "l2-main", "extras": ["l2-hammock"]},
   "beat": "l2.beat.permit", "teaser": "l3.teaser.extensionCord",
-  "notes": "Greybox. Level 1's yard and treehouse (its saved additions are re-applied), widened to a second oak. Rope from the toolboxes builds the bridge anchor, railing and pulley; 3 planks make the bridge deck; beams go up by the crate pulley (too heavy for the ladder) to frame the second platform. A raccoon gnaws the anchor stake; the wind gusts."}
+  "notes": "Greybox. Level 1's yard and treehouse (its saved additions are re-applied), widened to a second oak. Rope from the toolboxes builds the bridge anchor, railing and pulley; 2 planks make the bridge deck (the pile holds 3, so one spare); beams go up by the crate pulley (too heavy for the ladder) to frame the second platform. A raccoon gnaws the anchor stake; the wind gusts. Lights out at 11 PM; from day 2 lumber arrives at 11 AM."}
 open('data/levels/level-02.json', 'w').write(json.dumps(lvl, indent=2) + '\n')
 adds = [
   {"id": "l2-bridge-anchor", "name": "bridge anchor ropes", "load": 2, "capacity": 30, "requires": [], "span": span(2408, GY, 24),

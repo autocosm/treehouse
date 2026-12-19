@@ -1,10 +1,11 @@
 // The simulation for one level: all state plus the systems, in a fixed order. No DOM and no fetch,
 // so tests drive exactly the code the game runs. Step order:
-//   player -> items -> raccoons -> clock -> wind -> values -> bridge -> stamina -> haste -> carrying ->
+//   player -> items -> raccoons -> clock -> workday -> wind -> values -> bridge -> stamina -> haste -> carrying ->
 //   precarity -> board -> pulley -> repair -> pickups -> damage -> structure -> checkpoints ->
 //   objectives -> neighbor -> texts -> camera
 // Milestone: M3 (carrying), M4 (raccoons, health, structure, clock, neighbor), M5 (wind, bridge,
-// precarity, pulley, board, inherited additions).
+// precarity, pulley, board, inherited additions), tuning (workday: lights out at 11 PM, sleep freezes
+// every other system, next-day lumber delivery).
 
 import { createWorld, createSystems, createPrompts, createEvents } from './engine.js';
 import { createPlayer, updatePlayer, centre } from './entities/player.js';
@@ -23,6 +24,7 @@ import { createStructureGlue } from './systems/structure.js';
 import { createCheckpoints } from './systems/checkpoints.js';
 import { objectivesSystem } from './systems/objectives.js';
 import { createClock, clockSystem } from './systems/clock.js';
+import { createWorkday } from './systems/workday.js';
 import { createNoise, neighborAngerSystem } from './systems/neighborAnger.js';
 import { spawnAnchor, spawnBridge, spawnRailing, removeBridge, bridgeSystem } from './entities/bridge.js';
 import { spawnPulley, updatePulley } from './entities/pulley.js';
@@ -85,6 +87,8 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
   systems.add({ name: 'items', update: (s, dt) => updateItems(s.world, s.level, s.T, dt) });
   systems.add(raccoonSystem);
   systems.add(clockSystem);
+  const workday = createWorkday(sim);
+  systems.add(workday);
   systems.add(windSystem);
   systems.add({ name: 'values', update: (s, dt) => couple(s.values, s.T, dt) });
   systems.add(bridgeSystem);
@@ -106,6 +110,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
   sim.step = (dt) => {
     if (sim.over) return;
     sim.t += dt;
+    if (sim.sleep) { workday.update(sim, dt); sim.prompts.clear(); return; } // asleep: the world waits
     systems.run(sim, dt);
     world.flush();
     if (sim.camera) sim.camera.follow(centre(sim.player), T.camera, dt, rng.next);

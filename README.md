@@ -22,6 +22,7 @@ Modules don't load from `file://`; any static server works (see [tools/serve.md]
 | 6 | Rendering pass | Done: plates, lighting, particles, pixel-font HUD |
 | 7 | Art and audio | Done: baked pixel art for the world, Luke animated, procedural sound |
 | 8 | MVP wrap | Done: title, pause, settings and key remap, level complete, intermission, save v2 |
+| - | Level 2 tuning | Done: 4 lumber needed, slower wear, 11 PM lights out, sleep, 11 AM delivery |
 
 Details and checks in [docs/MILESTONES.md](docs/MILESTONES.md); per-engine status in [src/engine/README.md](src/engine/README.md).
 
