@@ -39,14 +39,16 @@ The spec placed the structure engine's logic in `game/systems/structure.js`. Her
 
 `src/main.js` builds the engines into one `game` object and runs the fixed 60 Hz loop. The play scene (M2) steps in a fixed order so the result is deterministic:
 
-1. `input.sample(dt)`, debug keys
-2. player FSM and controller (reads tunables every step)
-3. entity systems: raccoons, materials, sockets, stations, bridge, pulley, board
-4. physics and collision, wind field, verlet chains
-5. value couplings (`game/values.js`): stamina, haste, precarity, light, anger
-6. structure: load, wear, weak spots, collapse
-7. objectives, checkpoints, progression events
-8. camera follow, HUD state
+1. `input.sample(dt)`, debug keys (main.js)
+2. player: FSM and controller, which moves its own body (ground, air, fall, climb, ramp)
+3. items: loose materials fall and settle
+4. stamina, then haste (stumbles)
+5. carrying: the one interaction in reach, timed actions (build, cut), carry penalties for the next step
+6. checkpoints (respawn), objectives (level complete)
+7. text timers, camera follow
+8. from M4: raccoons, damage, value couplings (`game/values.js`), structure wear and collapse; from M5: wind, verlet, precarity
+
+`createSim()` in `game/scenes/play.js` builds this state without the DOM, so tests drive the same code with scripted input.
 
 Render runs once per display frame with an interpolation alpha and draws the 13 spec layers (`LAYER` in `engine/render/layers.js`) in order, then the HUD and debug overlay, then one scaled copy to the screen.
 
@@ -70,11 +72,14 @@ treehouse/
 │   ├── sprites/
 │   │   ├── luke.json
 │   │   └── luke.png
-│   └── tiles/
+│   ├── tiles/
+│   └── README.md
 ├── data/
 │   ├── additions/
-│   │   ├── l1-first-platform.json
 │   │   ├── l1-keep-out-sign.json
+│   │   ├── l1-platform-1.json
+│   │   ├── l1-platform-2.json
+│   │   ├── l1-platform-3.json
 │   │   ├── l1-string-lights.json
 │   │   ├── l2-bridge-anchor.json
 │   │   ├── l2-bridge-planks.json
@@ -90,29 +95,34 @@ treehouse/
 │   │   └── presets.json
 │   ├── strings/
 │   │   └── en.json
-│   └── themes/
-│       ├── afternoon.json
-│       ├── dusk.json
-│       ├── night.json
-│       └── overcast.json
+│   ├── themes/
+│   │   ├── afternoon.json
+│   │   ├── dusk.json
+│   │   ├── night.json
+│   │   └── overcast.json
+│   └── README.md
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   ├── ASSETS.md
 │   ├── DESIGN-DECISIONS.md
 │   ├── MILESTONES.md
+│   ├── README.md
 │   └── SPEC.md
 ├── src/
 │   ├── engine/
 │   │   ├── assets/
+│   │   │   ├── README.md
 │   │   │   ├── atlas.js
 │   │   │   ├── fallback.js
 │   │   │   ├── index.js
 │   │   │   └── loader.js
 │   │   ├── audio/
+│   │   │   ├── README.md
 │   │   │   ├── index.js
 │   │   │   ├── mixer.js
 │   │   │   └── sfx.js
 │   │   ├── core/
+│   │   │   ├── README.md
 │   │   │   ├── events.js
 │   │   │   ├── index.js
 │   │   │   ├── loop.js
@@ -121,23 +131,27 @@ treehouse/
 │   │   │   ├── scenes.js
 │   │   │   └── time.js
 │   │   ├── debug/
+│   │   │   ├── README.md
 │   │   │   ├── index.js
 │   │   │   ├── overlay.js
 │   │   │   ├── profiler.js
 │   │   │   └── tunables-panel.js
 │   │   ├── ecs/
+│   │   │   ├── README.md
 │   │   │   ├── components.js
 │   │   │   ├── entities.js
 │   │   │   ├── fsm.js
 │   │   │   ├── index.js
 │   │   │   └── systems.js
 │   │   ├── input/
+│   │   │   ├── README.md
 │   │   │   ├── bindings.js
 │   │   │   ├── gamepad.js
 │   │   │   ├── index.js
 │   │   │   ├── input.js
 │   │   │   └── keyboard.js
 │   │   ├── render/
+│   │   │   ├── README.md
 │   │   │   ├── animation.js
 │   │   │   ├── camera.js
 │   │   │   ├── index.js
@@ -150,33 +164,39 @@ treehouse/
 │   │   │   ├── sprite.js
 │   │   │   └── tiles.js
 │   │   ├── structure/
+│   │   │   ├── README.md
 │   │   │   ├── collapse.js
 │   │   │   ├── graph.js
 │   │   │   ├── index.js
 │   │   │   └── integrity.js
 │   │   ├── ui/
+│   │   │   ├── README.md
 │   │   │   ├── bubbles.js
 │   │   │   ├── hud.js
 │   │   │   ├── index.js
 │   │   │   ├── menu.js
 │   │   │   ├── prompts.js
 │   │   │   └── widgets.js
-│   │   └── world/
-│   │       ├── collision.js
-│   │       ├── index.js
-│   │       ├── physics.js
-│   │       ├── slopes.js
-│   │       ├── tilemap.js
-│   │       ├── verlet.js
-│   │       └── wind.js
+│   │   ├── world/
+│   │   │   ├── README.md
+│   │   │   ├── collision.js
+│   │   │   ├── index.js
+│   │   │   ├── physics.js
+│   │   │   ├── slopes.js
+│   │   │   ├── tilemap.js
+│   │   │   ├── verlet.js
+│   │   │   └── wind.js
+│   │   └── README.md
 │   ├── game/
 │   │   ├── art/
+│   │   │   ├── README.md
 │   │   │   ├── bake-env.js
 │   │   │   ├── bake-props.js
 │   │   │   ├── palette.js
 │   │   │   ├── pixelbuffer.js
 │   │   │   └── themes.js
 │   │   ├── entities/
+│   │   │   ├── README.md
 │   │   │   ├── board.js
 │   │   │   ├── bridge.js
 │   │   │   ├── material.js
@@ -189,6 +209,7 @@ treehouse/
 │   │   │   ├── socket.js
 │   │   │   └── stations.js
 │   │   ├── scenes/
+│   │   │   ├── README.md
 │   │   │   ├── boot.js
 │   │   │   ├── gameOver.js
 │   │   │   ├── intermission.js
@@ -197,6 +218,7 @@ treehouse/
 │   │   │   ├── play.js
 │   │   │   └── title.js
 │   │   ├── systems/
+│   │   │   ├── README.md
 │   │   │   ├── carrying.js
 │   │   │   ├── checkpoints.js
 │   │   │   ├── clock.js
@@ -209,19 +231,27 @@ treehouse/
 │   │   │   ├── stamina.js
 │   │   │   └── structure.js
 │   │   ├── ui/
+│   │   │   ├── README.md
 │   │   │   ├── hud-layout.js
 │   │   │   └── strings.js
+│   │   ├── README.md
 │   │   ├── engine.js
 │   │   ├── levels.js
 │   │   ├── progression.js
 │   │   ├── save.js
 │   │   ├── tunables.js
 │   │   └── values.js
+│   ├── README.md
 │   └── main.js
 ├── tests/
 │   ├── engine/
 │   │   ├── core.test.js
-│   │   └── input.test.js
+│   │   ├── input.test.js
+│   │   └── world.test.js
+│   ├── game/
+│   │   ├── level01.test.js
+│   │   └── player.test.js
+│   ├── README.md
 │   ├── harness.js
 │   ├── index.html
 │   └── run.js
@@ -239,6 +269,7 @@ treehouse/
 │   │   ├── luke64.py
 │   │   ├── luke_sprites.py
 │   │   └── luke_v3.py
+│   ├── README.md
 │   ├── build.sh
 │   ├── check.mjs
 │   └── serve.md

@@ -26,10 +26,15 @@ export const tunables = {
   dropThroughTime: 0.18,         // s that one-way platforms ignore you after S + jump
 
   sprint: { mult: 1.45, doubleTap: 0.25, staminaDrain: 0.06 },
-  slope: { rampGrade: 15, upMult: 0.94, downMult: 1.04, footReach: 12 }, // 15° (was 30°, Mike 2026-12-19); speed mults halved to match
-  carry: { speedMult: 0.7, jumpMult: 0.75, climbMult: 0.7, ladderMaxWeight: 0.8 },
+  slope: { rampGrade: 15, upMult: 0.94, downMult: 1.04, footReach: 12, terrainSnap: 6 }, // 15° (was 30°, Mike 2026-12-19); speed mults halved to match
+  carry: { speedMult: 0.7, jumpMult: 0.75, climbMult: 0.7, accelMult: 0.75, ladderMaxWeight: 0.8,
+    reach: 30, dropToss: 60 },
+  // weight per material, in "units" that scale the carry penalties (multiplier ^ weight)
+  materials: { beam: 1.0, plank: 0.4, lights: 0.2, sign: 0.3 },
+  supplies: { nailsStart: 4, nailsMax: 8, boltsStart: 0, boltsMax: 4, ropeStart: 0, ropeMax: 4 },
   strength: { steps: 5, tokensPerStep: 3, mitigationPerStep: 0.12 },
-  stamina: { carryDrain: 0.10, uphillDrain: 0.40, climbDrain: 0.12, regen: 0.30, restDelay: 0.4,
+  stamina: { carryDrain: 0.04, uphillDrain: 0.06, // 0.10 / 0.40 before 15° switchbacks (longer climbs)
+     climbDrain: 0.12, regen: 0.30, restDelay: 0.4,
     recoverAt: 0.35, bigSwing: 0.22, smallSwing: 0.03, exhaustedSpeed: 0.5 },
   haste: { sprintGain: 0.2, carryGain: 0.45, urgencyGain: 0.03, decay: 0.18, stumbleAt: 0.40, stumbleRate: 3.0,
     buildQualityLoss: 0.55, buildSpeedGain: 0.4, rushedWear: 0.25, criticalAt: 0.7 },
@@ -44,7 +49,7 @@ export const tunables = {
   lives: { start: 3, nailCost: 2 },
   hearts: { start: 3 },
 
-  build: { placeTime: 1.0, repairTime: 1.2, bigSwingHold: 0.3, repairRestore: 0.4 },
+  build: { placeTime: 1.0, repairTime: 1.2, bigSwingHold: 0.3, repairRestore: 0.4, socketReach: 28 },
   saw: { cutTime: 1.2 },
   structure: { wearAboveLoad: 0.7, wearRate: 0.06, windWear: 0.5, rainWear: 0.6, weakAt: 0.7 },
   pulley: { hoistSpeed: 60, strengthBonus: 0.25, staminaDrain: 0.12, rope: 2 },

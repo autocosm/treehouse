@@ -1,5 +1,27 @@
-// Stamina drain (carry, uphill, climb, run, big swing, hoist) and rest regen; exhausted state below 0.
-// Milestone: M3. See docs/MILESTONES.md.
+// Stamina 0..1: drains while carrying (by weight), climbing ramps uphill, climbing ladders and
+// running; regenerates after a short rest on solid ground. At 0 Luke is exhausted (no jump or climb,
+// half speed) until it recovers to `recoverAt`. Milestone: M3.
 
-// TODO(M3): implement.
-export const staminaSystem = Object.freeze({});
+import { rampClimbSign } from '../engine.js';
+
+export const staminaSystem = {
+  name: 'stamina',
+  update(sim, dt) {
+    const { player: p, T, input: I } = sim;
+    const S = T.stamina;
+    const moving = Math.abs(p.body.vx) > 10;
+    const w = p.carry?.weight ?? 0;
+    let drain = 0;
+    if (p.carry && (moving || p.fsm.state === 'climb')) drain += S.carryDrain * w;
+    if (p.fsm.state === 'ramp' && moving && rampClimbSign(p.ramp, p.body.vx) > 0) drain += S.uphillDrain;
+    if (p.fsm.state === 'climb' && p.body.vy !== 0) drain += S.climbDrain * (1 + w);
+    if (isRunning(p, I) && moving) drain += T.sprint.staminaDrain;
+    if (drain > 0) { p.stamina -= drain * dt; p.restT = 0; }
+    else if (p.onGround) { p.restT += dt; if (p.restT >= S.restDelay) p.stamina += S.regen * dt; }
+    p.stamina = Math.max(0, Math.min(1, p.stamina));
+    if (p.stamina <= 0) p.exhausted = true;
+    else if (p.exhausted && p.stamina >= S.recoverAt) p.exhausted = false;
+  },
+};
+
+export const isRunning = (p, I) => (I.held('run') || p.running) && p.onGround && I.axis('left', 'right') !== 0;

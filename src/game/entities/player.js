@@ -23,6 +23,14 @@ export function createPlayer(spawn, T) {
     ramp: null,         // ramp segment while on it
     contacts: null,     // last collision result
     mods: { speed: 1, jump: 1, accel: 1, climb: 1 },
+    // M3: carrying, supplies, stamina, haste, timed actions (set by game/systems/*)
+    carry: null,        // { kind, weight, home } while holding an item
+    inv: { nails: T.supplies.nailsStart, bolts: T.supplies.boltsStart, rope: T.supplies.ropeStart },
+    stamina: 1, exhausted: false, restT: 0,
+    haste: 0,
+    action: null,       // { type: 'build' | 'saw', t, dur, target }
+    locked: false,      // true during a timed action: no move, jump or climb
+    canJump: true, canClimb: true, ladderBlocked: false,
     fsm: null,
     // set by the scene each step
     input: null, map: null, ramps: [], T,
@@ -47,6 +55,7 @@ export function updatePlayer(p, world, dt) {
   }
   snapshot(p.body);
   p.dropTimer = Math.max(0, p.dropTimer - dt);
+  p.ladderBlocked = false;
   p.body.dropThrough = p.dropTimer > 0;
   p.fsm.update(dt);
 }
@@ -64,7 +73,13 @@ export function drawPlayer(ctx, p, view, alpha) {
   ctx.fillRect(sx, sy, p.body.w, p.body.h);
   ctx.fillStyle = '#2a2236';
   ctx.fillRect(p.facing > 0 ? sx + p.body.w - 7 : sx + 3, sy + 10, 4, 4); // eye
+  if (p.carry) { // held item over the head
+    const w = p.carry.kind === 'beam' ? 72 : p.carry.kind === 'plank' ? 40 : 20;
+    ctx.fillStyle = ITEM_COLOURS[p.carry.kind] ?? '#c8a070';
+    ctx.fillRect(sx + Math.round(p.body.w / 2 - w / 2), sy - 8, w, 7);
+  }
 }
+export const ITEM_COLOURS = { beam: '#c89a5a', plank: '#e0b880', lights: '#f0e060', sign: '#d8c8a0' };
 const STATE_COLOURS = { ground: '#e8c070', air: '#f0d890', fall: '#f0d890', climb: '#90c8e8', ramp: '#e8a070' };
 
 /** Debug view: collision box, feet, state, speeds. */
@@ -77,5 +92,9 @@ export function debugPlayer(p, overlay) {
   overlay.value('vy', b.vy);
   overlay.value('coyote', p.coyote);
   overlay.value('run', p.running ? 'yes' : 'no');
-  overlay.value('ground', p.onGround ? (p.ramp ? 'ramp' : 'yes') : 'no');
+  overlay.value('ground', p.onGround ? (p.ramp ? p.ramp.kind : 'yes') : 'no');
+  overlay.value('stamina', p.stamina);
+  overlay.value('haste', p.haste);
+  overlay.value('carry', p.carry ? `${p.carry.kind} ${p.carry.weight}` : '-');
+  overlay.value('nails', p.inv.nails);
 }

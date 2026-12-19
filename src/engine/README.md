@@ -1,0 +1,22 @@
+# src/engine/
+
+Fourteen engines, each a folder with an `index.js` public API. They know about pixels, bodies, tiles, chains, sounds and actions, never about treehouses (the check fails on game words here). Engines talk to the game through events and plain data.
+
+| # | Engine | Folder | Status | Milestone |
+| --- | --- | --- | --- | --- |
+| 1 | Core loop | [core/](core/README.md) | Done: fixed 60 Hz loop, interpolation, pause, frame step, slow motion, events, seeded rng, scenes | M1 |
+| 2 | Input | [input/](input/README.md) | Done (keyboard): actions, pressed / held / released, buffer, double tap, scripted input. Gamepad is a stub | M1 |
+| 3 | Assets | [assets/](assets/README.md) | Loader and fallbacks done; atlas stub | M1, M7 |
+| 4 | Tilemap | [world/](world/README.md) | Done: flags, queries, patch / unpatch | M2 |
+| 5 | Collision | [world/](world/README.md) | Done: X then Y, one-way, drop-through, ladder tops, hazards; stairs and terrain slopes | M2, M3 |
+| 6 | Physics | [world/](world/README.md) | Bodies done; wind field stub | M2, M5 |
+| 7 | Verlet | [world/](world/README.md) | Stub | M5 |
+| 8 | Entities | [ecs/](ecs/README.md) | Done: world, components, ordered systems | M3 |
+| 9 | State machines | [ecs/](ecs/README.md) | Done | M2 |
+| 10 | Structure | [structure/](structure/README.md) | Stub | M4 |
+| 11 | Renderer | [render/](render/README.md) | Screen, layer stack, camera, chunked tiles, sky gradient done; plates, sprites, animation, pixel font stubs | M1, M2, M6, M7 |
+| 12 | Lighting and particles | [render/](render/README.md) | Stub | M6 |
+| 13 | Audio | [audio/](audio/README.md) | Stub | M7 |
+| 14 | UI and debug | [ui/](ui/README.md), [debug/](debug/README.md) | Prompts, overlay, profiler, tunables panel done; HUD widgets, bubbles, menu stubs | M1-M3, M6, M8 |
+
+Build order: each engine depends only on the ones above it.

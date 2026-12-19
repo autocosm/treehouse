@@ -1,11 +1,19 @@
-// Ordered system runner. Each system is {name, update(world, dt)}; order is fixed at registration so
-// the step is deterministic. Records per-system ms for the profiler.
-// Milestone: M3. See docs/MILESTONES.md.
+// Ordered system runner. Each system is {name, update(ctx, dt)}; the order is fixed at registration
+// so the step is deterministic. Records per-system milliseconds for the profiler. Milestone: M3.
 
-/**
- * TODO(M3): implement.
- * @returns {{add(system: {name: string, update: Function}): void, run(world: object, dt: number): void, timings(): Record<string, number>}}
- */
 export function createSystems() {
-  throw new Error('createSystems: not implemented (M3)');
+  const list = [];
+  const ms = {};
+  return {
+    add(system) { list.push(system); return system; },
+    run(ctx, dt) {
+      for (const s of list) {
+        const t0 = performance.now();
+        s.update(ctx, dt);
+        ms[s.name] = performance.now() - t0;
+      }
+    },
+    timings: () => ms,
+    names: () => list.map((s) => s.name),
+  };
 }

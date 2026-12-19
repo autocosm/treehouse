@@ -26,9 +26,10 @@ export function createOverlay() {
         `draws ${renderStats?.drawCalls ?? 0}`,
         ...[...values].map(([k, v]) => `${k} ${typeof v === 'number' ? v.toFixed(2) : v}`),
       ];
-      ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(4, 4, 92, lines.length * 9 + 4);
+      const x0 = ctx.canvas.width - 100; // top-right, clear of the game's top-left HUD
+      ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(x0, 4, 96, lines.length * 9 + 4);
       ctx.fillStyle = '#9f9';
-      lines.forEach((s, i) => ctx.fillText(s, 7, 6 + i * 9));
+      lines.forEach((s, i) => ctx.fillText(s, x0 + 3, 6 + i * 9));
       ctx.restore();
       boxes.length = 0; labels.length = 0;
     },

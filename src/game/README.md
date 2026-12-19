@@ -1,0 +1,17 @@
+# src/game/
+
+Everything specific to Luke's Treehouse. Imports engines only through [`engine.js`](engine.js).
+
+| Path | Role | Status |
+| --- | --- | --- |
+| [`tunables.js`](tunables.js) | Every feel value, edited live by the F2 panel; read each step, never cached | grows each milestone |
+| [`engine.js`](engine.js) | The game's single door into the engines | done |
+| [`levels.js`](levels.js) | Builds a level (tilemap, stairs and terrain slopes) from data/levels JSON | done (M2) |
+| [`progression.js`](progression.js) | Applies and records additions; level order; re-applying saved additions | apply + record done (M3); re-apply M5 |
+| [`values.js`](values.js) | Value model bands and couplings (wind -> sway -> integrity, light -> boldness...) | stub (M4) |
+| [`save.js`](save.js) | localStorage save with versioning | stub (M8) |
+| [`scenes/`](scenes/README.md) | Boot, play, and the screens around it | |
+| [`entities/`](entities/README.md) | Player, materials, sockets, stations; raccoon and friends later | |
+| [`systems/`](systems/README.md) | Stamina, haste, carrying, checkpoints, objectives; damage, structure, clock later | |
+| [`ui/`](ui/README.md) | HUD layout and strings | |
+| [`art/`](art/README.md) | Procedural art baked at load (ported from the sandbox) | stub (M7) |

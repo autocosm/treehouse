@@ -1,5 +1,137 @@
-// Pick up / drop / place one item; weight scales the carry penalty; stumbles drop items where they fall.
-// Milestone: M3. See docs/MILESTONES.md.
+// Carrying and building: one item at a time; weight scales the carry penalties; heavy items can't go
+// up ladders. Resolves the one interaction in reach each step and shows its prompt (key + verb):
+// take / drop / build (hold) / cut (hold tool at the saw) / restock. Milestone: M3.
 
-// TODO(M3): implement.
-export const carryingSystem = Object.freeze({});
+import { socketOpen } from '../entities/socket.js';
+import { spawnItem } from '../entities/material.js';
+import { rampEndNear } from '../engine.js';
+
+const near = (fx, fy, x0, x1, y, reach) => fx >= x0 - reach && fx <= x1 + reach && Math.abs(fy - y) <= 40;
+
+/** Drop the carried item at Luke's feet with a little toss. */
+export function dropCarried(sim, toss = 0) {
+  const p = sim.player;
+  if (!p.carry) return;
+  const id = spawnItem(sim.world, p.carry.kind, p.body.x + p.body.w / 2 + p.facing * 20, p.body.y + p.body.h - 20, p.carry.home);
+  const b = sim.world.get(id, 'body'); b.vx = toss; b.vy = -120;
+  p.carry = null;
+}
+
+function setMods(p, T) {
+  const w = p.carry?.weight ?? 0, C = T.carry;
+  p.mods.speed = Math.pow(C.speedMult, w) * (p.exhausted ? T.stamina.exhaustedSpeed : 1);
+  p.mods.jump = Math.pow(C.jumpMult, w);
+  p.mods.climb = Math.pow(C.climbMult, w);
+  p.mods.accel = Math.pow(C.accelMult, w);
+  p.canJump = !p.exhausted;
+  p.canClimb = !p.exhausted && !(p.carry && w > C.ladderMaxWeight);
+}
+
+function finishAction(sim, a) {
+  const p = sim.player, T = sim.T;
+  if (a.type === 'build') {
+    const s = a.target;
+    for (const [k, n] of Object.entries(s.cost)) p.inv[k] -= n;
+    s.have++;
+    s.quality = Math.min(s.quality, a.quality);
+    p.carry = null;
+    sim.prompts.used('Build');
+    if (s.have >= s.need) {
+      s.filled = true;
+      sim.applyAddition(s.addition);
+      sim.events.emit('socketFilled', { socket: s, x: p.body.x + p.body.w / 2, y: p.body.y + p.body.h });
+    }
+  } else if (a.type === 'saw') {
+    p.carry = null;
+    const st = a.target;
+    for (let i = 0; i < 2; i++) spawnItem(sim.world, 'plank', st.x + 14 + i * 32, st.y - 30, null);
+    sim.prompts.used('Cut');
+    sim.say(p, 'Two planks.');
+  }
+  void T;
+}
+
+export const carryingSystem = {
+  name: 'carrying',
+  update(sim, dt) {
+    const { player: p, T, input: I, world } = sim;
+    setMods(p, T);
+    const fx = p.body.x + p.body.w / 2, fy = p.body.y + p.body.h;
+    const head = { x: fx, y: p.body.y - 18 };
+    p.nearSupplies = false;
+
+    // ---- a timed action in progress (hold to keep going, release to cancel)
+    if (p.action) {
+      const a = p.action;
+      const key = a.type === 'build' ? 'interact' : 'tool';
+      if (!I.held(key)) { p.action = null; p.locked = false; return; }
+      a.t += dt;
+      sim.noise?.(a.type === 'saw' ? T.neighbor.sawNoise * dt : T.neighbor.buildNoise * dt);
+      if (a.t >= a.dur) { p.action = null; p.locked = false; finishAction(sim, a); }
+      return;
+    }
+    p.locked = false;
+    const grounded = p.onGround && p.fsm.state !== 'climb';
+
+    // ---- sockets, stations, items, piles in reach (first match wins)
+    let sock = null;
+    for (const id of world.query('socket')) {
+      const s = world.get(id, 'socket');
+      if (socketOpen(world, s) && near(fx, fy, s.x, s.x + s.w, s.y, T.build.socketReach)) { sock = s; break; }
+    }
+    if (sock) p.nearSupplies = true;
+    let tool = null;
+    for (const id of world.query('station')) { const s = world.get(id, 'station'); if (near(fx, fy, s.x, s.x + s.w, s.y, 12)) tool = s; }
+    if (tool?.type === 'toolbox') p.nearSupplies = true;
+
+    if (p.carry) {
+      if (sock && sock.accepts === p.carry.kind && grounded) {
+        const short = Object.entries(sock.cost).find(([k, n]) => p.inv[k] < n);
+        if (short) { sim.prompts.show('L', `Need ${short[1]} ${short[0]}`, head, true); return; }
+        sim.prompts.show('L', 'Build', head);
+        if (I.pressed('interact')) {
+          const rushed = p.haste;
+          p.action = { type: 'build', t: 0, dur: T.build.placeTime * (1 - T.haste.buildSpeedGain * rushed), target: sock,
+            quality: 1 - T.haste.buildQualityLoss * rushed };
+          p.locked = true; p.body.vx = 0;
+        }
+        return;
+      }
+      if (tool?.type === 'saw' && p.carry.kind === 'beam' && grounded) {
+        sim.prompts.show('J', 'Cut', head);
+        if (I.pressed('tool')) { p.action = { type: 'saw', t: 0, dur: T.saw.cutTime, target: tool }; p.locked = true; p.body.vx = 0; }
+        return;
+      }
+      if (p.ladderBlocked) { sim.prompts.show('W', 'Too heavy', head, true); return; }
+      if (grounded && Math.abs(p.body.vx) < 10) sim.prompts.show('L', 'Drop', head);
+      if (I.pressed('interact') && grounded) { dropCarried(sim); sim.prompts.used('Drop'); }
+      return;
+    }
+
+    if (!grounded) return;
+    for (const id of world.query('item', 'body')) {
+      const b = world.get(id, 'body');
+      if (!near(fx, fy, b.x, b.x + b.w, b.y + b.h, T.carry.reach)) continue;
+      const it = world.get(id, 'item');
+      sim.prompts.show('L', 'Take', head);
+      if (I.pressed('interact')) { p.carry = { kind: it.kind, weight: T.materials[it.kind] ?? 0.5, home: it.home }; world.despawn(id); sim.prompts.used('Take'); }
+      return;
+    }
+    for (const id of world.query('pile')) {
+      const pl = world.get(id, 'pile');
+      if (pl.count <= 0 || !near(fx, fy, pl.x, pl.x + pl.w, pl.y, 8)) continue;
+      sim.prompts.show('L', 'Take', head);
+      if (I.pressed('interact')) { pl.count--; p.carry = { kind: pl.kind, weight: T.materials[pl.kind] ?? 0.5, home: id }; sim.prompts.used('Take'); }
+      return;
+    }
+    if (tool?.type === 'toolbox') {
+      const S = T.supplies;
+      const full = p.inv.nails >= S.nailsMax;
+      if (!full) sim.prompts.show('L', 'Restock', head);
+      if (I.pressed('interact') && !full) { p.inv.nails = S.nailsMax; sim.prompts.used('Restock'); sim.say(p, 'Nails.'); }
+      return;
+    }
+    if (rampEndNear(p.ramps, fx, fy, T.slope.footReach, 'foot', 'stair')) { sim.prompts.show('W', 'Up', head); return; }
+    if (rampEndNear(p.ramps, fx, fy, T.slope.footReach, 'top', 'stair')) sim.prompts.show('S', 'Down', head);
+  },
+};

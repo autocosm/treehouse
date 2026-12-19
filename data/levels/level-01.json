@@ -2,27 +2,248 @@
   "id": "level-01",
   "name": "Ground Work",
   "theme": "dusk",
-  "clock": { "start": 0.62, "rate": 1 },
+  "clock": {
+    "start": 0.62,
+    "rate": 1
+  },
   "tileSize": 32,
-  "width": 60,
+  "width": 70,
   "height": 22,
-  "spawn": { "x": 96, "y": 640 },
-  "tileTypes": { ".": "empty", "#": "solid", "=": "oneway", "H": "ladder", "/": "ramp", "^": "hazard", "s": "shelter" },
+  "spawn": {
+    "x": 300,
+    "y": 640
+  },
+  "tileTypes": {
+    ".": "empty",
+    "#": "solid",
+    "=": "oneway",
+    "H": "ladder",
+    "^": "hazard",
+    "s": "shelter"
+  },
+  "ramps": [
+    {
+      "x0": 424.6,
+      "y0": 640,
+      "x1": 544,
+      "y1": 608,
+      "kind": "terrain",
+      "note": "hill up"
+    },
+    {
+      "x0": 791.4,
+      "y0": 640,
+      "x1": 672,
+      "y1": 608,
+      "kind": "terrain",
+      "note": "hill down"
+    },
+    {
+      "x0": 951.4,
+      "y0": 672,
+      "x1": 832,
+      "y1": 640,
+      "kind": "terrain",
+      "note": "dip down"
+    },
+    {
+      "x0": 968.6,
+      "y0": 672,
+      "x1": 1088,
+      "y1": 640,
+      "kind": "terrain",
+      "note": "dip up"
+    },
+    {
+      "x0": 1280,
+      "y0": 640,
+      "x1": 1638.3,
+      "y1": 544,
+      "kind": "stair",
+      "note": "flight A: up and right to landing 1"
+    },
+    {
+      "x0": 1744,
+      "y0": 544,
+      "x1": 1385.7,
+      "y1": 448,
+      "kind": "stair",
+      "note": "flight B: up and left to landing 2"
+    },
+    {
+      "x0": 1360,
+      "y0": 448,
+      "x1": 1598.9,
+      "y1": 384,
+      "kind": "stair",
+      "note": "flight C: up and right to the scaffold top"
+    }
+  ],
   "layers": [
-    { "name": "geometry", "rows": [], "todo": "M3: author the front yard, oak, ladder, ramp and scaffold platform as rows" }
+    {
+      "name": "geometry",
+      "rows": [
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#...............................................H======..............#",
+        "#...............................................H....................#",
+        "#.........................................===...H....................#",
+        "#...............................................H....................#",
+        "#...............................................H....................#",
+        "#...............................................H..====..............#",
+        "#...............................................H....................#",
+        "#................####...........................H....................#",
+        "##########################........####################################",
+        "######################################################################"
+      ]
+    }
   ],
   "objects": [
-    { "type": "playhouse", "x": 640, "y": 672 },
-    { "type": "lumberPile", "x": 160, "y": 672, "material": "beam", "count": 4 },
-    { "type": "toolbox", "x": 256, "y": 672 },
-    { "type": "saw", "x": 352, "y": 672 },
-    { "type": "socket", "id": "l1-beam-1", "x": 1216, "y": 384, "accepts": "beam", "addition": "l1-first-platform", "required": true },
-    { "type": "socket", "id": "l1-beam-2", "x": 1280, "y": 384, "accepts": "beam", "addition": "l1-first-platform", "required": true },
-    { "type": "socket", "id": "l1-beam-3", "x": 1344, "y": 384, "accepts": "beam", "addition": "l1-first-platform", "required": true },
-    { "type": "socket", "id": "l1-lights", "x": 1280, "y": 320, "accepts": "lights", "addition": "l1-string-lights", "required": false },
-    { "type": "socket", "id": "l1-sign", "x": 1152, "y": 640, "accepts": "sign", "addition": "l1-keep-out-sign", "required": false },
-    { "type": "raccoonSpawn", "x": 1600, "y": 672, "patrol": [1400, 1800] }
+    {
+      "type": "house",
+      "x": 32,
+      "y": 640,
+      "w": 224,
+      "h": 160
+    },
+    {
+      "type": "oak",
+      "x": 2010,
+      "y": 640,
+      "trunkW": 80,
+      "canopyY": 300,
+      "canopyW": 420,
+      "canopyH": 260
+    },
+    {
+      "type": "playhouse",
+      "x": 1860,
+      "y": 640
+    },
+    {
+      "type": "lumberPile",
+      "x": 340,
+      "y": 640,
+      "material": "beam",
+      "count": 4,
+      "w": 96
+    },
+    {
+      "type": "item",
+      "kind": "lights",
+      "x": 200,
+      "y": 640
+    },
+    {
+      "type": "saw",
+      "x": 1130,
+      "y": 640
+    },
+    {
+      "type": "toolbox",
+      "x": 1220,
+      "y": 640
+    },
+    {
+      "type": "socket",
+      "id": "l1-beam-1",
+      "x": 1760,
+      "y": 384,
+      "w": 64,
+      "accepts": "beam",
+      "addition": "l1-platform-1",
+      "cost": {
+        "nails": 2
+      },
+      "requires": [],
+      "required": true
+    },
+    {
+      "type": "socket",
+      "id": "l1-beam-2",
+      "x": 1824,
+      "y": 384,
+      "w": 64,
+      "accepts": "beam",
+      "addition": "l1-platform-2",
+      "cost": {
+        "nails": 2
+      },
+      "requires": [
+        "l1-beam-1"
+      ],
+      "required": true
+    },
+    {
+      "type": "socket",
+      "id": "l1-beam-3",
+      "x": 1888,
+      "y": 384,
+      "w": 64,
+      "accepts": "beam",
+      "addition": "l1-platform-3",
+      "cost": {
+        "nails": 2
+      },
+      "requires": [
+        "l1-beam-2"
+      ],
+      "required": true
+    },
+    {
+      "type": "socket",
+      "id": "l1-lights",
+      "x": 1776,
+      "y": 384,
+      "w": 160,
+      "accepts": "lights",
+      "addition": "l1-string-lights",
+      "requires": [
+        "l1-beam-3"
+      ],
+      "required": false
+    },
+    {
+      "type": "socket",
+      "id": "l1-sign",
+      "x": 1780,
+      "y": 640,
+      "w": 48,
+      "accepts": "plank",
+      "addition": "l1-keep-out-sign",
+      "cost": {
+        "nails": 1
+      },
+      "required": false
+    },
+    {
+      "type": "raccoonSpawn",
+      "x": 1500,
+      "y": 640,
+      "patrol": [
+        1300,
+        1700
+      ],
+      "note": "M4"
+    }
   ],
-  "objectives": { "main": "l1-main", "extras": ["l1-lights", "l1-sign"] },
-  "beat": "l1.beat.nextTree"
+  "objectives": {
+    "main": "l1-main",
+    "extras": [
+      "l1-lights",
+      "l1-sign"
+    ]
+  },
+  "beat": "l1.beat.nextTree",
+  "notes": "Greybox. House on the left, a hill and a dip in the yard, then a scaffold with three 15\u00b0 switchback flights (beams are too heavy for the ladder). Three beam sockets extend the platform toward the oak, one after another. Extras: string lights from the house, a sign from a plank cut at the saw."
 }

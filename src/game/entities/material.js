@@ -1,13 +1,37 @@
-// Carryable materials (beam, plank, rope, bolt box, board) with weight and a home pile for respawn.
-// Milestone: M3. See docs/MILESTONES.md.
+// Carryable materials (beam, plank, lights, sign): an entity with an `item` component and a body.
+// Dropped items fall, land on tiles or terrain, and stay where they are set. `home` is the pile an
+// item came from, so a respawn can return it. Weight comes from tunables.materials. Milestone: M3.
 
-/**
- * TODO(M3): implement.
- * @param {object} world
- * @param {object} def
- * @returns {number}
- */
-export function spawnMaterial(world, def) {
-  void [world, def];
-  throw new Error('spawnMaterial: not implemented (M3)');
+import { createBody, integrate, moveAndCollide, terrainUnder, rampHeightAt } from '../engine.js';
+import { ITEM_COLOURS } from './player.js';
+
+const SIZE = { beam: [72, 8], plank: [40, 6], lights: [20, 10], sign: [24, 16] };
+
+/** @returns {number} entity id */
+export function spawnItem(world, kind, x, feetY, home = null) {
+  const [w, h] = SIZE[kind] ?? [20, 10];
+  return world.spawn({ item: { kind, home }, body: createBody(x - w / 2, feetY - h, w, h) }, ['item']);
+}
+
+/** Fall and settle every loose item. */
+export function updateItems(world, level, T, dt) {
+  for (const id of world.query('item', 'body')) {
+    const b = world.get(id, 'body');
+    if (b.resting) continue;
+    const prev = b.y + b.h;
+    integrate(b, { gravity: T.gravity, maxFall: T.maxFallSpeed, maxStep: T.maxStep }, dt);
+    b.vx *= 0.9;
+    const c = moveAndCollide(b, level.map, dt);
+    const r = terrainUnder(level.ramps, b.x + b.w / 2, b.y + b.h, prev, 2);
+    if (r) { b.y = rampHeightAt(r, b.x + b.w / 2) - b.h; b.vy = 0; }
+    if ((c.onGround || r) && Math.abs(b.vx) < 5) { b.resting = true; b.vx = 0; }
+  }
+}
+
+export function drawItems(ctx, world, view) {
+  for (const id of world.query('item', 'body')) {
+    const b = world.get(id, 'body'), it = world.get(id, 'item');
+    ctx.fillStyle = ITEM_COLOURS[it.kind] ?? '#c8a070';
+    ctx.fillRect(Math.round(b.x - view.x), Math.round(b.y - view.y), b.w, b.h);
+  }
 }

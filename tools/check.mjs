@@ -5,7 +5,8 @@
 //  4. simulation code never calls Math.random (use engine/core/rng.js)
 //  5. every .json under data/ and assets/ parses
 //  6. files stay under ~300 lines (warning)
-//  7. tests pass (tests/run.js)
+//  7. every folder under src/, and data/ assets/ tools/ tests/ docs/, has a README.md
+//  8. tests pass (tests/run.js)
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, dirname, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -48,6 +49,11 @@ for (const f of js.filter((p) => rel(p).startsWith('src/'))) {
 
 for (const f of [...walk(join(ROOT, 'data')), ...walk(join(ROOT, 'assets'))].filter((p) => p.endsWith('.json'))) {
   try { JSON.parse(readFileSync(f, 'utf8')); } catch (e) { errors.push(`${rel(f)}: invalid JSON (${e.message})`); }
+}
+
+const dirs = (d) => readdirSync(d).filter((f) => statSync(join(d, f)).isDirectory()).flatMap((f) => [join(d, f), ...dirs(join(d, f))]);
+for (const d of [join(ROOT, 'src'), ...dirs(join(ROOT, 'src')), ...['data', 'assets', 'tools', 'tests', 'docs'].map((f) => join(ROOT, f))]) {
+  try { statSync(join(d, 'README.md')); } catch { errors.push(`${rel(d) || '.'}/: missing README.md (document every folder)`); }
 }
 
 try { process.stdout.write(execFileSync(process.execPath, [join(ROOT, 'tests/run.js')], { encoding: 'utf8' })); }

@@ -9,5 +9,6 @@ The canonical spec is docs/SPEC.md; settled design answers are in docs/DESIGN-DE
 - Simulation is fixed 60 Hz and deterministic: use `createRng`, never the global random, in simulation code.
 - Every new system gets a debug view (boxes, values or a graph) in the same change.
 - Files stay under about 300 lines; JSDoc on public functions; plain objects for components.
+- Keep a README.md in every folder under src/ (and data/, assets/, tools/, tests/, docs/) current: what each file does and its status. Update the engine status table in src/engine/README.md and the milestone status in docs/MILESTONES.md and the root README in the same change. The check fails on a missing README.
 - Before calling a change done: `node tools/check.mjs` passes, and the game runs in a browser with a clean console.
 - When changing feel, state the old and new values and why in the commit message.

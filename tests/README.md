@@ -1,0 +1,12 @@
+# tests/
+
+Zero-dependency tests that run in Node (`node tests/run.js`, also part of `tools/check.mjs`) and in the browser (open `/tests/`). Add a test file by importing it in [`index.html`](index.html); `run.js` reads that list.
+
+| File | Covers |
+| --- | --- |
+| [`harness.js`](harness.js) | `test`, `eq`, `ok`, `near`, `run` |
+| [`engine/core.test.js`](engine/core.test.js) | rng, events, bands, slow motion, fixed steps |
+| [`engine/input.test.js`](engine/input.test.js) | pressed / held / released, jump buffer, double tap, debug gating |
+| [`engine/world.test.js`](engine/world.test.js) | tiles, landing, one-way, drop-through, walls, ladder tops, hazards, 15° ramp maths, modifiers, FSM |
+| [`game/player.test.js`](game/player.test.js) | jump height and cut, run, stairs and switchbacks, terrain hills and dips, ladders, drop-through, coyote, determinism |
+| [`game/level01.test.js`](game/level01.test.js) | take, ladder weight limit, build, interrupt, saw, respawn, Level 1 completion, carrying a beam up all three flights |

@@ -1,7 +1,7 @@
 // Level loader: reads a level JSON, builds the tilemap and ramp list, and hands back the object list
 // for the scene to spawn. From M3, progression re-applies saved additions on top. Milestone: M2.
 
-import { createTilemap } from './engine.js';
+import { createTilemap, normalizeRamp } from './engine.js';
 
 /**
  * Build a level from already-loaded JSON (pure: no fetch, so tests can use it).
@@ -12,7 +12,7 @@ export function buildLevel(def) {
   return {
     def,
     map,
-    ramps: (def.ramps ?? []).map((r) => ({ ...r })),
+    ramps: (def.ramps ?? []).map(normalizeRamp),
     spawn: def.spawn,
     bounds: { x: 0, y: 0, w: map.pixelWidth, h: map.pixelHeight },
   };

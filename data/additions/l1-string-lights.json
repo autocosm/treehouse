@@ -1,1 +1,20 @@
-{ "id": "l1-string-lights", "level": 1, "load": 1, "requires": ["l1-first-platform"], "tiles": [], "spawns": [{ "type": "lights", "x": 1216, "y": 352, "w": 192 }], "art": { "sprite": "string_lights" } }
+{
+  "id": "l1-string-lights",
+  "level": 1,
+  "load": 1,
+  "requires": [
+    "l1-platform-3"
+  ],
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "lights",
+      "x": 1776,
+      "y": 330,
+      "w": 160
+    }
+  ],
+  "art": {
+    "sprite": "string_lights"
+  }
+}

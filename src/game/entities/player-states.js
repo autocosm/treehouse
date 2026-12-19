@@ -1,13 +1,13 @@
-// Player movement FSM. States: ground, air (rising), fall, climb, ramp. Each update() sets velocity,
+// Player movement FSM. States: ground, air (rising), fall, climb, ramp (stairs and terrain slopes). Each update() sets velocity,
 // moves the body and returns the next state. Feel values come only from tunables (p.T).
 // Milestone: M2. Carry / build / repair / swing / hurt / ko / ride states arrive with M3-M5.
 
-import { approach, integrate, moveAndCollide, FLAG, rampFootNear, rampHeightAt, rampClimbSign } from '../engine.js';
+import { approach, integrate, moveAndCollide, FLAG, rampEndNear, rampHeightAt, rampClimbSign, rampUpDir, terrainUnder } from '../engine.js';
 
 // ---------------------------------------------------------------- shared helpers
-function horizontal(p, dt, inAir) {
+function horizontal(p, dt, inAir, dirOverride) {
   const { input: I, T } = p;
-  const dir = I.axis('left', 'right');
+  const dir = p.locked ? 0 : dirOverride ?? I.axis('left', 'right');
   if (dir) p.facing = dir;
   if (I.doubleTapped('left', T.sprint.doubleTap) || I.doubleTapped('right', T.sprint.doubleTap)) p.running = true;
   if (!dir) p.running = false;
@@ -22,15 +22,36 @@ function horizontal(p, dt, inAir) {
 function physicsStep(p, dt) {
   const { T } = p;
   integrate(p.body, { gravity: T.gravity, maxFall: T.maxFallSpeed, maxStep: T.maxStep }, dt);
+  const prevFeet = p.body.y + p.body.h;
   const c = moveAndCollide(p.body, p.map, dt);
   p.contacts = c;
   p.onGround = c.onGround;
   p.groundFlags = c.groundFlags;
+  // hills and dips: walking onto, or landing on, a terrain slope puts you on it
+  p.terrainHit = null;
+  if (p.body.vy >= 0) {
+    const fx = p.body.x + p.body.w / 2;
+    p.terrainHit = terrainUnder(p.ramps, fx, p.body.y + p.body.h, prevFeet, T.slope.terrainSnap);
+    if (p.terrainHit && p.onGround && c.groundFlags & FLAG.SOLID && rampHeightAt(p.terrainHit, fx) > p.body.y + p.body.h + 0.5) p.terrainHit = null; // solid floor above the slope wins
+  }
   return c;
+}
+
+/** Castlevania-style stair entry: up at a stair's foot, down at its top. */
+function tryStair(p) {
+  const { input: I, T, body } = p;
+  if (p.locked) return false;
+  const fx = body.x + body.w / 2, fy = body.y + body.h;
+  const r = (I.held('up') && rampEndNear(p.ramps, fx, fy, T.slope.footReach, 'foot', 'stair')) ||
+    (I.held('down') && rampEndNear(p.ramps, fx, fy, T.slope.footReach, 'top', 'stair'));
+  if (!r) return false;
+  p.ramp = r;
+  return true;
 }
 
 function tryJump(p) {
   const { input: I, T } = p;
+  if (p.locked || p.canJump === false) return false;
   if (I.buffered('jump', T.jumpBuffer) && (p.onGround || p.coyote > 0)) {
     I.consume('jump');
     p.body.vy = -T.jumpVelocity * p.mods.jump;
@@ -53,6 +74,8 @@ function tryGrabLadder(p) {
   const up = I.held('up') && (map.flagsAt(tx, midTy) & FLAG.LADDER || map.flagsAt(tx, feetTy) & FLAG.LADDER);
   const down = I.held('down') && p.onGround && map.flagsAt(tx, feetTy + 1) & FLAG.LADDER;
   if (!up && !down) return false;
+  if (p.locked) return false;
+  if (p.canClimb === false) { p.ladderBlocked = true; return false; }
   p.ladderX = tx;
   body.x = colCentre - body.w / 2;
   if (down) body.y += 2;
@@ -75,15 +98,12 @@ export const PLAYER_STATES = {
       if (I.held('down') && I.pressed('jump') && p.groundFlags & (FLAG.ONEWAY | FLAG.LADDER)) {
         I.consume('jump'); p.dropTimer = T.dropThroughTime; p.body.dropThrough = true; return 'fall';
       }
+      if (tryStair(p)) return 'ramp';
       if (tryGrabLadder(p)) return 'climb';
-      if (I.held('up')) {
-        const f = { x: p.body.x + p.body.w / 2, y: p.body.y + p.body.h };
-        const r = rampFootNear(p.ramps, f.x, f.y, T.slope.footReach);
-        if (r) { p.ramp = r; return 'ramp'; }
-      }
       horizontal(p, dt, false);
       if (tryJump(p)) { physicsStep(p, dt); return 'air'; }
       physicsStep(p, dt);
+      if (p.terrainHit) { p.ramp = p.terrainHit; return 'ramp'; }
       if (!p.onGround) return 'fall';
     },
   },
@@ -105,6 +125,7 @@ export const PLAYER_STATES = {
       if (tryJump(p)) { physicsStep(p, dt); return 'air'; }
       if (tryGrabLadder(p)) return 'climb';
       physicsStep(p, dt);
+      if (p.terrainHit) { p.ramp = p.terrainHit; return 'ramp'; }
       if (p.onGround) return 'ground';
     },
   },
@@ -113,7 +134,7 @@ export const PLAYER_STATES = {
     exit(p) { p.body.climbing = false; },
     update(p, dt) {
       const { input: I, T, map, body } = p;
-      const dir = I.axis('up', 'down');
+      const dir = p.canClimb === false ? 0 : I.axis('up', 'down');
       const side = I.axis('left', 'right');
       if (I.pressed('jump')) {
         I.consume('jump');
@@ -143,9 +164,11 @@ export const PLAYER_STATES = {
     update(p, dt) {
       const { input: I, T, body } = p;
       const r = p.ramp;
-      const dir = I.axis('left', 'right');
+      // on a stair, up / down also move along it (up climbs, down descends); left / right always work
+      let dir = I.axis('left', 'right');
+      if (!dir && r.kind === 'stair') dir = I.held('up') ? rampUpDir(r) : I.held('down') ? -rampUpDir(r) : 0;
       p.slopeMult = dir ? (rampClimbSign(r, dir) > 0 ? T.slope.upMult : T.slope.downMult) : 1;
-      horizontal(p, dt, false);
+      horizontal(p, dt, false, dir);
       if (tryJump(p)) { p.ramp = null; physicsStep(p, dt); return 'air'; }
       body.x += body.vx * dt;
       const fx = body.x + body.w / 2;

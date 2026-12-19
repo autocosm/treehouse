@@ -1,1 +1,18 @@
-{ "id": "l1-keep-out-sign", "level": 1, "load": 1, "requires": [], "tiles": [], "spawns": [{ "type": "sign", "x": 1152, "y": 640, "text": "KEEP OUT RACCOONS" }], "art": { "sprite": "sign_keep_out" } }
+{
+  "id": "l1-keep-out-sign",
+  "level": 1,
+  "load": 1,
+  "requires": [],
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "sign",
+      "x": 1804,
+      "y": 640,
+      "text": "KEEP OUT RACCOONS"
+    }
+  ],
+  "art": {
+    "sprite": "sign_keep_out"
+  }
+}

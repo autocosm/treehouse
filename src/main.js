@@ -61,7 +61,7 @@ function whilePaused() {
 }
 
 const loop = new Loop({ time, update, render, whilePaused, onFrameStats: (s) => game.profiler.frame(s) });
-game.scenes.go(params.get('scene') ?? 'play', { level: params.get('level') ?? 'test-room' });
+game.scenes.go(params.get('scene') ?? 'play', { level: params.get('level') ?? 'level-01' });
 loop.start();
 
 if (debug) window.debug = { game, loop };

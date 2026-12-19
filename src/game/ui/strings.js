@@ -1,13 +1,14 @@
-// One-liners and UI text lookup from data/strings/en.json.
-// Milestone: M4. See docs/MILESTONES.md.
+// One-liners and UI text from data/strings/en.json. A value that is an array picks a line with the
+// seeded rng (render-side variety only). Missing keys show the key, so gaps are visible. Milestone: M3.
 
-/**
- * TODO(M4): implement.
- * @param {Record<string, string|string[]>} table
- * @param {object} rng
- * @returns {{get(key: string): string}}
- */
+/** @param {Record<string, string|string[]>} table @param {{next: () => number}} rng */
 export function createStrings(table, rng) {
-  void [table, rng];
-  throw new Error('createStrings: not implemented (M4)');
+  return {
+    get(key) {
+      const v = table?.[key];
+      if (v == null) return key;
+      return Array.isArray(v) ? v[Math.floor(rng.next() * v.length)] : v;
+    },
+    all(key) { const v = table?.[key]; return v == null ? [key] : Array.isArray(v) ? v : [v]; },
+  };
 }

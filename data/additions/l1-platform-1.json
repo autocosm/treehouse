@@ -1,0 +1,23 @@
+{
+  "id": "l1-platform-1",
+  "level": 1,
+  "load": 4,
+  "capacity": 10,
+  "requires": [],
+  "tiles": [
+    {
+      "layer": "geometry",
+      "x": 55,
+      "y": 12,
+      "w": 2,
+      "h": 1,
+      "type": "oneway"
+    }
+  ],
+  "spawns": [],
+  "art": {
+    "sprite": "platform_a",
+    "x": 1760,
+    "y": 384
+  }
+}
