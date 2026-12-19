@@ -7,13 +7,14 @@
 // weak spot in reach. Level 4: a plank in hand thwacks a raccoon instead of setting the plank down;
 // squirrels get shooed like raccoons, live frays in reach get taped (rubber gloves on), and the switch
 // step resets a tripped breaker first.
-// The pulley is used when a load can't go up a ladder. Feel values: tunables.demo. Milestone: demo.
+// The pulley is used when a load can't go up a ladder. M11: {ride} hauls on the board (demo/ride.js). Feel values: tunables.demo. Milestone: demo.
 
 import { createNav, navigate, floorAt, planRoute, floorOf } from './navigate.js';
 import { onBridge } from '../entities/bridge.js';
 import { weakSpots } from '../systems/structure.js';
 import { spareOf } from '../systems/objectives.js';
 import { fraySpots, powerReady } from '../systems/power.js';
+import { rideStep } from './ride.js';
 
 const centre = (b) => b.x + b.w / 2;
 
@@ -124,6 +125,7 @@ const STEPS = {
     goTo(bot, sim, at.x - p.facing * 40, at.y, keys, dt, 30);
     return 'moving';
   },
+  ride: (bot, sim, keys, dt, s) => rideStep(bot, sim, keys, dt, s, (x, y) => goTo(bot, sim, x, y, keys, dt)), // M11: demo/ride.js
   take(bot, sim, keys, dt, s) { return sim.player.carry?.kind === s.take ? 'done' : fetch(bot, sim, s.take, keys, dt); },
   cut(bot, sim, keys, dt, s) {
     const p = sim.player;
@@ -168,7 +170,7 @@ function countItems(sim, kind) { let n = 0; for (const e of sim.world.query('ite
 function reflex(bot, sim, keys, dt) {
   const p = sim.player, D = sim.T.demo, R = sim.T.raccoon;
   if (sim.sleep) { bot.nav.link = null; return 'asleep (lights out)'; }
-  if (p.fsm.state === 'ride') { keys.up = true; tap(bot, keys, 'jump'); return 'hop off the board'; } // W + K: off the board
+  if (p.fsm.state === 'ride' && !bot.st?.ride) { keys.up = true; tap(bot, keys, 'jump'); return 'hop off the board'; } // W + K: off the board
   const br = sim.bridge;
   if (br && onBridge(sim) && br.railing && p.carry && br.sway > (bot.bracing ? D.braceSway * 0.7 : D.braceSway)) {
     bot.bracing = true; keys.down = true; return 'brace on the railing';

@@ -4,7 +4,7 @@
 
 import { createBody, snapshot, createFSM, lerpPos } from '../engine.js';
 import { PLAYER_STATES } from './player-states.js';
-import { RIDE_STATE } from './board.js';
+import { RIDE_STATE } from './board-ride.js';
 
 /**
  * @param {{x: number, y: number}} spawn feet position in px

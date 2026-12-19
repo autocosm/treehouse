@@ -143,6 +143,19 @@
       "wear": "gloves"
     },
     {
+      "caption": "demo.l2.lane",
+      "take": "plank"
+    },
+    {
+      "ride": {
+        "x": 1262,
+        "floor": "ground"
+      }
+    },
+    {
+      "build": "l2-board-lane"
+    },
+    {
       "caption": "demo.l2.beam1",
       "build": "l2-beam-1"
     },

@@ -49,7 +49,7 @@ export function deliver(sim) {
   for (const [kind, n] of Object.entries(amounts)) {
     if (!n) continue;
     let pile = null;
-    for (const id of sim.world.query('pile')) { const pl = sim.world.get(id, 'pile'); if (pl.kind === kind) { pile = pl; break; } }
+    for (const id of sim.world.query('pile')) { const pl = sim.world.get(id, 'pile'); if (pl.kind === kind && (!pile || (pl.curb && !pile.curb))) pile = pl; } // M11: the curb first
     if (!pile) continue; // lumber is dropped at the level's own piles only
     pile.count += n;
     got.push(`${n} ${kind}${n > 1 ? 's' : ''}`);

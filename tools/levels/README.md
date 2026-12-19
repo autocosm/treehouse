@@ -4,6 +4,7 @@ Dev-time generators for the greybox levels. They write the JSON in `data/levels/
 
 | File | Writes | Notes |
 | --- | --- | --- |
+| [`haul.py`](haul.py) | (imported) | M11: curb piles (deliveries land there) and the board-lane socket and addition for a Breaking Ground flight |
 | [`trees.py`](trees.py) | (imported) | M9: the stair tree (tulip poplar), its dormant limbs, and the posts, ledgers, braces and knee braces for the scaffold, the platforms, the perch and the loft; the string lights' hook-to-gutter line |
 | [`testroom.py`](testroom.py) | `data/levels/test-room.json` | Every movement case: switchbacks, hill, dip, ladders, one-ways, hazard |
 | [`level01.py`](level01.py) | `data/levels/level-01.json`, `data/additions/l1-*.json` | Breaking Ground (M10): the shared yard (house, hill, dip, stair tree and its old ladder, oak); Luke frames 2 landings, lays 3 stringers, nails their treads and decks the scaffold top; handrail and string lights extras; no enemies |

@@ -5,6 +5,7 @@ import { tunables } from '../../src/game/tunables.js';
 const L3 = await loadDefs('level-03');
 const calm = (T) => { T.raccoon.aggroRange = 0; T.wind.pushScale = 0; };
 const pile = (sim, kind) => { for (const id of sim.world.query('pile')) { const p = sim.world.get(id, 'pile'); if (p.kind === kind) return p; } return null; };
+const curb = (sim, kind) => { for (const id of sim.world.query('pile')) { const p = sim.world.get(id, 'pile'); if (p.kind === kind && p.curb) return p; } return null; };
 const hour = (sim) => sim.clock.t * 24;
 
 test('Level 3 needs 4 pieces of lumber (2 planks + 2 beams) and the plank pile has a spare', () => {
@@ -39,16 +40,17 @@ test('asleep, nothing wears: a gnawed anchor keeps its integrity overnight', () 
   eq(sim.structure.get('l3-bridge-anchor').integrity, i);
 });
 
-test('lumber is delivered at 11 AM from day 2, not on day 1', () => {
+test('lumber is delivered to the curb at 11 AM from day 2, not on day 1', () => {
   const W = tunables.workday;
   const sim = makeSim(L3, calm);
-  const planks = pile(sim, 'plank').count, beams = pile(sim, 'beam').count;
+  const planks = curb(sim, 'plank').count, beams = curb(sim, 'beam').count, yard = pile(sim, 'plank').count;
   sim.clock.t = (W.deliveryHour + 0.2) / 24; sim.run(5);
-  eq(pile(sim, 'plank').count, planks, 'no delivery on day 1');
+  eq(curb(sim, 'plank').count, planks, 'no delivery on day 1');
   sim.day = 2; sim.clock.t = (W.deliveryHour - 0.02) / 24;
   ok(sim.until(() => sim.workdayLog.delivered, 600), 'delivered');
-  eq(pile(sim, 'plank').count, planks + L3.def.delivery.plank);
-  eq(pile(sim, 'beam').count, beams + L3.def.delivery.beam);
+  eq(curb(sim, 'plank').count, planks + L3.def.delivery.plank, 'M11: planks at the curb');
+  eq(curb(sim, 'beam').count, beams + L3.def.delivery.beam);
+  eq(pile(sim, 'plank').count, yard, 'the yard pile gets none');
 });
 
 test('an untended raccoon can no longer bring the bridge down in one day', () => {

@@ -1,0 +1,19 @@
+{
+  "id": "l3-board-lane",
+  "level": 3,
+  "name": "board lane B",
+  "load": 1,
+  "capacity": 14,
+  "requires": [],
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "rampSurface",
+      "ramp": "l1-flight-b",
+      "surface": "smooth"
+    }
+  ],
+  "art": {
+    "sprite": "board_lane"
+  }
+}

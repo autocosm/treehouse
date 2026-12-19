@@ -2,7 +2,7 @@
 // up ladders. Resolves the one interaction in reach each step and shows its prompt (key + verb):
 // take / drop / build (hold) / cut (hold tool at the saw) / restock. Milestone: M3. M5: rope-only
 // sockets (accepts null, built empty-handed), rope at the toolbox (levels with supplies.rope), the
-// pulley crate and the board (ride / carry).
+// pulley crate and the board (ride / carry). M11: a plank in hand rides the board (board.haul).
 
 import { socketOpen } from '../entities/socket.js';
 import { spawnItem } from '../entities/material.js';
@@ -66,7 +66,7 @@ export const carryingSystem = {
   update(sim, dt) {
     const { player: p, T, input: I, world } = sim;
     setMods(p, T);
-    if (p.fsm.state === 'ride') { p.locked = false; return; }
+    if (p.fsm.state === 'ride' || p.offBoard) { p.locked = false; p.offBoard = false; return; }
     const fx = p.body.x + p.body.w / 2, fy = p.body.y + p.body.h;
     const head = { x: fx, y: p.body.y - 18 };
     p.nearSupplies = false;
@@ -120,6 +120,12 @@ export const carryingSystem = {
         sim.prompts.show('J', 'Cut', head);
         if (I.pressed('tool')) { p.action = { type: 'saw', t: 0, dur: T.saw.cutTime, target: tool }; p.locked = true; p.body.vx = 0; }
         return;
+      }
+      if (grounded && sim.T.board.haul[p.carry.kind]) { // M11: a plank in hand can ride the board
+        for (const id of world.query('item', 'board')) {
+          const b = world.get(id, 'body');
+          if (near(fx, fy, b.x, b.x + b.w, b.y + b.h, T.carry.reach) && boardInteract(sim, id, head)) return;
+        }
       }
       if (p.ladderBlocked) { sim.prompts.show('W', 'Too heavy', head, true); return; }
       if (grounded && Math.abs(p.body.vx) < 10) sim.prompts.show('L', 'Drop', head);

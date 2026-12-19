@@ -27,7 +27,8 @@ export const tunables = {
 
   sprint: { mult: 1.45, doubleTap: 0.25, staminaDrain: 0.06 },
   slope: { rampGrade: 15, upMult: 0.94, downMult: 1.04, footReach: 12, terrainSnap: 6, // 15° (was 30°, Mike 2026-12-19); speed mults halved to match
-    surfaceMult: { rough: 0.7, tread: 1 }, roughDrain: 0.05 }, // M10: a stringer without treads is slow and tiring
+    surfaceMult: { rough: 0.7, tread: 1, smooth: 1 }, roughDrain: 0.05, // M10: a stringer without treads is slow and tiring
+    rattle: { rough: 0.9, tread: 0.3, smooth: 0 } }, // M11: board balance drain per s at full speed on a stair (a board lane is smooth) // M10: a stringer without treads is slow and tiring
   carry: { speedMult: 0.7, jumpMult: 0.75, climbMult: 0.7, accelMult: 0.75, ladderMaxWeight: 0.8,
     reach: 30, dropToss: 60 },
   // weight per material, in "units" that scale the carry penalties (multiplier ^ weight)
@@ -64,7 +65,10 @@ export const tunables = {
   board: { maxSpeed: 440, accel: 520, brake: 900, coast: 220, hop: 0.55, balanceRecover: 0.45,
     landImpact: 520, roughness: 0.5, chargeDrain: 0.035, idleDrain: 0.004, chargeRate: 0.12,
     pushback: 0.15, pushbackMult: 0.45, weight: 1.2, outletReach: 40, bailBelow: 0.05, turnBrake: 1.6,
-    pivotSpeed: 40, pivotTime: 0.22, slopeGain: 0.5, leapCarry: 0.6, boardKeep: 0.8, rollFriction: 240 },
+    pivotSpeed: 40, pivotTime: 0.22, slopeGain: 0.5, leapCarry: 0.6, boardKeep: 0.8, rollFriction: 240,
+    // M11 hauling: which items ride along (1 yes, 0 too heavy; Q3.1 default: planks only), balance cost per s at full speed with a plank (scaled by weight),
+    // charge drain on a climb, and the stall: slower than stallSpeed up a flight after stallGrace s puts Luke on foot
+    haul: { plank: 1, beam: 0 }, carryPlankBalance: 0.25, climbChargeMult: 2.5, stallSpeed: 40, stallGrace: 0.6 },
 
   clock: { dayLengthSec: 480, sunrise: 0.25, sunset: 0.8, nightLight: 0.06 },
   // lights out at quitHour (hard stop, Luke sleeps), wake at wakeHour, lumber from day 2 at deliveryHour (Mike 2026-12-19)

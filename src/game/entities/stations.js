@@ -7,7 +7,7 @@ import { lightsPath, supportActive } from '../systems/supports.js';
 
 export function spawnStation(world, def) {
   const { type, x, y } = def;
-  if (type === 'lumberPile') return world.spawn({ pile: { kind: def.material, count: def.count, x, y, w: def.w ?? 96 } }, ['pile']);
+  if (type === 'lumberPile') return world.spawn({ pile: { kind: def.material, count: def.count, x, y, w: def.w ?? 96, curb: !!def.curb } }, ['pile']); // M11: curb piles take the deliveries
   if (type === 'toolbox' || type === 'saw') return world.spawn({ station: { type, x, y, w: type === 'saw' ? 60 : 30 } }, ['station']);
   return world.spawn({ deco: { ...def } }, ['deco']);
 }

@@ -46,7 +46,8 @@ objects = [
     {"type": "playhouse", "x": 1860, "y": GY},
     {"type": "lumberPile", "x": 340, "y": GY, "material": "beam", "count": 6, "w": 96},
     {"type": "lumberPile", "x": 1060, "y": GY, "material": "plank", "count": 1, "w": 40},
-    {"type": "item", "kind": "lights", "x": 200, "y": GY},
+    {"type": "item", "kind": "lights", "x": 120, "y": GY},
+    {"type": "outlet", "x": 160, "y": GY}, {"type": "board", "x": 196, "y": GY},  # M11: the board, from the start
     {"type": "saw", "x": 1130, "y": GY},
     {"type": "toolbox", "x": 1220, "y": GY},
     {"type": "socket", "id": "l1-landing-1", "x": 1632, "y": GY, "w": 128, "accepts": "beam", "cost": {"nails": 2}, "addition": "l1-landing-1",

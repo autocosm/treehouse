@@ -50,4 +50,5 @@ Quirky, escalating in absurdity. One-liners only. Cinematic intermissions (the d
 - No enemy characters in Breaking Ground (Mike). The raccoon arrives in Level 2.
 - Q1.1: treads cost nails only (the default); the stringer is a beam.
 - Q1.2: rushed flights wear when a heavy load (a beam) crosses them (the default).
+- M11 (the board hauls): Q3.1 default, only planks ride the board (`board.haul`); Q3.2 default, it stays "the board" in text. Deliveries land at the curb in front of the house so the board pays off.
 - String lights moved from Ground Work to Breaking Ground as an extra; Ground Work keeps the Keep Out sign.
