@@ -14,7 +14,7 @@ export function buildLevel(def) {
     map,
     ramps: (def.ramps ?? []).map(normalizeRamp),
     spawn: def.spawn,
-    bounds: { x: 0, y: 0, w: map.pixelWidth, h: map.pixelHeight },
+    bounds: { x: def.left ?? 0, y: 0, w: map.pixelWidth - (def.left ?? 0), h: map.pixelHeight }, // `left`: the yard walled off left of the house
   };
 }
 

@@ -3,6 +3,7 @@ Reads data/levels/level-02.json for the shared geometry, so run level02.py first
 root: python3 tools/levels/level03.py. Writes data/levels/level-03.json and the l3-* additions."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
+from yard import HOUSE, LEFT, SPAWN, at, beam_pile, plank_pile, house_front, stations
 from trees import scaffold_decor, PERCH_SUPPORTS, ledger
 L2 = json.load(open('data/levels/level-02.json'))
 W, H, T, GY = 100, 22, 32, 640
@@ -22,18 +23,18 @@ from haul import curb, board_lane
 LANE_SOCKET, LANE_ADD = board_lane(3, "b")
 span = lambda x, y, w, h=8: {"x": x, "y": y, "w": w, "h": h}
 objects = [
-  {"type": "house", "x": 32, "y": GY, "w": 224, "h": 160},
+  HOUSE,
   *scaffold_decor(), *PERCH_SUPPORTS,
   {"type": "oak", "x": 2010, "y": GY, "trunkW": 80, "canopyY": 300, "canopyW": 420, "canopyH": 260},
   {"type": "oak", "x": 2690, "y": GY, "trunkW": 90, "canopyY": 280, "canopyW": 460, "canopyH": 280},
   {"type": "playhouse", "x": 1860, "y": GY},
-  {"type": "lumberPile", "x": 340, "y": GY, "material": "beam", "count": 2, "w": 96},
-  {"type": "lumberPile", "x": 1060, "y": GY, "material": "plank", "count": 3, "w": 40},
-  {"type": "saw", "x": 1130, "y": GY}, {"type": "toolbox", "x": 1220, "y": GY},
+  beam_pile(2),
+  plank_pile(3),
+  *stations(),
   {"type": "toolbox", "x": 2160, "y": GY},
   {"type": "lumberPile", "x": 2236, "y": GY, "material": "beam", "count": 3, "w": 96},
-  {"type": "outlet", "x": 200, "y": GY}, {"type": "board", "x": 250, "y": GY},
-  {"type": "item", "kind": "hammock", "x": 150, "y": GY},
+  *house_front(66, 116),
+  {"type": "item", "kind": "hammock", **at(HOUSE["x"] + 36)},
   *curb(), LANE_SOCKET,  # M11: deliveries land at the curb; a board lane for flight B
   {"type": "socket", "id": "l3-anchor", "x": 1888, "y": 384, "w": 64, "accepts": None, "cost": {"rope": 2}, "addition": "l3-bridge-anchor", "required": True},
   {"type": "socket", "id": "l3-planks", "x": 1888, "y": 384, "w": 64, "accepts": "plank", "count": 2, "cost": {"nails": 1}, "addition": "l3-bridge-planks", "requires": ["l3-anchor"], "required": True},
@@ -47,7 +48,7 @@ objects = [
    "note": "the toolbox goes up in the crate (too heavy for ladders) and becomes the restock point up here"},
   {"type": "raccoonSpawn", "x": 2300, "y": GY, "patrol": [2080, 2500], "gnaws": "l3-bridge-anchor"},
   {"type": "neighborFence", "x": 3100, "y": GY},
-  {"type": "pickup", "kind": "hat", "x": 280, "y": GY},
+  {"type": "pickup", "kind": "hat", **at(HOUSE["x"] + 176)},
   {"type": "pickup", "kind": "gloves", "x": 2120, "y": GY},
   {"type": "pickup", "kind": "token", "x": 2470, "y": 384},
 ]
@@ -56,7 +57,7 @@ lvl = {"id": "level-03", "name": "Expansion Phase", "theme": "overcast",
   "wind": {"seed": 7, "base": 0.35, "gusts": [{"at": 40, "strength": 0.9, "duration": 3}, {"at": 95, "strength": 1.0, "duration": 4}]},
   "supplies": {"rope": True},
   "delivery": {"plank": 2, "beam": 1},  # restocked at 11 AM from day 2 (systems/workday.js)
-  "tileSize": T, "width": W, "height": H, "spawn": {"x": 300, "y": GY},
+  "tileSize": T, "width": W, "height": H, "left": LEFT, "spawn": SPAWN,
   "inherits": ["level-01", "level-02"],
   "defaultInherited": {"level-01": L2['defaultInherited']['level-01'], "level-02": ["l2-platform-1", "l2-platform-2", "l2-platform-3"]},
   "tileTypes": L2['tileTypes'], "ramps": L2['ramps'],

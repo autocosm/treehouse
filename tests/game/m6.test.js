@@ -17,7 +17,7 @@ const setup = () => {
 test('effects: sawing throws sawdust; effects never touch the simulation', () => {
   const saw = (withFx) => {
     const { sim, particles, fx } = setup();
-    sim.put(1150, 640); sim.run(10);
+    sim.put(1180, 640); sim.run(10);
     sim.player.carry = { kind: 'beam', weight: 1 };
     for (let i = 0; i < 40; i++) { sim.run(1, { tool: true }); if (withFx) fx.update(DT, { x: 900, y: 300 }); }
     return { live: particles.live(), after: sim.rng.next(), x: sim.player.body.x };
@@ -29,8 +29,8 @@ test('effects: sawing throws sawdust; effects never touch the simulation', () =>
 test('effects: night turns on the lighting with lights from the house and string lights', () => {
   const { sim, lighting, fx } = setup();
   // Ground Work inherits Breaking Ground's string lights
-  fx.update(DT, { x: 0, y: 0 }); eq(lighting.ambient, 0, 'afternoon: no darkness');
-  sim.clock.t = 0.9; sim.run(2); fx.update(DT, { x: 0, y: 0 });
+  fx.update(DT, { x: 700, y: 300 }); eq(lighting.ambient, 0, 'afternoon: no darkness');
+  sim.clock.t = 0.9; sim.run(2); fx.update(DT, { x: 700, y: 300 });
   ok(lighting.ambient > 0.5 && lighting.ambient <= 0.75, `ambient ${lighting.ambient}`);
   ok(lighting.lights.length >= 8, `lights ${lighting.lights.length}`);
 });

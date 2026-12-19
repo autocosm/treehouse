@@ -9,19 +9,19 @@ const L2 = await loadDefs('level-02');
 const calm = (T) => { T.raccoon.aggroRange = 0; };
 const build = (sim, i) => {
   if (sim.player.inv.nails < 2) { sim.put(1235, 640); sim.run(10); sim.tap({ interact: true }); }
-  sim.put(380, 640); sim.run(10); sim.tap({ interact: true });
+  sim.put(996, 608); sim.run(10); sim.tap({ interact: true });
   sim.put(1745 + 64 * i, 384); sim.run(10);
   sim.run(Math.ceil(tunables.build.placeTime / DT) + 5, { interact: true });
 };
 
 test('hurt takes quarters, gives i-frames, and the hard hat blocks a quarter', () => {
-  const sim = makeSim(L2, calm); sim.put(600, 608); sim.run(10);
+  const sim = makeSim(L2, calm); sim.put(700, 608); sim.run(10);
   ok(hurt(sim, 2, 'bite', 500)); eq(sim.player.quarters, 10);
   ok(!hurt(sim, 2, 'bite', 500), 'i-frames'); sim.run(70);
   sim.player.armor.hat = true; hurt(sim, 2, 'bite', 500); eq(sim.player.quarters, 9);
 });
 test('hearts at 0 cost a life and respawn with full hearts; lives at 0 is game over', () => {
-  const sim = makeSim(L2, calm); sim.put(600, 608); sim.run(10);
+  const sim = makeSim(L2, calm); sim.put(700, 608); sim.run(10);
   let over = false; sim.events.on('gameOver', () => (over = true));
   for (let life = 0; life < 3; life++) { sim.player.quarters = 1; sim.player.iFrames = 0; hurt(sim, 4, 'bite', 0); }
   eq(sim.player.lives, 0); ok(over && sim.over);
@@ -35,11 +35,11 @@ test('falling more than safeDrop hurts', () => {
   ok(sim.player.quarters < 12, `big drop hurts (${sim.player.quarters})`);
 });
 test('falling off the map costs a life', () => {
-  const sim = makeSim(L2, calm); sim.put(600, 608); sim.run(5);
+  const sim = makeSim(L2, calm); sim.put(700, 608); sim.run(5);
   sim.player.body.y = 5000; sim.run(2); eq(sim.player.lives, 2);
 });
 test('a raccoon knocks a carried beam out of your hands, and a swing scares it off', () => {
-  const sim = makeSim(L2); sim.put(380, 640); sim.run(10); sim.tap({ interact: true });
+  const sim = makeSim(L2); sim.put(996, 608); sim.run(10); sim.tap({ interact: true });
   eq(sim.player.carry?.kind, 'beam');
   sim.put(1420, 640); sim.run(240);
   eq(sim.player.carry, null, 'knocked out');
@@ -59,7 +59,7 @@ test('additions become structure nodes; load flows down', () => {
 });
 test('integrity 0 collapses a piece (and what rests on it), reopening the socket', () => {
   const sim = makeSim(L2, calm); for (let i = 0; i < 3; i++) build(sim, i);
-  sim.put(380, 640); sim.run(5);
+  sim.put(996, 608); sim.run(5);
   sim.structure.get('l2-platform-2').integrity = 0.001;
   sim.wear['l2-platform-2'] = { test: 1 }; sim.run(3);
   ok(!sim.structure.has('l2-platform-2') && !sim.structure.has('l2-platform-3'), 'piece 2 and 3 gone');
@@ -77,7 +77,7 @@ test('hold J at a weak spot to repair it with a nail', () => {
 test('losing a required beam with no spare fails the objective (no life lost) and restocks', () => {
   const sim = makeSim(L2, calm);
   const pile = sim.world.get([...sim.world.query('pile')][0], 'pile'); pile.count = 3;
-  sim.put(380, 640); sim.run(10); sim.tap({ interact: true });
+  sim.put(996, 608); sim.run(10); sim.tap({ interact: true });
   sim.player.carry = null; sim.run(2); // the beam vanished (lost off the map)
   ok(sim.failures === 1, 'failed once'); eq(pile.count, 3); eq(sim.player.lives, 3);
 });

@@ -54,8 +54,8 @@ PLATFORM_SUPPORTS = {
     "l2-platform-3": [ledger(1944, 1980, 384, owner="l2-platform-3")],
 }
 
-# string lights: a cup hook on the stair tree, a long sag, the house gutter (house x 32-256, eave y 484)
-LIGHTS = {"type": "lights", "x0": 1528, "y0": 326, "x1": 268, "y1": 486, "sag": 70}
+# string lights: a cup hook on the stair tree, a sag, the house gutter (house x 584-808 on its hill, eave y 454)
+LIGHTS = {"type": "lights", "x0": 1528, "y0": 326, "x1": 820, "y1": 454, "sag": 56}
 
 # Level 3's perch in the second oak (x 2400-2560, y 384): two posts beside the ladder
 PERCH_SUPPORTS = [post(2406, 384, GY, knees="right"), post(2554, 384, GY, knees="left")]
