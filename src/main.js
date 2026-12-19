@@ -15,6 +15,7 @@ import { createLevelCompleteScene } from './game/scenes/levelComplete.js';
 import { createIntermissionScene } from './game/scenes/intermission.js';
 import { applySettings, updateSettings } from './game/ui/screens.js';
 import { LEVEL_ORDER } from './game/progression.js';
+import { demoParams } from './game/demo/demo-mode.js';
 
 const params = new URLSearchParams(location.search);
 const debug = params.has('debug');
@@ -70,18 +71,19 @@ const JUMPS = [
     { label: `Level ${i + 1}`, scene: 'play', level },
     ...(i > 0 ? [{ label: `Level ${i + 1} (default earlier build)`, scene: 'play', level, fresh: true }] : []),
   ]),
+  ...LEVEL_ORDER.map((level, i) => ({ label: `Demo: Level ${i + 1}`, scene: 'play', ...demoParams(level) })),
   { label: 'Intermission (after Level 1)', scene: 'intermission', from: 'level-01', next: 'level-02' },
   { label: 'Test room', scene: 'play', level: 'test-room' },
 ];
-function jumpTo(j) { time.paused = false; game.scenes.go(j.scene, { level: j.level, fresh: j.fresh, from: j.from, next: j.next }); }
+function jumpTo(j) { time.paused = false; game.scenes.go(j.scene, { level: j.level, fresh: j.fresh, from: j.from, next: j.next, demo: j.demo }); }
 function levelChoices() {
   const cur = game.scenes.top()?.levelId;
-  return JUMPS.map((j) => ({ label: j.label, current: !j.fresh && j.level && j.level === cur, run: () => jumpTo(j) }));
+  return JUMPS.map((j) => ({ label: j.label, current: !j.fresh && !j.demo && j.level && j.level === cur, run: () => jumpTo(j) }));
 }
 /** Digit9: the next level in the list after the one being played (wraps; from other screens, Level 1). */
 function nextJump() {
   const cur = game.scenes.top()?.levelId;
-  const plays = JUMPS.filter((j) => j.scene === 'play' && !j.fresh);
+  const plays = JUMPS.filter((j) => j.scene === 'play' && !j.fresh && !j.demo);
   jumpTo(plays[(plays.findIndex((j) => j.level === cur) + 1) % plays.length]);
 }
 /** Make room for the debug panels so they never cover play: readout on the left, tunables on the right. */
@@ -120,8 +122,9 @@ function whilePaused() {
 }
 
 const loop = new Loop({ time, update, render, whilePaused, onFrameStats: (s) => game.profiler.frame(s) });
-// ?level= starts that level directly (as before M8); otherwise the title screen.
-game.scenes.go(params.get('scene') ?? (params.has('level') ? 'play' : 'title'), { level: params.get('level') ?? 'level-01' });
+// ?level= starts that level directly (as before M8); ?demo starts the autoplay demo (at ?level= if given); otherwise the title screen.
+if (params.has('demo')) game.scenes.go('play', demoParams(params.get('level') ?? 'level-01'));
+else game.scenes.go(params.get('scene') ?? (params.has('level') ? 'play' : 'title'), { level: params.get('level') ?? 'level-01' });
 loop.start();
 
 if (debug) window.debug = { game, loop };

@@ -72,6 +72,11 @@ export const tunables = {
     gnawRate: 0.004, pullDamage: 0.35, boldAt: 0.45, aggroRange: 220, hideTime: 8, knockToss: 140, w: 28, h: 20 },
   objective: { lostBelow: 64 },
 
+  // demo mode autopilot (src/game/demo/): title idle s before the demo starts (0 = off), s on the
+  // level-complete card, walk / link tolerances, give-up times, the crate pulley's
+  // route cost in px of walking, brace above this sway, set a load down when a raccoon is this close
+  demo: { attractAfter: 30, completeHold: 5, arriveTol: 4, settleSpeed: 60, linkTimeout: 30, stepTimeout: 150, pulleyCost: 300, braceSway: 0.45, guardRange: 110, repair: 1, seed: 1 },
+
   camera: { deadzoneX: 48, deadzoneY: 32, lookAhead: 40, lerp: 8 },
   ui: { promptFadeAfter: 3, promptHideAfter: 6, ringBelow: 0.4, sweatBelow: 0.6 },
 };

@@ -1,0 +1,88 @@
+// Demo route planner. A level's demo JSON names its floors (feet-height bands with an x span) and
+// the links between them (stairs, ladders, the bridge), each entered at an x with keys to hold.
+// navigate() turns "be at x on floor F" into this step's held actions: walk to the next link's
+// entry, ride it until Luke stands on the far floor, repeat. The route is re-planned every step from
+// wherever Luke is, so a respawn, a stumble or a knock just changes the plan. Milestone: demo mode.
+
+/** Floor id under Luke's feet, or null while on a stair, a ladder, mid-air or mid-bridge. */
+export function floorOf(floors, x, feetY) {
+  for (const [id, f] of Object.entries(floors)) {
+    if (x >= f.x[0] && x <= f.x[1] && feetY >= f.y[0] && feetY <= f.y[1]) return id;
+  }
+  return null;
+}
+
+/** Floor for a world point (sockets, piles, the pulley): same bands, used for targets. */
+export const floorAt = (floors, x, y) => floorOf(floors, x, y);
+
+/** Can Luke use this link right now? Heavy loads can't go up ladders; the bridge has to exist. */
+export function linkOpen(link, sim) {
+  const p = sim.player, C = sim.T.carry;
+  if (link.kind === 'ladder' && (p.exhausted || (p.carry && p.carry.weight > C.ladderMaxWeight))) return false;
+  if (link.needs === 'bridge' && !sim.bridge) return false;
+  return true;
+}
+
+/**
+ * Cheapest chain of links from (floor, x) to floor `to`: walking distance plus a flat cost per link.
+ * @returns {object[] | null} links in order ([] when already there; `.cost` on the array), null when no route is open
+ */
+export function planRoute(nav, sim, from, x, to) {
+  if (from === to) return Object.assign([], { cost: 0 });
+  const best = { [from]: { cost: 0, x, path: [] } }, open = [from];
+  while (open.length) {
+    open.sort((a, b) => best[a].cost - best[b].cost);
+    const f = open.shift(), here = best[f];
+    for (const l of nav.links) {
+      if (l.from !== f || !linkOpen(l, sim)) continue;
+      const cost = here.cost + Math.abs(here.x - l.at) + (l.cost ?? 200);
+      if (best[l.to] && best[l.to].cost <= cost) continue;
+      best[l.to] = { cost, x: l.exit ?? l.at, path: [...here.path, l] };
+      if (!open.includes(l.to)) open.push(l.to);
+    }
+  }
+  return best[to] ? Object.assign(best[to].path, { cost: best[to].cost }) : null;
+}
+
+/**
+ * Hold left / right to stop at x: let go early enough to brake (v² / 2 decel), so it settles.
+ * @returns {boolean} true once there and nearly still
+ */
+export function walkTo(sim, x, keys, tol) {
+  const p = sim.player, b = p.body, fx = b.x + b.w / 2, d = x - fx, v = b.vx;
+  const decel = sim.T.groundDecel * (p.mods?.accel ?? 1);
+  if (Math.abs(d) <= tol) return Math.abs(v) < sim.T.demo.settleSpeed; // inside: let go and let him settle
+  const toward = Math.sign(d) === Math.sign(v);
+  if (!toward || Math.abs(d) > (v * v) / (2 * decel) + tol * 0.5) keys[d > 0 ? 'right' : 'left'] = true;
+  return false;
+}
+
+/** Fresh navigation state for one level's demo JSON. */
+export function createNav(def) {
+  return { floors: def.floors, links: def.links, link: null, linkT: 0, route: [], floor: null, status: '' };
+}
+
+/**
+ * One step toward (x, floor). Writes held actions into `keys`.
+ * @returns {'arrived'|'moving'|'blocked'}
+ */
+export function navigate(nav, sim, target, keys, dt) {
+  const p = sim.player, b = p.body, fx = b.x + b.w / 2, feet = b.y + b.h, D = sim.T.demo;
+  const floor = floorOf(nav.floors, fx, feet);
+  nav.floor = floor;
+  if (nav.link) { // riding a link: keep its keys until Luke stands on the far floor
+    nav.linkT += dt;
+    if (floor === nav.link.to && p.onGround && p.fsm.state === 'ground') nav.link = null;
+    else if (nav.linkT > D.linkTimeout) { nav.status = `gave up on ${nav.link.kind}`; nav.link = null; }
+    else { for (const k of nav.link.hold) keys[k] = true; nav.status = `${nav.link.kind} to ${nav.link.to}`; return 'moving'; }
+  }
+  if (!floor) { nav.status = 'in transit'; return 'moving'; } // falling, climbing out, mid-bridge: wait
+  const route = planRoute(nav, sim, floor, fx, target.floor);
+  nav.route = route ?? [];
+  if (!route) { nav.status = `no route to ${target.floor}`; return 'blocked'; }
+  if (!route.length) { nav.status = `walk to ${Math.round(target.x)}`; return walkTo(sim, target.x, keys, target.tol ?? D.arriveTol) ? 'arrived' : 'moving'; }
+  const l = route[0];
+  nav.status = `to ${l.kind} at ${l.at}`;
+  if (walkTo(sim, l.at, keys, l.kind === 'ladder' ? Math.min(D.arriveTol, sim.T.ladder.grabReach - 2) : D.arriveTol)) { nav.link = l; nav.linkT = 0; for (const k of l.hold) keys[k] = true; }
+  return 'moving';
+}

@@ -15,4 +15,5 @@ Everything specific to Luke's Treehouse. Imports engines only through [`engine.j
 | [`entities/`](entities/README.md) | Player, materials, sockets, stations; raccoon and friends later | |
 | [`systems/`](systems/README.md) | Stamina, haste, carrying, checkpoints, objectives; damage, structure, clock later | |
 | [`ui/`](ui/README.md) | HUD layout and strings | |
+| [`demo/`](demo/README.md) | Autoplay demo: route planner, goal-step autopilot with reflexes, scene glue | done (demo mode) |
 | [`art/`](art/README.md) | Procedural art baked at load (ported from the sandbox) | stub (M7) |
