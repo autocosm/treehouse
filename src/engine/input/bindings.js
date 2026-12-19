@@ -13,6 +13,7 @@ export const DEFAULT_BINDINGS = {
   interact: ['KeyL', 'KeyX'],
   tool: ['KeyJ', 'KeyC'],
   pause: ['Escape', 'KeyP'],
+  confirm: ['Enter', 'NumpadEnter'],
   debugOverlay: ['Backquote', 'F1'],
   tunablesPanel: ['F2'],
   stepFrame: ['F3'],

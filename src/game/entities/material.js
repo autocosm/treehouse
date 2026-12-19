@@ -1,16 +1,18 @@
-// Carryable materials (beam, plank, lights, sign): an entity with an `item` component and a body.
+// Carryable materials (beam, plank, lights, sign, hammock; the board is an item too): an entity with an `item` component and a body.
 // Dropped items fall, land on tiles or terrain, and stay where they are set. `home` is the pile an
 // item came from, so a respawn can return it. Weight comes from tunables.materials. Milestone: M3.
 
 import { createBody, integrate, moveAndCollide, terrainUnder, rampHeightAt } from '../engine.js';
 import { ITEM_COLOURS } from './player.js';
 
-const SIZE = { beam: [72, 8], plank: [40, 6], lights: [20, 10], sign: [24, 16] };
+const SIZE = { beam: [72, 8], plank: [40, 6], lights: [20, 10], sign: [24, 16], hammock: [28, 10], board: [44, 8] };
 
 /** @returns {number} entity id */
 export function spawnItem(world, kind, x, feetY, home = null) {
   const [w, h] = SIZE[kind] ?? [20, 10];
-  return world.spawn({ item: { kind, home }, body: createBody(x - w / 2, feetY - h, w, h) }, ['item']);
+  const comps = { item: { kind, home }, body: createBody(x - w / 2, feetY - h, w, h) };
+  if (kind === 'board') comps.board = { charge: 1 }; // see entities/board.js
+  return world.spawn(comps, ['item']);
 }
 
 /** Fall and settle every loose item. */

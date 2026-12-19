@@ -1,9 +1,9 @@
 // Game glue for the structure engine. Every applied addition becomes a node (load, capacity,
 // resting on the additions it requires) whose integrity starts at the socket's build quality.
-// Each step: Luke's weight on a piece, rushed-build wear and outside wear (wind, gnawing: M5) feed
+// Each step: Luke's weight on a piece, rushed-build wear and outside wear (bridge sway, gnawing) feed
 // the engine; weak pieces get world markers (and screen-edge arrows in the HUD); a piece at 0
 // collapses: its tiles go, debris falls, pieces resting on it collapse too, and its socket reopens.
-// Costs no life. Milestone: M4.
+// Costs no life. Additions without tiles (the bridge) give a px `span` instead. Milestone: M4, M5.
 
 import { createStructure, updateIntegrity, collapseNode, stepDebris, FLAG } from '../engine.js';
 
@@ -17,6 +17,7 @@ export function createStructureGlue(sim) {
   sim.events.on('additionApplied', ({ def, patched, quality }) => {
     if (!def.load) return;
     const rects = patched.map((t) => ({ x: t.x * ts, y: t.y * ts, w: t.w * ts, h: t.h * ts, tile: t }));
+    if (def.span) rects.push({ ...def.span, tile: null, loose: true }); // no tiles (a rope bridge): a px rect for weight + markers
     S.addNode(def.id, { load: def.load, capacity: def.capacity ?? def.load * 3, supports: def.requires ?? [], integrity: quality ?? 1,
       meta: { rects, quality: quality ?? 1, name: def.name ?? def.id } });
   });
@@ -26,7 +27,7 @@ export function createStructureGlue(sim) {
     const n = S.get(id);
     if (!n) return;
     for (const d of S.dependents(id)) collapse(d.id);   // what rests on it goes too
-    sim.level.map.unpatch(n.meta.rects.map((r) => r.tile));
+    sim.level.map.unpatch(n.meta.rects.filter((r) => r.tile).map((r) => r.tile));
     sim.debris.push(...collapseNode(n.meta.rects, sim.rng).debris);
     S.removeNode(id);
     sim.applied = sim.applied.filter((a) => a !== id);
@@ -47,7 +48,7 @@ export function createStructureGlue(sim) {
       // Luke's weight on the piece he stands on
       const fx = p.body.x + p.body.w / 2, fy = p.body.y + p.body.h;
       for (const n of S.nodes()) {
-        const on = p.onGround && n.meta.rects.some((r) => fx >= r.x && fx <= r.x + r.w && Math.abs(fy - r.y) < 2);
+        const on = p.onGround && n.meta.rects.some((r) => fx >= r.x && fx <= r.x + r.w && (r.loose ? fy >= r.y - 4 && fy <= r.y + 80 : Math.abs(fy - r.y) < 2));
         S.setExtra(n.id, on ? T.structure.playerLoad * (1 + (p.carry?.weight ?? 0)) : 0);
         const w = (sim.wear[n.id] ??= {});
         w.rushed = n.meta.quality < 1 ? T.haste.rushedWear * (1 - n.meta.quality) * 0.1 : 0;

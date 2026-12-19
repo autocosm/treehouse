@@ -1,8 +1,10 @@
 // The simulation for one level: all state plus the systems, in a fixed order. No DOM and no fetch,
 // so tests drive exactly the code the game runs. Step order:
-//   player -> items -> raccoons -> clock -> values -> stamina -> haste -> carrying -> repair ->
-//   pickups -> damage -> structure -> checkpoints -> objectives -> neighbor -> texts -> camera
-// Milestone: M3 (carrying), M4 (raccoons, health, structure, clock, neighbor).
+//   player -> items -> raccoons -> clock -> wind -> values -> bridge -> stamina -> haste -> carrying ->
+//   precarity -> board -> pulley -> repair -> pickups -> damage -> structure -> checkpoints ->
+//   objectives -> neighbor -> texts -> camera
+// Milestone: M3 (carrying), M4 (raccoons, health, structure, clock, neighbor), M5 (wind, bridge,
+// precarity, pulley, board, inherited additions).
 
 import { createWorld, createSystems, createPrompts, createEvents } from './engine.js';
 import { createPlayer, updatePlayer, centre } from './entities/player.js';
@@ -22,13 +24,19 @@ import { createCheckpoints } from './systems/checkpoints.js';
 import { objectivesSystem } from './systems/objectives.js';
 import { createClock, clockSystem } from './systems/clock.js';
 import { createNoise, neighborAngerSystem } from './systems/neighborAnger.js';
-import { applyAddition } from './progression.js';
+import { spawnAnchor, spawnBridge, spawnRailing, removeBridge, bridgeSystem } from './entities/bridge.js';
+import { spawnPulley, updatePulley } from './entities/pulley.js';
+import { spawnBoard, boardSystem } from './entities/board.js';
+import { createLevelWind, windSystem } from './systems/wind.js';
+import { precaritySystem } from './systems/precarity.js';
+import { applyAddition, applyInherited } from './progression.js';
 import { createValues, couple } from './values.js';
 
 /**
- * @param {{level: object, T: object, input: object, rng: object, strings: object, additions: Record<string, object>, events?: object, camera?: object}} o
+ * @param {{level: object, T: object, input: object, rng: object, strings: object, additions: Record<string, object>, events?: object, camera?: object, inherited?: string[]}} o
+ *   inherited: addition ids from earlier levels to re-apply first (progression.inheritedFor)
  */
-export function createSim({ level, T, input, rng, strings, additions, events = createEvents(), camera = null }) {
+export function createSim({ level, T, input, rng, strings, additions, events = createEvents(), camera = null, inherited = [] }) {
   const world = createWorld();
   const sim = {
     level, T, input, rng, events, strings, world, camera, additions,
@@ -40,6 +48,15 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
     say(p, text) { sim.texts.push({ text, x: p.body.x + p.body.w / 2, y: p.body.y - 26, t: 1.5 }); },
     applyAddition(id, quality = 1) { const def = additions[id]; if (def) applyAddition(def, sim, quality); else console.warn(`[sim] missing addition ${id}`); },
     dropCarried: (toss) => dropCarried(sim, toss),
+    wind: createLevelWind(level.def.wind),
+    outlets: [], bridge: null, bridgeAnchor: null, pulley: null,
+  };
+  sim.player.sim = sim;
+  sim.spawners = {
+    bridgeAnchor: (sp) => spawnAnchor(sim, sp),
+    bridge: (sp, add) => spawnBridge(sim, sp, add),
+    bridgeRailing: () => spawnRailing(sim),
+    pulley: (sp, add) => spawnPulley(sim, sp, add),
   };
   sim.noise = createNoise(sim);
   const structure = createStructureGlue(sim);
@@ -49,8 +66,17 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
     else if (o.type === 'raccoonSpawn') spawnRaccoon(sim, o);
     else if (o.type === 'neighborFence') spawnNeighbor(sim, o);
     else if (o.type === 'pickup') spawnPickup(world, o);
-    else spawnStation(world, o);
+    else if (o.type === 'board') spawnBoard(world, o.x, o.y, o.charge ?? 1);
+    else { if (o.type === 'outlet') sim.outlets.push({ x: o.x, y: o.y }); spawnStation(world, o); }
   }
+  applyInherited(inherited, additions, sim);
+  sim.inherited = [...sim.applied];
+  events.on('collapsed', ({ id }) => {
+    if (id === sim.bridge?.node) removeBridge(sim);
+    if (id === 'l2-bridge-railing' && sim.bridge) sim.bridge.railing = false;
+    if (id === 'l2-bridge-anchor' || (sim.bridgeAnchor && !sim.structure.has('l2-bridge-anchor'))) sim.bridgeAnchor = null;
+    if (sim.pulley && !sim.structure.has(sim.pulley.node)) { if (sim.pulley.load) spawnItem(world, sim.pulley.load.kind, sim.pulley.x, sim.pulley.ground); sim.pulley = null; }
+  });
   events.on('levelComplete', () => { sim.beatLine = strings.all(level.def.beat ?? '').join(' '); });
 
   const systems = createSystems();
@@ -58,10 +84,15 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
   systems.add({ name: 'items', update: (s, dt) => updateItems(s.world, s.level, s.T, dt) });
   systems.add(raccoonSystem);
   systems.add(clockSystem);
+  systems.add(windSystem);
   systems.add({ name: 'values', update: (s, dt) => couple(s.values, s.T, dt) });
+  systems.add(bridgeSystem);
   systems.add(staminaSystem);
   systems.add(hasteSystem);
   systems.add(carryingSystem);
+  systems.add(precaritySystem);
+  systems.add(boardSystem);
+  systems.add({ name: 'pulley', update: updatePulley });
   systems.add(repairSystem);
   systems.add(pickupsSystem);
   systems.add(damageSystem);

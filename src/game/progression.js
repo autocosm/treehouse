@@ -19,21 +19,37 @@ export function applyAddition(addition, sim, quality = 1) {
   for (const s of addition.spawns ?? []) {
     if (s.type === 'ladder') map.patch([{ x: s.x, y: s.y, w: 1, h: s.h, type: 'ladder' }]);
     else if (s.type === 'ramp') ramps.push(normalizeRamp(s));
+    else if (sim.spawners?.[s.type]) sim.spawners[s.type](s, addition); // bridge, pulley... (sim.js)
     else spawnStation(sim.world, s);
   }
   sim.applied.push(addition.id);
   sim.events?.emit('additionApplied', { def: addition, patched, quality });
 }
 
-/** Ids of every addition a level's sockets can apply (to preload). */
-export function additionsFor(levelDef) {
-  return [...new Set((levelDef.objects ?? []).filter((o) => o.type === 'socket' && o.addition).map((o) => o.addition))];
+/** Ids of every addition a level's sockets can apply, plus its default inherited ones and `extra` (to preload). */
+export function additionsFor(levelDef, extra = []) {
+  const own = (levelDef.objects ?? []).filter((o) => o.type === 'socket' && o.addition).map((o) => o.addition);
+  return [...new Set([...own, ...Object.values(levelDef.defaultInherited ?? {}).flat(), ...extra])];
 }
 
-/** Re-apply additions saved from earlier levels (M5). */
-export async function applySaved(saved, sim, assets) {
-  for (const id of saved) {
-    const def = await assets.json(`addition:${id}`, `data/additions/${id}.json`);
-    if (def) applyAddition(def, sim);
+/**
+ * Addition ids a level inherits from the levels before it: what the save recorded for each level in
+ * `def.inherits`, or the level's `defaultInherited` list when there is no save (a fresh start at L2).
+ * @param {object} levelDef @param {{additions?: Record<string, string[]>}} [save]
+ */
+export function inheritedFor(levelDef, save) {
+  const out = [];
+  for (const lvl of levelDef.inherits ?? []) {
+    const saved = save?.additions?.[lvl];
+    out.push(...(saved?.length ? saved : (levelDef.defaultInherited?.[lvl] ?? [])));
   }
+  return [...new Set(out)];
 }
+
+/** Re-apply inherited additions (already-loaded defs) in order, at full quality. */
+export function applyInherited(ids, defs, sim) {
+  for (const id of ids) if (defs[id]) applyAddition(defs[id], sim, 1);
+}
+
+/** Next level id after `id`, or null. */
+export const nextLevel = (id) => LEVEL_ORDER[LEVEL_ORDER.indexOf(id) + 1] ?? null;

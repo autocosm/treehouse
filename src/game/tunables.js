@@ -30,7 +30,7 @@ export const tunables = {
   carry: { speedMult: 0.7, jumpMult: 0.75, climbMult: 0.7, accelMult: 0.75, ladderMaxWeight: 0.8,
     reach: 30, dropToss: 60 },
   // weight per material, in "units" that scale the carry penalties (multiplier ^ weight)
-  materials: { beam: 1.0, plank: 0.4, lights: 0.2, sign: 0.3 },
+  materials: { beam: 1.0, plank: 0.4, lights: 0.2, sign: 0.3, hammock: 0.5 },
   supplies: { nailsStart: 4, nailsMax: 8, boltsStart: 0, boltsMax: 4, ropeStart: 0, ropeMax: 4 },
   strength: { steps: 5, tokensPerStep: 3, mitigationPerStep: 0.12 },
   stamina: { carryDrain: 0.04, uphillDrain: 0.06, // 0.10 / 0.40 before 15° switchbacks (longer climbs)
@@ -38,11 +38,12 @@ export const tunables = {
     recoverAt: 0.35, bigSwing: 0.22, smallSwing: 0.03, exhaustedSpeed: 0.5 },
   haste: { sprintGain: 0.2, carryGain: 0.45, urgencyGain: 0.03, decay: 0.18, stumbleAt: 0.40, stumbleRate: 3.0,
     buildQualityLoss: 0.55, buildSpeedGain: 0.4, rushedWear: 0.25, criticalAt: 0.7 },
-  precarity: { start: 10 * TILE, full: 16 * TILE, accelLoss: 0.25, windGain: 1.0, camSway: 2 }, // start 320 px
+  precarity: { start: 6 * TILE, full: 12 * TILE, accelLoss: 0.25, windGain: 1.0, camSway: 2 }, // 192..384 px up (was 320..512: MVP decks sit 256 px up)
 
-  wind: { baseForce: 2.5 * TILE, gustMax: 8.75 * TILE, groundExposure: 0.35, bridgeExposure: 1.6, braceAt: 0.7, braceTime: 0.8 },
-  bridge: { segments: 12, stiffness: 0.9, damping: 0.985, iterations: 8, slack: 1.03, gravity: 900,
-    windLift: 1400, loadPull: 2600, swayThreshold: 0.55, swayWear: 0.05 },
+  wind: { baseForce: 2.5 * TILE, gustMax: 8.75 * TILE, groundExposure: 0.35, bridgeExposure: 1.6, braceAt: 0.7, braceTime: 0.8,
+    pushScale: 0.3, airScale: 0.6 }, // push = force x pushScale px/s on foot; airScale while airborne
+  bridge: { segments: 12, stiffness: 0.9, damping: 0.985, iterations: 8, slack: 1.015, gravity: 900, // slack 1.03 -> 1.015: 58 px sag was a ditch, now ~34
+    windLift: 1400, loadPull: 2600, swayThreshold: 0.55, swayWear: 0.05, stumbleCooldown: 2.5, braceSway: 0.4 },
 
   hurt: { knockback: 10 * TILE, iFrames: 1.0, stun: 0.3 },
   damage: { bite: 2, fallingObject: 2, ropeBurn: 1, fall: 4, fallMinPx: 6 * TILE, bail: 1 }, // quarters of a heart
@@ -57,10 +58,10 @@ export const tunables = {
   structure: { wearAboveLoad: 0.7, wearRate: 0.06, windWear: 0.5, rainWear: 0.6, weakAt: 0.7, playerLoad: 2, collapseGravity: 2000 },
   repair: { reach: 40, nails: 1 },
   swing: { quickTime: 0.25, bigTime: 0.4, cooldown: 0.15 },
-  pulley: { hoistSpeed: 60, strengthBonus: 0.25, staminaDrain: 0.12, rope: 2 },
+  pulley: { hoistSpeed: 60, strengthBonus: 0.25, staminaDrain: 0.12, rope: 2, reach: 36, lowerSpeed: 160 },
   board: { maxSpeed: 440, accel: 520, brake: 900, coast: 220, hop: 0.55, balanceRecover: 0.45,
     landImpact: 520, roughness: 0.5, chargeDrain: 0.035, idleDrain: 0.004, chargeRate: 0.12,
-    pushback: 0.15, pushbackMult: 0.45, weight: 1.2 },
+    pushback: 0.15, pushbackMult: 0.45, weight: 1.2, outletReach: 40, bailBelow: 0.05, turnBrake: 1.6 },
 
   clock: { dayLengthSec: 480, sunrise: 0.25, sunset: 0.8, nightLight: 0.06 },
   neighbor: { quietBelowLight: 0.35, hammerNoise: 0.12, buildNoise: 0.15, sawNoise: 0.45, decay: 0.02, appearAt: 0.6 },

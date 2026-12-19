@@ -1,1 +1,19 @@
-{ "id": "l2-hammock", "level": 2, "load": 3, "requires": ["l2-second-platform"], "tiles": [], "spawns": [{ "type": "hammock" }] }
+{
+  "level": 2,
+  "tiles": [],
+  "id": "l2-hammock",
+  "name": "hammock",
+  "load": 2,
+  "capacity": 8,
+  "requires": [
+    "l2-second-platform"
+  ],
+  "spawns": [
+    {
+      "type": "hammock",
+      "x": 2600,
+      "y": 384,
+      "w": 64
+    }
+  ]
+}

@@ -4,6 +4,7 @@
 
 import { createBody, snapshot, createFSM, lerpPos } from '../engine.js';
 import { PLAYER_STATES } from './player-states.js';
+import { RIDE_STATE } from './board.js';
 
 /**
  * @param {{x: number, y: number}} spawn feet position in px
@@ -38,7 +39,7 @@ export function createPlayer(spawn, T) {
     // set by the scene each step
     input: null, map: null, ramps: [], T,
   };
-  p.fsm = createFSM(PLAYER_STATES, 'fall', p);
+  p.fsm = createFSM({ ...PLAYER_STATES, ride: RIDE_STATE }, 'fall', p);
   return p;
 }
 
@@ -77,16 +78,17 @@ export function drawPlayer(ctx, p, view, alpha) {
   ctx.fillRect(sx, sy, p.body.w, p.body.h);
   ctx.fillStyle = '#2a2236';
   ctx.fillRect(p.facing > 0 ? sx + p.body.w - 7 : sx + 3, sy + 10, 4, 4); // eye
+  if (p.riding) { ctx.fillStyle = ITEM_COLOURS.board; ctx.fillRect(sx - 10, sy + p.body.h - 2, p.body.w + 20, 5); ctx.fillStyle = '#222'; ctx.fillRect(sx + p.body.w / 2 - 5, sy + p.body.h, 10, 6); }
   if (p.armor.hat) { ctx.fillStyle = '#f0c020'; ctx.fillRect(sx - 2, sy - 3, p.body.w + 4, 5); }
   if (p.swingT > 0) { ctx.fillStyle = '#c0c8d0'; ctx.fillRect(p.facing > 0 ? sx + p.body.w : sx - (p.swingBig ? 22 : 14), sy + 20, p.swingBig ? 22 : 14, 4); }
   if (p.carry) { // held item over the head
-    const w = p.carry.kind === 'beam' ? 72 : p.carry.kind === 'plank' ? 40 : 20;
+    const w = { beam: 72, plank: 40, board: 44 }[p.carry.kind] ?? 20;
     ctx.fillStyle = ITEM_COLOURS[p.carry.kind] ?? '#c8a070';
     ctx.fillRect(sx + Math.round(p.body.w / 2 - w / 2), sy - 8, w, 7);
   }
 }
-export const ITEM_COLOURS = { beam: '#c89a5a', plank: '#e0b880', lights: '#f0e060', sign: '#d8c8a0' };
-const STATE_COLOURS = { ground: '#e8c070', air: '#f0d890', fall: '#f0d890', climb: '#90c8e8', ramp: '#e8a070' };
+export const ITEM_COLOURS = { beam: '#c89a5a', plank: '#e0b880', lights: '#f0e060', sign: '#d8c8a0', hammock: '#e07a6a', board: '#3a3a44' };
+const STATE_COLOURS = { ground: '#e8c070', air: '#f0d890', fall: '#f0d890', climb: '#90c8e8', ramp: '#e8a070', ride: '#a0e0a0' };
 
 /** Debug view: collision box, feet, state, speeds. */
 export function debugPlayer(p, overlay) {
@@ -102,6 +104,6 @@ export function debugPlayer(p, overlay) {
   overlay.value('stamina', p.stamina);
   overlay.value('haste', p.haste);
   overlay.value('carry', p.carry ? `${p.carry.kind} ${p.carry.weight}` : '-');
-  overlay.value('nails', p.inv.nails);
+  overlay.value('supplies', `nails ${p.inv.nails} rope ${p.inv.rope}`);
   overlay.value('hearts', `${p.quarters / 4}/${p.maxQuarters / 4} lives ${p.lives}`);
 }

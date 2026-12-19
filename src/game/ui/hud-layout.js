@@ -53,8 +53,9 @@ export function drawHud(ctx, sim, view) {
   const spots = weakSpots(sim);
   const nearWeak = spots.some((w) => Math.abs(w.x - (p.body.x + p.body.w / 2)) < 120 && Math.abs(w.y - p.body.y) < 120);
   if (p.nearSupplies || nearWeak) {
-    ctx.fillStyle = 'rgba(18,14,22,0.72)'; ctx.fillRect(6, 304, 92, 16);
-    ctx.fillStyle = '#e8e0d0'; ctx.fillText(`nails ${p.inv.nails}/${T.supplies.nailsMax}`, 11, 308);
+    const rope = sim.level.def.supplies?.rope;
+    ctx.fillStyle = 'rgba(18,14,22,0.72)'; ctx.fillRect(6, 304, rope ? 150 : 92, 16);
+    ctx.fillStyle = '#e8e0d0'; ctx.fillText(`nails ${p.inv.nails}/${T.supplies.nailsMax}${rope ? `  rope ${p.inv.rope}/${T.supplies.ropeMax}` : ''}`, 11, 308);
   }
 
   // off-screen weak spots: arrows at the screen edge

@@ -1,0 +1,149 @@
+import { test, eq, ok } from '../harness.js';
+import { loadDefs, makeSim, DT } from './helpers.js';
+import { tunables } from '../../src/game/tunables.js';
+import { loadSave, writeSave, recordLevel, resetSave } from '../../src/game/save.js';
+import { inheritedFor } from '../../src/game/progression.js';
+
+const L2 = await loadDefs('level-02');
+const calm = (T) => { T.raccoon.aggroRange = 0; T.raccoon.gnawRate = 0; T.wind.pushScale = 0; };
+const hold = (sim, keys, s) => sim.run(Math.ceil(s / DT) + 5, keys);
+const buildHere = (sim) => hold(sim, { interact: true }, tunables.build.placeTime);
+const bridge = (sim) => { for (const id of ['l2-bridge-anchor', 'l2-bridge-planks']) sim.applyAddition(id); };
+
+test('Level 2 starts on top of Level 1: default platforms, or what the save recorded', () => {
+  const sim = makeSim(L2, calm);
+  eq(sim.applied.join(), 'l1-platform-1,l1-platform-2,l1-platform-3');
+  sim.put(1930, 384); sim.run(20); eq(sim.player.fsm.state, 'ground', 'standing on inherited platform 3');
+  const save = { additions: { 'level-01': ['l1-platform-1', 'l1-platform-2', 'l1-platform-3', 'l1-string-lights'] } };
+  eq(inheritedFor(L2.def, save).length, 4);
+});
+test('rope sockets build empty-handed; rope comes from the toolbox', () => {
+  const sim = makeSim(L2, calm);
+  sim.put(1920, 384); sim.run(10); buildHere(sim);
+  ok(!sim.bridgeAnchor, 'no rope, no anchor');
+  sim.put(2175, 640); sim.run(10); sim.tap({ interact: true }); eq(sim.player.inv.rope, 4);
+  sim.put(1920, 384); sim.run(10); buildHere(sim);
+  ok(sim.bridgeAnchor, 'anchor built'); eq(sim.player.inv.rope, 2);
+});
+test('three planks make a walkable bridge from the platform to the perch', () => {
+  const sim = makeSim(L2, calm);
+  sim.put(1920, 384); sim.run(10); sim.player.inv.rope = 2; buildHere(sim);
+  for (let i = 0; i < 3; i++) { sim.put(1920, 384); sim.run(10); sim.player.carry = { kind: 'plank', weight: 0.4 }; buildHere(sim); }
+  ok(sim.bridge, 'bridge spawned');
+  sim.put(1930, 384); sim.run(10);
+  ok(sim.until(() => sim.player.body.x > 2410, 600, { right: true }), 'crossed');
+  eq(Math.round(sim.player.body.y + sim.player.body.h), 384, 'on the perch');
+});
+test('sway over the threshold makes Luke drop what he carries; bracing on the railing prevents it', () => {
+  const sim = makeSim(L2, (T) => { calm(T); T.bridge.swayThreshold = -1; });
+  bridge(sim);
+  sim.put(2100, 430); sim.run(10); eq(sim.player.fsm.state, 'ramp');
+  sim.player.carry = { kind: 'plank', weight: 0.4 }; sim.run(2);
+  ok(!sim.player.carry, 'stumbled, dropped it');
+  sim.applyAddition('l2-bridge-railing');
+  sim.bridge.stumbleT = 0; sim.player.carry = { kind: 'plank', weight: 0.4 };
+  sim.run(2, { down: true });
+  ok(sim.player.bracing && sim.player.carry, 'braced, still holding');
+});
+test('bracing without gloves burns; with gloves it does not', () => {
+  for (const gloves of [false, true]) {
+    const sim = makeSim(L2, calm); bridge(sim); sim.applyAddition('l2-bridge-railing');
+    sim.put(2100, 430); sim.run(10); sim.player.armor.gloves = gloves;
+    hold(sim, { down: true }, tunables.wind.braceTime + 0.1);
+    eq(sim.player.quarters < 12, !gloves, gloves ? 'gloves' : 'bare hands');
+  }
+});
+test('wind pushes harder on the bridge than on the ground; shelter blocks it', () => {
+  const sim = makeSim(L2, (T) => { T.raccoon.aggroRange = 0; T.raccoon.gnawRate = 0; });
+  sim.wind.base = 0.6; bridge(sim);
+  sim.put(1500, 640); sim.run(30); const ground = Math.abs(sim.player.windPush);
+  sim.put(2100, 430); sim.run(30); const onBridge = Math.abs(sim.player.windPush);
+  ok(onBridge > ground * 2, `bridge ${onBridge.toFixed(1)} vs ground ${ground.toFixed(1)}`);
+  sim.put(2720, 640); sim.run(30); eq(sim.player.exposure, 0, 'sheltered under the oak');
+});
+test('a raccoon gnaws the anchor stake; a collapse takes the bridge out and reopens the sockets', () => {
+  const sim = makeSim(L2, (T) => { T.raccoon.aggroRange = 0; T.raccoon.gnawRate = 0.5; T.wind.pushScale = 0; });
+  bridge(sim);
+  for (const id of sim.world.query('socket')) { const s = sim.world.get(id, 'socket'); if (s.id === 'l2-anchor' || s.id === 'l2-planks') s.filled = true; }
+  sim.put(600, 608);
+  ok(sim.until(() => !sim.bridge, 60 * 30), 'gnawed through');
+  ok(!sim.bridgeAnchor && sim.level.ramps.every((r) => r.kind !== 'bridge'));
+  const open = []; for (const id of sim.world.query('socket')) { const s = sim.world.get(id, 'socket'); if (!s.filled) open.push(s.id); }
+  ok(open.includes('l2-anchor') && open.includes('l2-planks'), open.join());
+});
+test('pulley: load a beam at the ground, hoist it at the top, take it out', () => {
+  const sim = makeSim(L2, calm);
+  sim.put(2520, 384); sim.run(10); sim.player.inv.rope = 2; buildHere(sim);
+  ok(sim.pulley, 'pulley built');
+  sim.put(2540, 640); sim.run(10); sim.player.carry = { kind: 'beam', weight: 1 }; sim.tap({ interact: true });
+  eq(sim.pulley.load?.kind, 'beam');
+  sim.put(2530, 384); sim.run(10);
+  ok(sim.until(() => sim.pulley.y <= sim.pulley.top, 60 * 12, { interact: true }), 'hoisted');
+  ok(sim.player.stamina < 1, 'costs stamina');
+  sim.run(2); sim.tap({ interact: true }); eq(sim.player.carry?.kind, 'beam');
+  sim.run(120); eq(sim.pulley.y, sim.pulley.ground, 'empty crate lowers itself');
+});
+test('board: ride builds momentum and drains charge; a hard landing bails', () => {
+  const sim = makeSim(L2, calm);
+  sim.put(250, 640); sim.run(10); sim.tap({ interact: true });
+  eq(sim.player.fsm.state, 'ride');
+  sim.run(90, { right: true });
+  ok(sim.player.body.vx > tunables.runSpeed * 1.4, `fast: ${sim.player.body.vx.toFixed(0)}`);
+  ok(sim.player.riding.charge < 1);
+  sim.player.body.y -= 300; sim.player.body.vy = 1400; sim.player.onGround = false; sim.player.riding.wasAir = true;
+  sim.until(() => sim.player.fsm.state !== 'ride', 120);
+  ok(sim.player.fsm.state !== 'ride' && sim.player.quarters < 12, 'bailed and hurt');
+  let boards = 0; for (const id of sim.world.query('item', 'board')) { boards++; void id; } eq(boards, 1, 'board left behind');
+});
+test('board: S + L carries it (too heavy for ladders); it charges by the outlet', () => {
+  const sim = makeSim(L2, calm);
+  for (const id of sim.world.query('item', 'board')) sim.world.get(id, 'board').charge = 0.5;
+  sim.run(120);
+  let charge = 0; for (const id of sim.world.query('item', 'board')) charge = sim.world.get(id, 'board').charge;
+  ok(charge === 0.5, 'board at 250 is not by the outlet');
+  sim.put(250, 640); sim.run(10); sim.tap({ interact: true, down: true });
+  eq(sim.player.carry?.kind, 'board'); ok(!sim.player.canClimb, 'no ladders');
+  sim.put(205, 640); sim.run(10); sim.tap({ interact: true }); sim.run(120);
+  for (const id of sim.world.query('item', 'board')) charge = sim.world.get(id, 'board').charge;
+  ok(charge > 0.6, `charged to ${charge.toFixed(2)}`);
+});
+test('precarity rises with height and costs acceleration', () => {
+  const sim = makeSim(L2, calm);
+  sim.put(1500, 640); sim.run(10); eq(sim.player.precarity, 0);
+  sim.put(1800, 384); sim.run(10);
+  ok(sim.player.precarity > 0.2 && sim.player.mods.accel < 1, `precarity ${sim.player.precarity.toFixed(2)}`);
+});
+test('save: record, write, load round trip; bad data gives a fresh save', () => {
+  const mem = { d: {}, getItem(k) { return this.d[k] ?? null; }, setItem(k, v) { this.d[k] = v; }, removeItem(k) { delete this.d[k]; } };
+  writeSave(recordLevel(loadSave(mem), 'level-01', ['l1-platform-1'], 'level-02'), mem);
+  const s = loadSave(mem);
+  eq(s.additions['level-01'].join(), 'l1-platform-1'); ok(s.unlocked.includes('level-02'));
+  mem.d['treehouse.save'] = '{nope'; eq(loadSave(mem).unlocked.join(), 'level-01');
+  resetSave(mem); eq(loadSave(mem).additions['level-01'], undefined);
+});
+test('Level 2 completes when every required socket is filled', () => {
+  const sim = makeSim(L2, calm);
+  let done = false; sim.events.on('levelComplete', () => (done = true));
+  for (const id of sim.world.query('socket')) { const s = sim.world.get(id, 'socket'); if (s.required) s.filled = true; }
+  sim.run(2); ok(done);
+});
+test('Level 2 is completable through its sockets: anchor, planks, railing, pulley, two hoisted beams', () => {
+  const sim = makeSim(L2, calm);
+  let done = false; sim.events.on('levelComplete', () => (done = true));
+  const p = sim.player;
+  p.inv.rope = 4; p.inv.nails = 8;
+  sim.put(1920, 384); sim.run(10); buildHere(sim);
+  for (let i = 0; i < 3; i++) { sim.put(1920, 384); sim.run(10); p.carry = { kind: 'plank', weight: 0.4 }; buildHere(sim); }
+  sim.put(1930, 384); sim.run(5); sim.until(() => p.body.x > 2405, 600, { right: true });
+  sim.run(10); buildHere(sim); ok(sim.bridge.railing, 'railing');
+  p.inv.rope = 2; sim.put(2520, 384); sim.run(10); buildHere(sim); ok(sim.pulley, 'pulley');
+  for (let i = 0; i < 2; i++) {
+    sim.put(2280, 640); sim.run(10); sim.tap({ interact: true }); eq(p.carry?.kind, 'beam');
+    sim.put(2540, 640); sim.run(10); sim.tap({ interact: true });
+    sim.put(2530, 384); sim.run(10); sim.until(() => sim.pulley.y <= sim.pulley.top, 60 * 12, { interact: true });
+    sim.run(2); sim.tap({ interact: true }); eq(p.carry?.kind, 'beam');
+    p.stamina = 1; p.exhausted = false;
+    sim.put(2550, 384); sim.run(10); buildHere(sim);
+  }
+  ok(done, `complete (${sim.progress.filled}/${sim.progress.required})`);
+});

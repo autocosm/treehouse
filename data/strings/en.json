@@ -8,7 +8,7 @@
     "Huh. That other oak has potential."
   ],
   "l2.title": "Level 2: Expansion Phase",
-  "l2-main": "Bridge to the second oak and frame a platform",
+  "l2-main": "Bridge to the oak, frame a deck",
   "l2-hammock": "Hang the hammock",
   "l2.beat.permit": [
     "You getting a permit for that, Luke?"
@@ -30,6 +30,8 @@
   "prompt.repair": "repair",
   "prompt.cut": "cut",
   "level-01.complete": "Platform done!",
-  "level-02.complete": "Bridge done!",
-  "test-room.complete": "Done"
+  "level-02.complete": "Bridge and platform done!",
+  "test-room.complete": "Done",
+  "level-01.name": "Level 1: Ground Work",
+  "level-02.name": "Level 2: Expansion Phase"
 }

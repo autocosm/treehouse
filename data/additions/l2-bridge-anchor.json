@@ -1,1 +1,28 @@
-{ "id": "l2-bridge-anchor", "level": 2, "load": 2, "requires": ["l1-platform-3"], "tiles": [], "spawns": [{ "type": "bridgeAnchor", "ax": 1408, "ay": 384, "bx": 2112, "by": 384 }] }
+{
+  "level": 2,
+  "tiles": [],
+  "id": "l2-bridge-anchor",
+  "name": "bridge anchor ropes",
+  "load": 2,
+  "capacity": 30,
+  "requires": [],
+  "span": {
+    "x": 2408,
+    "y": 640,
+    "w": 24,
+    "h": 8
+  },
+  "spawns": [
+    {
+      "type": "bridgeAnchor",
+      "ax": 1952,
+      "ay": 384,
+      "bx": 2400,
+      "by": 384,
+      "stake": {
+        "x": 2420,
+        "y": 640
+      }
+    }
+  ]
+}

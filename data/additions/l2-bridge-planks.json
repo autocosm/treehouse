@@ -1,1 +1,23 @@
-{ "id": "l2-bridge-planks", "level": 2, "load": 6, "capacity": 14, "requires": ["l2-bridge-anchor"], "tiles": [], "spawns": [{ "type": "bridge", "segments": 12 }] }
+{
+  "level": 2,
+  "tiles": [],
+  "id": "l2-bridge-planks",
+  "name": "bridge deck",
+  "load": 6,
+  "capacity": 20,
+  "requires": [
+    "l2-bridge-anchor"
+  ],
+  "span": {
+    "x": 1952,
+    "y": 384,
+    "w": 448,
+    "h": 8
+  },
+  "spawns": [
+    {
+      "type": "bridge",
+      "segments": 12
+    }
+  ]
+}

@@ -21,5 +21,6 @@ Each milestone ends in something playable in the browser. Don't start the next u
 | 2 | Done | Movement in the test room, live tunables. Stairs became Castlevania-style (W at the foot, S at the top) with 15° switchbacks; terrain hills and dips added during M3 |
 | 3 | Done | Items, carrying penalties, ladder weight limit, sockets (hold to build, interruptible, rushed builds weaker), saw, toolbox, stamina, haste stumbles, checkpoints and respawn, objectives, additions patching the map, greybox HUD and prompts. Level 1 is completable in greybox (`/?debug`, or `?level=test-room` for the movement room) |
 | 4 | Done | Raccoon FSM (knocks items, steals nails, bites when it's dark, flees from swings), hearts in quarters, hard hat / gloves, lives and game over, fall and hazard damage, structure load / wear / repair / collapse with debris and reopened sockets, day clock and light, neighbor anger, pickups, objective failure. Every row of the failure table can be triggered (tests/game/m4.test.js) |
-| 5 | Next | Bridge, wind, precarity, pulley, board, Level 2 on a saved Level 1 |
-| 6-8 | Not started | |
+| 5 | Done | Verlet rope bridge (anchor, planks, railing; sway, brace, rope burn), wind with gusts and shelter, precarity, crate pulley, the board (ride, balance, bail, charge, outlet), rope supplies, raccoon gnawing, localStorage save of applied additions, Level 2 greybox on top of Level 1 (Enter after the Level 1 banner, or `?level=level-02`). Completable in tests/game/m5.test.js |
+| 6 | Next | Rendering pass |
+| 7-8 | Not started | |

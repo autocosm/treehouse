@@ -1,1 +1,19 @@
-{ "id": "l2-second-platform", "level": 2, "load": 14, "capacity": 30, "requires": ["l2-bridge-planks"], "tiles": [{ "layer": "geometry", "x": 66, "y": 12, "w": 6, "h": 1, "type": "oneway" }], "spawns": [] }
+{
+  "level": 2,
+  "tiles": [
+    {
+      "layer": "geometry",
+      "x": 80,
+      "y": 12,
+      "w": 4,
+      "h": 1,
+      "type": "oneway"
+    }
+  ],
+  "id": "l2-second-platform",
+  "name": "second platform",
+  "load": 8,
+  "capacity": 30,
+  "requires": [],
+  "spawns": []
+}

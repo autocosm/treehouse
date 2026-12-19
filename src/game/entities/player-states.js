@@ -1,6 +1,6 @@
 // Player movement FSM. States: ground, air (rising), fall, climb, ramp (stairs and terrain slopes). Each update() sets velocity,
 // moves the body and returns the next state. Feel values come only from tunables (p.T).
-// Milestone: M2. Carry / build / repair / swing / hurt / ko / ride states arrive with M3-M5.
+// Milestone: M2. M5: wind push (p.windPush), walkable bridges, bracing; the ride state lives in board.js.
 
 import { approach, integrate, moveAndCollide, FLAG, rampEndNear, rampHeightAt, rampClimbSign, rampUpDir, terrainUnder } from '../engine.js';
 
@@ -13,13 +13,14 @@ function horizontal(p, dt, inAir, dirOverride) {
   if (!dir) p.running = false;
   const run = (I.held('run') || p.running) && !inAir ? T.sprint.mult : (p.runCarry ?? 1);
   if (!inAir) p.runCarry = run;  // keep running speed through a jump
-  const target = dir * T.runSpeed * p.mods.speed * run * (p.slopeMult ?? 1);
+  const target = dir * T.runSpeed * p.mods.speed * run * (p.slopeMult ?? 1) + (p.windPush ?? 0) * (inAir ? T.wind.airScale : 1);
   let rate = (dir && Math.sign(dir) === Math.sign(p.body.vx || dir) ? T.groundAccel : T.groundDecel) * p.mods.accel;
   if (inAir) rate *= T.airControl;
   p.body.vx = approach(p.body.vx, target, rate * dt);
 }
 
-function physicsStep(p, dt) {
+/** Integrate, collide, and look for terrain or a walkable surface under the feet. */
+export function physicsStep(p, dt) {
   const { T } = p;
   integrate(p.body, { gravity: T.gravity, maxFall: T.maxFallSpeed, maxStep: T.maxStep }, dt);
   const prevFeet = p.body.y + p.body.h;
@@ -49,7 +50,7 @@ function tryStair(p) {
   return true;
 }
 
-function tryJump(p) {
+export function tryJump(p) {
   const { input: I, T } = p;
   if (p.locked || p.canJump === false) return false;
   if (I.buffered('jump', T.jumpBuffer) && (p.onGround || p.coyote > 0)) {
@@ -167,7 +168,8 @@ export const PLAYER_STATES = {
       // on a stair, up / down also move along it (up climbs, down descends); left / right always work
       let dir = I.axis('left', 'right');
       if (!dir && r.kind === 'stair') dir = I.held('up') ? rampUpDir(r) : I.held('down') ? -rampUpDir(r) : 0;
-      p.slopeMult = dir ? (rampClimbSign(r, dir) > 0 ? T.slope.upMult : T.slope.downMult) : 1;
+      p.slopeMult = dir && !r.walkable ? (rampClimbSign(r, dir) > 0 ? T.slope.upMult : T.slope.downMult) : 1;
+      if (p.bracing) dir = 0; // holding the bridge railing
       horizontal(p, dt, false, dir);
       if (tryJump(p)) { p.ramp = null; physicsStep(p, dt); return 'air'; }
       body.x += body.vx * dt;

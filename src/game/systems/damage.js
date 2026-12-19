@@ -21,7 +21,7 @@ export function hurt(sim, quarters, kind, fromX) {
   const dir = fromX == null ? -p.facing : Math.sign(p.body.x + p.body.w / 2 - fromX) || 1;
   p.body.vx = dir * T.hurt.knockback; p.body.vy = -T.hurt.knockback * 0.6;
   if (p.carry && kind !== 'fall') { sim.dropCarried?.(dir * T.carry.dropToss); }
-  if (p.fsm.state === 'climb' || p.fsm.state === 'ramp') p.fsm.go('air');
+  if (p.fsm.state === 'climb' || p.fsm.state === 'ramp' || p.fsm.state === 'ride') p.fsm.go('air'); // knocked off (the board stays)
   sim.events.emit('hurt', { kind, quarters: q });
   sim.camera?.shake(0.35);
   if (p.quarters <= 0) loseLife(sim, kind);

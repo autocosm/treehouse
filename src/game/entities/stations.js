@@ -1,6 +1,6 @@
 // Fixed stations: lumber pile (take an item while count > 0), toolbox (restock supplies), saw (hold
 // the tool key with a beam to cut it into 2 planks), plus greybox decor (house, playhouse, oak).
-// Milestone: M3. Hard hat / gloves and the ground outlet arrive with M4 / M5.
+// Milestone: M3. M5: the ground outlet (charges the board) and the hammock are decor here.
 
 export function spawnStation(world, def) {
   const { type, x, y } = def;
@@ -31,13 +31,17 @@ export function drawStations(ctx, world, view, layer) {
         ctx.fillStyle = d.type === 'sign' ? '#d8c8a0' : '#f0e060';
         if (d.type === 'sign') { ctx.fillRect(X(d.x - 2), Y(d.y - 40), 4, 40); ctx.fillRect(X(d.x - 24), Y(d.y - 44), 48, 18); }
         else for (let i = 0; i < d.w; i += 16) ctx.fillRect(X(d.x + i), Y(d.y + 6 * Math.sin(i / 30)), 4, 4);
+      } else if (d.type === 'outlet') {
+        ctx.fillStyle = '#d8d8d0'; ctx.fillRect(X(d.x - 6), Y(d.y - 18), 12, 18); ctx.fillStyle = '#2a2236'; ctx.fillRect(X(d.x - 3), Y(d.y - 13), 2, 4); ctx.fillRect(X(d.x + 1), Y(d.y - 13), 2, 4);
+      } else if (d.type === 'hammock') {
+        ctx.strokeStyle = '#e07a6a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X(d.x), Y(d.y - 40)); ctx.quadraticCurveTo(X(d.x + d.w / 2), Y(d.y - 4), X(d.x + d.w), Y(d.y - 40)); ctx.stroke(); ctx.lineWidth = 1;
       }
     }
     return;
   }
   for (const id of world.query('pile')) {
     const p = world.get(id, 'pile');
-    ctx.fillStyle = '#c89a5a';
+    ctx.fillStyle = p.kind === 'plank' ? '#e0b880' : '#c89a5a';
     for (let i = 0; i < p.count; i++) ctx.fillRect(X(p.x + (i % 2) * 8), Y(p.y - 9 - i * 9), p.w - 8, 8);
   }
   for (const id of world.query('station')) {

@@ -1,1 +1,22 @@
-{ "id": "l2-bridge-railing", "level": 2, "load": 2, "requires": ["l2-bridge-planks"], "tiles": [], "spawns": [{ "type": "bridgeRailing" }] }
+{
+  "level": 2,
+  "tiles": [],
+  "id": "l2-bridge-railing",
+  "name": "bridge railing",
+  "load": 1,
+  "capacity": 6,
+  "requires": [
+    "l2-bridge-planks"
+  ],
+  "span": {
+    "x": 2140,
+    "y": 384,
+    "w": 64,
+    "h": 8
+  },
+  "spawns": [
+    {
+      "type": "bridgeRailing"
+    }
+  ]
+}

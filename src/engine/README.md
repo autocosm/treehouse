@@ -9,8 +9,8 @@ Fourteen engines, each a folder with an `index.js` public API. They know about p
 | 3 | Assets | [assets/](assets/README.md) | Loader and fallbacks done; atlas stub | M1, M7 |
 | 4 | Tilemap | [world/](world/README.md) | Done: flags, queries, patch / unpatch | M2 |
 | 5 | Collision | [world/](world/README.md) | Done: X then Y, one-way, drop-through, ladder tops, hazards; stairs and terrain slopes | M2, M3 |
-| 6 | Physics | [world/](world/README.md) | Bodies done; wind field stub | M2, M5 |
-| 7 | Verlet | [world/](world/README.md) | Stub | M5 |
+| 6 | Physics | [world/](world/README.md) | Bodies and wind field done | M2, M5 |
+| 7 | Verlet | [world/](world/README.md) | Done: chains, loads, lift, walkable height, sway | M5 |
 | 8 | Entities | [ecs/](ecs/README.md) | Done: world, components, ordered systems | M3 |
 | 9 | State machines | [ecs/](ecs/README.md) | Done | M2 |
 | 10 | Structure | [structure/](structure/README.md) | Done: socket graph with load flowing down supports, integrity with wear sources, repair, debris collapse | M4 |

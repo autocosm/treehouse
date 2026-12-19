@@ -4,6 +4,7 @@
 //    get on; once on, you stay on it until you walk off an end (or jump). Bodies pass through stairs
 //    from the air, so stairs can cross over each other (switchbacks).
 //  - "terrain": hills and dips. Always followed when walking, and bodies land on them from the air.
+//  - any segment with `walkable: true` and its own heightAt(x) (a rope bridge) behaves like terrain.
 // The game decides when a body attaches; this module only does geometry. Milestone: M2 (stairs), M3 (terrain).
 
 /**
@@ -19,6 +20,7 @@ export function normalizeRamp(r) {
 
 /** Height (feet y) of the ramp surface at x, or null when x is outside the ramp. @param {Ramp} r */
 export function rampHeightAt(r, x) {
+  if (r.heightAt) return r.heightAt(x); // dynamic surfaces (a rope bridge) provide their own
   const lo = Math.min(r.x0, r.x1), hi = Math.max(r.x0, r.x1);
   if (x < lo || x > hi) return null;
   return r.y0 + ((x - r.x0) / (r.x1 - r.x0)) * (r.y1 - r.y0);
@@ -56,7 +58,7 @@ export const rampFootNear = (ramps, fx, fy, reach) => rampEndNear(ramps, fx, fy,
  */
 export function terrainUnder(ramps, fx, fy, prevFy, snap) {
   for (const r of ramps) {
-    if (r.kind !== 'terrain') continue;
+    if (r.kind !== 'terrain' && !r.walkable) continue;
     const y = rampHeightAt(r, fx);
     if (y === null) continue;
     if (Math.abs(fy - y) <= snap || (prevFy <= y + 0.5 && fy >= y)) return r;

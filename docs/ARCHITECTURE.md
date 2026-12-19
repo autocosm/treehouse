@@ -54,7 +54,7 @@ Render runs once per display frame with an interpolation alpha and draws the 13 
 
 ## Data flow for persistent additions
 
-A filled socket applies an addition from `data/additions/` (tile patches, spawns, load and capacity). `game/progression.js` records the ids in the save; when the next level loads, `game/levels.js` builds the base map from `data/levels/level-0N.json` and re-applies the saved additions in order, so the Level 1 treehouse stands in Level 2.
+A filled socket applies an addition from `data/additions/` (tile patches, spawns, load and capacity). `game/scenes/play.js` records the applied ids in the save (`game/save.js`) when a level is complete; when the next level loads, `game/levels.js` builds the base map from `data/levels/level-0N.json` and `game/progression.js` (`inheritedFor`, `applyInherited`) re-applies the saved additions in order (or the level's `defaultInherited` list when there is no save), so the Level 1 treehouse stands in Level 2.
 
 ## Build
 
@@ -229,7 +229,8 @@ treehouse/
 │   │   │   ├── precarity.js
 │   │   │   ├── repair.js
 │   │   │   ├── stamina.js
-│   │   │   └── structure.js
+│   │   │   ├── structure.js
+│   │   │   └── wind.js
 │   │   ├── ui/
 │   │   │   ├── README.md
 │   │   │   ├── hud-layout.js
@@ -257,8 +258,6 @@ treehouse/
 │   └── run.js
 ├── tools/
 │   ├── art/
-│   │   ├── __pycache__/
-│   │   │   └── luke_sprites.cpython-313.pyc
 │   │   ├── plates/
 │   │   │   ├── meta_afternoon.json
 │   │   │   ├── meta_dusk.json
@@ -269,6 +268,11 @@ treehouse/
 │   │   ├── luke64.py
 │   │   ├── luke_sprites.py
 │   │   └── luke_v3.py
+│   ├── levels/
+│   │   ├── README.md
+│   │   ├── level01.py
+│   │   ├── level02.py
+│   │   └── testroom.py
 │   ├── README.md
 │   ├── build.sh
 │   ├── check.mjs

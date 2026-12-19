@@ -1,7 +1,8 @@
 // Raccoon: patrol -> approach -> (knock the item out of Luke's hands | steal a nail | bite) -> flee,
 // hide for a while, then come back. Boldness (1 - light) decides: timid raccoons only go after a
 // carried item and keep their distance otherwise; bold ones bite. A swing in reach scares them off.
-// Gnawing a bridge rope arrives with M5. Feel values: tunables.raccoon. Milestone: M4.
+// A raccoon with `gnaws` (an addition id) goes to that piece's ground stake and chews it (wear, faster
+// when bold) until scared off. Feel values: tunables.raccoon. Milestone: M4, M5 (gnawing).
 
 import { createBody, integrate, moveAndCollide, terrainUnder, rampHeightAt, approach, createFSM } from '../engine.js';
 import { hurt } from '../systems/damage.js';
@@ -24,6 +25,13 @@ const playerDx = (c) => { const p = c.sim.player; return p.body.x + p.body.w / 2
 const sameLevel = (c) => { const p = c.sim.player; return Math.abs(p.body.y + p.body.h - (c.body.y + c.body.h)) < 40; };
 const wants = (c) => { const { player: p, values: v, T } = c.sim; return p.carry || v.boldness >= T.raccoon.boldAt || p.inv.nails > 0; };
 
+/** x of the stake to chew, or null when there is nothing to gnaw. */
+function gnawTarget(c) {
+  const { sim } = c;
+  if (!c.gnaws || !sim.structure?.has(c.gnaws)) return null;
+  return sim.bridgeAnchor?.stake?.x ?? null;
+}
+
 const STATES = {
   patrol: {
     update(c) {
@@ -31,6 +39,18 @@ const STATES = {
       if (x <= c.patrol[0]) c.face = 1; else if (x >= c.patrol[1]) c.face = -1;
       c.tv = c.face * R.speed * 0.5;
       if (sameLevel(c) && Math.abs(playerDx(c)) < R.aggroRange && wants(c) && c.cool <= 0) return 'approach';
+      if (gnawTarget(c) != null && c.cool <= 0) return 'gnaw';
+    },
+  },
+  gnaw: {
+    update(c) {
+      const R = c.sim.T.raccoon, x = c.body.x + c.body.w / 2, tx = gnawTarget(c);
+      if (tx == null) return 'patrol';
+      if (sameLevel(c) && Math.abs(playerDx(c)) < R.aggroRange * 0.5 && wants(c)) return 'approach';
+      const dx = tx - x;
+      c.face = Math.sign(dx) || c.face;
+      c.tv = Math.abs(dx) > 6 ? c.face * R.speed * 0.6 : 0;
+      c.gnawing = Math.abs(dx) <= 6;
     },
   },
   approach: {
@@ -67,7 +87,9 @@ export const raccoonSystem = {
     for (const id of sim.world.query('raccoon')) {
       const c = sim.world.get(id, 'raccoon');
       c.cool = Math.max(0, c.cool - dt);
+      c.gnawing = false;
       c.fsm.update(dt);
+      if (c.gnaws) (sim.wear[c.gnaws] ??= {}).gnaw = c.gnawing ? T.raccoon.gnawRate * (0.3 + sim.values.boldness) : 0;
       if (c.fsm.state === 'hidden') continue;
       const b = c.body, prev = b.y + b.h;
       b.vx = approach(b.vx, c.tv ?? 0, 1400 * dt);

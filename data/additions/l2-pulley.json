@@ -1,1 +1,23 @@
-{ "id": "l2-pulley", "level": 2, "load": 4, "requires": [], "cost": { "rope": 2 }, "tiles": [], "spawns": [{ "type": "pulley", "x": 2240, "y": 384, "groundY": 672 }] }
+{
+  "level": 2,
+  "tiles": [],
+  "id": "l2-pulley",
+  "name": "crate pulley",
+  "load": 3,
+  "capacity": 12,
+  "requires": [],
+  "span": {
+    "x": 2516,
+    "y": 384,
+    "w": 48,
+    "h": 8
+  },
+  "spawns": [
+    {
+      "type": "pulley",
+      "x": 2540,
+      "y": 384,
+      "groundY": 640
+    }
+  ]
+}

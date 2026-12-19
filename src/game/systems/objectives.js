@@ -18,11 +18,12 @@ function materialShortfall(sim) {
   const { world, player: p } = sim;
   for (const id of world.query('socket')) {
     const s = world.get(id, 'socket');
-    if (s.required && !s.filled) need[s.accepts] = (need[s.accepts] ?? 0) + s.need - s.have;
+    if (s.required && !s.filled && s.accepts) need[s.accepts] = (need[s.accepts] ?? 0) + s.need - s.have;
   }
   for (const id of world.query('pile')) { const pl = world.get(id, 'pile'); have[pl.kind] = (have[pl.kind] ?? 0) + pl.count; }
   for (const id of world.query('item')) { const it = world.get(id, 'item'); have[it.kind] = (have[it.kind] ?? 0) + 1; }
   if (p.carry) have[p.carry.kind] = (have[p.carry.kind] ?? 0) + 1;
+  if (sim.pulley?.load) have[sim.pulley.load.kind] = (have[sim.pulley.load.kind] ?? 0) + 1;
   for (const [k, n] of Object.entries(need)) if ((have[k] ?? 0) < n) return [k, n - (have[k] ?? 0)];
   return null;
 }

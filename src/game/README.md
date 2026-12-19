@@ -7,10 +7,10 @@ Everything specific to Luke's Treehouse. Imports engines only through [`engine.j
 | [`tunables.js`](tunables.js) | Every feel value, edited live by the F2 panel; read each step, never cached | grows each milestone |
 | [`engine.js`](engine.js) | The game's single door into the engines | done |
 | [`levels.js`](levels.js) | Builds a level (tilemap, stairs and terrain slopes) from data/levels JSON | done (M2) |
-| [`progression.js`](progression.js) | Applies and records additions; level order; re-applying saved additions | apply + record done (M3); re-apply M5 |
+| [`progression.js`](progression.js) | Applies and records additions; level order; re-applying saved additions | done (M3, M5): `inheritedFor` / `applyInherited` re-apply a level's inherited additions (saved, or `defaultInherited`); `nextLevel` |
 | [`values.js`](values.js) | Value model: named bands, couplings (light -> raccoon boldness, anger decay), debug readout | done (M4) |
 | [`sim.js`](sim.js) | One level's simulation: state plus systems in a fixed order; no DOM, so tests run the same code | done (M3, M4) |
-| [`save.js`](save.js) | localStorage save with versioning | stub (M8) |
+| [`save.js`](save.js) | localStorage save with versioning: unlocked levels and additions per level | levels + additions done (M5); settings, remaps, upgrades, migration M8 |
 | [`scenes/`](scenes/README.md) | Boot, play, and the screens around it | |
 | [`entities/`](entities/README.md) | Player, materials, sockets, stations; raccoon and friends later | |
 | [`systems/`](systems/README.md) | Stamina, haste, carrying, checkpoints, objectives; damage, structure, clock later | |
