@@ -19,8 +19,8 @@ Modules don't load from `file://`; any static server works (see [tools/serve.md]
 | 3 | Carrying and sockets | Done: Level 1 completable in greybox |
 | 4 | Raccoon, health, failure | Done |
 | 5 | Level 2 systems | Done: Level 2 completable in greybox on top of Level 1 |
-| 6 | Rendering pass | Next |
-| 7 | Art and audio | Not started |
+| 6 | Rendering pass | Done: plates, lighting, particles, pixel-font HUD |
+| 7 | Art and audio | Next |
 | 8 | MVP wrap | Not started |
 
 Details and checks in [docs/MILESTONES.md](docs/MILESTONES.md); per-engine status in [src/engine/README.md](src/engine/README.md).

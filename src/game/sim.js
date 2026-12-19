@@ -41,7 +41,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
   const sim = {
     level, T, input, rng, events, strings, world, camera, additions,
     player: createPlayer(level.spawn, T),
-    prompts: createPrompts({ get fadeAfter() { return T.ui.promptFadeAfter; }, get hideAfter() { return T.ui.promptHideAfter; } }),
+    promptOpts: { get fadeAfter() { return T.ui.promptFadeAfter; }, get hideAfter() { return T.ui.promptHideAfter; }, font: null }, // scene sets font
     values: createValues(),
     clock: createClock(level.def.clock),
     applied: [], texts: [], complete: false, over: false, progress: { required: 0, filled: 0 }, t: 0,
@@ -51,6 +51,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
     wind: createLevelWind(level.def.wind),
     outlets: [], bridge: null, bridgeAnchor: null, pulley: null,
   };
+  sim.prompts = createPrompts(sim.promptOpts);
   sim.player.sim = sim;
   sim.spawners = {
     bridgeAnchor: (sp) => spawnAnchor(sim, sp),

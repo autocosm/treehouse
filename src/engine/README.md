@@ -14,9 +14,9 @@ Fourteen engines, each a folder with an `index.js` public API. They know about p
 | 8 | Entities | [ecs/](ecs/README.md) | Done: world, components, ordered systems | M3 |
 | 9 | State machines | [ecs/](ecs/README.md) | Done | M2 |
 | 10 | Structure | [structure/](structure/README.md) | Done: socket graph with load flowing down supports, integrity with wear sources, repair, debris collapse | M4 |
-| 11 | Renderer | [render/](render/README.md) | Screen, layer stack, camera, chunked tiles, sky gradient done; plates, sprites, animation, pixel font stubs | M1, M2, M6, M7 |
-| 12 | Lighting and particles | [render/](render/README.md) | Stub | M6 |
+| 11 | Renderer | [render/](render/README.md) | Screen, layer stack, camera, chunked tiles, sky gradient, parallax plates, pixel font done; sprites, animation stubs | M1, M2, M6, M7 |
+| 12 | Lighting and particles | [render/](render/README.md) | Done: half-res lighting with coloured cut-outs and flash; pooled particles | M6 |
 | 13 | Audio | [audio/](audio/README.md) | Stub | M7 |
-| 14 | UI and debug | [ui/](ui/README.md), [debug/](debug/README.md) | Prompts, overlay, profiler, tunables panel done; HUD widgets, bubbles, menu stubs | M1-M3, M6, M8 |
+| 14 | UI and debug | [ui/](ui/README.md), [debug/](debug/README.md) | Prompts, widgets, HUD slots, bubbles, overlay, profiler, tunables panel, debug toolbar done; menu stub | M1-M3, M6, M8 |
 
 Build order: each engine depends only on the ones above it.

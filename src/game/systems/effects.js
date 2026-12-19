@@ -1,0 +1,80 @@
+// Render-side effects: particles and lights driven by what the simulation did. Never changes the
+// simulation and uses its own seeded rng, so play stays deterministic. Particles: sawdust while
+// sawing, a puff when a socket fills, dust from collapse debris, landing dust, hurt sparks, board
+// sparks at speed, leaves off the oaks in wind. Lights (after dusk): string-light bulbs, the house
+// and playhouse windows, the pulley lamp. Milestone: M6.
+
+/**
+ * @param {object} sim
+ * @param {{particles: object, lighting: object, presets: Record<string, object>, rand: () => number}} fx
+ */
+export function createEffects(sim, { particles, lighting, presets, rand }) {
+  const P = (name, x, y, n) => presets[name] && particles.emit(presets[name], x, y, n);
+  let debrisSeen = 0, prevState = null, prevVy = 0;
+  sim.events.on('socketFilled', ({ x, y }) => P('buildPuff', x, y));
+  sim.events.on('hurt', () => { const p = sim.player; P('hurtSpark', p.body.x + p.body.w / 2, p.body.y + 20); });
+
+  return {
+    /** Call once per rendered step (after sim.step). */
+    update(dt, view) {
+      const p = sim.player, fx = p.body.x + p.body.w / 2, fy = p.body.y + p.body.h;
+      if (p.action?.type === 'saw' && rand() < 0.6) P('sawdust', fx + p.facing * 14, fy - 24);
+      if (p.action?.type === 'build' && rand() < 0.15) P('sawdust', fx + p.facing * 10, fy - 6, 1);
+      for (; debrisSeen < sim.debris.length; debrisSeen++) { const d = sim.debris[debrisSeen]; P('collapseDust', d.x + d.w / 2, d.y + d.h / 2); }
+      if (sim.debris.length < debrisSeen) debrisSeen = sim.debris.length;
+      const st = p.fsm.state;
+      if ((prevState === 'fall' || prevState === 'air') && st !== 'fall' && st !== 'air' && prevVy > 420) P('landDust', fx, fy);
+      prevState = st; prevVy = p.body.vy;
+      if (p.riding && Math.abs(p.body.vx) > sim.T.board.maxSpeed * 0.7 && rand() < 0.4) P('boardSpark', fx - Math.sign(p.body.vx) * 14, fy + 4);
+      particles.windX = (sim.wind?.force(1, sim.T.wind.baseForce, sim.T.wind.gustMax) ?? 0) * 0.5;
+      const w = sim.wind?.value ?? 0;
+      if (w > 0.3 && rand() < (w - 0.3) * 0.25) {
+        for (const id of sim.world.query('deco')) {
+          const d = sim.world.get(id, 'deco');
+          if (d.type === 'oak' && Math.abs(d.x - (view.x + 320)) < 500) P('leaf', d.x, d.canopyY + d.canopyH * 0.3);
+        }
+      }
+      particles.update(dt);
+      lighting.update(dt);
+      lighting.ambient = Math.max(0, Math.min(0.75, (0.8 - sim.values.light) * 1.1)); // capped so night still reads
+      if (lighting.ambient > 0.01) addLights(sim, lighting);
+    },
+  };
+}
+
+/** Night lights from decor and builds. */
+function addLights(sim, L) {
+  for (const id of sim.world.query('deco')) {
+    const d = sim.world.get(id, 'deco');
+    if (d.type === 'lights') for (let i = 0; i < d.w; i += 16) L.addLight(d.x + i + 2, d.y + 6 * Math.sin(i / 30) + 2, 34, 0.9, '#ffe7a0');
+    else if (d.type === 'house') L.addLight(d.x + 50, d.y - d.h + 45, 70, 0.8, '#ffd890');
+    else if (d.type === 'playhouse') L.addLight(d.x + 54, d.y - 30, 46, 0.5, '#ffc8d8');
+  }
+  if (sim.pulley) L.addLight(sim.pulley.x, sim.pulley.top - 60, 50, 0.7, '#fff0c0');
+  const n = sim.neighbor;
+  if (n?.up > 0) L.addLight(n.x, n.y - 60, 60, 0.6, '#ffe0b0');
+}
+
+/**
+ * Foreground leaf clusters under each oak canopy at parallax 1.2 (in front of everything). They
+ * fade when Luke is behind them so he is never hidden.
+ */
+export function drawForeground(ctx, sim, view, VIEW) {
+  const p = sim.player, px = p.body.x + p.body.w / 2, py = p.body.y + p.body.h / 2;
+  for (const id of sim.world.query('deco')) {
+    const d = sim.world.get(id, 'deco');
+    if (d.type !== 'oak') continue;
+    const cx = view.x + VIEW.w / 2;
+    const sx = Math.round(d.x - view.x - (cx - d.x) * 0.2), sy = Math.round(d.canopyY + d.canopyH * 0.12 - view.y); // above the decks that hang below the canopy
+    if (sx < -260 || sx > VIEW.w + 260) continue;
+    const near = Math.abs(px - d.x) < d.canopyW * 0.45 && py > d.canopyY && py < d.canopyY + d.canopyH * 0.6;
+    ctx.save();
+    ctx.globalAlpha = near ? 0.3 : 0.9;
+    ctx.fillStyle = '#2a4a26';
+    for (let i = -3; i <= 3; i++) {
+      const bx = sx + i * (d.canopyW / 8), by = sy + ((i * 37) % 13);
+      ctx.beginPath(); ctx.ellipse(bx, by, 30, 14, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+}

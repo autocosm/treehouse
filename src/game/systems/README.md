@@ -16,3 +16,4 @@ Systems run in the order game/sim.js registers them: player, items, raccoons, cl
 | [`neighborAnger.js`](neighborAnger.js) | Night noise raises anger; the neighbor appears at the threshold | done (M4) |
 | [`precarity.js`](precarity.js) | Precarity 0..1 from height above solid ground: less acceleration, more wind exposure, camera sway. Never on the HUD | done (M5) |
 | [`wind.js`](wind.js) | Level wind (seeded, scripted gusts) -> values.wind and Luke's push by exposure (ground, height, bridge; shelter tiles block it); HUD wind panel above breezy | done (M5) |
+| [`effects.js`](effects.js) | Render-side only (own rng, never touches the sim): particles for sawing, builds, collapse dust, landings, hurt, board, wind leaves; night lights from decor; foreground leaf clusters that fade when Luke is behind | done (M6) |

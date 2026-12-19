@@ -1,5 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
+<link rel="icon" href="data:,">
 <title>Treehouse tests</title>
 <pre id="out"></pre>
 <script type="module">
@@ -12,6 +13,8 @@
   import './game/m4.test.js';
   import './engine/m5-engine.test.js';
   import './game/m5.test.js';
+  import './engine/m6-render.test.js';
+  import './game/m6.test.js';
   const out = document.getElementById('out');
   run((line) => { out.textContent += line + '\n'; });
 </script>

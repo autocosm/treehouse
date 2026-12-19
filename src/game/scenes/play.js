@@ -2,9 +2,10 @@
 // steps it, and draws it: sky, decor, tiles, ramps, structure, sockets, items, raccoons, player,
 // darkness (greybox lighting until M6), prompts and HUD. Lives at 0 pushes the game-over scene.
 // Milestone: M2 (movement), M3 (carrying), M4 (health, raccoons, structure), M5 (bridge, pulley,
-// board, wind, inherited additions from the save, Enter for the next level).
+// board, wind, inherited additions from the save, Enter for the next level), M6 (theme sky and
+// plates with parallax, lighting overlay, particles, foreground, pixel-font HUD and bubbles).
 
-import { LAYER, createCamera, gradientLayer, createTileRenderer } from '../engine.js';
+import { LAYER, createCamera, gradientLayer, plateLayer, createTileRenderer, createPixelFont, createParticles, createLighting, createRng } from '../engine.js';
 import { loadLevel } from '../levels.js';
 import { drawPlayer, debugPlayer } from '../entities/player.js';
 import { drawItems } from '../entities/material.js';
@@ -16,27 +17,28 @@ import { drawPickups } from '../entities/pickups.js';
 import { drawStructure, debugStructure } from '../systems/structure.js';
 import { drawBridge, debugBridge } from '../entities/bridge.js';
 import { drawPulley, debugPulley } from '../entities/pulley.js';
-import { drawBoardHud, debugBoard } from '../entities/board.js';
+import { debugBoard } from '../entities/board.js';
 import { ITEM_COLOURS } from '../entities/player.js';
-import { drawWindPanel } from '../systems/wind.js';
+import { createEffects, drawForeground } from '../systems/effects.js';
+import { loadTheme, skyAt, plateAlpha, PLATE_ORDER, PLATE_PARALLAX } from '../art/themes.js';
 import { additionsFor, inheritedFor, nextLevel } from '../progression.js';
 import { loadSave, writeSave, recordLevel } from '../save.js';
 import { createSim } from '../sim.js';
 import { createStrings } from '../ui/strings.js';
-import { drawHud } from '../ui/hud-layout.js';
+import { createGameHud } from '../ui/hud-layout.js';
 import { debugValues } from '../values.js';
 import { VIEW } from '../tunables.js';
 
 const TILE_COLOURS = { solid: '#5a4a3a', oneway: '#b08a5a', ladder: '#c8a070', hazard: '#d05a4a', shelter: '#3a4a3a' };
-const SKY = [[0, '#5a9ad8'], [1, '#cfe6f4']];
 
 export function createPlayScene(game) {
-  let sim = null, layers = [], levelId = null;
-  const addLayer = (l) => layers.push(game.renderer.addLayer(l));
+  let sim = null, layers = [], levelId = null, fx = null, plates = [];
+  const addLayer = (l) => { layers.push(game.renderer.addLayer(l)); return l; };
+  const addPlate = (img, order, parallax, y, viewY) => addLayer(plateLayer(img, { order, parallax, y, viewY }));
 
   return {
     async enter(ctx, params = {}) {
-      sim = null;
+      sim = null; fx = null; plates = [];
       levelId = params.level ?? 'level-01';
       const level = await loadLevel(levelId, game.assets);
       const table = await game.assets.json('strings:en', 'data/strings/en.json');
@@ -50,20 +52,42 @@ export function createPlayScene(game) {
       const s = createSim({ level, T: game.tunables, input: game.input, rng: game.rng, strings: createStrings(table, game.rng), additions, camera, inherited });
       s.events.on('gameOver', () => game.scenes.push('gameOver', { level: levelId }));
       s.events.on('levelComplete', ({ applied }) => writeSave(recordLevel(loadSave(), levelId, applied, nextLevel(levelId))));
-      addLayer(gradientLayer(SKY, LAYER.SKY));
+      // M6 rendering: theme sky + plates, lighting, particles, foreground, pixel-font HUD
+      const theme = await loadTheme(level.def.theme ?? 'afternoon', game.assets);
+      const night = await loadTheme('night', game.assets);
+      const font = createPixelFont(await game.assets.json('font:5x7', 'assets/fonts/pixel-5x7.json'));
+      const presets = (await game.assets.json('fx:particles', 'data/fx/particles.json')) ?? {};
+      const fxRng = createRng(0x7ee);
+      const particles = createParticles({ capacity: 400, rand: fxRng.next, order: LAYER.PARTICLES });
+      const lighting = createLighting({ width: VIEW.w, height: VIEW.h, order: LAYER.LIGHTING });
+      const effects = createEffects(s, { particles, lighting, presets, rand: fxRng.next });
+      const hud = createGameHud(s, font, VIEW);
+      s.promptOpts.font = font;
+      const viewY = level.bounds.h - VIEW.h;
+      addLayer(gradientLayer(() => skyAt(theme.def.sky, night.def.sky, s.values.light), LAYER.SKY));
+      if (theme.sky) { const l = addPlate(theme.sky.image, LAYER.SKY + 0.5, 0, theme.sky.y, viewY); plates.push(l); }
+      PLATE_ORDER.forEach((k, i) => { const pl = theme.plates[k]; if (pl) plates.push(addPlate(pl.image, LAYER.DISTANT + i, PLATE_PARALLAX[k], pl.y, viewY)); });
       addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => { drawStations(c, s.world, v, 'back'); drawNeighbor(c, s.neighbor, v); } });
       addLayer(createTileRenderer(level.map, { colors: TILE_COLOURS, order: LAYER.TILES }));
       addLayer({ order: LAYER.ADDITIONS, parallax: 1, draw: (c, v) => { drawRamps(c, level.ramps, v); drawBridge(c, s, v); drawPulley(c, s, v, ITEM_COLOURS); drawStructure(c, s, v, s.t); drawSockets(c, s.world, v, s.t, s.player.carry); } });
       addLayer({ order: LAYER.ENTITIES, parallax: 1, draw: (c, v, a) => { drawStations(c, s.world, v, 'front'); drawPickups(c, s.world, v, s.t); drawItems(c, s.world, v); drawRaccoons(c, s.world, v); drawPlayer(c, s.player, v, a); } });
-      addLayer({ order: LAYER.LIGHTING, parallax: 0, draw: (c) => { const d = (1 - s.values.light) * 0.62; if (d > 0.01) { c.fillStyle = `rgba(14,12,40,${d.toFixed(3)})`; c.fillRect(0, 0, VIEW.w, VIEW.h); } } });
-      addLayer({ order: LAYER.HUD, parallax: 0, draw: (c, v) => { s.prompts.draw(c, v); drawHud(c, s, v); drawWindPanel(c, s); drawBoardHud(c, s); drawNext(c, s, levelId); } });
+      addLayer(particles);
+      addLayer({ order: LAYER.FOREGROUND, parallax: 1, draw: (c, v) => drawForeground(c, s, v, VIEW) });
+      addLayer(lighting);
+      addLayer({ order: LAYER.HUD, parallax: 0, draw: (c, v) => { s.prompts.draw(c, v); hud.draw(c, v); } });
+      fx = { effects, hud, particles, lighting };
       sim = s;
     },
     exit() { for (const l of layers) game.renderer.removeLayer(l); layers = []; },
     update(dt) {
       if (!sim) return;
       sim.step(dt);
-      if (game.overlay.visible) debugSim(sim, game.overlay);
+      if (fx) {
+        const v = game.camera.viewAt(1);
+        fx.effects.update(dt, v); fx.hud.update(dt);
+        for (const pl of plates) pl.alpha = plateAlpha(sim.values.light);
+      }
+      if (game.overlay.visible) { debugSim(sim, game.overlay); if (fx) { game.overlay.value('particles', fx.particles.live()); game.overlay.value('lights', `${fx.lighting.count} ambient ${fx.lighting.ambient.toFixed(2)}`); } }
       // after the level-complete banner: Enter goes on to the next level (applied work carries over)
       const next = nextLevel(levelId);
       if (sim.complete && next && (sim.completeT ?? 0) > 1.5 && game.input.pressed('confirm')) {
@@ -74,18 +98,6 @@ export function createPlayScene(game) {
     get sim() { return sim; },
     get player() { return sim?.player; },
   };
-}
-
-function drawNext(ctx, sim, levelId) {
-  if (!sim.complete || (sim.completeT ?? 0) < 1.5) return;
-  const next = nextLevel(levelId), teaser = sim.level.def.teaser;
-  const text = next ? `Press Enter for ${sim.strings.get(`${next}.name`)}` : teaser ? sim.strings.get(teaser) : null;
-  if (!text) return;
-  ctx.font = '10px monospace'; ctx.textAlign = 'center';
-  const w = ctx.measureText(text).width + 16;
-  ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(320 - w / 2, 206, w, 16);
-  ctx.fillStyle = '#ffe9a8'; ctx.fillText(text, 320, 218);
-  ctx.textAlign = 'left';
 }
 
 function debugSim(sim, overlay) {

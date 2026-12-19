@@ -1,7 +1,7 @@
 // Engines 11-12 · Renderer, Lighting and particles. Public API.
 export { createScreen } from './screen.js';
 export { createRenderer } from './renderer.js';
-export { LAYER, plateLayer, gradientLayer } from './layers.js';
+export { LAYER, plateLayer, gradientLayer, mixColor } from './layers.js';
 export { createCamera } from './camera.js';
 export { drawFrame } from './sprite.js';
 export { createAnimator } from './animation.js';

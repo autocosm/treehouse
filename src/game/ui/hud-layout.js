@@ -1,120 +1,150 @@
-// Greybox HUD in the concept-art layout: objective panel top-left, carrying panel bottom-centre only
-// while carrying, supplies only near a toolbox or socket, a stamina ring beside Luke under
-// `ui.ringBelow`, "!!" when haste is critical, a build/cut progress bar, floating one-liners; M4 adds
-// the clock beside the objective, integrity top-right, hearts and lives bottom-left, and weak-spot
-// arrows at the screen edge.
-// Canvas system font until the pixel font and HUD widgets land (M6). Milestone: M3.
+// The HUD in the concept-art layout, on the pixel font and engine/ui widgets. Panels live in HUD
+// slots that fade in only when relevant: objectives + clock (top left), integrity of the weakest
+// piece (top right), hearts and lives (bottom left), supplies near a toolbox / socket / weak spot,
+// the carry panel, wind above breezy, board charge and balance while riding, the level-complete
+// banner and the next-level line. World-anchored: stamina ring under ui.ringBelow, "!!" at critical
+// haste, build / cut progress, weak-spot and carry-target arrows at the screen edge, and one-liners
+// as speech bubbles. Precarity is never shown. Milestone: M3, M4, M6 (pixel font, slots, bubbles).
 
+import { createHud, createBubbles, widgets } from '../engine.js';
 import { targetsFor } from '../entities/socket.js';
 import { objectiveLines } from '../systems/objectives.js';
 import { weakSpots } from '../systems/structure.js';
 import { clockLabel } from '../systems/clock.js';
+import { nextLevel } from '../progression.js';
 import { bandOf } from '../values.js';
 
-/** @param {CanvasRenderingContext2D} ctx */
-export function drawHud(ctx, sim, view) {
-  const p = sim.player, T = sim.T;
-  ctx.save();
-  ctx.font = '8px monospace'; ctx.textBaseline = 'top';
+const { panel, meter, ring } = widgets;
+const INK = '#e8e0d0', DIM = '#b8b0c8', GOOD = '#8fe08a', WARN = '#ffb45a', HEART = '#e05a6a';
 
-  // objective panel (top-left)
-  const lines = objectiveLines(sim);
-  const panelW = 210;
-  ctx.fillStyle = 'rgba(18,14,22,0.72)'; ctx.fillRect(6, 6, panelW, 12 + lines.length * 11);
-  lines.forEach((l, i) => {
-    const pr = l.progress && !l.done ? ` (${l.progress.filled}/${l.progress.required})` : '';
-    ctx.fillStyle = l.done ? '#8fe08a' : l.extra ? '#b8b0c8' : '#ffffff';
-    ctx.fillText(`${l.done ? '✓' : l.extra ? '·' : '▸'} ${l.text}${pr}`, 11, 11 + i * 11);
+/**
+ * @param {object} sim @param {ReturnType<import('../engine.js').createPixelFont>} font
+ * @param {{w: number, h: number}} VIEW
+ */
+export function createGameHud(sim, font, VIEW) {
+  const hud = createHud({ rate: 5 });
+  const bubbles = createBubbles(font, { w: VIEW.w, h: VIEW.h });
+  const seen = new WeakSet();
+  const p = sim.player, T = sim.T, LH = font.height + 2;
+  let view = { x: 0, y: 0 }, completeT = 0, objW = 0;
+
+  hud.slot('objectives', (ctx) => {
+    const lines = objectiveLines(sim).map((l) => ({
+      ...l, s: `${l.done ? '✓' : l.extra ? '·' : '→'} ${l.text}${l.progress && !l.done ? ` (${l.progress.filled}/${l.progress.required})` : ''}`,
+    }));
+    objW = Math.max(...lines.map((l) => font.measure(l.s))) + 10;
+    panel(ctx, 6, 6, objW, 6 + lines.length * LH);
+    lines.forEach((l, i) => font.draw(ctx, l.s, 11, 9 + i * LH, l.done ? GOOD : l.extra ? DIM : '#ffffff'));
+    const cl = clockLabel(sim.clock.t), cw = font.measure(cl) + 10;
+    panel(ctx, objW + 10, 6, cw, LH + 4);
+    font.draw(ctx, cl, objW + 15, 9, INK);
   });
+  hud.slot('integrity', (ctx) => {
+    const worst = weakest(sim);
+    if (!worst) return;
+    panel(ctx, VIEW.w - 120, 6, 114, LH + 10);
+    font.draw(ctx, `integrity ${bandOf('integrity', worst.integrity)}`, VIEW.w - 115, 9, INK);
+    meter(ctx, VIEW.w - 115, 9 + LH, 104, 4, worst.integrity, { fill: GOOD, warn: WARN, warnBelow: T.structure.weakAt });
+  }, false);
+  hud.slot('hearts', (ctx) => {
+    const n = p.maxQuarters / 4;
+    panel(ctx, 6, VIEW.h - 38, 10 + n * 14, 32);
+    for (let i = 0; i < n; i++) {
+      const q = Math.max(0, Math.min(4, p.quarters - i * 4));
+      ctx.fillStyle = '#3a2a36'; ctx.fillRect(11 + i * 14, VIEW.h - 33, 11, 10);
+      ctx.fillStyle = HEART; ctx.fillRect(11 + i * 14, VIEW.h - 33 + Math.round(10 * (1 - q / 4)), 11, Math.round(10 * q / 4));
+    }
+    font.draw(ctx, `x${p.lives}${p.armor.hat ? '  hat' : ''}${p.armor.gloves ? '  gloves' : ''}`, 11, VIEW.h - 20, INK);
+  });
+  hud.slot('supplies', (ctx) => {
+    const rope = sim.level.def.supplies?.rope;
+    const s = `nails ${p.inv.nails}/${T.supplies.nailsMax}${rope ? `  rope ${p.inv.rope}/${T.supplies.ropeMax}` : ''}`;
+    panel(ctx, 6, VIEW.h - 58, font.measure(s) + 10, LH + 4);
+    font.draw(ctx, s, 11, VIEW.h - 55, INK);
+  }, false);
+  hud.slot('carry', (ctx) => {
+    if (!p.carry) return;
+    const s = `carrying ${p.carry.kind} · weight ${p.carry.weight}`, w = font.measure(s) + 12;
+    panel(ctx, VIEW.w / 2 - w / 2, VIEW.h - 22, w, LH + 4);
+    font.draw(ctx, s, VIEW.w / 2, VIEW.h - 19, INK, 'center');
+  }, false);
+  hud.slot('wind', (ctx) => {
+    const v = sim.wind.value, n = Math.ceil(v * 5), y = 12 + LH * 4;
+    panel(ctx, 6, y, 72, LH + 4);
+    font.draw(ctx, 'wind', 10, y + 3, INK);
+    for (let i = 0; i < 5; i++) { ctx.fillStyle = i < n ? (sim.wind.gust > 0.4 ? WARN : '#cfe6f4') : 'rgba(255,255,255,0.2)'; ctx.fillRect(40 + i * 7, y + 3, 5, 8); }
+  }, false);
+  hud.slot('board', (ctx) => {
+    const r = p.riding;
+    if (!r) return;
+    const y = VIEW.h - 84;
+    panel(ctx, 6, y, 130, LH * 2 + 6);
+    meter(ctx, 10, y + 4, 70, 6, r.charge, { fill: GOOD, warn: '#ff6a4a', warnBelow: T.board.pushback });
+    font.draw(ctx, 'charge', 86, y + 2, INK);
+    meter(ctx, 10, y + 4 + LH, 70, 6, r.balance, { fill: '#9fd0ff', warn: WARN, warnBelow: 0.4 });
+    font.draw(ctx, 'balance', 86, y + 2 + LH, INK);
+  }, false);
+  hud.slot('banner', (ctx) => {
+    panel(ctx, VIEW.w / 2 - 150, 140, 300, 52, { bg: 'rgba(18,14,22,0.85)' });
+    font.draw(ctx, sim.strings.get(`${sim.level.def.id}.complete`), VIEW.w / 2, 150, GOOD, 'center');
+    font.draw(ctx, sim.beatLine ?? '', VIEW.w / 2, 170, INK, 'center');
+  }, false);
+  hud.slot('next', (ctx) => {
+    const next = nextLevel(sim.level.def.id), teaser = sim.level.def.teaser;
+    const s = next ? `Press Enter for ${sim.strings.get(`${next}.name`)}` : teaser ? sim.strings.get(teaser) : '';
+    if (!s) return;
+    const w = font.measure(s) + 16;
+    panel(ctx, VIEW.w / 2 - w / 2, 204, w, LH + 6);
+    font.draw(ctx, s, VIEW.w / 2, 208, '#ffe9a8', 'center');
+  }, false);
 
-  // clock beside the objective
-  ctx.fillStyle = 'rgba(18,14,22,0.72)'; ctx.fillRect(panelW + 10, 6, 58, 16);
-  ctx.fillStyle = '#e8e0d0'; ctx.fillText(clockLabel(sim.clock.t), panelW + 15, 10);
+  return {
+    hud, bubbles,
+    update(dt) {
+      const spots = weakSpots(sim);
+      const near = spots.some((w) => Math.abs(w.x - (p.body.x + p.body.w / 2)) < 120 && Math.abs(w.y - p.body.y) < 120);
+      if (sim.complete) completeT += dt; else completeT = 0;
+      hud.show('integrity', !!weakest(sim));
+      hud.show('supplies', p.nearSupplies || near);
+      hud.show('carry', !!p.carry);
+      hud.show('wind', sim.wind.value >= 0.25);
+      hud.show('board', !!p.riding);
+      hud.show('banner', sim.complete && completeT < 7);
+      hud.show('next', sim.complete && completeT > 1.5);
+      sim.completeT = completeT;
+      for (const t of sim.texts) if (!seen.has(t)) { seen.add(t); bubbles.say({ x: t.x, y: t.y }, t.text, t.t + 0.3); }
+      hud.update(dt); bubbles.update(dt);
+    },
+    draw(ctx, v) {
+      view = v;
+      hud.draw(ctx);
+      drawWorldAnchored(ctx, sim, view, font);
+      bubbles.draw(ctx, view);
+    },
+  };
+}
 
-  // integrity (top-right): the weakest built piece
+function weakest(sim) {
   let worst = null;
   for (const n of sim.structure.nodes()) if (!worst || n.integrity < worst.integrity) worst = n;
-  if (worst) {
-    ctx.fillStyle = 'rgba(18,14,22,0.72)'; ctx.fillRect(520, 6, 114, 22);
-    ctx.fillStyle = '#e8e0d0'; ctx.fillText(`integrity ${bandOf('integrity', worst.integrity)}`, 525, 9);
-    ctx.fillStyle = '#2a2236'; ctx.fillRect(525, 20, 104, 4);
-    ctx.fillStyle = worst.integrity < T.structure.weakAt ? '#ffb45a' : '#8fe08a'; ctx.fillRect(525, 20, Math.round(104 * worst.integrity), 4);
-  }
+  return worst;
+}
 
-  // hearts and lives (bottom-left)
-  ctx.fillStyle = 'rgba(18,14,22,0.72)'; ctx.fillRect(6, 322, 8 + (p.maxQuarters / 4) * 14, 32);
-  for (let i = 0; i < p.maxQuarters / 4; i++) {
-    const q = Math.max(0, Math.min(4, p.quarters - i * 4));
-    ctx.fillStyle = '#3a2a36'; ctx.fillRect(11 + i * 14, 327, 11, 10);
-    ctx.fillStyle = '#e05a6a'; ctx.fillRect(11 + i * 14, 327 + Math.round(10 * (1 - q / 4)), 11, Math.round(10 * q / 4));
-  }
-  ctx.fillStyle = '#e8e0d0'; ctx.fillText(`x${p.lives}${p.armor.hat ? '  hat' : ''}${p.armor.gloves ? '  gloves' : ''}`, 11, 341);
-
-  // supplies (only near a toolbox, socket or weak spot)
-  const spots = weakSpots(sim);
-  const nearWeak = spots.some((w) => Math.abs(w.x - (p.body.x + p.body.w / 2)) < 120 && Math.abs(w.y - p.body.y) < 120);
-  if (p.nearSupplies || nearWeak) {
-    const rope = sim.level.def.supplies?.rope;
-    ctx.fillStyle = 'rgba(18,14,22,0.72)'; ctx.fillRect(6, 304, rope ? 150 : 92, 16);
-    ctx.fillStyle = '#e8e0d0'; ctx.fillText(`nails ${p.inv.nails}/${T.supplies.nailsMax}${rope ? `  rope ${p.inv.rope}/${T.supplies.ropeMax}` : ''}`, 11, 308);
-  }
-
-  // off-screen weak spots: arrows at the screen edge
-  for (const w of spots) {
-    const sx = w.x - view.x, sy = w.y - view.y;
-    if (sx >= 0 && sx <= 640 && sy >= 0 && sy <= 360) continue;
-    const ax = Math.max(10, Math.min(630, sx)), ay = Math.max(36, Math.min(300, sy));
-    ctx.fillStyle = '#ffb45a';
-    ctx.beginPath(); ctx.arc(ax, ay, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#2a2236'; ctx.fillText('!', ax - 2, ay - 4);
-  }
-
-  // carrying: off-screen sockets that take the item get a yellow edge arrow
-  if (p.carry) for (const s of targetsFor(sim.world, p.carry)) {
-    const sx = s.x + s.w / 2 - view.x, sy = s.y - view.y;
-    if (sx >= 0 && sx <= 640 && sy >= 0 && sy <= 360) continue;
-    const ax = Math.max(10, Math.min(630, sx)), ay = Math.max(36, Math.min(300, sy));
-    const a = Math.atan2(sy - ay, sx - ax);
-    ctx.save(); ctx.translate(ax, ay); ctx.rotate(a);
-    ctx.fillStyle = '#ffd24a'; ctx.beginPath(); ctx.moveTo(7, 0); ctx.lineTo(-5, -6); ctx.lineTo(-5, 6); ctx.closePath(); ctx.fill();
-    ctx.restore();
-  }
-
-  // carrying panel (bottom-centre)
-  if (p.carry) {
-    const label = `carrying ${p.carry.kind}  ·  weight ${p.carry.weight}`;
-    const w = ctx.measureText(label).width + 12;
-    ctx.fillStyle = 'rgba(18,14,22,0.72)'; ctx.fillRect(320 - w / 2, 338, w, 16);
-    ctx.fillStyle = '#e8e0d0'; ctx.fillText(label, 326 - w / 2, 342);
-  }
-
-  // world-anchored: stamina ring, haste, action progress
-  const px = Math.round(p.body.x + p.body.w / 2 - view.x), py = Math.round(p.body.y - view.y);
-  if (p.stamina < T.ui.ringBelow || p.exhausted) {
-    ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(px + 22, py + 6, 6, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = p.exhausted ? '#e05a4a' : '#8fe08a';
-    ctx.beginPath(); ctx.arc(px + 22, py + 6, 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p.stamina); ctx.stroke();
-  }
-  if (p.haste >= T.haste.criticalAt) { ctx.fillStyle = '#ffb45a'; ctx.fillText('!!', px - 20, py - 2); }
-  if (p.action) {
-    const u = Math.min(1, p.action.t / p.action.dur);
-    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(px - 16, py - 34, 32, 5);
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(px - 16, py - 34, Math.round(32 * u), 5);
-  }
-  for (const t of sim.texts) {
-    ctx.globalAlpha = Math.min(1, t.t * 2);
-    ctx.fillStyle = '#ffffff';
-    const w = ctx.measureText(t.text).width;
-    ctx.fillText(t.text, Math.round(t.x - view.x - w / 2), Math.round(t.y - view.y - (1.5 - t.t) * 12));
-  }
-  ctx.globalAlpha = 1;
-
-  if (sim.complete && (sim.completeT = (sim.completeT ?? 0) + 1 / 60) < 7) {
-    ctx.fillStyle = 'rgba(18,14,22,0.8)'; ctx.fillRect(170, 140, 300, 60);
-    ctx.fillStyle = '#8fe08a'; ctx.textAlign = 'center';
-    ctx.fillText(sim.strings.get(`${sim.level.def.id}.complete`), 320, 152);
-    ctx.fillStyle = '#e8e0d0'; ctx.fillText(sim.beatLine ?? '', 320, 172);
-  }
+function edgeArrow(ctx, sx, sy, color, mark) {
+  if (sx >= 0 && sx <= 640 && sy >= 0 && sy <= 360) return;
+  const ax = Math.max(10, Math.min(630, sx)), ay = Math.max(40, Math.min(296, sy));
+  ctx.save(); ctx.translate(ax, ay); ctx.rotate(Math.atan2(sy - ay, sx - ax));
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-5, -6); ctx.lineTo(-5, 6); ctx.closePath(); ctx.fill();
   ctx.restore();
+  if (mark) mark(ax, ay);
+}
+
+function drawWorldAnchored(ctx, sim, view, font) {
+  const p = sim.player, T = sim.T;
+  for (const w of weakSpots(sim)) edgeArrow(ctx, w.x - view.x, w.y - view.y, WARN, (x, y) => font.draw(ctx, '!', x - 1, y - 4, '#2a2236'));
+  if (p.carry) for (const s of targetsFor(sim.world, p.carry)) edgeArrow(ctx, s.x + s.w / 2 - view.x, s.y - view.y, '#ffd24a');
+  const px = Math.round(p.body.x + p.body.w / 2 - view.x), py = Math.round(p.body.y - view.y);
+  if (p.stamina < T.ui.ringBelow || p.exhausted) ring(ctx, px + 22, py + 6, 6, p.stamina, p.exhausted ? '#e05a4a' : GOOD, 3);
+  if (p.haste >= T.haste.criticalAt) font.draw(ctx, '!!', px - 22, py - 2, WARN);
+  if (p.action) meter(ctx, px - 16, py - 34, 32, 5, Math.min(1, p.action.t / p.action.dur), { fill: '#ffffff', track: 'rgba(0,0,0,0.6)' });
 }

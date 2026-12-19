@@ -31,12 +31,3 @@ export const windSystem = {
   },
 };
 
-/** HUD wind panel, only above "breezy" (design: shown near critical). Top left under the objectives. */
-export function drawWindPanel(ctx, sim) {
-  const v = sim.wind.value;
-  if (v < 0.25) return;
-  const x = 8, y = 64, n = Math.ceil(v * 5);
-  ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(x, y, 70, 14);
-  ctx.fillStyle = '#ffffff'; ctx.font = '8px monospace'; ctx.fillText('wind', x + 3, y + 10);
-  for (let i = 0; i < 5; i++) { ctx.fillStyle = i < n ? (sim.wind.gust > 0.4 ? '#ffb45a' : '#cfe6f4') : 'rgba(255,255,255,0.2)'; ctx.fillRect(x + 30 + i * 7, y + 3, 5, 8); }
-}

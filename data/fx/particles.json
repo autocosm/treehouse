@@ -1,0 +1,9 @@
+{
+  "sawdust":  { "count": 3, "angle": -90, "spread": 140, "speed": [30, 90], "gravity": 260, "drag": 1.5, "life": [0.4, 0.9], "size": [1, 2], "colors": ["#e8d0a0", "#d8b880", "#f0e0c0"] },
+  "buildPuff": { "count": 10, "angle": -90, "spread": 180, "speed": [20, 70], "gravity": 120, "drag": 2, "life": [0.3, 0.7], "size": [1, 2], "colors": ["#e8d0a0", "#c8b090"] },
+  "collapseDust": { "count": 6, "angle": -90, "spread": 200, "speed": [20, 80], "gravity": 60, "drag": 2.5, "life": [0.6, 1.2], "size": [2, 3], "colors": ["#a89880", "#887868", "#c8b8a0"] },
+  "landDust": { "count": 6, "angle": -90, "spread": 160, "speed": [20, 60], "gravity": 80, "drag": 3, "life": [0.25, 0.5], "size": [1, 2], "jitter": 18, "colors": ["#a89880", "#c8b8a0"] },
+  "hurtSpark": { "count": 8, "angle": -90, "spread": 220, "speed": [60, 140], "gravity": 400, "drag": 1, "life": [0.2, 0.45], "size": [1, 2], "colors": ["#ff6a5a", "#ffd0a0"] },
+  "leaf": { "count": 1, "angle": 90, "spread": 60, "speed": [10, 30], "gravity": 30, "drag": 0.6, "life": [2.5, 4], "size": [2, 3], "jitter": 300, "wind": 1, "colors": ["#4a7a3a", "#6a9a4a", "#3a5a2a", "#8aaa4a"] },
+  "boardSpark": { "count": 1, "angle": -150, "spread": 40, "speed": [30, 80], "gravity": 300, "drag": 1, "life": [0.15, 0.3], "size": [1, 1], "colors": ["#fff0a0", "#ffd24a"] }
+}

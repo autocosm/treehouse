@@ -4,7 +4,7 @@
 // followed but stairs are not. Balance 0..1 drops on hard landings, rough terrain and hard
 // reversals, and recovers; under bailBelow, or a wall hit at speed, Luke bails (bail damage) and the
 // board stays where it fell. Charge drains with speed; under `pushback` top speed drops; it charges
-// near the ground outlet. L while slow steps off. Milestone: M5.
+// near the ground outlet. L while slow steps off. HUD bars live in ui/hud-layout.js. Milestone: M5.
 
 import { approach, rampHeightAt } from '../engine.js';
 import { physicsStep } from './player-states.js';
@@ -118,21 +118,6 @@ export const boardSystem = {
     sim.values.charge = p.riding?.charge ?? p.carry?.charge ?? null;
   },
 };
-
-/** Charge and balance bars while riding (bottom left). */
-export function drawBoardHud(ctx, sim) {
-  const r = sim.player.riding;
-  if (!r) return;
-  ctx.save(); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.globalAlpha = 1;
-  const bar = (y, v, col, label) => {
-    ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(8, y, 82, 9);
-    ctx.fillStyle = col; ctx.fillRect(9, y + 1, Math.round(80 * Math.max(0, v)), 7);
-    ctx.fillStyle = '#ffffff'; ctx.font = '8px monospace'; ctx.fillText(label, 94, y + 8);
-  };
-  bar(276, r.charge, r.charge < sim.T.board.pushback ? '#ff6a4a' : '#7ad07a', 'charge');
-  bar(288, r.balance, r.balance < 0.4 ? '#ffb45a' : '#9fd0ff', 'balance');
-  ctx.restore();
-}
 
 /** Outlets (and board items) for the debug overlay. */
 export function debugBoard(sim, overlay) {

@@ -31,7 +31,7 @@ Built in this order; each one only depends on engines above it.
 | 11 | Renderer | `engine/render/` | `createScreen`, `createRenderer`, `LAYER`, `plateLayer`, `gradientLayer`, `createCamera`, `drawFrame`, `createAnimator`, `createTileRenderer`, `createPixelFont` | M1 (screen, stack), M2, M6, M7 |
 | 12 | Lighting and particles | `engine/render/lighting.js`, `particles.js` | `createLighting`, `createParticles` | M6 |
 | 13 | Audio | `engine/audio/` | `createMixer`, `createSfx` | M7 |
-| 14 | UI and debug | `engine/ui/`, `engine/debug/` | `widgets`, `createHud`, `createBubbles`, `createPrompts`, `createMenu`; `createOverlay`, `createTunablesPanel`, `createProfiler` | M1 (overlay), M2 (panel), M3, M6, M8 |
+| 14 | UI and debug | `engine/ui/`, `engine/debug/` | `widgets`, `createHud`, `createBubbles`, `createPrompts`, `createMenu`; `createOverlay`, `createTunablesPanel`, `createProfiler`, `createDebugToolbar` | M1 (overlay), M2 (panel), M3, M6, M8 |
 
 The spec placed the structure engine's logic in `game/systems/structure.js`. Here the game-agnostic part (socket graph, load, integrity, collapse) is its own engine folder, and `game/systems/structure.js` is only the glue that feeds it wind, sway, gnawing and rushed-build wear. Persistence and level progression stay in the game layer, as the spec says.
 
@@ -91,6 +91,9 @@ treehouse/
 │   │   ├── level-01.json
 │   │   ├── level-02.json
 │   │   └── test-room.json
+│   ├── fx/
+│   │   ├── README.md
+│   │   └── particles.json
 │   ├── sfx/
 │   │   └── presets.json
 │   ├── strings/
@@ -135,6 +138,7 @@ treehouse/
 │   │   │   ├── index.js
 │   │   │   ├── overlay.js
 │   │   │   ├── profiler.js
+│   │   │   ├── toolbar.js
 │   │   │   └── tunables-panel.js
 │   │   ├── ecs/
 │   │   │   ├── README.md
@@ -223,6 +227,7 @@ treehouse/
 │   │   │   ├── checkpoints.js
 │   │   │   ├── clock.js
 │   │   │   ├── damage.js
+│   │   │   ├── effects.js
 │   │   │   ├── haste.js
 │   │   │   ├── neighborAnger.js
 │   │   │   ├── objectives.js
