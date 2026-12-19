@@ -36,7 +36,7 @@ test('demo floors and routes: beams take the stairs, empty hands take the ladder
 test('Level 2 demo: every socket filled, extras too, by the stairs and the ladder, no step skipped', () => {
   const { sim, bot, seen } = play(L2, D1);
   ok(sim.complete, `complete (${sim.progress.filled}/${sim.progress.required})`);
-  for (const id of ['l2-string-lights', 'l2-keep-out-sign']) ok(sim.applied.includes(id), id);
+  for (const id of ['l2-keep-out-sign']) ok(sim.applied.includes(id), id);
   ok(sim.player.armor.hat && sim.player.armor.gloves, 'hat and gloves on');
   ok(seen.stair && seen.ladder, 'used stairs and the ladder');
   eq(bot.skipped, 0); ok(!sim.over, 'no game over');

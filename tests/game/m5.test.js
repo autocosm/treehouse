@@ -13,10 +13,11 @@ const bridge = (sim) => { for (const id of ['l3-bridge-anchor', 'l3-bridge-plank
 
 test('Level 3 starts on top of Level 2: default platforms, or what the save recorded', () => {
   const sim = makeSim(L3, calm);
-  eq(sim.applied.join(), 'l2-platform-1,l2-platform-2,l2-platform-3');
+  eq(sim.applied.filter((id) => id.startsWith('l2-')).join(), 'l2-platform-1,l2-platform-2,l2-platform-3');
+  ok(sim.applied.includes('l1-top-deck'), 'and Breaking Ground under it');
   sim.put(1930, 384); sim.run(20); eq(sim.player.fsm.state, 'ground', 'standing on inherited platform 3');
-  const save = { additions: { 'level-02': ['l2-platform-1', 'l2-platform-2', 'l2-platform-3', 'l2-string-lights'] } };
-  eq(inheritedFor(L3.def, save).length, 4);
+  const save = { additions: { 'level-01': ['l1-landing-1'], 'level-02': ['l2-platform-1', 'l2-platform-2', 'l2-platform-3', 'l2-keep-out-sign'] } };
+  eq(inheritedFor(L3.def, save).length, 5);
 });
 test('rope sockets build empty-handed; rope comes from the toolbox', () => {
   const sim = makeSim(L3, calm);
@@ -130,7 +131,7 @@ test('save: record, write, load round trip; bad data gives a fresh save', () => 
   writeSave(recordLevel(loadSave(mem), 'level-02', ['l2-platform-1'], 'level-03'), mem);
   const s = loadSave(mem);
   eq(s.additions['level-02'].join(), 'l2-platform-1'); ok(s.unlocked.includes('level-03'));
-  mem.d['treehouse.save'] = '{nope'; eq(loadSave(mem).unlocked.join(), 'level-02');
+  mem.d['treehouse.save'] = '{nope'; eq(loadSave(mem).unlocked.join(), 'level-01');
   resetSave(mem); eq(loadSave(mem).additions['level-02'], undefined);
 });
 test('Level 3 completes when every required socket is filled', () => {

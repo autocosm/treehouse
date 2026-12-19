@@ -1,9 +1,10 @@
 {
-  "id": "l2-string-lights",
-  "level": 2,
+  "level": 1,
+  "tiles": [],
+  "id": "l1-string-lights",
+  "name": "string lights",
   "load": 1,
   "requires": [],
-  "tiles": [],
   "spawns": [
     {
       "type": "lights",

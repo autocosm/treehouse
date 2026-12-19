@@ -54,7 +54,7 @@ export function createPlayScene(game) {
   return {
     async enter(ctx, params = {}) {
       sim = null; fx = null; plates = []; shownComplete = false; demo = null;
-      levelId = params.level ?? 'level-02';
+      levelId = params.level ?? 'level-01';
       const dm = params.demo ? await loadDemo(game, levelId) : null;
       const level = await loadLevel(levelId, game.assets);
       const table = await game.assets.json('strings:en', 'data/strings/en.json');

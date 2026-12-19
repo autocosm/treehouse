@@ -1,0 +1,24 @@
+{
+  "level": 1,
+  "tiles": [],
+  "id": "l1-flight-a",
+  "name": "flight A",
+  "load": 2,
+  "capacity": 14,
+  "requires": [
+    "l1-landing-1"
+  ],
+  "spawns": [
+    {
+      "type": "ramp",
+      "id": "l1-flight-a",
+      "kind": "stair",
+      "surface": "rough",
+      "x0": 1280,
+      "y0": 640,
+      "x1": 1638.3,
+      "y1": 544,
+      "note": "flight A: up and right to landing 1"
+    }
+  ]
+}

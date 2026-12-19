@@ -17,7 +17,7 @@ export const EXIT_ACTIONS = ['left', 'right', 'up', 'down', 'run', 'jump', 'inte
 export const exitPressed = (input) => EXIT_ACTIONS.some((a) => input.pressed(a));
 
 /** Params for the play scene that start the demo at `level` (Level 2 by default). */
-export const demoParams = (level = 'level-02') => ({ level, demo: true, fresh: true });
+export const demoParams = (level = 'level-01') => ({ level, demo: true, fresh: true });
 
 /**
  * Load a level's demo script and make the demo's input and rng (before the sim is built).

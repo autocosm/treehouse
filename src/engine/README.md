@@ -8,7 +8,7 @@ Fourteen engines, each a folder with an `index.js` public API. They know about p
 | 2 | Input | [input/](input/README.md) | Done (keyboard): actions, pressed / held / released, buffer, double tap, scripted input, runtime remap. Gamepad is a stub | M1 |
 | 3 | Assets | [assets/](assets/README.md) | Done: loader, fallbacks, atlas | M1, M7 |
 | 4 | Tilemap | [world/](world/README.md) | Done: flags, queries, patch / unpatch | M2 |
-| 5 | Collision | [world/](world/README.md) | Done: X then Y, one-way, drop-through, ladder tops, hazards; stairs and terrain slopes | M2, M3 |
+| 5 | Collision | [world/](world/README.md) | Done: X then Y, one-way, drop-through, ladder tops, hazards; stairs and terrain slopes; stair surfaces (rough, tread) | M2, M3, M10 |
 | 6 | Physics | [world/](world/README.md) | Bodies and wind field done | M2, M5 |
 | 7 | Verlet | [world/](world/README.md) | Done: chains, loads, lift, walkable height, sway | M5 |
 | 8 | Entities | [ecs/](ecs/README.md) | Done: world, components, ordered systems | M3 |

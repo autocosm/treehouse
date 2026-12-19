@@ -14,6 +14,24 @@
     "x": 300,
     "y": 640
   },
+  "inherits": [
+    "level-01"
+  ],
+  "defaultInherited": {
+    "level-01": [
+      "l1-landing-1",
+      "l1-landing-2",
+      "l1-flight-a",
+      "l1-treads-a",
+      "l1-flight-b",
+      "l1-treads-b",
+      "l1-flight-c",
+      "l1-treads-c",
+      "l1-top-deck",
+      "l1-handrail",
+      "l1-string-lights"
+    ]
+  },
   "tileTypes": {
     ".": "empty",
     "#": "solid",
@@ -54,30 +72,6 @@
       "y1": 640,
       "kind": "terrain",
       "note": "dip up"
-    },
-    {
-      "x0": 1280,
-      "y0": 640,
-      "x1": 1638.3,
-      "y1": 544,
-      "kind": "stair",
-      "note": "flight A: up and right to landing 1"
-    },
-    {
-      "x0": 1744,
-      "y0": 544,
-      "x1": 1385.7,
-      "y1": 448,
-      "kind": "stair",
-      "note": "flight B: up and left to landing 2"
-    },
-    {
-      "x0": 1360,
-      "y0": 448,
-      "x1": 1598.9,
-      "y1": 384,
-      "kind": "stair",
-      "note": "flight C: up and right to the scaffold top"
     }
   ],
   "layers": [
@@ -96,12 +90,12 @@
         "#....................................................................#",
         "#....................................................................#",
         "#....................................................................#",
-        "#...............................................H======..............#",
-        "#...............................................H....................#",
-        "#.........................................===...H....................#",
+        "#...............................................H=...................#",
         "#...............................................H....................#",
         "#...............................................H....................#",
-        "#...............................................H..====..............#",
+        "#...............................................H....................#",
+        "#...............................................H....................#",
+        "#...............................................H....................#",
         "#...............................................H....................#",
         "#................####...........................H....................#",
         "##########################........####################################",
@@ -175,56 +169,12 @@
     },
     {
       "type": "support",
-      "kind": "post",
-      "x0": 1638,
-      "y0": 553,
-      "x1": 1638,
-      "y1": 640,
-      "knees": "right"
-    },
-    {
-      "type": "support",
-      "kind": "post",
-      "x0": 1754,
-      "y0": 553,
-      "x1": 1754,
-      "y1": 640,
-      "knees": "left"
-    },
-    {
-      "type": "support",
-      "kind": "ledger",
-      "x0": 1436,
-      "y0": 460,
-      "x1": 1490,
-      "y1": 460
-    },
-    {
-      "type": "support",
-      "kind": "post",
-      "x0": 1350,
-      "y0": 457,
-      "x1": 1350,
-      "y1": 640,
-      "knees": "right"
-    },
-    {
-      "type": "support",
       "kind": "ledger",
       "x0": 1572,
       "y0": 396,
       "x1": 1526,
-      "y1": 396
-    },
-    {
-      "type": "support",
-      "kind": "post",
-      "x0": 1754,
-      "y0": 393,
-      "x1": 1754,
-      "y1": 544,
-      "knees": "left",
-      "note": "scaffold top's outer post stands on landing 1"
+      "y1": 396,
+      "note": "the old ladder's top step"
     },
     {
       "type": "oak",
@@ -247,12 +197,6 @@
       "material": "beam",
       "count": 4,
       "w": 96
-    },
-    {
-      "type": "item",
-      "kind": "lights",
-      "x": 200,
-      "y": 640
     },
     {
       "type": "saw",
@@ -327,22 +271,6 @@
     },
     {
       "type": "socket",
-      "id": "l2-lights",
-      "x": 1568,
-      "y": 384,
-      "w": 96,
-      "accepts": "lights",
-      "addition": "l2-string-lights",
-      "requires": [],
-      "required": false,
-      "ghost": {
-        "type": "lights",
-        "y": 330
-      },
-      "note": "by the stair tree at the scaffold top: a cup hook on the tree, strung down to the house gutter (M9); open from the start (Mike: no obvious place before)"
-    },
-    {
-      "type": "socket",
       "id": "l2-sign",
       "x": 1780,
       "y": 640,
@@ -402,10 +330,9 @@
   "objectives": {
     "main": "l2-main",
     "extras": [
-      "l2-lights",
       "l2-sign"
     ]
   },
   "beat": "l2.beat.nextTree",
-  "notes": "Greybox. House on the left, a hill and a dip in the yard, then a scaffold with three 15\u00b0 switchback flights (beams are too heavy for the ladder). Three beam sockets extend the platform toward the oak, one after another. Extras: string lights from the house, a sign from a plank cut at the saw. M9: the stair tree (a tulip poplar) stands in the scaffold; landings ledger into it or stand on posts, the platforms kick onto landing 1 and ledger into the oak, and the lights hang from a cup hook on the tree to the house gutter."
+  "notes": "Breaking Ground's yard and the scaffold Luke built there (landings, flights and their treads, the scaffold top, the handrail and string lights by default; a save re-applies what was really built). Three beam sockets extend the platform toward the oak, one after another; beams go up the stairs (too heavy for the ladder). Extra: a sign from a plank cut at the saw. M9: the platforms stand on a post, kick onto it and ledger into the oak."
 }

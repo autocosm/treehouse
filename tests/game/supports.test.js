@@ -62,9 +62,9 @@ test('the stair tree runs above the top of the level and its limbs are dormant',
 });
 
 test('string lights hang from a cup hook on the stair tree to the house gutter, with a readable sag', async () => {
-  const defs = await loadDefs('level-02');
+  const defs = await loadDefs('level-01');
   const sim = makeSim(defs);
-  sim.applyAddition('l2-string-lights');
+  sim.applyAddition('l1-string-lights');
   const d = [...sim.world.query('deco')].map((e) => sim.world.get(e, 'deco')).find((x) => x.type === 'lights');
   const pts = lightsPath(d), mid = pts[pts.length >> 1], straight = (d.y0 + d.y1) / 2;
   ok(mid.y - straight > 40, `sags (${(mid.y - straight).toFixed(0)} px)`);

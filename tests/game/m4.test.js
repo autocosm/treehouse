@@ -54,7 +54,7 @@ test('additions become structure nodes; load flows down', () => {
   const sim = makeSim(L2, calm); for (let i = 0; i < 3; i++) build(sim, i);
   ok(sim.complete);
   const s = sim.structure;
-  eq([...s.nodes()].map((n) => n.id), ['l2-platform-1', 'l2-platform-2', 'l2-platform-3']);
+  eq([...s.nodes()].map((n) => n.id).filter((id) => id.startsWith('l2-')), ['l2-platform-1', 'l2-platform-2', 'l2-platform-3']);
   ok(s.loadOn('l2-platform-1') >= 12, `piece 1 carries ${s.loadOn('l2-platform-1')}`);
 });
 test('integrity 0 collapses a piece (and what rests on it), reopening the socket', () => {

@@ -28,7 +28,7 @@ test('effects: sawing throws sawdust; effects never touch the simulation', () =>
 });
 test('effects: night turns on the lighting with lights from the house and string lights', () => {
   const { sim, lighting, fx } = setup();
-  sim.applyAddition('l2-string-lights');
+  // Ground Work inherits Breaking Ground's string lights
   fx.update(DT, { x: 0, y: 0 }); eq(lighting.ambient, 0, 'afternoon: no darkness');
   sim.clock.t = 0.9; sim.run(2); fx.update(DT, { x: 0, y: 0 });
   ok(lighting.ambient > 0.5 && lighting.ambient <= 0.75, `ambient ${lighting.ambient}`);

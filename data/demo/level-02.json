@@ -1,33 +1,170 @@
 {
   "level": "level-02",
-  "notes": "Happy path for Level 2: hard hat, nails, gloves, the string lights up the ladder, three beams up the switchback stairs, a spare beam cut into planks for the sign. Floors are feet-height bands; links are entered at `at` holding `hold`.",
+  "notes": "Happy path for Level 2: hard hat, nails, gloves, three beams up the switchback stairs, a spare beam cut into planks for the sign. Floors are feet-height bands; links are entered at `at` holding `hold`.",
   "floors": {
-    "ground": { "y": [ 596, 700 ], "x": [ 0, 2240 ] },
-    "landing1": { "y": [ 536, 552 ], "x": [ 1630, 1762 ] },
-    "landing2": { "y": [ 440, 456 ], "x": [ 1340, 1442 ] },
-    "top": { "y": [ 376, 392 ], "x": [ 1530, 1956 ] }
+    "ground": {
+      "y": [
+        596,
+        700
+      ],
+      "x": [
+        0,
+        2240
+      ]
+    },
+    "landing1": {
+      "y": [
+        536,
+        552
+      ],
+      "x": [
+        1630,
+        1762
+      ]
+    },
+    "landing2": {
+      "y": [
+        440,
+        456
+      ],
+      "x": [
+        1340,
+        1442
+      ]
+    },
+    "top": {
+      "y": [
+        376,
+        392
+      ],
+      "x": [
+        1530,
+        1956
+      ]
+    }
   },
   "links": [
-    { "from": "ground", "to": "landing1", "kind": "stair", "at": 1284, "exit": 1640, "hold": [ "up" ] },
-    { "from": "landing1", "to": "landing2", "kind": "stair", "at": 1740, "exit": 1386, "hold": [ "up" ] },
-    { "from": "landing2", "to": "top", "kind": "stair", "at": 1364, "exit": 1599, "hold": [ "up" ] },
-    { "from": "top", "to": "landing2", "kind": "stair", "at": 1595, "exit": 1360, "hold": [ "down" ] },
-    { "from": "landing2", "to": "landing1", "kind": "stair", "at": 1389, "exit": 1744, "hold": [ "down" ] },
-    { "from": "landing1", "to": "ground", "kind": "stair", "at": 1635, "exit": 1280, "hold": [ "down" ] },
-    { "from": "ground", "to": "top", "kind": "ladder", "at": 1552, "exit": 1552, "hold": [ "up" ] },
-    { "from": "top", "to": "ground", "kind": "ladder", "at": 1552, "exit": 1552, "hold": [ "down" ] }
+    {
+      "from": "ground",
+      "to": "landing1",
+      "kind": "stair",
+      "at": 1284,
+      "exit": 1640,
+      "hold": [
+        "up"
+      ]
+    },
+    {
+      "from": "landing1",
+      "to": "landing2",
+      "kind": "stair",
+      "at": 1740,
+      "exit": 1386,
+      "hold": [
+        "up"
+      ]
+    },
+    {
+      "from": "landing2",
+      "to": "top",
+      "kind": "stair",
+      "at": 1364,
+      "exit": 1599,
+      "hold": [
+        "up"
+      ]
+    },
+    {
+      "from": "top",
+      "to": "landing2",
+      "kind": "stair",
+      "at": 1595,
+      "exit": 1360,
+      "hold": [
+        "down"
+      ]
+    },
+    {
+      "from": "landing2",
+      "to": "landing1",
+      "kind": "stair",
+      "at": 1389,
+      "exit": 1744,
+      "hold": [
+        "down"
+      ]
+    },
+    {
+      "from": "landing1",
+      "to": "ground",
+      "kind": "stair",
+      "at": 1635,
+      "exit": 1280,
+      "hold": [
+        "down"
+      ]
+    },
+    {
+      "from": "ground",
+      "to": "top",
+      "kind": "ladder",
+      "at": 1552,
+      "exit": 1552,
+      "hold": [
+        "up"
+      ]
+    },
+    {
+      "from": "top",
+      "to": "ground",
+      "kind": "ladder",
+      "at": 1552,
+      "exit": 1552,
+      "hold": [
+        "down"
+      ]
+    }
   ],
   "steps": [
-    { "caption": "demo.l2.intro", "wait": 2.5 },
-    { "caption": "demo.hat", "wear": "hat" },
-    { "caption": "demo.l2.nails", "restock": true },
-    { "caption": "demo.l2.gloves", "wear": "gloves" },
-    { "caption": "demo.l2.lights", "build": "l2-lights" },
-    { "caption": "demo.l2.beam1", "build": "l2-beam-1" },
-    { "caption": "demo.l2.beam2", "build": "l2-beam-2" },
-    { "caption": "demo.l2.cut", "cut": true },
-    { "caption": "demo.l2.sign", "build": "l2-sign" },
-    { "caption": "demo.l2.beam3", "build": "l2-beam-3" },
-    { "caption": "demo.l2.done", "wait": 3 }
+    {
+      "caption": "demo.l2.intro",
+      "wait": 2.5
+    },
+    {
+      "caption": "demo.hat",
+      "wear": "hat"
+    },
+    {
+      "caption": "demo.l2.nails",
+      "restock": true
+    },
+    {
+      "caption": "demo.l2.gloves",
+      "wear": "gloves"
+    },
+    {
+      "caption": "demo.l2.beam1",
+      "build": "l2-beam-1"
+    },
+    {
+      "caption": "demo.l2.beam2",
+      "build": "l2-beam-2"
+    },
+    {
+      "caption": "demo.l2.cut",
+      "cut": true
+    },
+    {
+      "caption": "demo.l2.sign",
+      "build": "l2-sign"
+    },
+    {
+      "caption": "demo.l2.beam3",
+      "build": "l2-beam-3"
+    },
+    {
+      "caption": "demo.l2.done",
+      "wait": 3
+    }
   ]
 }

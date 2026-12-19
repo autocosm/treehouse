@@ -1,0 +1,33 @@
+{
+  "level": 1,
+  "tiles": [
+    {
+      "layer": "geometry",
+      "x": 50,
+      "y": 12,
+      "w": 5,
+      "h": 1,
+      "type": "oneway"
+    }
+  ],
+  "id": "l1-top-deck",
+  "name": "scaffold top",
+  "load": 4,
+  "capacity": 30,
+  "requires": [
+    "l1-landing-1"
+  ],
+  "spawns": [
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 1754,
+      "y0": 393,
+      "x1": 1754,
+      "y1": 544,
+      "knees": "left",
+      "owner": "l1-top-deck",
+      "note": "the scaffold top's outer post stands on landing 1"
+    }
+  ]
+}

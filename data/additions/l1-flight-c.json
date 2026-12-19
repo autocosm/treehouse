@@ -1,0 +1,24 @@
+{
+  "level": 1,
+  "tiles": [],
+  "id": "l1-flight-c",
+  "name": "flight C",
+  "load": 2,
+  "capacity": 14,
+  "requires": [
+    "l1-landing-2"
+  ],
+  "spawns": [
+    {
+      "type": "ramp",
+      "id": "l1-flight-c",
+      "kind": "stair",
+      "surface": "rough",
+      "x0": 1360,
+      "y0": 448,
+      "x1": 1598.9,
+      "y1": 384,
+      "note": "flight C: up and right to the scaffold top"
+    }
+  ]
+}

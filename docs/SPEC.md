@@ -1,5 +1,7 @@
 # Luke’s Treehouse — project instructions (MVP)
 
+> **Level numbering (M10, 2026-12-19):** Breaking Ground became the new Level 1, so the old Levels 1, 2 and 3 are now Levels 2, 3 and 4 (data ids `level-0N` and `lN-*` shifted one up). Text written before M10 uses the old numbers.
+
 Dec 18, 2026 · @Michael Crowe · updated Dec 18, 2026 with design decisions from question tracks 1–7 (see “Value model and systems”)
 
 ## Purpose and constraints

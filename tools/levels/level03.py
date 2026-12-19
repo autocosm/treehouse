@@ -1,6 +1,6 @@
 """Level 3 greybox (Expansion Phase): Level 2's yard widened to 100 tiles, plus a second oak.
 Reads data/levels/level-02.json for the shared geometry, so run level02.py first. Run from the repo
-root: python3 tools/levels/level03.py. Writes data/levels/level-03.json and the l2-* additions."""
+root: python3 tools/levels/level03.py. Writes data/levels/level-03.json and the l3-* additions."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from trees import scaffold_decor, PERCH_SUPPORTS, ledger
@@ -50,8 +50,8 @@ lvl = {"id": "level-03", "name": "Expansion Phase", "theme": "overcast",
   "supplies": {"rope": True},
   "delivery": {"plank": 2, "beam": 1},  # restocked at 11 AM from day 2 (systems/workday.js)
   "tileSize": T, "width": W, "height": H, "spawn": {"x": 300, "y": GY},
-  "inherits": ["level-02"],
-  "defaultInherited": {"level-02": ["l2-platform-1", "l2-platform-2", "l2-platform-3"]},
+  "inherits": ["level-01", "level-02"],
+  "defaultInherited": {"level-01": L2['defaultInherited']['level-01'], "level-02": ["l2-platform-1", "l2-platform-2", "l2-platform-3"]},
   "tileTypes": L2['tileTypes'], "ramps": L2['ramps'],
   "layers": [{"name": "geometry", "rows": [''.join(r) for r in rows]}],
   "objects": objects, "objectives": {"main": "l3-main", "extras": ["l3-hammock"]},

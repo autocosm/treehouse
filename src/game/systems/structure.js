@@ -4,6 +4,8 @@
 // the engine; weak pieces get world markers (and screen-edge arrows in the HUD); a piece at 0
 // collapses: its tiles go, debris falls, pieces resting on it collapse too, and its socket reopens.
 // Costs no life. Additions without tiles (the bridge) give a px `span` instead. Milestone: M4, M5.
+// M10: an addition that lays a stair flight is a node too: Luke's weight counts while he is on the
+// flight, a rushed flight wears while he carries a heavy load on it, and a collapse takes the flight out.
 
 import { createStructure, updateIntegrity, collapseNode, stepDebris, FLAG } from '../engine.js';
 
@@ -14,12 +16,13 @@ export function createStructureGlue(sim) {
   sim.wear = {};             // id -> { source: rate }, rebuilt every step
   const T = sim.T, ts = sim.level.map.tileSize;
 
-  sim.events.on('additionApplied', ({ def, patched, quality }) => {
+  sim.events.on('additionApplied', ({ def, patched, quality, ramps = [] }) => {
     if (!def.load) return;
     const rects = patched.map((t) => ({ x: t.x * ts, y: t.y * ts, w: t.w * ts, h: t.h * ts, tile: t }));
     if (def.span) rects.push({ ...def.span, tile: null, loose: true }); // no tiles (a rope bridge): a px rect for weight + markers
+    for (const r of ramps) rects.push({ x: Math.min(r.x0, r.x1), y: (r.y0 + r.y1) / 2, w: Math.abs(r.x1 - r.x0), h: 8, tile: null, ramp: r }); // M10: marker mid-flight
     S.addNode(def.id, { load: def.load, capacity: def.capacity ?? def.load * 3, supports: def.requires ?? [], integrity: quality ?? 1,
-      meta: { rects, quality: quality ?? 1, name: def.name ?? def.id } });
+      meta: { rects, quality: quality ?? 1, name: def.name ?? def.id, ramps } });
   });
   sim.events.on('structure:collapse', ({ id }) => collapse(id));
 
@@ -28,6 +31,8 @@ export function createStructureGlue(sim) {
     if (!n) return;
     for (const d of S.dependents(id)) collapse(d.id);   // what rests on it goes too
     sim.level.map.unpatch(n.meta.rects.filter((r) => r.tile).map((r) => r.tile));
+    for (const r of n.meta.ramps ?? []) { const i = sim.level.ramps.indexOf(r); if (i >= 0) sim.level.ramps.splice(i, 1); } // M10: the flight goes
+    if (sim.player.ramp && n.meta.ramps?.includes(sim.player.ramp)) sim.player.fsm.go('fall');
     sim.debris.push(...collapseNode(n.meta.rects, sim.rng).debris);
     S.removeNode(id);
     sim.applied = sim.applied.filter((a) => a !== id);
@@ -48,10 +53,13 @@ export function createStructureGlue(sim) {
       // Luke's weight on the piece he stands on
       const fx = p.body.x + p.body.w / 2, fy = p.body.y + p.body.h;
       for (const n of S.nodes()) {
-        const on = p.onGround && n.meta.rects.some((r) => fx >= r.x && fx <= r.x + r.w && (r.loose ? fy >= r.y - 4 && fy <= r.y + 80 : Math.abs(fy - r.y) < 2));
+        const onFlight = !!p.ramp && !!n.meta.ramps?.includes(p.ramp);
+        const on = onFlight || (p.onGround && n.meta.rects.some((r) => !r.ramp && fx >= r.x && fx <= r.x + r.w && (r.loose ? fy >= r.y - 4 && fy <= r.y + 80 : Math.abs(fy - r.y) < 2)));
         S.setExtra(n.id, on ? T.structure.playerLoad * (1 + (p.carry?.weight ?? 0)) : 0);
         const w = (sim.wear[n.id] ??= {});
         w.rushed = n.meta.quality < 1 ? T.haste.rushedWear * (1 - n.meta.quality) * 0.1 : 0;
+        // M10 (Q1.2): a rushed flight wears under a heavy load (beam traffic)
+        w.rushedLoad = onFlight && n.meta.quality < 1 && (p.carry?.weight ?? 0) >= T.structure.heavyLoad ? T.structure.rushedStairWear * (1 - n.meta.quality) : 0;
       }
       S.recompute();
       updateIntegrity(S, sim.wear, T.structure, dt, sim.events);

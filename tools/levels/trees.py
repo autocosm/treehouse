@@ -36,12 +36,15 @@ def ledger(x_on_deck, x_in_anchor, deck_y, **k):
     return support("ledger", x_on_deck, deck_y + 12, x_in_anchor, deck_y + 12, **k)
 
 
-# the scaffold: landing 1 (x 1632-1760, y 544), landing 2 (1344-1440, 448), scaffold top (1568-1760, 384)
-SCAFFOLD_SUPPORTS = [
-    post(1638, 544, GY, knees="right"), post(1754, 544, GY, knees="left"),
-    ledger(1436, 1490, 448), post(1350, 448, GY, knees="right"),
-    ledger(1572, 1526, 384), post(1754, 384, 544, knees="left", note="scaffold top's outer post stands on landing 1"),
-]
+# the scaffold: landing 1 (x 1632-1760, y 544), landing 2 (1344-1440, 448), scaffold top (1568-1760, 384).
+# M10: Luke builds them in Breaking Ground, so their supports belong to those additions. Only the old
+# ladder's top step (x 1568-1600, y 384) is there from the start, ledgered into the stair tree.
+SCAFFOLD_SUPPORTS = [ledger(1572, 1526, 384, note="the old ladder's top step")]
+LANDING_SUPPORTS = {
+    "l1-landing-1": [post(1638, 544, GY, knees="right", owner="l1-landing-1"), post(1754, 544, GY, knees="left", owner="l1-landing-1")],
+    "l1-landing-2": [ledger(1436, 1490, 448, owner="l1-landing-2"), post(1350, 448, GY, knees="right", owner="l1-landing-2")],
+    "l1-top-deck": [post(1754, 384, 544, knees="left", owner="l1-top-deck", note="the scaffold top's outer post stands on landing 1")],
+}
 
 # Level 2 additions toward the oak (trunk x 1970-2050): a post to the ground (clear of the playhouse at
 # x 1860), a kicker onto that post, then a ledger into the oak
@@ -59,5 +62,5 @@ PERCH_SUPPORTS = [post(2406, 384, GY, knees="right"), post(2554, 384, GY, knees=
 
 
 def scaffold_decor():
-    """The stair tree, its limbs and the scaffold's supports, for every level on Level 2's yard."""
+    """The stair tree, its limbs and the old step's ledger, for every level on the yard."""
     return [STAIR_TREE, *LIMBS, *SCAFFOLD_SUPPORTS]

@@ -51,7 +51,7 @@ test('Level 2 completes when all 3 beam sockets are filled', () => {
     sim.put(1745 + 64 * i, 384); sim.run(10);
     sim.run(Math.ceil(tunables.build.placeTime / DT) + 5, { interact: true });
   }
-  ok(sim.complete, 'level complete'); eq(sim.applied, ['l2-platform-1', 'l2-platform-2', 'l2-platform-3']);
+  ok(sim.complete, 'level complete'); eq(sim.applied.filter((id) => id.startsWith('l2-')), ['l2-platform-1', 'l2-platform-2', 'l2-platform-3']);
 });
 test('walk a beam from the pile up all three switchback flights', () => {
   const sim = makeSim(); sim.put(380, 640); sim.run(10); tap(sim, { interact: true });
@@ -66,14 +66,11 @@ test('walk a beam from the pile up all three switchback flights', () => {
   ok(sim.until(() => f().y <= 384.01 && sim.player.fsm.state === 'ground', 400, { up: true }), `scaffold top: ${st()}`);
   eq(sim.player.carry?.kind, 'beam');
 });
-test('the string lights hang on the scaffold top from the start, and the socket is a carry target', async () => {
-  const { targetsFor } = await import('../../src/game/entities/socket.js');
-  const sim = makeSim(await loadDefs('level-02'), (T) => { T.raccoon.aggroRange = 0; });
-  sim.put(1600, 384); sim.run(10);
-  sim.player.carry = { kind: 'lights', weight: 0.2 };
-  eq(targetsFor(sim.world, sim.player.carry).map((s) => s.id).join(), 'l2-lights');
-  sim.run(Math.ceil(1.2 / (1 / 60)) + 5, { interact: true });
-  ok(sim.applied.includes('l2-string-lights'), 'lights hung');
+test('Ground Work starts on the finished Breaking Ground stairs (inherited, treaded)', () => {
+  const sim = makeSim();
+  for (const id of ['l1-landing-1', 'l1-landing-2', 'l1-treads-a', 'l1-treads-b', 'l1-treads-c', 'l1-top-deck', 'l1-string-lights']) ok(sim.applied.includes(id), id);
+  const flights = sim.level.ramps.filter((r) => r.kind === 'stair');
+  eq(flights.length, 3); ok(flights.every((r) => r.surface === 'tread'), 'treads on');
 });
 test('the saw will not cut a beam the platform still needs (no false "lost beam" failure)', async () => {
   const { spareOf } = await import('../../src/game/systems/objectives.js');

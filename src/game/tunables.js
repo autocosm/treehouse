@@ -56,7 +56,8 @@ export const tunables = {
 
   build: { placeTime: 1.0, repairTime: 1.2, bigSwingHold: 0.3, repairRestore: 0.4, socketReach: 28 },
   saw: { cutTime: 1.2 },
-  structure: { wearAboveLoad: 0.7, wearRate: 0.06, windWear: 0.5, rainWear: 0.6, weakAt: 0.7, playerLoad: 2, collapseGravity: 2000 },
+  structure: { wearAboveLoad: 0.7, wearRate: 0.06, windWear: 0.5, rainWear: 0.6, weakAt: 0.7, playerLoad: 2, collapseGravity: 2000,
+    rushedStairWear: 0.25, heavyLoad: 1 }, // M10 (Q1.2): a rushed flight wears per s while Luke carries a load this heavy (a beam) on it
   repair: { reach: 40, nails: 1 },
   swing: { quickTime: 0.25, bigTime: 0.4, cooldown: 0.15, plankTime: 0.35, plankReach: 84 }, // plank thwack (Level 4): one tap, longer reach
   pulley: { hoistSpeed: 60, strengthBonus: 0.25, staminaDrain: 0.12, rope: 2, reach: 36, lowerSpeed: 160 },

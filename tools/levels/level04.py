@@ -3,7 +3,7 @@ shed by the neighbor's fence. Luke builds UP: a plank loft above the main platfo
 to it), then runs power from the generator to the second oak, up its trunk, across the bridge to a
 breaker box on the main platform, and hangs a work lamp in the loft. Reads data/levels/level-03.json,
 so run level03.py first. Run from the repo root: python3 tools/levels/level04.py. Writes
-data/levels/level-04.json and the l3-* additions."""
+data/levels/level-04.json and the l4-* additions."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from trees import scaffold_decor, PERCH_SUPPORTS, post
@@ -71,8 +71,8 @@ lvl = {"id": "level-04", "name": "Electrification", "theme": "dusk",
   "supplies": {"rope": True, "tape": True},
   "delivery": {"gascan": 1, "cable": 1},  # 11 AM from day 2 (systems/workday.js)
   "tileSize": T, "width": W, "height": H, "spawn": {"x": 300, "y": GY},
-  "inherits": ["level-02", "level-03"],
-  "defaultInherited": {"level-02": ["l2-platform-1", "l2-platform-2", "l2-platform-3", "l2-string-lights"],
+  "inherits": ["level-01", "level-02", "level-03"],
+  "defaultInherited": {"level-01": L3['defaultInherited']['level-01'], "level-02": ["l2-platform-1", "l2-platform-2", "l2-platform-3"],
                        "level-03": ["l3-bridge-anchor", "l3-bridge-planks", "l3-bridge-railing", "l3-pulley", "l3-second-platform"]},
   "power": {"route": ["l4-cable-ground", "l4-cable-trunk", "l4-cable-bridge"]},
   "tileTypes": L3['tileTypes'], "ramps": L3['ramps'],

@@ -7,10 +7,10 @@ Everything specific to Luke's Treehouse. Imports engines only through [`engine.j
 | [`tunables.js`](tunables.js) | Every feel value, edited live by the F2 panel; read each step, never cached | grows each milestone |
 | [`engine.js`](engine.js) | The game's single door into the engines | done |
 | [`levels.js`](levels.js) | Builds a level (tilemap, stairs and terrain slopes) from data/levels JSON | done (M2) |
-| [`progression.js`](progression.js) | Applies and records additions; level order (Levels 1-3); re-applying saved additions | done (M3, M5): `inheritedFor` / `applyInherited` re-apply a level's inherited additions (saved, or `defaultInherited`); `nextLevel` |
+| [`progression.js`](progression.js) | Applies and records additions; level order (Levels 1-4; M10: Breaking Ground is Level 1); additions can lay stair flights, finish them (`rampSurface`) and rail them (`rampRail`); re-applying saved additions | done (M3, M5): `inheritedFor` / `applyInherited` re-apply a level's inherited additions (saved, or `defaultInherited`); `nextLevel` |
 | [`values.js`](values.js) | Value model: named bands, couplings (light -> raccoon boldness, anger decay), debug readout | done (M4) |
 | [`sim.js`](sim.js) | One level's simulation: state plus systems in a fixed order; no DOM, so tests run the same code | done (M3, M4) |
-| [`save.js`](save.js) | localStorage save with versioning: unlocked levels and additions per level | levels + additions (M5); v2: settings (volume, mute, key remaps), the level to continue, v1 migration, new game keeps settings | done (M8) |
+| [`save.js`](save.js) | localStorage save with versioning: unlocked levels and additions per level | levels + additions (M5); v2: settings (volume, mute, key remaps), the level to continue, v1 migration, new game keeps settings; v3 (M10): v2 saves move every level and addition id one up, and Breaking Ground's default build stands under the later levels | done (M8, M10) |
 | [`scenes/`](scenes/README.md) | Boot, play, and the screens around it | |
 | [`entities/`](entities/README.md) | Player, materials, sockets, stations, raccoon, squirrel, neighbor, pickups, bridge, pulley, board | |
 | [`systems/`](systems/README.md) | Stamina, haste, carrying, checkpoints, objectives, damage, structure, clock, wind, workday, power (Level 4) | |

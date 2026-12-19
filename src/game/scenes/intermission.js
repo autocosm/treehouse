@@ -17,9 +17,9 @@ export function createIntermissionScene(game) {
   return {
     async enter(ctx, params = {}) {
       ready = false; i = 0; t = 0; demo = !!params.demo;
-      next = params.next ?? 'level-03';
+      next = params.next ?? 'level-02';
       const table = await game.assets.json('strings:en', 'data/strings/en.json');
-      lines = table?.[`intermission.${params.from ?? 'level-02'}`] ?? [];
+      lines = table?.[`intermission.${params.from ?? 'level-01'}`] ?? [];
       if (!lines.length) return finish();
       game.camera = { x: 0, y: 0 };
       fonts = await uiFonts(game);

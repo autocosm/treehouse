@@ -1,0 +1,18 @@
+{
+  "level": 1,
+  "tiles": [],
+  "id": "l1-treads-a",
+  "name": "treads A",
+  "load": 1,
+  "capacity": 14,
+  "requires": [
+    "l1-flight-a"
+  ],
+  "spawns": [
+    {
+      "type": "rampSurface",
+      "ramp": "l1-flight-a",
+      "surface": "tread"
+    }
+  ]
+}

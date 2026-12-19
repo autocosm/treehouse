@@ -1,0 +1,470 @@
+{
+  "id": "level-01",
+  "name": "Breaking Ground",
+  "theme": "afternoon",
+  "clock": {
+    "start": 0.45,
+    "rate": 0.5,
+    "cloud": 0
+  },
+  "tileSize": 32,
+  "width": 70,
+  "height": 22,
+  "spawn": {
+    "x": 300,
+    "y": 640
+  },
+  "tileTypes": {
+    ".": "empty",
+    "#": "solid",
+    "=": "oneway",
+    "H": "ladder",
+    "^": "hazard",
+    "s": "shelter"
+  },
+  "ramps": [
+    {
+      "x0": 424.6,
+      "y0": 640,
+      "x1": 544,
+      "y1": 608,
+      "kind": "terrain",
+      "note": "hill up"
+    },
+    {
+      "x0": 791.4,
+      "y0": 640,
+      "x1": 672,
+      "y1": 608,
+      "kind": "terrain",
+      "note": "hill down"
+    },
+    {
+      "x0": 951.4,
+      "y0": 672,
+      "x1": 832,
+      "y1": 640,
+      "kind": "terrain",
+      "note": "dip down"
+    },
+    {
+      "x0": 968.6,
+      "y0": 672,
+      "x1": 1088,
+      "y1": 640,
+      "kind": "terrain",
+      "note": "dip up"
+    }
+  ],
+  "layers": [
+    {
+      "name": "geometry",
+      "rows": [
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#....................................................................#",
+        "#...............................................H=...................#",
+        "#...............................................H....................#",
+        "#...............................................H....................#",
+        "#...............................................H....................#",
+        "#...............................................H....................#",
+        "#...............................................H....................#",
+        "#...............................................H....................#",
+        "#................####...........................H....................#",
+        "##########################........####################################",
+        "######################################################################"
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "type": "house",
+      "x": 32,
+      "y": 640,
+      "w": 224,
+      "h": 160
+    },
+    {
+      "type": "poplar",
+      "id": "stair-tree",
+      "species": "tulip poplar",
+      "x": 1508,
+      "y": 640,
+      "trunkW": 48,
+      "canopyY": 70,
+      "canopyW": 260,
+      "canopyH": 180,
+      "note": "M9: trunk runs above the top of the level; the landings ledger into it, the old ladder is nailed beside it"
+    },
+    {
+      "type": "limb",
+      "id": "stair-limb-1",
+      "tree": "stair-tree",
+      "x0": 1530,
+      "y0": 236,
+      "x1": 1650,
+      "y1": 196,
+      "r": 7,
+      "state": "dormant"
+    },
+    {
+      "type": "limb",
+      "id": "stair-limb-2",
+      "tree": "stair-tree",
+      "x0": 1486,
+      "y0": 176,
+      "x1": 1376,
+      "y1": 140,
+      "r": 6,
+      "state": "dormant"
+    },
+    {
+      "type": "limb",
+      "id": "stair-limb-3",
+      "tree": "stair-tree",
+      "x0": 1530,
+      "y0": 110,
+      "x1": 1680,
+      "y1": 70,
+      "r": 6,
+      "state": "dormant"
+    },
+    {
+      "type": "limb",
+      "id": "stair-limb-4",
+      "tree": "stair-tree",
+      "x0": 1486,
+      "y0": 60,
+      "x1": 1400,
+      "y1": 28,
+      "r": 5,
+      "state": "dormant"
+    },
+    {
+      "type": "support",
+      "kind": "ledger",
+      "x0": 1572,
+      "y0": 396,
+      "x1": 1526,
+      "y1": 396,
+      "note": "the old ladder's top step"
+    },
+    {
+      "type": "oak",
+      "x": 2010,
+      "y": 640,
+      "trunkW": 80,
+      "canopyY": 300,
+      "canopyW": 420,
+      "canopyH": 260
+    },
+    {
+      "type": "playhouse",
+      "x": 1860,
+      "y": 640
+    },
+    {
+      "type": "lumberPile",
+      "x": 340,
+      "y": 640,
+      "material": "beam",
+      "count": 6,
+      "w": 96
+    },
+    {
+      "type": "lumberPile",
+      "x": 1060,
+      "y": 640,
+      "material": "plank",
+      "count": 1,
+      "w": 40
+    },
+    {
+      "type": "item",
+      "kind": "lights",
+      "x": 200,
+      "y": 640
+    },
+    {
+      "type": "saw",
+      "x": 1130,
+      "y": 640
+    },
+    {
+      "type": "toolbox",
+      "x": 1220,
+      "y": 640
+    },
+    {
+      "type": "socket",
+      "id": "l1-landing-1",
+      "x": 1632,
+      "y": 640,
+      "w": 128,
+      "accepts": "beam",
+      "cost": {
+        "nails": 2
+      },
+      "addition": "l1-landing-1",
+      "ghost": {
+        "type": "deck",
+        "y": 544,
+        "h": 10
+      },
+      "required": true,
+      "verb": "Frame overhead",
+      "note": "ledger and posts, framed from the ground"
+    },
+    {
+      "type": "socket",
+      "id": "l1-landing-2",
+      "x": 1344,
+      "y": 640,
+      "w": 96,
+      "accepts": "beam",
+      "cost": {
+        "nails": 2
+      },
+      "addition": "l1-landing-2",
+      "ghost": {
+        "type": "deck",
+        "y": 448,
+        "h": 10
+      },
+      "requires": [
+        "l1-treads-a"
+      ],
+      "required": true,
+      "verb": "Frame overhead",
+      "note": "ledger into the stair tree and a post, framed from the ground"
+    },
+    {
+      "type": "socket",
+      "id": "l1-flight-a",
+      "x": 1280,
+      "y": 640,
+      "w": 48,
+      "accepts": "beam",
+      "cost": {
+        "nails": 1
+      },
+      "addition": "l1-flight-a",
+      "requires": [
+        "l1-landing-1"
+      ],
+      "required": true,
+      "verb": "Lay stringer",
+      "ghost": {
+        "type": "flight",
+        "x0": 1280,
+        "y0": 640,
+        "x1": 1638.3,
+        "y1": 544
+      }
+    },
+    {
+      "type": "socket",
+      "id": "l1-treads-a",
+      "x": 1280,
+      "y": 640,
+      "w": 48,
+      "accepts": null,
+      "cost": {
+        "nails": 2
+      },
+      "addition": "l1-treads-a",
+      "requires": [
+        "l1-flight-a"
+      ],
+      "required": true,
+      "verb": "Nail treads",
+      "time": 1.2
+    },
+    {
+      "type": "socket",
+      "id": "l1-flight-b",
+      "x": 1712,
+      "y": 544,
+      "w": 48,
+      "accepts": "beam",
+      "cost": {
+        "nails": 1
+      },
+      "addition": "l1-flight-b",
+      "requires": [
+        "l1-treads-a",
+        "l1-landing-2"
+      ],
+      "required": true,
+      "verb": "Lay stringer",
+      "ghost": {
+        "type": "flight",
+        "x0": 1744,
+        "y0": 544,
+        "x1": 1385.7,
+        "y1": 448
+      }
+    },
+    {
+      "type": "socket",
+      "id": "l1-treads-b",
+      "x": 1712,
+      "y": 544,
+      "w": 48,
+      "accepts": null,
+      "cost": {
+        "nails": 2
+      },
+      "addition": "l1-treads-b",
+      "requires": [
+        "l1-flight-b"
+      ],
+      "required": true,
+      "verb": "Nail treads",
+      "time": 1.2
+    },
+    {
+      "type": "socket",
+      "id": "l1-flight-c",
+      "x": 1344,
+      "y": 448,
+      "w": 48,
+      "accepts": "beam",
+      "cost": {
+        "nails": 1
+      },
+      "addition": "l1-flight-c",
+      "requires": [
+        "l1-treads-b"
+      ],
+      "required": true,
+      "verb": "Lay stringer",
+      "ghost": {
+        "type": "flight",
+        "x0": 1360,
+        "y0": 448,
+        "x1": 1598.9,
+        "y1": 384
+      }
+    },
+    {
+      "type": "socket",
+      "id": "l1-treads-c",
+      "x": 1344,
+      "y": 448,
+      "w": 48,
+      "accepts": null,
+      "cost": {
+        "nails": 2
+      },
+      "addition": "l1-treads-c",
+      "requires": [
+        "l1-flight-c"
+      ],
+      "required": true,
+      "verb": "Nail treads",
+      "time": 1.2
+    },
+    {
+      "type": "socket",
+      "id": "l1-top-deck",
+      "x": 1568,
+      "y": 384,
+      "w": 192,
+      "accepts": "plank",
+      "count": 2,
+      "cost": {
+        "nails": 1
+      },
+      "addition": "l1-top-deck",
+      "requires": [
+        "l1-landing-1"
+      ],
+      "required": true,
+      "verb": "Deck",
+      "ghost": {
+        "type": "deck",
+        "y": 384,
+        "h": 10
+      },
+      "note": "planks go up the old ladder; Luke decks from its top step"
+    },
+    {
+      "type": "socket",
+      "id": "l1-handrail",
+      "x": 1400,
+      "y": 448,
+      "w": 40,
+      "accepts": "plank",
+      "cost": {
+        "nails": 1
+      },
+      "addition": "l1-handrail",
+      "requires": [
+        "l1-treads-c"
+      ],
+      "required": false,
+      "verb": "Rail"
+    },
+    {
+      "type": "socket",
+      "id": "l1-lights",
+      "x": 1600,
+      "y": 384,
+      "w": 96,
+      "accepts": "lights",
+      "addition": "l1-string-lights",
+      "requires": [
+        "l1-top-deck"
+      ],
+      "required": false,
+      "ghost": {
+        "type": "lights",
+        "y": 330
+      },
+      "note": "a cup hook on the stair tree, strung down to the house gutter"
+    },
+    {
+      "type": "neighborFence",
+      "x": 2180,
+      "y": 640
+    },
+    {
+      "type": "pickup",
+      "kind": "hat",
+      "x": 280,
+      "y": 640
+    },
+    {
+      "type": "pickup",
+      "kind": "token",
+      "x": 608,
+      "y": 608
+    },
+    {
+      "type": "pickup",
+      "kind": "token",
+      "x": 1000,
+      "y": 672
+    }
+  ],
+  "objectives": {
+    "main": "l1-main",
+    "extras": [
+      "l1-handrail",
+      "l1-lights"
+    ]
+  },
+  "beat": "l1.beat.farOak",
+  "teaser": "l2.teaser.groundWork",
+  "notes": "M10. The yard (house, hill, dip, stair tree with the old ladder, oak, playhouse) with no scaffold yet and no enemies. Luke frames 2 landings overhead from the ground (1 beam each: ledger and posts), lays 3 stringers (1 beam each; rough until treaded) and nails their treads (nails only), and decks the scaffold top from the old ladder's top step (2 planks from the 6th beam at the saw). Extras: a handrail on flight C (the spare plank) and the string lights."
+}
