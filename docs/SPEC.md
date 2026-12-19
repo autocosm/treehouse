@@ -28,7 +28,7 @@ The MVP is two short linear levels in one front yard, about 3–5 minutes each, 
 
 **In scope**
 
-- Player movement: walk, run (Shift or double-tap), jump, ladders, one-way platforms, 15° ramps (opt-in with up), carrying one item at a time.
+- Player movement: walk, run (Shift or double-tap), jump, ladders, one-way platforms, 15° stairs in switchback flights (Castlevania-style: up at the foot, down at the top), terrain hills and dips (always followed), carrying one item at a time.
 - Fixed build sockets that turn delivered materials into new level geometry.
 - Repair loop: weak spots, consumable supplies (nails, bolts, rope), toolbox restock, saw station.
 - Day clock driving sunlight; haste (rushing causes drops, worse builds, more wear); neighbor anger from night noise.
