@@ -1,11 +1,12 @@
 // Sprite drawing for the world with a baked art kit (kit.js): decor and oaks, stations and piles,
 // loose items, pickups, raccoons, the neighbor and fence, slopes and stairs, the rope bridge, the
-// pulley crate, collapse debris, foreground bushes. Same inputs as the greybox draws in entities/.
+// pulley crate (M12: its stack, swinging), lumber racks, collapse debris, foreground bushes. Same inputs as the greybox draws in entities/.
 // Milestone: M7. M9: the stair tree, limbs, supports and hung lights (draw-trees.js); stair posts
 // reach down to the flight, deck or ground below.
 
 import { blit } from '../engine.js';
 import { drawPoplarArt, drawPoplarCanopy, drawLimbArt, drawSupportArt, drawLightsArt } from './draw-trees.js';
+import { drawBucketShape } from '../entities/bucket.js';
 
 const X = (v, view) => Math.round(v - view.x), Y = (v, view) => Math.round(v - view.y);
 const onScreen = (x, w, view) => x + w > view.x - 40 && x < view.x + 680;
@@ -31,6 +32,7 @@ export function drawDecorArt(ctx, kit, world, view, sim = null) {
     else if (d.type === 'sign') blit(ctx, kit.sprites.sign, X(d.x - 26, view), Y(d.y - 45, view));
     else if (d.type === 'lights') drawLightsArt(ctx, kit, d, view);
     else if (d.type === 'hammock') drawHammock(ctx, d, view);
+    else if (d.type === 'bench') drawBench(ctx, d, view); // M12 workbench
   }
 }
 
@@ -80,6 +82,7 @@ export function drawCarried(ctx, kit, kind, x, y, colours = {}) {
     for (let i = 0; i < 4; i++) { ctx.fillStyle = cols[i]; ctx.fillRect(Math.round(x - 8 + i * 4), Math.round(y - 8 + (i % 2) * 3), 3, 3); }
     return;
   }
+  if (kind === 'bucket') { drawBucketShape(ctx, Math.round(x), Math.round(y), false); return; } // M12
   if (kind === 'hammock') {
     ctx.fillStyle = '#e07a6a'; ctx.fillRect(Math.round(x - 14), Math.round(y - 9), 28, 8);
     ctx.fillStyle = '#f0d070'; ctx.fillRect(Math.round(x - 14), Math.round(y - 6), 28, 2);
@@ -171,9 +174,22 @@ export function drawPulleyArt(ctx, kit, sim, view) {
   ctx.fillStyle = '#5a3e2a'; ctx.fillRect(px - 2, top - 64, 5, 64); ctx.fillRect(px - 2, top - 64, 30, 4);
   ctx.fillStyle = '#8a6a44'; ctx.fillRect(px - 2, top - 64, 2, 64); ctx.fillRect(px - 2, top - 64, 30, 1);
   ctx.fillStyle = '#9aa4b0'; ctx.fillRect(X(c.x, view) - 4, top - 63, 8, 8); ctx.fillStyle = '#3a3e48'; ctx.fillRect(X(c.x, view) - 1, top - 60, 2, 2);
-  ctx.strokeStyle = '#d8c090'; ctx.beginPath(); ctx.moveTo(X(c.x, view) + 0.5, top - 56); ctx.lineTo(X(c.x, view) + 0.5, Y(c.y - c.h, view)); ctx.stroke();
-  if (c.load) drawCarried(ctx, kit, c.load.kind, X(c.x, view), Y(c.y - c.h, view) + 2);
-  blit(ctx, kit.sprites.crate, X(c.x - c.w / 2 - 1, view), Y(c.y - c.h - 1, view));
+  ctx.strokeStyle = '#d8c090';
+  const sx = c.x + (c.sway ?? 0); // M12: a loaded crate swings in the wind; the stack shows above its rim
+  ctx.beginPath(); ctx.moveTo(X(c.x, view) + 0.5, top - 56); ctx.lineTo(X(sx, view) + 0.5, Y(c.y - c.h, view)); ctx.stroke();
+  c.stack.forEach((it, i) => drawCarried(ctx, kit, it.kind, X(sx, view), Y(c.y - c.h, view) + 2 - i * 6));
+  blit(ctx, kit.sprites.crate, X(sx - c.w / 2 - 1, view), Y(c.y - c.h - 1, view));
+}
+
+/** Lumber racks (M12): two uprights and three rails, with the racked items on it. */
+export function drawRackArt(ctx, kit, sim, view) {
+  for (const r of sim.racks ?? []) {
+    const x = X(r.x, view), y = Y(r.y, view);
+    ctx.fillStyle = '#5a3e2a'; ctx.fillRect(x, y - 32, 4, 32); ctx.fillRect(x + r.w - 4, y - 32, 4, 32);
+    ctx.fillStyle = '#8a6a44'; ctx.fillRect(x, y - 32, 1, 32); ctx.fillRect(x + r.w - 4, y - 32, 1, 32);
+    for (let k = 0; k < 3; k++) { ctx.fillStyle = '#6a4a30'; ctx.fillRect(x - 2, y - 10 - k * 10, r.w + 4, 2); }
+    r.items.forEach((it, i) => drawCarried(ctx, kit, it.kind, x + r.w / 2, y - 11 - i * 5));
+  }
 }
 
 /** Collapse debris: tumbling planks. */
@@ -186,4 +202,11 @@ export function drawDebrisArt(ctx, kit, sim, view) {
     ctx.drawImage(kit.items.beam, -d.w / 2, -d.h / 2, d.w, d.h);
     ctx.restore();
   }
+}
+
+/** M12 workbench: a plank top on two trestles (the toolbox sits on it). */
+export function drawBench(ctx, d, view) {
+  const x = X(d.x, view), y = Y(d.y, view), w = d.w ?? 44;
+  ctx.fillStyle = '#5a3e2a'; ctx.fillRect(x + 3, y - 16, 3, 16); ctx.fillRect(x + w - 6, y - 16, 3, 16);
+  ctx.fillStyle = '#a07a4a'; ctx.fillRect(x, y - 19, w, 4); ctx.fillStyle = '#c89a5a'; ctx.fillRect(x, y - 19, w, 1);
 }

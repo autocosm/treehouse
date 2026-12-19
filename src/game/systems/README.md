@@ -1,6 +1,6 @@
 # game/systems/
 
-Systems run in the order game/sim.js registers them: player, items, raccoons, squirrels, clock, workday, wind, values, bridge, stamina, haste, carrying, precarity, board, pulley, power, repair, pickups, damage, structure, checkpoints, objectives, neighbor, texts, camera.
+Systems run in the order game/sim.js registers them: player, items, raccoons, squirrels, clock, workday, wind, values, bridge, stamina, haste, carrying, precarity, board, pulley, loads, rack, bucket, power, repair, pickups, damage, structure, checkpoints, objectives, neighbor, texts, camera.
 
 | File | Job | Status |
 | --- | --- | --- |
@@ -8,9 +8,10 @@ Systems run in the order game/sim.js registers them: player, items, raccoons, sq
 | [`haste.js`](haste.js) | Haste from running (more with a load); seeded stumbles drop the item | done (M3) |
 | [`carrying.js`](carrying.js) | Take / drop / build (hold) / cut / restock; carry penalties; heavy items blocked from ladders; prompts. M5: rope-only sockets built empty-handed, rope at the toolbox, pulley crate and board hooks. M11: a plank in hand can ride the board; no remount on the step-off frame. Level 4: tape at the toolbox, socket verbs and hold times, the power switch waits for power, generator and breaker interactions | done (M3, M5, Level 4) |
 | [`checkpoints.js`](checkpoints.js) | Checkpoint on socket fill; respawn returns the item to its pile and costs nails (unless an objective failed) | done (M3, M4) |
-| [`objectives.js`](objectives.js) | Main goal (required sockets) and extras; level complete; objective failure when a required material is lost with no spare | done (M3, M4) |
+| [`objectives.js`](objectives.js) | Main goal (required sockets) and extras; level complete; objective failure when a required material is lost with no spare M12: crate stacks and racks count as material on hand. | done (M3, M4) |
+| [`loads.js`](loads.js) | M12: load weights (`load.weight`), crate stack helpers, crate sway in the wind and spills of loose (rushed) loads halfway up, restock points (toolboxes, a hauled-up bucket), debug view: stack and weight over crates and racks, restock radii | done (M12) |
 | [`damage.js`](damage.js) | Hearts in quarters, hard hat / gloves, knockback, i-frames, fall and hazard damage, lives, game over | done (M4) |
-| [`structure.js`](structure.js) | Additions become structure nodes; Luke's weight, rushed-build wear; weak-spot markers; collapse removes tiles, drops debris, cascades, reopens sockets. M5: tile-less additions (the bridge) use a px `span` . M10: additions that lay a stair flight are nodes (Luke's weight while on it; a rushed flight wears under a beam; a collapse removes the flight) | done (M4, M5) |
+| [`structure.js`](structure.js) | Additions become structure nodes; Luke's weight, rushed-build wear; weak-spot markers; collapse removes tiles, drops debris, cascades, reopens sockets. M5: tile-less additions (the bridge) use a px `span` . M10: additions that lay a stair flight are nodes (Luke's weight while on it; a rushed flight wears under a beam; a collapse removes the flight) M12: rack contents load their platform; hoisting wears the pulley rope by stack weight. | done (M4, M5) |
 | [`repair.js`](repair.js) | Tool key: hold at a weak spot to repair (uses nails), hold at a live fray to tape it (Level 4), tap to swing, hold and release for a big swing; with a plank in hand, tap swings the plank (thwack) | done (M4, Level 4) |
 | [`power.js`](power.js) | Level 4: generator (fuel drains with load, noisy at night, refuel with a gas can, L pull-starts a stalled one), cable runs along the level's `power.route`, breaker, devices (lamp, string lights, fridge with compressor surges), load against capacity (overload or a dead short trips; L resets at the box), frays (rushed runs, squirrels) that spark, add load and shock without rubber gloves; HUD power panel, debug view | done (Level 4) |
 | [`clock.js`](clock.js) | Day clock, light from sun and cloud cover, clock label | done (M4) |

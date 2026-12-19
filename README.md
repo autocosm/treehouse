@@ -49,8 +49,8 @@ Each level starts on top of what you built in the levels before it.
 | --- | --- | --- |
 | 1. Breaking Ground | Build the stairs up to the scaffold: frame two landings, lay three rough stringers, nail on the treads, and deck the top | Beams, nails, landings on posts and ledgers, flights built in two passes (a rough stringer is slow and tiring to climb; treads make it a real stair), rushed flights that wear under heavy loads. No enemies. Extras: a handrail, string lights |
 | 2. Ground Work | Carry 3 beams over a hill and a dip, up the stairs you built, and extend the platform toward the oak | Carrying, sockets, stamina, haste, the saw, the raccoon, weak spots and collapse. Extras: a Keep Out sign, a board lane on flight A |
-| 3. Expansion Phase | Bridge to the second oak and frame a deck there | Rope, the verlet rope bridge with sway and bracing, wind gusts, the crate pulley for beams, a raccoon gnawing the anchor stake, the board. Extras: a hammock, a board lane on flight B |
-| 4. Electrification | Build a loft above the main platform, then power the treehouse: fuel and pull-start the generator, lay 3 cable runs, mount the breaker, hang the work lamp, switch on | Fuel, load and fray values, breaker trips, live-wire shocks, rubber gloves, electrical tape, the squirrel, the plank thwack. Extra: a mini fridge |
+| 3. Expansion Phase | Bridge to the second oak and frame a deck there | Rope, the verlet rope bridge with sway and bracing, wind gusts, the crate pulley for beams, a raccoon gnawing the anchor stake, the board. Extras: a hammock, a board lane on flight B, a lumber rack, a workbench for the toolbox |
+| 4. Electrification | Build a loft above the main platform, then power the treehouse: fuel and pull-start the generator, lay 3 cable runs, mount the breaker, hang the work lamp, switch on | Fuel, load and fray values, breaker trips, live-wire shocks, rubber gloves, electrical tape, the squirrel, the plank thwack. Extras: a mini fridge, a tool bucket rope |
 
 When a level is done, the level-complete screen lists what you built and what you earned. Continue plays a short intermission, then the next level.
 
@@ -61,6 +61,7 @@ When a level is done, the level-complete screen lists what you built and what yo
 - **Wear.** Pieces wear under load and collapse at 0 integrity. Repair weak spots with J.
 - **Live wires** (Level 4) shock you when they are frayed. Rubber gloves stop the shock, and tape fixes the fray. Too much load, or a dead short, trips the breaker.
 - **Lights out** at 11 PM. Luke sleeps and goes back to work the next morning, and lumber arrives at the curb at 11 AM.
+- **Loads.** The crate holds 3 planks or 1 beam (S + L unloads); load it in a rush and something may slip out. A lumber rack holds 6 items up high (raccoons raid it at night). S + L picks up the toolbox: it only restocks on a workbench or back on its spot. The tool bucket hauls nails up by rope.
 - **The board** by the house: L rides it and S + L carries it. Lean with A/D to drive and lean back to brake. It charges at the outlet. With a plank in hand, L rides with it (beams are too heavy). Hold W at a flight's foot to ride up it, and S at its top to ride down; stall on the climb and you're on foot. Treads rattle; a board lane (1 plank) makes a flight smooth.
 
 ## Demo mode

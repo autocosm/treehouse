@@ -30,7 +30,7 @@ export function createArtKit(level, themeDef, luke = null) {
   };
   const power = bakePower(); // Level 4: shed, generator, power items, squirrel
   Object.assign(sprites, power.sprites);
-  const items = { beam: P.beamImg(72, 8), plank: P.beamImg(40, 6), board: sprites.board, sign: sprites.sign, ...power.items };
+  const items = { beam: P.beamImg(72, 8), plank: P.beamImg(40, 6), board: sprites.board, sign: sprites.sign, toolbox: sprites.toolbox, ...power.items }; // M12: the toolbox can be carried
   const kit = {
     A, tex, tiles, sprites, items,
     paint: createTilePainter(tex, tiles, level.ramps ?? [], level.def.tileSize ?? 32),

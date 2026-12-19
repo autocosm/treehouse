@@ -38,7 +38,7 @@ test('a plank rides along with no carry slowdown; a beam is too heavy for the bo
 
 test('W at a flight foot rides up it; climbing drains charge faster', () => {
   const sim = makeSim(L2, calm), p = sim.player, A = flight(sim, 'l1-flight-a');
-  mount(sim, A.x0 - 50, 'plank'); // clear of the board-lane socket at the foot
+  mount(sim, A.x0 - 100, 'plank'); // clear of the board-lane socket at the foot and the toolbox
   ok(sim.until(() => p.riding?.surface === A, 120, { right: true, up: true }), 'on flight A');
   eq(p.riding.climbDrain, tunables.board.climbChargeMult, 'climb drain');
   ok(sim.until(() => feetY(p) <= A.y1 + 0.5 && !p.riding?.surface, 300, { right: true, up: true }), 'reached landing 1');
@@ -47,7 +47,7 @@ test('W at a flight foot rides up it; climbing drains charge faster', () => {
 
 test('stalling on a climb puts Luke on the stair on foot and the board slides back to the foot', () => {
   const sim = makeSim(L2, calm), p = sim.player, A = flight(sim, 'l1-flight-a');
-  mount(sim, A.x0 - 50, null);
+  mount(sim, A.x0 - 100, null);
   ok(sim.until(() => p.riding?.surface === A, 120, { right: true, up: true }), 'on flight A');
   p.riding.charge = 0; // flat battery: no drive
   ok(sim.until(() => p.fsm.state !== 'ride', 120, { right: true }), 'stalled');
@@ -59,7 +59,7 @@ test('treads rattle, a rough stringer rattles more, a board lane is smooth', () 
   const drain = (surface) => {
     const sim = makeSim(L2, calm), p = sim.player, A = flight(sim, 'l1-flight-a');
     A.surface = surface;
-    mount(sim, A.x0 - 50, null);
+    mount(sim, A.x0 - 100, null);
     sim.until(() => p.riding?.surface === A, 120, { right: true, up: true });
     p.riding.surface = A; p.body.vx = tunables.board.maxSpeed * 0.6; p.riding.balance = 0.5; // net of recovery
     const b0 = p.riding.balance; sim.run(1, {}); return b0 - (p.riding?.balance ?? b0);

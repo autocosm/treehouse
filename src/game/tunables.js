@@ -32,8 +32,8 @@ export const tunables = {
   carry: { speedMult: 0.7, jumpMult: 0.75, climbMult: 0.7, accelMult: 0.75, ladderMaxWeight: 0.8,
     reach: 30, dropToss: 60 },
   // weight per material, in "units" that scale the carry penalties (multiplier ^ weight)
-  materials: { beam: 1.0, plank: 0.4, lights: 0.2, sign: 0.3, hammock: 0.5, gascan: 0.5, cable: 0.6, breaker: 0.3, lamp: 0.3, fridge: 1.2 }, // L4: the fridge is too heavy for ladders
-  supplies: { nailsStart: 4, nailsMax: 8, boltsStart: 0, boltsMax: 4, ropeStart: 0, ropeMax: 4, tapeStart: 0, tapeMax: 4 },
+  materials: { beam: 1.0, plank: 0.4, lights: 0.2, sign: 0.3, hammock: 0.5, gascan: 0.5, cable: 0.6, breaker: 0.3, lamp: 0.3, fridge: 1.2, toolbox: 1.2, bucket: 0.3 }, // M12: the toolbox is too heavy for ladders and the board // L4: the fridge is too heavy for ladders
+  supplies: { toolboxReach: 12, nailsStart: 4, nailsMax: 8, boltsStart: 0, boltsMax: 4, ropeStart: 0, ropeMax: 4, tapeStart: 0, tapeMax: 4 },
   strength: { steps: 5, tokensPerStep: 3, mitigationPerStep: 0.12 },
   stamina: { carryDrain: 0.04, uphillDrain: 0.06, // 0.10 / 0.40 before 15° switchbacks (longer climbs)
      climbDrain: 0.12, regen: 0.30, restDelay: 0.4,
@@ -61,6 +61,14 @@ export const tunables = {
     rushedStairWear: 0.25, heavyLoad: 1 }, // M10 (Q1.2): a rushed flight wears per s while Luke carries a load this heavy (a beam) on it
   repair: { reach: 40, nails: 1 },
   swing: { quickTime: 0.25, bigTime: 0.4, cooldown: 0.15, plankTime: 0.35, plankReach: 84 }, // plank thwack (Level 4): one tap, longer reach
+  // M12 loads: load weight per item (crate and rack capacity units; carry feel still uses materials), the crate's capacity,
+  // hoist slowdown and stamina per beam's worth of weight over one beam (a single beam hoists as in M5), rope wear per unit while hoisting, wind swing (px at full wind and a
+  // full crate), a rushed load (haste over spillHaste) is loose with chance haste * spillChance and slips out halfway up,
+  // and how close to its old spot a set-down toolbox becomes a restock point again
+  load: { weight: { plank: 1, beam: 3, toolbox: 3, gascan: 2, fridge: 3, cable: 1, lights: 1, sign: 1, hammock: 1, breaker: 1, lamp: 1, bucket: 1 },
+    crateCapacity: 3, hoistSlow: 0.25, hoistStamina: 0.25, ropeWear: 0.002, windSwing: 6, swingRate: 2.2, spillHaste: 0.5, spillChance: 0.6, homeReach: 40 },
+  rack: { slots: 6, reach: 10, loadPerWeight: 0.3, nightLight: 0.35, raccoonReach: 40, knockEvery: 6, holds: { plank: 1, beam: 1, cable: 1, gascan: 1 } },
+  bucket: { nails: 6, reach: 24, haulSpeed: 90, staminaDrain: 0.05, lowerSpeed: 160 },
   pulley: { hoistSpeed: 60, strengthBonus: 0.25, staminaDrain: 0.12, rope: 2, reach: 36, lowerSpeed: 160 },
   board: { maxSpeed: 440, accel: 520, brake: 900, coast: 220, hop: 0.55, balanceRecover: 0.45,
     landImpact: 520, roughness: 0.5, chargeDrain: 0.035, idleDrain: 0.004, chargeRate: 0.12,

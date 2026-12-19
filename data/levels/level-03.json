@@ -437,6 +437,36 @@
       "required": false
     },
     {
+      "type": "socket",
+      "id": "l3-rack",
+      "x": 2604,
+      "y": 384,
+      "w": 28,
+      "accepts": "beam",
+      "cost": {
+        "nails": 1
+      },
+      "addition": "l3-lumber-rack",
+      "requires": [
+        "l3-frame"
+      ],
+      "required": false,
+      "verb": "Build rack"
+    },
+    {
+      "type": "socket",
+      "id": "l3-bench",
+      "x": 2456,
+      "y": 384,
+      "w": 40,
+      "accepts": "toolbox",
+      "cost": {},
+      "addition": "l3-workbench",
+      "required": false,
+      "verb": "Set up bench",
+      "note": "the toolbox goes up in the crate (too heavy for ladders) and becomes the restock point up here"
+    },
+    {
       "type": "raccoonSpawn",
       "x": 2300,
       "y": 640,
@@ -474,7 +504,9 @@
     "main": "l3-main",
     "extras": [
       "l3-hammock",
-      "l3-board-lane"
+      "l3-board-lane",
+      "l3-rack",
+      "l3-bench"
     ]
   },
   "beat": "l3.beat.permit",
