@@ -1,0 +1,1 @@
+{ "id": "l2-bridge-planks", "level": 2, "load": 6, "capacity": 14, "requires": ["l2-bridge-anchor"], "tiles": [], "spawns": [{ "type": "bridge", "segments": 12 }] }

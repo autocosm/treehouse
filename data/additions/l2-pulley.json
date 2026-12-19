@@ -1,0 +1,1 @@
+{ "id": "l2-pulley", "level": 2, "load": 4, "requires": [], "cost": { "rope": 2 }, "tiles": [], "spawns": [{ "type": "pulley", "x": 2240, "y": 384, "groundY": 672 }] }

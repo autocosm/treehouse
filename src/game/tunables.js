@@ -1,0 +1,68 @@
+// Every feel value in one object. The tunables panel (F2, ?debug) edits this object live, so game code
+// must read values from here each step and never copy them into locals at load time.
+// Distances are written as tile multiples of TILE so a later resolution change touches one constant.
+// Starting values come from docs/SPEC.md ("Starting tunables") and the sandbox v4 (source/core.js).
+// When you change a value, note old -> new and why in the commit message.
+
+export const TILE = 32;
+export const VIEW = { w: 640, h: 360 };
+
+export const tunables = {
+  // movement (px/s, px/s²)
+  gravity: 87.5 * TILE,          // 2800
+  maxFallSpeed: 26.25 * TILE,    // 840
+  runSpeed: 6.875 * TILE,        // 220
+  groundAccel: 56.25 * TILE,     // 1800
+  groundDecel: 75 * TILE,        // 2400
+  airControl: 0.65,
+  jumpVelocity: 23.75 * TILE,    // 760, about 3.2 tiles high
+  jumpCutMultiplier: 0.45,
+  coyoteTime: 0.08,
+  jumpBuffer: 0.10,
+  climbSpeed: 3.75 * TILE,       // 120
+  maxStep: 0.5 * TILE,           // no body moves more than half a tile per step
+
+  sprint: { mult: 1.45, doubleTap: 0.25, staminaDrain: 0.06 },
+  slope: { rampGrade: 30, upMult: 0.88, downMult: 1.08, snap: 9 },
+  carry: { speedMult: 0.7, jumpMult: 0.75, climbMult: 0.7, ladderMaxWeight: 0.8 },
+  strength: { steps: 5, tokensPerStep: 3, mitigationPerStep: 0.12 },
+  stamina: { carryDrain: 0.10, uphillDrain: 0.40, climbDrain: 0.12, regen: 0.30, restDelay: 0.4,
+    recoverAt: 0.35, bigSwing: 0.22, smallSwing: 0.03, exhaustedSpeed: 0.5 },
+  haste: { sprintGain: 0.2, carryGain: 0.45, urgencyGain: 0.03, decay: 0.18, stumbleAt: 0.40, stumbleRate: 3.0,
+    buildQualityLoss: 0.55, buildSpeedGain: 0.4, rushedWear: 0.25, criticalAt: 0.7 },
+  precarity: { start: 10 * TILE, full: 16 * TILE, accelLoss: 0.25, windGain: 1.0, camSway: 2 }, // start 320 px
+
+  wind: { baseForce: 2.5 * TILE, gustMax: 8.75 * TILE, groundExposure: 0.35, bridgeExposure: 1.6, braceAt: 0.7, braceTime: 0.8 },
+  bridge: { segments: 12, stiffness: 0.9, damping: 0.985, iterations: 8, slack: 1.03, gravity: 900,
+    windLift: 1400, loadPull: 2600, swayThreshold: 0.55, swayWear: 0.05 },
+
+  hurt: { knockback: 10 * TILE, iFrames: 1.0, stun: 0.3 },
+  damage: { bite: 2, fallingObject: 2, ropeBurn: 1, fall: 4, fallMinPx: 6 * TILE, bail: 1 }, // quarters of a heart
+  lives: { start: 3, nailCost: 2 },
+  hearts: { start: 3 },
+
+  build: { placeTime: 1.0, repairTime: 1.2, bigSwingHold: 0.3, repairRestore: 0.4 },
+  saw: { cutTime: 1.2 },
+  structure: { wearAboveLoad: 0.7, wearRate: 0.06, windWear: 0.5, rainWear: 0.6, weakAt: 0.7 },
+  pulley: { hoistSpeed: 60, strengthBonus: 0.25, staminaDrain: 0.12, rope: 2 },
+  board: { maxSpeed: 440, accel: 520, brake: 900, coast: 220, hop: 0.55, balanceRecover: 0.45,
+    landImpact: 520, roughness: 0.5, chargeDrain: 0.035, idleDrain: 0.004, chargeRate: 0.12,
+    pushback: 0.15, pushbackMult: 0.45, weight: 1.2 },
+
+  clock: { dayLengthSec: 480 },
+  neighbor: { quietBelowLight: 0.35, hammerNoise: 0.12, buildNoise: 0.15, sawNoise: 0.45, decay: 0.02, appearAt: 0.6 },
+  raccoon: { speed: 130, fleeSpeed: 230, scareReach: 52, bigReach: 96, biteRange: 22, biteCooldown: 1.4,
+    gnawRate: 0.045, pullDamage: 0.35, boldAt: 0.45 },
+
+  camera: { deadzoneX: 48, deadzoneY: 32, lookAhead: 40, lerp: 8 },
+  ui: { promptFadeAfter: 3, promptHideAfter: 6, ringBelow: 0.4, sweatBelow: 0.6 },
+};
+
+/** Slider ranges for the tunables panel: path -> [min, max, step]. Values not listed get a range around their start. */
+export const tunableRanges = {
+  gravity: [500, 6000, 10],
+  jumpVelocity: [200, 1400, 10],
+  airControl: [0, 1, 0.01],
+  coyoteTime: [0, 0.3, 0.01],
+  jumpBuffer: [0, 0.3, 0.01],
+};

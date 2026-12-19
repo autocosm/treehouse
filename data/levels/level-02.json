@@ -1,0 +1,31 @@
+{
+  "id": "level-02",
+  "name": "Expansion Phase",
+  "theme": "overcast",
+  "clock": { "start": 0.45, "rate": 1 },
+  "wind": { "seed": 7, "base": 0.35, "gusts": [{ "at": 40, "strength": 0.9, "duration": 3 }] },
+  "tileSize": 32,
+  "width": 90,
+  "height": 22,
+  "spawn": { "x": 96, "y": 640 },
+  "inherits": ["level-01"],
+  "reserved": [{ "x": 34, "y": 10, "w": 10, "h": 6, "note": "Level 1 treehouse; additions re-applied here" }],
+  "tileTypes": { ".": "empty", "#": "solid", "=": "oneway", "H": "ladder", "/": "ramp", "^": "hazard", "s": "shelter" },
+  "layers": [
+    { "name": "geometry", "rows": [], "todo": "M5: author the yard with the second oak; leave the Level 1 treehouse area reserved" }
+  ],
+  "objects": [
+    { "type": "socket", "id": "l2-anchor", "accepts": "rope", "addition": "l2-bridge-anchor", "required": true },
+    { "type": "socket", "id": "l2-planks", "accepts": "plank", "addition": "l2-bridge-planks", "requires": ["l2-anchor"], "required": true },
+    { "type": "socket", "id": "l2-railing", "accepts": "rope", "addition": "l2-bridge-railing", "requires": ["l2-planks"], "required": true },
+    { "type": "socket", "id": "l2-pulley", "accepts": "rope", "addition": "l2-pulley", "required": true },
+    { "type": "socket", "id": "l2-frame", "accepts": "beam", "addition": "l2-second-platform", "count": 2, "required": true },
+    { "type": "socket", "id": "l2-hammock", "accepts": "hammock", "addition": "l2-hammock", "required": false },
+    { "type": "outlet", "x": 192, "y": 672 },
+    { "type": "neighborFence", "x": 2400, "y": 672 },
+    { "type": "raccoonSpawn", "x": 2000, "y": 672, "gnaws": "l2-anchor" }
+  ],
+  "objectives": { "main": "l2-main", "extras": ["l2-hammock"] },
+  "beat": "l2.beat.permit",
+  "teaser": "l3.teaser.extensionCord"
+}

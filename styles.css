@@ -1,0 +1,9 @@
+/* Page frame only. The game draws at 640x360 and is scaled by a whole number (src/engine/render/screen.js). */
+:root { --bg: #120e16; --fg: #e8e0d0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); overflow: hidden; }
+body { font: 14px/1.4 ui-monospace, Menlo, Consolas, monospace; }
+#frame { position: fixed; inset: 0; display: grid; place-items: center; }
+#screen { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+#ui-root { position: absolute; inset: 0; pointer-events: none; } /* DOM menus later (accessible text) */
+#ui-root > * { pointer-events: auto; }

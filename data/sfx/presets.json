@@ -1,0 +1,10 @@
+{
+  "jump":   { "wave": "square",   "freq": [320, 520], "dur": 0.12, "env": [0.005, 0.04, 0.4, 0.06], "vol": 0.25 },
+  "land":   { "wave": "noise",    "filter": ["lowpass", 900], "dur": 0.08, "env": [0.002, 0.03, 0.2, 0.04], "vol": 0.3 },
+  "hammer": { "wave": "noise",    "filter": ["bandpass", 1800], "dur": 0.06, "env": [0.001, 0.02, 0.1, 0.03], "vol": 0.4 },
+  "saw":    { "wave": "sawtooth", "freq": [180, 220], "lfo": [18, 30], "dur": 0.4, "env": [0.02, 0.1, 0.6, 0.1], "vol": 0.2 },
+  "pickup": { "wave": "triangle", "freq": [600, 900], "dur": 0.1, "env": [0.005, 0.03, 0.5, 0.05], "vol": 0.25 },
+  "hurt":   { "wave": "square",   "freq": [400, 150], "dur": 0.2, "env": [0.002, 0.05, 0.3, 0.1], "vol": 0.3 },
+  "creak":  { "wave": "sawtooth", "freq": [90, 70], "filter": ["lowpass", 600], "dur": 0.5, "env": [0.05, 0.1, 0.5, 0.2], "vol": 0.15 },
+  "collapse": { "wave": "noise",  "filter": ["lowpass", 500], "dur": 1.2, "env": [0.01, 0.3, 0.5, 0.6], "vol": 0.5 }
+}

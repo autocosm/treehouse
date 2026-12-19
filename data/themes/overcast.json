@@ -1,0 +1,1 @@
+{ "id": "overcast", "plates": "assets/plates/overcast/", "haze": "#a8b0b8", "sky": [[0, "#6a7280"], [1, "#b8bec4"]], "ambient": 0.1, "grade": "#c0c8d0" }

@@ -1,0 +1,1 @@
+{ "id": "l2-bridge-railing", "level": 2, "load": 2, "requires": ["l2-bridge-planks"], "tiles": [], "spawns": [{ "type": "bridgeRailing" }] }

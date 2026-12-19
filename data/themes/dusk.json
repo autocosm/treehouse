@@ -1,0 +1,1 @@
+{ "id": "dusk", "plates": "assets/plates/dusk/", "haze": "#e8a070", "sky": [[0, "#3a2a5a"], [0.55, "#c86a5a"], [1, "#f0b070"]], "ambient": 0.0, "grade": "#ffb070" }

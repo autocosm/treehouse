@@ -1,0 +1,16 @@
+{
+  "l1.title": "Level 1: Ground Work",
+  "l1-main": "Deliver 3 beams to the oak",
+  "l1-lights": "Hang the string lights",
+  "l1-sign": "Put up the Keep Out Raccoons sign",
+  "l1.beat.nextTree": ["...", "Huh. That other oak has potential."],
+  "l2.title": "Level 2: Expansion Phase",
+  "l2-main": "Bridge to the second oak and frame a platform",
+  "l2-hammock": "Hang the hammock",
+  "l2.beat.permit": ["You getting a permit for that, Luke?"],
+  "l3.teaser.extensionCord": "Next: Electrification",
+  "neighbor.night": ["It's ten at night, Luke.", "Some of us work in the morning!", "Is that a SAW?"],
+  "prompt.take": "take", "prompt.drop": "drop", "prompt.build": "build", "prompt.load": "load",
+  "prompt.hoist": "hoist", "prompt.ride": "ride", "prompt.restock": "restock", "prompt.wear": "wear",
+  "prompt.repair": "repair", "prompt.cut": "cut"
+}

@@ -1,0 +1,1 @@
+{ "id": "l2-hammock", "level": 2, "load": 3, "requires": ["l2-second-platform"], "tiles": [], "spawns": [{ "type": "hammock" }] }

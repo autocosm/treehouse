@@ -1,0 +1,36 @@
+# Design decisions
+
+Settled Dec 18-19, 2026 across seven question tracks. The spec (docs/SPEC.md, "Value model and systems") is the canonical write-up; this is the short list.
+
+## Values
+- Hearts are discrete, in quarter steps; armor and defense subtract quarters; heart containers raise the max.
+- Continuous 0..1 values with derived bands: wind, light, integrity (per structure), sway, precarity, stamina, haste, neighbor anger, board balance and charge. Strength is steps 1-5 (3 tokens = 1 step, gated by level).
+- Values couple: wind -> sway -> integrity, light -> raccoon boldness, night noise -> anger, haste -> build quality and stumbles.
+- The HUD shows few values; the debug panel shows all. Felt when slight, shown near critical.
+
+## Mechanics
+- Luke builds and patches: weak spots, consumables (nails, bolts, rope), one repair control, toolbox restock, free roam back to the toolbox, saw (beam -> 2 planks) and lumber pile.
+- Older additions wear under new load. Integrity 0 -> the addition collapses with physics and must be rebuilt.
+- Stamina 0: no jump or climb, half speed. Big swings cost stamina. Socket build is a short interruptible hold.
+- Armor: hard hat and gloves. The board (one-wheel style, name TBD, avoid the brand): momentum, balance, charge, ground outlet; carrying it fills your hands and is too heavy for ladders.
+- Ramps are 30 degrees and opt-in: hold W at the foot, otherwise walk past on level ground.
+- Run: Shift or double-tap. Haste -> stumbles (the item stays where dropped); rushed builds are faster but weaker.
+- Dropped items and the board persist where set.
+- A day clock drives light; night means bold raccoons and an angry neighbor.
+- Lives: hearts 0 -> -1 life, checkpoint, small cost; lives 0 -> game over. No score; functional rewards.
+- Level 1 has an intermediate platform and no hidden path. In Level 2 Luke builds a crate pulley. Level 3 (electrification) is teased on the Level 2 complete screen.
+
+## Controls
+WASD move and climb, K or Space jump, J tool, L interact, Shift or double-tap run, Esc pause; alternates arrows and Z / X / C; all remappable.
+
+## UI
+Concept-art layout. Prompts are a key glyph plus one verb and fade after use. Weak spots get world markers and screen-edge arrows. Stamina ring under 0.4. Precarity is never shown. Wind panel above breezy. Supplies show only near tools, weak spots and sockets.
+
+## Art
+- Luke keeps blonde hair and a graying blond beard, glasses, black tee, jeans, boots.
+- Canvas 2D through the MVP. WebGL only later, as an optional post-process pass, if Level 3 needs it.
+- Procedural art is baked to offscreen canvases at level load. Pixel fonts everywhere.
+- Only spec layers 1-4 (sky, far, town, near) are AI-generated, in three themes (dusk, overcast, afternoon). Night stays procedural. They ship as separate PNGs under assets/plates/, never embedded in code.
+
+## Story
+Quirky, escalating in absurdity. One-liners only. Cinematic intermissions (the daughter growing up). The neighbor is comic relief; the HOA comes later.

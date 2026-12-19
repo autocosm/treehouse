@@ -1,0 +1,1 @@
+{ "id": "l2-bridge-anchor", "level": 2, "load": 2, "requires": ["l1-first-platform"], "tiles": [], "spawns": [{ "type": "bridgeAnchor", "ax": 1408, "ay": 384, "bx": 2112, "by": 384 }] }
