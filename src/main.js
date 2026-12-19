@@ -3,7 +3,7 @@
 
 import { Loop, createTime, cycleSlowMo, createEvents, createRng, createInput, createLoader,
   createScreen, createRenderer, createOverlay, createProfiler, createTunablesPanel, createDebugToolbar, createScenes,
-  createMixer, createSfx } from './game/engine.js';
+  createMixer, createSfx, PANEL_W } from './game/engine.js';
 import { tunables, tunableRanges, VIEW } from './game/tunables.js';
 import { createBootScene } from './game/scenes/boot.js';
 import { createPlayScene } from './game/scenes/play.js';
@@ -24,7 +24,7 @@ const game = {
   assets: createLoader(),
   screen,
   renderer: createRenderer(screen),
-  overlay: createOverlay(),
+  overlay: createOverlay({ root: document.getElementById('ui-root'), onShow: () => layoutPanels() }),
   profiler: createProfiler(),
   camera: { x: 0, y: 0 },
 };
@@ -42,19 +42,21 @@ if (debug) {
 }
 const toolbar = createDebugToolbar(document.getElementById('ui-root'), { debug, actions: [
   { label: 'Overlay', key: '1', run: () => game.overlay.toggle(), active: () => game.overlay.visible },
-  { label: 'Tunables', key: '2', run: () => game.tunablesPanel?.toggle(), active: () => game.tunablesPanel?.visible },
+  { label: 'Tunables', key: '2', run: () => { game.tunablesPanel?.toggle(); layoutPanels(); }, active: () => game.tunablesPanel?.visible },
   { label: 'Pause', key: 'P', run: () => { time.paused = !time.paused; }, active: () => time.paused },
   { label: 'Step', key: '3', run: () => { time.paused = true; time.stepOnce = true; } },
   { label: 'Slow-mo', key: '4', run: () => cycleSlowMo(time), active: () => time.scale !== 1 },
 ] });
 game.toolbar = toolbar;
+/** Make room for the debug panels so they never cover play: readout on the left, tunables on the right. */
+function layoutPanels() { screen.setInsets(game.overlay.visible ? PANEL_W : 0, game.tunablesPanel?.visible ? 320 : 0); }
 
 function update(dt) {
   const { input } = game;
   input.sample(dt);
   if (input.pressed('debugOverlay')) game.overlay.toggle();
   if (input.pressed('slowMo')) cycleSlowMo(time);
-  if (input.pressed('tunablesPanel')) game.tunablesPanel?.toggle();
+  if (input.pressed('tunablesPanel')) { game.tunablesPanel?.toggle(); layoutPanels(); }
   if (input.pressed('pause')) time.paused = !time.paused;
   if (input.pressed('mute')) game.mixer.muted = !game.mixer.muted;
   game.scenes.update(dt);
@@ -75,7 +77,7 @@ function whilePaused() {
   if (game.input.pressed('pause')) time.paused = false;
   if (game.input.pressed('stepFrame')) time.stepOnce = true;
   if (game.input.pressed('debugOverlay')) game.overlay.toggle();
-  if (game.input.pressed('tunablesPanel')) game.tunablesPanel?.toggle();
+  if (game.input.pressed('tunablesPanel')) { game.tunablesPanel?.toggle(); layoutPanels(); }
   if (debug) toolbar.refresh();
 }
 

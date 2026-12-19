@@ -105,7 +105,7 @@ export function createPlayScene(game) {
         fx.sound?.update(dt, steps);
         for (const pl of plates) pl.alpha = plateAlpha(sim.values.light);
       }
-      if (game.overlay.visible) { debugSim(sim, game.overlay); if (fx) { game.overlay.value('anim', fx.lukeView ? `${fx.lukeView.anim.name} ${fx.lukeView.anim.index}` : 'greybox'); game.overlay.value('sound', `${fx.sound?.last ?? 'off'} voices ${game.sfx?.voices ?? 0}${game.mixer?.unlocked ? '' : ' (locked)'}`); if (fx.kit) game.overlay.value('baked', `${fx.kit.stats().count} in ${Math.round(fx.kit.stats().ms)} ms`); game.overlay.value('particles', fx.particles.live()); game.overlay.value('lights', `${fx.lighting.count} ambient ${fx.lighting.ambient.toFixed(2)}`); } }
+      if (game.overlay.visible) { debugSim(sim, game.overlay); if (fx) { game.overlay.section('RENDER'); game.overlay.value('anim', fx.lukeView ? `${fx.lukeView.anim.name} ${fx.lukeView.anim.index}` : 'greybox'); game.overlay.value('sound', `${fx.sound?.last ?? 'off'} voices ${game.sfx?.voices ?? 0}${game.mixer?.unlocked ? '' : ' (locked)'}`); if (fx.kit) game.overlay.value('baked', `${fx.kit.stats().count} in ${Math.round(fx.kit.stats().ms)} ms`); game.overlay.value('particles', fx.particles.live()); game.overlay.value('lights', `${fx.lighting.count} ambient ${fx.lighting.ambient.toFixed(2)}`); } }
       // after the level-complete banner: Enter goes on to the next level (applied work carries over)
       const next = nextLevel(levelId);
       if (sim.complete && next && (sim.completeT ?? 0) > 1.5 && game.input.pressed('confirm')) {
@@ -131,20 +131,20 @@ async function bakeKit(game, level, themeDef) {
 }
 
 function debugSim(sim, overlay) {
+  debugValues(sim.values, overlay);
+  overlay.meter('gust', sim.wind.gust, { color: '#5aa8f0' });
   debugPlayer(sim.player, overlay);
   debugBridge(sim, overlay);
   debugPulley(sim, overlay);
   debugBoard(sim, overlay);
-  overlay.value('precarity', `${(sim.player.precarity ?? 0).toFixed(2)} (${Math.round(sim.player.heightUp ?? 0)} px up)`);
-  overlay.value('wind', `${sim.wind.value.toFixed(2)} gust ${sim.wind.gust.toFixed(2)} push ${Math.round(sim.player.windPush ?? 0)}`);
   debugRaccoons(sim.world, overlay);
   debugStructure(sim, overlay);
-  debugValues(sim.values, overlay);
   const { world } = sim;
   for (const id of world.query('socket')) { const s = world.get(id, 'socket'); overlay.box(s.x, s.y - 40, s.w, 40, s.filled ? '#888' : '#9fd0ff'); overlay.label(s.x, s.y - 50, `${s.id} ${s.have}/${s.need}`); }
   for (const id of world.query('item', 'body')) { const b = world.get(id, 'body'); overlay.box(b.x, b.y, b.w, b.h, '#ff0'); }
   for (const id of world.query('pile')) { const p = world.get(id, 'pile'); overlay.label(p.x, p.y - 60, `${p.kind} x${p.count}`); }
   for (const r of sim.level.ramps) if (r.kind === 'stair') { overlay.label(r.x0 - 10, r.y0 + 2, 'W'); overlay.label(r.x1 - 10, r.y1 - 12, 'S'); }
+  overlay.section('LEVEL');
   overlay.value('checkpoint', `${Math.round(sim.checkpoint.x)},${Math.round(sim.checkpoint.y)}`);
   overlay.value('applied', sim.applied.length);
   overlay.value('entities', world.count());

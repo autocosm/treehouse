@@ -82,5 +82,6 @@ export function debugPulley(sim, overlay) {
   const c = sim.pulley;
   if (!c) return;
   overlay.box(c.x - c.w / 2, c.y - c.h, c.w, c.h, '#0f8');
+  overlay.section('PULLEY');
   overlay.value('crate', `${c.load?.kind ?? 'empty'} y${Math.round(c.y)}${c.hoisting ? ' hoisting' : ''}`);
 }

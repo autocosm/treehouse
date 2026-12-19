@@ -1,6 +1,7 @@
 // Wind for the level (engine/world/wind.js, seeded from the level JSON): sets values.wind and
 // Luke's horizontal push. Exposure: open ground, more with precarity (height), most on the bridge;
-// a shelter tile behind Luke blocks it; bracing on the railing cancels the push. Milestone: M5.
+// a shelter tile behind Luke blocks it; bracing on the railing cancels the push. Standing still on
+// solid footing, wind under wind.footing can't slide him (as in the sandbox). Milestone: M5, QA after M7.
 
 import { createWind, FLAG } from '../engine.js';
 import { onBridge } from '../entities/bridge.js';
@@ -27,7 +28,8 @@ export const windSystem = {
     sim.values.wind = sim.wind.value;
     const climbing = p.fsm.state === 'climb' || p.locked;
     p.exposure = climbing ? 0 : exposureOf(sim);
-    p.windPush = sim.wind.force(p.exposure, W.baseForce, W.gustMax) * W.pushScale;
+    p.windForce = sim.wind.force(p.exposure, W.baseForce, W.gustMax);
+    p.windPush = p.windForce * W.pushScale;
   },
 };
 

@@ -41,7 +41,7 @@ export const tunables = {
   precarity: { start: 6 * TILE, full: 12 * TILE, accelLoss: 0.25, windGain: 1.0, camSway: 2 }, // 192..384 px up (was 320..512: MVP decks sit 256 px up)
 
   wind: { baseForce: 2.5 * TILE, gustMax: 8.75 * TILE, groundExposure: 0.35, bridgeExposure: 1.6, braceAt: 0.7, braceTime: 0.8,
-    pushScale: 0.3, airScale: 0.6 }, // push = force x pushScale px/s on foot; airScale while airborne
+    pushScale: 0.3, airScale: 0.6, footing: 300 }, // push = force x pushScale px/s on foot; airScale while airborne; footing: force a standing Luke resists
   bridge: { segments: 12, stiffness: 0.9, damping: 0.985, iterations: 8, slack: 1.015, gravity: 900, // slack 1.03 -> 1.015: 58 px sag was a ditch, now ~34
     windLift: 1400, loadPull: 2600, swayThreshold: 0.55, swayWear: 0.05, stumbleCooldown: 2.5, braceSway: 0.4 },
 

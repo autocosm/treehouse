@@ -152,6 +152,10 @@ export const boardSystem = {
 export function debugBoard(sim, overlay) {
   for (const o of sim.outlets ?? []) overlay.box(o.x - sim.T.board.outletReach, o.y - 20, sim.T.board.outletReach * 2, 20, '#ff0');
   const r = sim.player.riding;
-  if (r) overlay.value('board', `charge ${r.charge.toFixed(2)} balance ${r.balance.toFixed(2)}${r.pivotT > 0 ? ' pivot' : ''}${r.surface ? ' slope' : ''}`);
+  if (r) {
+    overlay.section('BOARD');
+    overlay.meter('charge', r.charge, { note: r.charge < sim.T.board.pushback ? 'PUSHBACK' : '' });
+    overlay.meter('balance', r.balance, { note: r.pivotT > 0 ? 'pivot' : r.surface ? 'slope' : '' });
+  }
   for (const id of sim.world.query('item', 'board')) { const b = sim.world.get(id, 'body'); overlay.label(b.x, b.y - 10, `board ${sim.world.get(id, 'board').charge.toFixed(2)}`); }
 }

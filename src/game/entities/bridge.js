@@ -113,6 +113,7 @@ export function debugBridge(sim, overlay) {
   const br = sim.bridge;
   if (!br) return;
   for (const q of br.chain.points) overlay.box(q.x - 2, q.y - 2, 4, 4, q.pinned ? '#f0f' : '#0ff');
-  overlay.value('bridge sway', br.sway.toFixed(2));
+  overlay.section('BRIDGE');
+  overlay.meter('sway', br.sway, { color: '#e0a04a' });
   overlay.value('bracing', `${sim.player.bracing ? 'yes' : 'no'} ${br.braceT.toFixed(1)}`);
 }

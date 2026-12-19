@@ -28,8 +28,11 @@ export function couple(v, T, dt) {
   v.anger = Math.max(0, v.anger - T.neighbor.decay * dt);
 }
 
+const METER_COLORS = { light: '#f2d24a', boldness: '#c8c4d4', anger: '#e07a4a', wind: '#5aa8f0', sway: '#e0a04a' };
+/** World values as 0..1 meters with their bands (debug panel, WORLD section). */
 export function debugValues(v, overlay) {
-  for (const k of ['light', 'boldness', 'anger', 'wind', 'sway', 'precarity']) {
-    overlay.value(k, BANDS[k] ? `${v[k].toFixed(2)} ${bandOf(k, v[k])}` : v[k]);
+  overlay.section('WORLD');
+  for (const k of ['light', 'boldness', 'anger', 'wind', 'sway']) {
+    overlay.meter(k, v[k], { note: BANDS[k] ? bandOf(k, v[k]) : '', color: METER_COLORS[k] });
   }
 }

@@ -103,7 +103,9 @@ export function drawStructure(ctx, sim, view, t, artDebris = false) {
 }
 
 export function debugStructure(sim, overlay) {
+  overlay.section('STRUCTURES');
   for (const n of sim.structure.nodes()) {
+    overlay.meter(n.id.replace(/^l\d-/, ''), n.integrity, { note: `${n.carried.toFixed(0)}/${n.capacity}` });
     const r = n.meta.rects[0];
     if (r) overlay.label(r.x, r.y + 10, `${n.id} i${n.integrity.toFixed(2)} ${n.carried.toFixed(0)}/${n.capacity}`);
   }

@@ -62,6 +62,17 @@ test('wind pushes harder on the bridge than on the ground; shelter blocks it', (
   ok(onBridge > ground * 2, `bridge ${onBridge.toFixed(1)} vs ground ${ground.toFixed(1)}`);
   sim.put(2720, 640); sim.run(30); eq(sim.player.exposure, 0, 'sheltered under the oak');
 });
+test('standing still on the ground, ordinary wind cannot slide Luke; walking still feels it; a gale on the bridge does push', () => {
+  const sim = makeSim(L2, (T) => { T.raccoon.aggroRange = 0; T.raccoon.gnawRate = 0; });
+  sim.wind.base = 0.6; bridge(sim);
+  sim.put(1500, 640); sim.run(20); const x0 = sim.player.body.x; sim.run(120);
+  ok(Math.abs(sim.player.body.x - x0) < 0.5, `held his footing (moved ${(sim.player.body.x - x0).toFixed(1)} px)`);
+  const walk = (dir) => { sim.put(1500, 640); sim.run(10); const a = sim.player.body.x; sim.run(60, { [dir]: true }); return Math.abs(sim.player.body.x - a); };
+  ok(walk('right') !== walk('left'), 'walking with and against the wind differs');
+  sim.wind.base = 1; sim.T.wind.footing = 100; // a force over his footing (a gust, out on the bridge)
+  sim.put(2100, 430); sim.run(10); const b0 = sim.player.body.x; sim.run(30);
+  ok(Math.abs(sim.player.body.x - b0) > 1, `wind over the footing moves him (${(sim.player.body.x - b0).toFixed(1)} px)`);
+});
 test('a raccoon gnaws the anchor stake; a collapse takes the bridge out and reopens the sockets', () => {
   const sim = makeSim(L2, (T) => { T.raccoon.aggroRange = 0; T.raccoon.gnawRate = 0.5; T.wind.pushScale = 0; });
   bridge(sim);

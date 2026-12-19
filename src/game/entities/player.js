@@ -95,15 +95,15 @@ export function debugPlayer(p, overlay) {
   const b = p.body;
   overlay.box(b.x, b.y, b.w, b.h, '#0f0');
   overlay.label(b.x - 4, b.y - 10, `${p.fsm.state} ${p.fsm.time.toFixed(2)}`);
-  overlay.value('state', p.fsm.state);
-  overlay.value('vx', b.vx);
-  overlay.value('vy', b.vy);
-  overlay.value('coyote', p.coyote);
-  overlay.value('run', p.running ? 'yes' : 'no');
-  overlay.value('ground', p.onGround ? (p.ramp ? p.ramp.kind : 'yes') : 'no');
-  overlay.value('stamina', p.stamina);
-  overlay.value('haste', p.haste);
-  overlay.value('carry', p.carry ? `${p.carry.kind} ${p.carry.weight}` : '-');
+  overlay.section('LUKE');
+  overlay.meter('hearts', p.quarters / p.maxQuarters, { note: `${p.quarters / 4}/${p.maxQuarters / 4} ×${p.lives}`, color: '#e05a6a' });
+  overlay.meter('stamina', p.stamina, { note: p.exhausted ? 'SPENT' : '' });
+  overlay.meter('haste', p.haste, { note: p.running ? 'RUN' : '', color: '#ff8a6a' });
+  overlay.meter('precarity', p.precarity ?? 0, { note: `${Math.round(p.heightUp ?? 0)}px up`, color: '#e0a04a' });
+  overlay.value('state', `${p.fsm.state} · ${p.onGround ? (p.ramp ? 'on ' + p.ramp.kind : 'ground') : 'air'}${p.running ? ' · run' : ''}`);
+  overlay.value('speed', `vx ${Math.round(b.vx)} vy ${Math.round(b.vy)} coyote ${p.coyote.toFixed(2)}`);
+  overlay.value('wind push', `${Math.round(p.windPush ?? 0)} px/s`);
+  overlay.value('carry', p.carry ? `${p.carry.kind} w${p.carry.weight}` : '—');
   overlay.value('supplies', `nails ${p.inv.nails} rope ${p.inv.rope}`);
-  overlay.value('hearts', `${p.quarters / 4}/${p.maxQuarters / 4} lives ${p.lives}`);
+  overlay.value('armor', `hat ${p.armor.hat ? '✓' : '–'} gloves ${p.armor.gloves ? '✓' : '–'}`);
 }

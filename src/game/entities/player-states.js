@@ -13,7 +13,10 @@ function horizontal(p, dt, inAir, dirOverride) {
   if (!dir) p.running = false;
   const run = (I.held('run') || p.running) && !inAir ? T.sprint.mult : (p.runCarry ?? 1);
   if (!inAir) p.runCarry = run;  // keep running speed through a jump
-  const target = dir * T.runSpeed * p.mods.speed * run * (p.slopeMult ?? 1) + (p.windPush ?? 0) * (inAir ? T.wind.airScale : 1);
+  // static footing: standing still on the ground, wind under wind.footing can't slide Luke (sandbox rule)
+  const footed = !inAir && !dir && Math.abs(p.windForce ?? 0) < T.wind.footing;
+  const wind = footed ? 0 : (p.windPush ?? 0) * (inAir ? T.wind.airScale : 1);
+  const target = dir * T.runSpeed * p.mods.speed * run * (p.slopeMult ?? 1) + wind;
   let rate = (dir && Math.sign(dir) === Math.sign(p.body.vx || dir) ? T.groundAccel : T.groundDecel) * p.mods.accel;
   if (inAir) rate *= T.airControl;
   p.body.vx = approach(p.body.vx, target, rate * dt);
