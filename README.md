@@ -2,6 +2,8 @@
 
 A 2D pixel-art platformer for the browser, about a treehouse that keeps growing long after its original purpose (a playhouse for Luke's daughter) has passed. Each level builds on top of the last one, and upward.
 
+**Play it:** [autocosm.github.io/treehouse](https://autocosm.github.io/treehouse) · **Watch the demo:** [autocosm.github.io/treehouse?demo](https://autocosm.github.io/treehouse?demo)
+
 It is built on our own engines in plain HTML, CSS and JavaScript ES modules. There is no framework, bundler, package manager or third-party code.
 
 ## Quick start
