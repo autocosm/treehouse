@@ -1,0 +1,13 @@
+{
+  "level": 3,
+  "tiles": [],
+  "id": "l3-generator-start",
+  "name": "generator",
+  "load": 0,
+  "requires": [],
+  "spawns": [
+    {
+      "type": "genStart"
+    }
+  ]
+}

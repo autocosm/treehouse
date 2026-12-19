@@ -10,9 +10,11 @@ Procedural art baked into offscreen canvases at level load, ported from Sandbox 
 | [`bake-env.js`](bake-env.js) | Oaks (limbs, flared trunk, layered lit canopy) sized from level decor, Luke's house, foreground leaf clusters | done (M7) |
 | [`bake-props.js`](bake-props.js) | Wood boards with grain, beams, planks, lumber piles, stair ramps, bridge planks, playhouse, fence, toolbox, saw and sawhorse, crate, board, outlet, hat, gloves, token, heart, sign, scaffold | done (M7) |
 | [`bake-creatures.js`](bake-creatures.js) | Raccoon frames (walk, gnaw, idle) and the neighbor's head by mood, and hands | done (M7) |
+| [`bake-power.js`](bake-power.js) | Level 3: garden shed, generator, gas can, cable reel, breaker box, work lamp, mini fridge, rubber gloves, squirrel frames (walk, chew, idle, zapped) | done (Level 3) |
+| [`draw-power.js`](draw-power.js) | Level 3 draws, kit or greybox: shed, generator (shakes and puffs while running), cable runs (along the live bridge), breaker (lever, trip light), lamp and its cone, fridge, sparking frays, squirrels and acorns | done (Level 3) |
 | [`kit.js`](kit.js) | `createArtKit(level, themeDef, luke)`: bakes everything a level needs once and hands out canvases; null kit = greybox | done (M7) |
 | [`draw-world.js`](draw-world.js) | Sprite versions of the world draws (decor, stations, items, pickups, raccoons, neighbor, ramps, bridge, pulley, debris) | done (M7) |
-| [`luke.js`](luke.js) | Luke on his sheet: clip choice from player state, animator, hat / held item / board on top, footstep events for sound | done (M7) |
+| [`luke.js`](luke.js) | Luke on his sheet: clip choice from player state, animator, hat / held item / board on top, the plank swing arc (Level 3), footstep events for sound | done (M7, Level 3) |
 | [`themes.js`](themes.js) | Theme loader (data/themes + assets/plates/<theme>/), sky blended toward night by light, plate alpha by light, plate parallax | done (M6) |
 
 Bake time and count show in the debug overlay (`baked`). If baking throws, the play scene logs a warning and draws the greybox instead.

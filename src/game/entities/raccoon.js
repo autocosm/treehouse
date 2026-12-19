@@ -2,21 +2,25 @@
 // hide for a while, then come back. Boldness (1 - light) decides: timid raccoons only go after a
 // carried item and keep their distance otherwise; bold ones bite. A swing in reach scares them off.
 // A raccoon with `gnaws` (an addition id) goes to that piece's ground stake and chews it (wear, faster
-// when bold) until scared off. Feel values: tunables.raccoon. Milestone: M4, M5 (gnawing).
+// when bold) until scared off. A swung plank thwacks it: knocked back, dazed, then it flees and hides
+// longer. Feel values: tunables.raccoon. Milestone: M4, M5 (gnawing), Level 3 (thwack).
 
 import { createBody, integrate, moveAndCollide, terrainUnder, rampHeightAt, approach, createFSM } from '../engine.js';
 import { hurt } from '../systems/damage.js';
 
 export function spawnRaccoon(sim, def) {
   const R = sim.T.raccoon;
-  const c = { body: createBody(def.x - R.w / 2, def.y - R.h, R.w, R.h), face: -1, home: { x: def.x, y: def.y },
+  const c = { kind: 'raccoon', body: createBody(def.x - R.w / 2, def.y - R.h, R.w, R.h), face: -1, home: { x: def.x, y: def.y },
     patrol: def.patrol ?? [def.x - 150, def.x + 150], cool: 0.5, def, gnaws: def.gnaws ?? null, sim };
   c.fsm = createFSM(STATES, 'patrol', c);
   sim.world.spawn({ raccoon: c }, ['raccoon']);
   sim.events.on('swing', (s) => {
     if (c.fsm.state === 'hidden' || c.fsm.state === 'flee') return;
     const dx = c.body.x + R.w / 2 - s.x;
-    if (Math.sign(dx) === s.facing && Math.abs(dx) <= s.reach && Math.abs(c.body.y + R.h - s.y) < 40) { c.fsm.go('flee'); sim.say(sim.player, s.big ? 'Shoo!' : 'Scram!'); }
+    if (c.fsm.state === 'thwacked') return;
+    if (Math.sign(dx) !== s.facing || Math.abs(dx) > s.reach || Math.abs(c.body.y + R.h - s.y) >= 40) return;
+    if (s.plank) { c.knock = s.facing; c.fsm.go('thwacked'); sim.say(sim.player, 'THWACK!'); sim.events.emit('thwack', { x: c.body.x + R.w / 2, y: c.body.y, who: 'raccoon' }); return; }
+    c.fsm.go('flee'); sim.say(sim.player, s.big ? 'Shoo!' : 'Scram!');
   });
   return c;
 }
@@ -70,13 +74,17 @@ const STATES = {
     },
   },
   retreat: { update(c, dt, f) { c.tv = -c.face * c.sim.T.raccoon.speed; if (f.time > 0.6) return 'approach'; } },
+  thwacked: { // hit by a swung plank: knocked flying, dazed, then it runs and hides for longer
+    enter(c) { const R = c.sim.T.raccoon; c.face = c.knock; c.body.vx = c.knock * R.thwackKnock; c.body.vy = -R.thwackLift; c.hideMult = R.thwackHide; },
+    update(c, dt, f) { const R = c.sim.T.raccoon; c.tv = c.knock * R.thwackKnock * Math.max(0, 1 - f.time / (R.thwackDaze * 0.6)); if (f.time > R.thwackDaze) return 'flee'; },
+  },
   flee: {
     enter(c) { c.face = -Math.sign(playerDx(c)) || 1; c.body.vy = -220; },
     update(c, dt, f) { c.tv = c.face * c.sim.T.raccoon.fleeSpeed; if (f.time > 2.5) return 'hidden'; },
   },
   hidden: {
     enter(c) { c.body.x = c.home.x; c.body.y = c.home.y - c.body.h; c.body.vx = c.body.vy = 0; },
-    update(c, dt, f) { c.tv = 0; if (f.time > c.sim.T.raccoon.hideTime) return 'patrol'; },
+    update(c, dt, f) { c.tv = 0; if (f.time > c.sim.T.raccoon.hideTime * (c.hideMult ?? 1)) { c.hideMult = 1; return 'patrol'; } },
   },
 };
 

@@ -13,13 +13,15 @@ export const BANDS = Object.freeze({
   haste: [{ name: 'calm', from: 0 }, { name: 'hurried', from: 0.4 }, { name: 'frantic', from: 0.7 }],
   anger: [{ name: 'fine', from: 0 }, { name: 'annoyed', from: 0.3 }, { name: 'angry', from: 0.6 }],
   sway: [{ name: 'steady', from: 0 }, { name: 'swaying', from: 0.3 }, { name: 'wild', from: 0.55 }],
+  load: [{ name: 'light', from: 0 }, { name: 'heavy', from: 0.7 }, { name: 'overload', from: 1 }], // Level 3: load / capacity
+  fuel: [{ name: 'empty', from: 0 }, { name: 'low', from: 0.01 }, { name: 'half', from: 0.35 }, { name: 'full', from: 0.75 }],
 });
 
 export const bandOf = (kind, v) => band(v, BANDS[kind]);
 
 /** @returns {{light: number, boldness: number, anger: number, wind: number, sway: number, precarity: number}} */
 export function createValues() {
-  return { light: 1, boldness: 0, anger: 0, wind: 0, gust: 0, sway: 0, precarity: 0 };
+  return { light: 1, boldness: 0, anger: 0, wind: 0, gust: 0, sway: 0, precarity: 0, load: 0, fuel: 0 };
 }
 
 /** Couplings that don't belong to one system. Called once per step after clock and before AI. */

@@ -31,7 +31,7 @@ test('level complete summary lists only what this level built, the beat and the 
   const info = completeSummary(sim);
   eq(info.built, ['bridge anchor ropes']);
   eq(info.rewards, ['3 tokens']);
-  eq(info.teaser, 'Next: Electrification'); eq(info.next, null);
+  eq(info.teaser, 'Next: Electrification'); eq(info.next, 'level-03');
   eq(info.title, 'Bridge and platform done!');
 });
 test('Level 1 summary points on to Level 2; the intermission has its cards', async () => {

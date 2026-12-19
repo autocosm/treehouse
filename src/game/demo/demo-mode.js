@@ -1,7 +1,7 @@
 // Demo mode glue for the scenes: the play scene runs a level with its own scripted input (so real
 // keys never reach the sim), its own seeded rng (every demo plays the same), no save writes, the
 // autopilot's caption banner, and any key back to the title. The title starts it from its menu or
-// after tunables.demo.attractAfter idle seconds; ?demo in the URL starts it too. Level 1 ->
+// after tunables.demo.attractAfter idle seconds; ?demo in the URL starts it too. Level 1 -> ... -> Level 3 ->
 // level-complete card -> intermission -> Level 2 (on the default Level 1 build) -> title.
 // Milestone: demo mode.
 

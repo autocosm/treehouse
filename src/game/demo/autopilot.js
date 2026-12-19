@@ -4,19 +4,23 @@
 // re-checked against the sim each frame, so losing a beam to a raccoon, a wind stumble, a respawn
 // or the 11 PM lights-out just sends Luke to fetch it again. Reflexes run before the goal: wait
 // while asleep, brace on the bridge in a gust, set a load down and shoo a raccoon that comes for it, patch a
-// weak spot in reach.
+// weak spot in reach. Level 3: a plank in hand thwacks a raccoon instead of setting the plank down;
+// squirrels get shooed like raccoons, live frays in reach get taped (rubber gloves on), and the switch
+// step resets a tripped breaker first.
 // The pulley is used when a load can't go up a ladder. Feel values: tunables.demo. Milestone: demo.
 
 import { createNav, navigate, floorAt, planRoute, floorOf } from './navigate.js';
 import { onBridge } from '../entities/bridge.js';
 import { weakSpots } from '../systems/structure.js';
 import { spareOf } from '../systems/objectives.js';
+import { fraySpots, powerReady } from '../systems/power.js';
 
 const centre = (b) => b.x + b.w / 2;
 
 /** @param {object} def the level's demo JSON @param {object} sim */
 export function createAutopilot(def, sim) {
-  const bot = { def, nav: createNav(def), i: -1, st: null, t: 0, last: {}, keys: {}, caption: '', goal: '', target: null, done: false, skipped: 0, reflex: '' };
+  const bot = { def, nav: createNav(def), i: -1, st: null, t: 0, last: {}, keys: {}, caption: '', goal: '', target: null, done: false, skipped: 0, reflex: '', thwacks: 0 };
+  sim.events.on('thwack', () => bot.thwacks++);
   bot.tick = (dt) => tick(bot, sim, dt);
   return bot;
 }
@@ -92,8 +96,8 @@ const STEPS = {
   wait(bot, sim, keys, dt, s) { bot.goal = `wait ${s.wait}s`; return bot.t >= s.wait ? 'done' : 'moving'; },
   goto(bot, sim, keys, dt, s) { bot.goal = `go to ${s.goto.x}`; return navigate(bot.nav, sim, { x: s.goto.x, floor: s.goto.floor }, keys, dt) === 'arrived' ? 'done' : 'moving'; },
   restock(bot, sim, keys, dt) {
-    const p = sim.player, S = sim.T.supplies, rope = !!sim.level.def.supplies?.rope;
-    if (p.inv.nails >= S.nailsMax && (!rope || p.inv.rope >= S.ropeMax)) return 'done';
+    const p = sim.player, S = sim.T.supplies, rope = !!sim.level.def.supplies?.rope, tape = !!sim.level.def.supplies?.tape;
+    if (p.inv.nails >= S.nailsMax && (!rope || p.inv.rope >= S.ropeMax) && (!tape || p.inv.tape >= S.tapeMax)) return 'done';
     return restock(bot, sim, keys, dt);
   },
   wear(bot, sim, keys, dt, s) {
@@ -105,6 +109,19 @@ const STEPS = {
     if (p.carry) return fetch(bot, sim, null, keys, dt); // hands free first
     bot.goal = `put on the ${s.wear}`;
     if (goTo(bot, sim, q.x, q.y, keys, dt) === 'arrived') tap(bot, keys, 'interact');
+    return 'moving';
+  },
+  thwack(bot, sim, keys, dt, s) { // show off the plank: take one, walk up to the pest, the reflex swings it
+    s.n0 ??= bot.thwacks;
+    if (bot.thwacks > s.n0) return 'done';
+    const p = sim.player;
+    if (p.carry?.kind !== 'plank') return fetch(bot, sim, 'plank', keys, dt);
+    let c = null;
+    for (const e of sim.world.query(s.thwack)) c = sim.world.get(e, s.thwack);
+    if (!c) return 'done';
+    bot.goal = `thwack the ${s.thwack} with the plank`;
+    const at = c.fsm.state === 'hidden' ? c.home : { x: centre(c.body), y: c.body.y + c.body.h };
+    goTo(bot, sim, at.x - p.facing * 40, at.y, keys, dt, 30);
     return 'moving';
   },
   take(bot, sim, keys, dt, s) { return sim.player.carry?.kind === s.take ? 'done' : fetch(bot, sim, s.take, keys, dt); },
@@ -127,6 +144,15 @@ const STEPS = {
     if (p.action) { keys.interact = true; return 'moving'; } // building: keep holding
     const short = Object.entries(sock.cost).some(([k, n]) => p.inv[k] < n);
     if (short) return restock(bot, sim, keys, dt);
+    if (sock.needsPower && !powerReady(sim)) { // the switch: reset a tripped breaker, else wait for the power
+      const P = sim.power, dead = P?.tripped && fraySpots(sim).find((f) => f.fray >= 1);
+      if (dead && sim.player.inv.tape < sim.T.power.tape) return restock(bot, sim, keys, dt);
+      if (dead) { bot.goal = 'tape the short first'; goTo(bot, sim, dead.x, dead.y, keys, dt); return 'moving'; } // the reflex tapes it
+      const at = P?.tripped ? (P.breaker ?? P.gen) : null;
+      bot.goal = at ? 'reset the breaker' : 'wait for power';
+      if (at && goTo(bot, sim, at.x, at.y, keys, dt) === 'arrived') tap(bot, keys, 'interact');
+      return 'moving';
+    }
     const sx = s.at ?? sock.x - sim.T.build.socketReach / 2; // build from the near edge: the socket itself is thin air until built
     if (sock.accepts && p.carry?.kind !== sock.accepts) return fetch(bot, sim, sock.accepts, keys, dt);
     if (!sock.accepts && p.carry) { bot.goal = `put down the ${p.carry.kind}`; if (p.onGround) tap(bot, keys, 'interact'); return 'moving'; }
@@ -152,27 +178,34 @@ function reflex(bot, sim, keys, dt) {
   if (p.action || p.locked || p.fsm.state !== 'ground') return '';
   const fx = centre(p.body), fy = p.body.y + p.body.h;
   const pest = raccoonNear(sim, fx, fy, p.carry ? D.guardRange : R.bigReach - 8);
+  if (pest && p.carry?.kind === 'plank') { // a plank in hand: wait for it and thwack it
+    const dx = centre(pest.body) - fx;
+    if (Math.sign(dx) !== p.facing) { keys[dx > 0 ? 'right' : 'left'] = true; return 'turn to face it'; }
+    if (Math.abs(dx) <= sim.T.swing.plankReach - 8 && (p.swingT ?? 0) <= 0) tap(bot, keys, 'tool');
+    return 'thwack it with the plank';
+  }
   if (pest && p.carry) { tap(bot, keys, 'interact'); return `set the ${p.carry.kind} down: raccoon`; } // can't swing with full hands
   if (p.carry) return '';
   const spot = D.repair && weakSpots(sim).find((w) => Math.abs(w.x - fx) < sim.T.repair.reach && Math.abs(w.y - fy) < sim.T.repair.reach);
   if (spot && p.inv.nails >= sim.T.repair.nails) { tap(bot, keys, 'tool'); return `patch ${spot.id}`; }
+  const fray = (p.armor.rubber || !sim.power?.energized) && p.inv.tape >= sim.T.power.tape && fraySpots(sim).find((w) => Math.abs(w.x - fx) < sim.T.repair.reach && Math.abs(w.y - fy) < 30);
+  if (fray) { tap(bot, keys, 'tool'); return `tape ${fray.id}`; }
   if (!pest) { bot.shoo = 0; return ''; }
   const dx = centre(pest.body) - fx;
-  if (Math.sign(dx) !== p.facing) { keys[dx > 0 ? 'right' : 'left'] = true; return 'turn to the raccoon'; }
-  if ((p.swingT ?? 0) > 0) return 'shoo the raccoon';
-  if (Math.abs(dx) <= R.scareReach - 4) { tap(bot, keys, 'tool'); return 'shoo the raccoon'; }
+  if (Math.sign(dx) !== p.facing) { keys[dx > 0 ? 'right' : 'left'] = true; return `turn to the ${pest.kind}`; }
+  if ((p.swingT ?? 0) > 0) return `shoo the ${pest.kind}`;
+  if (Math.abs(dx) <= R.scareReach - 4) { tap(bot, keys, 'tool'); return `shoo the ${pest.kind}`; }
   // out of quick reach (a timid one keeps its distance): wind up a big swing, then let go
   bot.shoo = (bot.shoo ?? 0) + dt;
   if (bot.shoo < sim.T.swing.bigTime + 0.05) keys.tool = true; else bot.shoo = 0;
-  return 'big swing at the raccoon';
-  return '';
+  return `big swing at the ${pest.kind}`;
 }
 
-/** A raccoon after Luke (or close and on his level), not hiding or fleeing. */
+/** A raccoon or squirrel after Luke (or close and on his level), not hiding, fleeing or knocked silly. */
 function raccoonNear(sim, fx, fy, range) {
-  for (const e of sim.world.query('raccoon')) {
-    const c = sim.world.get(e, 'raccoon'), st = c.fsm.state;
-    if (st === 'hidden' || st === 'flee' || st === 'retreat') continue;
+  for (const kind of ['raccoon', 'squirrel']) for (const e of sim.world.query(kind)) {
+    const c = sim.world.get(e, kind), st = c.fsm.state;
+    if (st === 'hidden' || st === 'flee' || st === 'retreat' || st === 'thwacked' || st === 'zapped') continue;
     if (Math.abs(centre(c.body) - fx) <= range && Math.abs(c.body.y + c.body.h - fy) <= 40) return c;
   }
   return null;

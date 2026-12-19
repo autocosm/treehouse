@@ -10,6 +10,7 @@ import { rampEndNear } from '../engine.js';
 import { pulleyInteract } from '../entities/pulley.js';
 import { spareOf } from './objectives.js';
 import { boardInteract } from '../entities/board.js';
+import { powerInteract, powerReady, finishPull } from './power.js';
 
 const near = (fx, fy, x0, x1, y, reach) => fx >= x0 - reach && fx <= x1 + reach && Math.abs(fy - y) <= 40;
 
@@ -42,12 +43,14 @@ function finishAction(sim, a) {
     s.have++;
     s.quality = Math.min(s.quality, a.quality);
     if (s.accepts) p.carry = null; // rope-only sockets (accepts null) are built empty-handed
-    sim.prompts.used('Build');
+    sim.prompts.used(s.verb);
     if (s.have >= s.need) {
       s.filled = true;
       sim.applyAddition(s.addition, s.quality);
       sim.events.emit('socketFilled', { socket: s, x: p.body.x + p.body.w / 2, y: p.body.y + p.body.h });
     }
+  } else if (a.type === 'pull') {
+    finishPull(sim);
   } else if (a.type === 'saw') {
     p.carry = null;
     const st = a.target;
@@ -71,7 +74,7 @@ export const carryingSystem = {
     // ---- a timed action in progress (hold to keep going, release to cancel)
     if (p.action) {
       const a = p.action;
-      const key = a.type === 'build' ? 'interact' : 'tool';
+      const key = a.type === 'saw' ? 'tool' : 'interact';
       if (!I.held(key)) { p.action = null; p.locked = false; return; }
       a.t += dt;
       sim.noise?.(a.type === 'saw' ? T.neighbor.sawNoise * dt : T.neighbor.buildNoise * dt);
@@ -96,14 +99,16 @@ export const carryingSystem = {
     if (tool?.type === 'toolbox') p.nearSupplies = true;
 
     if (pulleyInteract(sim, head, fx, fy, grounded, dt)) return;
+    if (powerInteract(sim, head, fx, fy, grounded)) return;
     const buildable = sock && grounded && (sock.accepts ? sock.accepts === p.carry?.kind : !p.carry);
     if (buildable) {
       const short = Object.entries(sock.cost).find(([k, n]) => p.inv[k] < n);
       if (short) { sim.prompts.show('L', `Need ${short[1]} ${short[0]}`, head, true); return; }
-      sim.prompts.show('L', 'Build', head);
+      if (sock.needsPower && !powerReady(sim)) { sim.prompts.show('L', sim.power?.tripped ? 'Breaker tripped' : 'No power yet', head, true); return; }
+      sim.prompts.show('L', sock.verb, head);
       if (I.pressed('interact')) {
         const rushed = p.haste;
-        p.action = { type: 'build', t: 0, dur: T.build.placeTime * (1 - T.haste.buildSpeedGain * rushed), target: sock,
+        p.action = { type: 'build', t: 0, dur: (sock.time ?? T.build.placeTime) * (1 - T.haste.buildSpeedGain * rushed), target: sock,
           quality: 1 - T.haste.buildQualityLoss * rushed };
         p.locked = true; p.body.vx = 0;
       }
@@ -141,13 +146,14 @@ export const carryingSystem = {
     }
     if (tool?.type === 'toolbox') {
       const S = T.supplies;
-      const rope = !!sim.level.def.supplies?.rope; // L2 on: the toolbox also has rope
-      const full = p.inv.nails >= S.nailsMax && (!rope || p.inv.rope >= S.ropeMax);
+      const rope = !!sim.level.def.supplies?.rope, tape = !!sim.level.def.supplies?.tape; // L2 on: rope; L3 on: electrical tape
+      const full = p.inv.nails >= S.nailsMax && (!rope || p.inv.rope >= S.ropeMax) && (!tape || p.inv.tape >= S.tapeMax);
       if (!full) sim.prompts.show('L', 'Restock', head);
       if (I.pressed('interact') && !full) {
         p.inv.nails = S.nailsMax;
         if (rope) p.inv.rope = S.ropeMax;
-        sim.prompts.used('Restock'); sim.say(p, rope ? 'Nails and rope.' : 'Nails.');
+        if (tape) p.inv.tape = S.tapeMax;
+        sim.prompts.used('Restock'); sim.say(p, tape ? 'Nails, rope, tape.' : rope ? 'Nails and rope.' : 'Nails.');
       }
       return;
     }

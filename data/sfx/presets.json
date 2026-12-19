@@ -11,5 +11,9 @@
   "creak":    { "wave": "sawtooth", "freq": [90, 70], "filter": ["lowpass", 600], "dur": 0.5, "env": [0.05, 0.1, 0.5, 0.2], "vol": 0.12 },
   "collapse": { "wave": "noise",    "filter": ["lowpass", 500], "dur": 1.2, "env": [0.01, 0.3, 0.5, 0.6], "vol": 0.5 },
   "complete": { "wave": "triangle", "freq": [523, 1046], "lfo": [8, 12], "dur": 0.6, "env": [0.01, 0.1, 0.7, 0.3], "vol": 0.25 },
-  "grumble":  { "wave": "sawtooth", "freq": [140, 110], "filter": ["lowpass", 500], "lfo": [11, 20], "dur": 0.5, "env": [0.02, 0.1, 0.6, 0.15], "vol": 0.15 }
+  "grumble":  { "wave": "sawtooth", "freq": [140, 110], "filter": ["lowpass", 500], "lfo": [11, 20], "dur": 0.5, "env": [0.02, 0.1, 0.6, 0.15], "vol": 0.15 },
+  "thwack":   { "wave": "noise",    "filter": ["lowpass", 1200], "dur": 0.14, "env": [0.001, 0.03, 0.4, 0.08], "vol": 0.55 },
+  "zap":      { "wave": "sawtooth", "freq": [900, 120], "filter": ["highpass", 400], "lfo": [40, 60], "dur": 0.35, "env": [0.002, 0.05, 0.6, 0.15], "vol": 0.2 },
+  "trip":     { "wave": "square",   "freq": [220, 110], "dur": 0.18, "env": [0.002, 0.04, 0.3, 0.08], "vol": 0.2 },
+  "engine":   { "wave": "sawtooth", "freq": [60, 90], "filter": ["lowpass", 400], "lfo": [24, 30], "dur": 0.6, "env": [0.05, 0.1, 0.6, 0.2], "vol": 0.14 }
 }

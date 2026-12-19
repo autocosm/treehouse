@@ -8,6 +8,7 @@ import { bakeOak, bakeHouse, bakeBushes } from './bake-env.js';
 import * as P from './bake-props.js';
 import { coonFrame, neighborImg, handImg } from './bake-creatures.js';
 import { bakeStats } from './pixelbuffer.js';
+import { bakePower } from './bake-power.js';
 
 const DEFAULT_ART = { leaf: '#4a7a30', trunk: '#5a3e28', grass: '#6a9a3a', dirt: '#5a4028', rim: '#fff0c0', fg: '#142014', lit: '#f2e8b8', wall: '#c8c0b0', roof: '#5a4a4a', trim: '#ffffff' };
 
@@ -25,7 +26,9 @@ export function createArtKit(level, themeDef, luke = null) {
     playhouse: P.PLAYHOUSE(), sawhorse: P.SAWHORSE(), saw: P.SAW(), toolbox: P.TOOLBOX(), hat: P.HAT(), gloves: P.GLOVES(),
     token: P.TOKEN(), heart: P.HEART(), crate: P.CRATE(36, 26), board: P.BOARD(), outlet: P.OUTLET(), sign: P.SIGN(), hand: handImg(),
   };
-  const items = { beam: P.beamImg(72, 8), plank: P.beamImg(40, 6), board: sprites.board, sign: sprites.sign };
+  const power = bakePower(); // Level 3: shed, generator, power items, squirrel
+  Object.assign(sprites, power.sprites);
+  const items = { beam: P.beamImg(72, 8), plank: P.beamImg(40, 6), board: sprites.board, sign: sprites.sign, ...power.items };
   const kit = {
     A, tex, tiles, sprites, items,
     paint: createTilePainter(tex, tiles, level.ramps ?? [], level.def.tileSize ?? 32),
@@ -40,6 +43,8 @@ export function createArtKit(level, themeDef, luke = null) {
     bridgePlank: (w, k) => P.bridgePlankImg(w, k),
     coon: (kind, f) => coonFrame(kind, f),
     neighbor: (mood) => neighborImg(mood),
+    shed: power.shed,
+    squirrel: power.squirrel,
     stats: bakeStats,
   };
   for (let f = 0; f < 4; f++) coonFrame('walk', f);

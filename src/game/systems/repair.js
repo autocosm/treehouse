@@ -1,10 +1,13 @@
 // The tool key (J), one control by context. At a weak spot with supplies: hold to repair (uses
-// nails automatically). Elsewhere with empty hands: tap for a quick swing, hold past
+// nails automatically). At a sparking cable fray (Level 3): hold to tape it. Elsewhere with empty hands: tap for a quick swing, hold past
 // swing.bigTime and release for a big swing (more reach, costs stamina). Swings scare raccoons.
-// The saw cut is handled in carrying.js (it needs a beam in hand). Milestone: M4.
+// The saw cut is handled in carrying.js (it needs a beam in hand). With a plank in hand, J swings the
+// plank instead: longer reach, and a raccoon or squirrel it hits is thwacked (knocked flying, hides
+// longer). Luke keeps the plank. Milestone: M4, Level 3 (plank thwack).
 
 import { repair } from '../engine.js';
 import { weakSpots } from './structure.js';
+import { fraySpots, tapeFray } from './power.js';
 
 export const repairSystem = {
   name: 'repair',
@@ -15,12 +18,21 @@ export const repairSystem = {
       const r = p.repairing;
       if (!I.held('tool')) { p.repairing = null; p.locked = false; return; }
       r.t += dt; p.locked = true;
+      if (r.fray) { // taping a frayed cable run (Level 3)
+        if (r.t >= T.power.tapeTime) { p.inv.tape -= T.power.tape; tapeFray(sim, r.fray); p.repairing = null; p.locked = false; sim.prompts.used('Tape'); sim.say(p, 'Taped.'); }
+        return;
+      }
       sim.noise(T.neighbor.hammerNoise * dt);
       if (r.t >= T.build.repairTime) {
         p.inv.nails -= T.repair.nails;
         repair(sim.structure, r.id, T.build.repairRestore, T.structure.weakAt, sim.events);
         p.repairing = null; p.locked = false; sim.prompts.used('Repair'); sim.say(p, 'Patched.');
       }
+      return;
+    }
+    if (p.carry?.kind === 'plank' && !p.action && p.onGround && p.fsm.state !== 'climb') { // the plank thwack
+      p.toolHold = 0;
+      if (I.pressed('tool') && p.swingT <= 0 && p.stamina > 0) plankSwing(sim);
       return;
     }
     if (p.action || p.carry || !p.onGround) { p.toolHold = 0; return; }
@@ -30,6 +42,13 @@ export const repairSystem = {
       const ok = p.inv.nails >= T.repair.nails;
       sim.prompts.show('J', ok ? 'Repair' : `Need ${T.repair.nails} nails`, head, !ok);
       if (ok && I.pressed('tool')) { p.repairing = { id: spot.id, t: 0 }; p.locked = true; p.body.vx = 0; }
+      return;
+    }
+    const fray = fraySpots(sim).find((w) => Math.abs(w.x - fx) < T.repair.reach && Math.abs(w.y - fy) < 30);
+    if (fray) {
+      const ok = p.inv.tape >= T.power.tape;
+      sim.prompts.show('J', ok ? 'Tape' : 'Need tape', head, !ok);
+      if (ok && I.pressed('tool')) { p.repairing = { fray: fray.id, t: 0 }; p.locked = true; p.body.vx = 0; }
       return;
     }
     // swing: tap = quick, hold + release = big
@@ -45,10 +64,21 @@ export const repairSystem = {
 function swing(sim, big) {
   const p = sim.player, T = sim.T;
   p.swingT = (big ? T.swing.bigTime : T.swing.quickTime) + T.swing.cooldown;
-  p.swingBig = big;
+  p.swingBig = big; p.swingPlank = false;
   p.stamina = Math.max(0, p.stamina - (big ? T.stamina.bigSwing : T.stamina.smallSwing));
   sim.noise(T.neighbor.hammerNoise * (big ? 0.6 : 0.3));
   const reach = big ? T.raccoon.bigReach : T.raccoon.scareReach;
   const fx = p.body.x + p.body.w / 2, fy = p.body.y + p.body.h;
   sim.events.emit('swing', { x: fx, y: fy, facing: p.facing, reach, big });
+}
+
+/** Swing the carried plank: one tap, plank reach, thwacks what it hits (raccoon.js, squirrel.js listen). */
+function plankSwing(sim) {
+  const p = sim.player, T = sim.T;
+  p.swingT = T.swing.plankTime + T.swing.cooldown;
+  p.swingBig = true; p.swingPlank = true;
+  p.stamina = Math.max(0, p.stamina - T.stamina.plankSwing);
+  sim.noise(T.neighbor.hammerNoise * 0.4);
+  const fx = p.body.x + p.body.w / 2, fy = p.body.y + p.body.h;
+  sim.events.emit('swing', { x: fx, y: fy, facing: p.facing, reach: T.swing.plankReach, big: true, plank: true });
 }

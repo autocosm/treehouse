@@ -1,0 +1,543 @@
+{
+  "id": "level-03",
+  "name": "Electrification",
+  "theme": "dusk",
+  "clock": {
+    "start": 0.68,
+    "rate": 0.4,
+    "cloud": 0.1
+  },
+  "wind": {
+    "seed": 11,
+    "base": 0.2,
+    "gusts": [
+      {
+        "at": 120,
+        "strength": 0.7,
+        "duration": 3
+      }
+    ]
+  },
+  "supplies": {
+    "rope": true,
+    "tape": true
+  },
+  "delivery": {
+    "gascan": 1,
+    "cable": 1
+  },
+  "tileSize": 32,
+  "width": 100,
+  "height": 22,
+  "spawn": {
+    "x": 300,
+    "y": 640
+  },
+  "inherits": [
+    "level-01",
+    "level-02"
+  ],
+  "defaultInherited": {
+    "level-01": [
+      "l1-platform-1",
+      "l1-platform-2",
+      "l1-platform-3",
+      "l1-string-lights"
+    ],
+    "level-02": [
+      "l2-bridge-anchor",
+      "l2-bridge-planks",
+      "l2-bridge-railing",
+      "l2-pulley",
+      "l2-second-platform"
+    ]
+  },
+  "power": {
+    "route": [
+      "l3-cable-ground",
+      "l3-cable-trunk",
+      "l3-cable-bridge"
+    ]
+  },
+  "tileTypes": {
+    ".": "empty",
+    "#": "solid",
+    "=": "oneway",
+    "H": "ladder",
+    "^": "hazard",
+    "s": "shelter"
+  },
+  "ramps": [
+    {
+      "x0": 424.6,
+      "y0": 640,
+      "x1": 544,
+      "y1": 608,
+      "kind": "terrain",
+      "note": "hill up"
+    },
+    {
+      "x0": 791.4,
+      "y0": 640,
+      "x1": 672,
+      "y1": 608,
+      "kind": "terrain",
+      "note": "hill down"
+    },
+    {
+      "x0": 951.4,
+      "y0": 672,
+      "x1": 832,
+      "y1": 640,
+      "kind": "terrain",
+      "note": "dip down"
+    },
+    {
+      "x0": 968.6,
+      "y0": 672,
+      "x1": 1088,
+      "y1": 640,
+      "kind": "terrain",
+      "note": "dip up"
+    },
+    {
+      "x0": 1280,
+      "y0": 640,
+      "x1": 1638.3,
+      "y1": 544,
+      "kind": "stair",
+      "note": "flight A: up and right to landing 1"
+    },
+    {
+      "x0": 1744,
+      "y0": 544,
+      "x1": 1385.7,
+      "y1": 448,
+      "kind": "stair",
+      "note": "flight B: up and left to landing 2"
+    },
+    {
+      "x0": 1360,
+      "y0": 448,
+      "x1": 1598.9,
+      "y1": 384,
+      "kind": "stair",
+      "note": "flight C: up and right to the scaffold top"
+    }
+  ],
+  "layers": [
+    {
+      "name": "geometry",
+      "rows": [
+        "#..................................................................................................#",
+        "#..................................................................................................#",
+        "#..................................................................................................#",
+        "#..................................................................................................#",
+        "#..................................................................................................#",
+        "#..................................................................................................#",
+        "#..................................................................................................#",
+        "#..................................................................................................#",
+        "#..................................................................................................#",
+        "#..................................................................................................#",
+        "#..................................................................................................#",
+        "#..................................................................................................#",
+        "#...............................................H======...................H=====...................#",
+        "#...............................................H.........................H........................#",
+        "#.........................................===...H.........................H.........sss............#",
+        "#...............................................H.........................H.........sss............#",
+        "#...............................................H.........................H.........sss............#",
+        "#...............................................H..====...................H.........sss............#",
+        "#...............................................H.........................H.........sss............#",
+        "#................####...........................H.........................H.........sss............#",
+        "##########################........##################################################################",
+        "####################################################################################################"
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "type": "house",
+      "x": 32,
+      "y": 640,
+      "w": 224,
+      "h": 160
+    },
+    {
+      "type": "oak",
+      "x": 2010,
+      "y": 640,
+      "trunkW": 80,
+      "canopyY": 300,
+      "canopyW": 420,
+      "canopyH": 260
+    },
+    {
+      "type": "oak",
+      "x": 2690,
+      "y": 640,
+      "trunkW": 90,
+      "canopyY": 280,
+      "canopyW": 460,
+      "canopyH": 280
+    },
+    {
+      "type": "playhouse",
+      "x": 1860,
+      "y": 640
+    },
+    {
+      "type": "shed",
+      "x": 2920,
+      "y": 640,
+      "w": 150,
+      "h": 112
+    },
+    {
+      "type": "generator",
+      "x": 2830,
+      "y": 640
+    },
+    {
+      "type": "lumberPile",
+      "x": 340,
+      "y": 640,
+      "material": "beam",
+      "count": 1,
+      "w": 96
+    },
+    {
+      "type": "lumberPile",
+      "x": 1060,
+      "y": 640,
+      "material": "plank",
+      "count": 4,
+      "w": 40
+    },
+    {
+      "type": "saw",
+      "x": 1130,
+      "y": 640
+    },
+    {
+      "type": "toolbox",
+      "x": 1220,
+      "y": 640
+    },
+    {
+      "type": "toolbox",
+      "x": 2160,
+      "y": 640
+    },
+    {
+      "type": "toolbox",
+      "x": 2884,
+      "y": 640
+    },
+    {
+      "type": "lumberPile",
+      "x": 2930,
+      "y": 640,
+      "material": "gascan",
+      "count": 2,
+      "w": 30
+    },
+    {
+      "type": "lumberPile",
+      "x": 2990,
+      "y": 640,
+      "material": "cable",
+      "count": 4,
+      "w": 40
+    },
+    {
+      "type": "item",
+      "kind": "breaker",
+      "x": 3064,
+      "y": 640
+    },
+    {
+      "type": "item",
+      "kind": "lamp",
+      "x": 3104,
+      "y": 640
+    },
+    {
+      "type": "item",
+      "kind": "fridge",
+      "x": 2290,
+      "y": 640
+    },
+    {
+      "type": "outlet",
+      "x": 200,
+      "y": 640
+    },
+    {
+      "type": "board",
+      "x": 250,
+      "y": 640
+    },
+    {
+      "type": "socket",
+      "id": "l3-loft",
+      "x": 1824,
+      "y": 384,
+      "w": 96,
+      "accepts": "plank",
+      "count": 2,
+      "cost": {
+        "nails": 1
+      },
+      "ghost": {
+        "type": "deck",
+        "y": 256,
+        "h": 10
+      },
+      "addition": "l3-loft",
+      "required": true,
+      "verb": "Frame overhead",
+      "note": "built from the main platform: Luke nails the loft deck in overhead"
+    },
+    {
+      "type": "socket",
+      "id": "l3-ladder",
+      "x": 1760,
+      "y": 384,
+      "w": 32,
+      "accepts": "plank",
+      "cost": {
+        "nails": 1
+      },
+      "ghost": {
+        "type": "ladder",
+        "y": 256
+      },
+      "addition": "l3-loft-ladder",
+      "requires": [
+        "l3-loft"
+      ],
+      "required": true
+    },
+    {
+      "type": "socket",
+      "id": "l3-fuel",
+      "x": 2822,
+      "y": 640,
+      "w": 64,
+      "accepts": "gascan",
+      "addition": "l3-generator-fuel",
+      "required": true,
+      "verb": "Fuel"
+    },
+    {
+      "type": "socket",
+      "id": "l3-start",
+      "x": 2822,
+      "y": 640,
+      "w": 64,
+      "accepts": null,
+      "addition": "l3-generator-start",
+      "requires": [
+        "l3-fuel"
+      ],
+      "required": true,
+      "verb": "Pull start",
+      "time": 1.6
+    },
+    {
+      "type": "socket",
+      "id": "l3-cable-1",
+      "x": 2744,
+      "y": 640,
+      "w": 64,
+      "accepts": "cable",
+      "cost": {
+        "tape": 1
+      },
+      "addition": "l3-cable-ground",
+      "requires": [],
+      "required": true,
+      "verb": "Lay cable",
+      "note": "generator to the foot of the second oak"
+    },
+    {
+      "type": "socket",
+      "id": "l3-cable-2",
+      "x": 2604,
+      "y": 384,
+      "w": 64,
+      "accepts": "cable",
+      "cost": {
+        "tape": 1
+      },
+      "addition": "l3-cable-trunk",
+      "requires": [
+        "l3-cable-1"
+      ],
+      "required": true,
+      "verb": "Lay cable",
+      "note": "up the second oak's trunk to its deck"
+    },
+    {
+      "type": "socket",
+      "id": "l3-cable-3",
+      "x": 2408,
+      "y": 384,
+      "w": 40,
+      "accepts": "cable",
+      "cost": {
+        "tape": 1
+      },
+      "addition": "l3-cable-bridge",
+      "requires": [
+        "l3-cable-2"
+      ],
+      "required": true,
+      "verb": "Lay cable",
+      "note": "along the bridge to the main platform"
+    },
+    {
+      "type": "socket",
+      "id": "l3-breaker",
+      "x": 1880,
+      "y": 384,
+      "w": 48,
+      "accepts": "breaker",
+      "cost": {
+        "nails": 2
+      },
+      "addition": "l3-breaker",
+      "requires": [
+        "l3-cable-3"
+      ],
+      "required": true,
+      "verb": "Mount"
+    },
+    {
+      "type": "socket",
+      "id": "l3-lamp",
+      "x": 1856,
+      "y": 256,
+      "w": 48,
+      "accepts": "lamp",
+      "cost": {
+        "nails": 1
+      },
+      "addition": "l3-lamp",
+      "requires": [
+        "l3-ladder",
+        "l3-breaker"
+      ],
+      "required": true,
+      "verb": "Hang",
+      "ghost": {
+        "type": "lamp",
+        "y": 212
+      }
+    },
+    {
+      "type": "socket",
+      "id": "l3-switch",
+      "x": 1880,
+      "y": 384,
+      "w": 48,
+      "accepts": null,
+      "addition": "l3-power-on",
+      "requires": [
+        "l3-lamp",
+        "l3-start"
+      ],
+      "required": true,
+      "verb": "Switch on",
+      "time": 0.6,
+      "needsPower": true
+    },
+    {
+      "type": "socket",
+      "id": "l3-fridge",
+      "x": 2640,
+      "y": 384,
+      "w": 48,
+      "accepts": "fridge",
+      "addition": "l3-fridge",
+      "requires": [
+        "l3-cable-2"
+      ],
+      "required": false,
+      "verb": "Plug in"
+    },
+    {
+      "type": "raccoonSpawn",
+      "x": 1300,
+      "y": 640,
+      "patrol": [
+        960,
+        1500
+      ]
+    },
+    {
+      "type": "raccoonSpawn",
+      "x": 2300,
+      "y": 640,
+      "patrol": [
+        2080,
+        2500
+      ],
+      "gnaws": "l2-bridge-anchor"
+    },
+    {
+      "type": "squirrelSpawn",
+      "x": 2520,
+      "y": 384,
+      "patrol": [
+        2412,
+        2684
+      ],
+      "home": 2670
+    },
+    {
+      "type": "neighborFence",
+      "x": 3140,
+      "y": 640
+    },
+    {
+      "type": "pickup",
+      "kind": "hat",
+      "x": 420,
+      "y": 640
+    },
+    {
+      "type": "pickup",
+      "kind": "gloves",
+      "x": 2120,
+      "y": 640
+    },
+    {
+      "type": "pickup",
+      "kind": "rubber",
+      "x": 2975,
+      "y": 640
+    },
+    {
+      "type": "pickup",
+      "kind": "token",
+      "x": 1880,
+      "y": 256
+    },
+    {
+      "type": "pickup",
+      "kind": "heart",
+      "x": 2680,
+      "y": 384
+    }
+  ],
+  "objectives": {
+    "main": "l3-main",
+    "extras": [
+      "l3-fridge"
+    ]
+  },
+  "beat": "l3.beat.grounded",
+  "teaser": "l4.teaser.upward",
+  "notes": "Greybox. Level 2's yard (its saved additions are re-applied) with a generator and shed by the neighbor's fence. Build up: 2 planks frame a loft over the main platform, 1 plank makes its ladder. Then fuel and pull-start the generator, lay 3 cable runs (tape each) to the second oak, up its trunk and along the bridge, mount the breaker on the main platform, hang the work lamp in the loft and switch on. Frayed live cable shocks without rubber gloves; a squirrel on the second oak's deck chews cable and drops acorns; overload trips the breaker. Extra: the mini fridge goes up by the crate pulley; its compressor surges."
+}

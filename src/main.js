@@ -73,6 +73,7 @@ const JUMPS = [
   ]),
   ...LEVEL_ORDER.map((level, i) => ({ label: `Demo: Level ${i + 1}`, scene: 'play', ...demoParams(level) })),
   { label: 'Intermission (after Level 1)', scene: 'intermission', from: 'level-01', next: 'level-02' },
+  { label: 'Intermission (after Level 2)', scene: 'intermission', from: 'level-02', next: 'level-03' },
   { label: 'Test room', scene: 'play', level: 'test-room' },
 ];
 function jumpTo(j) { time.paused = false; game.scenes.go(j.scene, { level: j.level, fresh: j.fresh, from: j.from, next: j.next, demo: j.demo }); }

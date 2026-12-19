@@ -1,0 +1,32 @@
+{
+  "level": 3,
+  "tiles": [],
+  "id": "l3-cable-trunk",
+  "name": "cable: up the oak",
+  "load": 0,
+  "requires": [],
+  "spawns": [
+    {
+      "type": "cable",
+      "run": "l3-cable-trunk",
+      "points": [
+        [
+          2668,
+          628
+        ],
+        [
+          2660,
+          420
+        ],
+        [
+          2648,
+          378
+        ],
+        [
+          2600,
+          378
+        ]
+      ]
+    }
+  ]
+}

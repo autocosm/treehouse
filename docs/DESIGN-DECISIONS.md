@@ -21,6 +21,10 @@ Settled Dec 18-19, 2026 across seven question tracks. The spec (docs/SPEC.md, "V
 - Early builds should be sturdy (Mike, 2026-12-19): ropes and decks must not fail quickly this early in the game. An untended raccoon now takes more than a full day to chew through the bridge anchor.
 - Lives: hearts 0 -> -1 life, checkpoint, small cost; lives 0 -> game over. No score; functional rewards.
 - Level 1 has an intermediate platform and no hidden path. In Level 2 Luke builds a crate pulley. Level 3 (electrification) is teased on the Level 2 complete screen.
+- Levels build upward (Mike, 2026-12-19): each level should add height. Level 3 adds a loft above the main platform.
+- Plank thwack (Mike, 2026-12-19): with a plank in hand, J swings it; a hit raccoon or squirrel is knocked flying and hides longer. Luke keeps the plank.
+- Second enemy (Mike asked, 2026-12-19): the squirrel. It chews cable (frays, shorts), drops acorns (the hard hat blocks them), and is shooed or thwacked like the raccoon.
+- Level 3 power: generator fuel, load against capacity (over it trips the breaker; L resets at the box), fray per cable run (sparks, extra load, shocks without rubber gloves; tape patches it). Electrical tape is the new toolbox supply.
 
 ## Controls
 WASD move and climb, K or Space jump, J tool, L interact, Shift or double-tap run, Esc pause; alternates arrows and Z / X / C; all remappable.

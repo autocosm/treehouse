@@ -39,7 +39,7 @@ The MVP is two short linear levels in one front yard, about 3–5 minutes each, 
 - Structural integrity meter (simple load budget).
 - Rope bridge with verlet physics and a sway meter (Level 2).
 - Wind as a force on the player and on loose objects (Level 2).
-- One enemy type: the raccoon.
+- One enemy type: the raccoon. (Level 3 adds the squirrel.)
 - Health (hearts), lives, checkpoints, objective failure.
 - Parallax layers, a tilemap, particles, a basic lighting overlay, HUD.
 - Debug overlay and live tunables panel.
@@ -253,6 +253,17 @@ Objectives are loose for now; each level has one main goal, optional extras and 
 - Comedic beat: a neighbor appears over the fence and asks if he’s getting a permit.
 
 Level 3 (Electrification) is the first post-MVP level: generator, wiring and the power load meter. It is teased on the Level 2 complete screen (an extension cord snaking up the tree). The board’s ground outlet is the first hint of power.
+
+**Level 3: Electrification** (dusk into night; built Dec 19, 2026)
+
+- Setting: the Level 1 and 2 treehouse, plus a garden shed and a generator by the neighbor's fence. Levels build upward from here on (Mike, Dec 19): Level 3 adds a loft above the main platform.
+- Main objective: frame the loft (2 planks, nailed overhead from the main platform) and its plank ladder; fuel the generator (gas can) and pull-start it; lay 3 cable runs (1 tape each): along the ground to the second oak, up its trunk, along the bridge; mount the breaker box on the main platform; hang the work lamp in the loft; switch on. Power on lights the lamp and the string lights.
+- Values: generator fuel (drains faster under load), load against capacity (over it for a moment trips the breaker; L at the box resets it), fray per cable run.
+- Hazards: frayed live cable sparks, adds load and shocks Luke (rubber gloves stop it; the hard hat does not); rushed cable runs start frayed; a run frayed through is a dead short that trips the breaker. The generator is loud at night (neighbor anger).
+- New enemy: the squirrel. It lives on the second oak's deck, chews cable runs, drops acorns on Luke below (the hard hat blocks them) and gets zapped when it chews through a live cable.
+- New moves and gear: J with a plank in hand swings the plank (a thwack knocks a raccoon or squirrel flying; it hides longer); rubber gloves; electrical tape (toolbox) lays cable and patches frays.
+- Optional extra: a mini fridge on the second oak's deck. Too heavy for ladders (crate pulley), and its compressor surges add load.
+- Comedic beat: the neighbor asks if it's even grounded. Teaser: Next: Going Up.
 
 ## Success, failure and progression
 

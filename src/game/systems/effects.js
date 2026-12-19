@@ -2,7 +2,10 @@
 // simulation and uses its own seeded rng, so play stays deterministic. Particles: sawdust while
 // sawing, a puff when a socket fills, dust from collapse debris, landing dust, hurt sparks, board
 // sparks at speed, leaves off the oaks in wind. Lights (after dusk): string-light bulbs, the house
-// and playhouse windows, the pulley lamp. Milestone: M6.
+// and playhouse windows, the pulley lamp. Level 3: the work lamp, string lights only while the power
+// is live (in a level with a generator), sparks at live frays, a puff on a thwack. Milestone: M6, Level 3.
+
+import { fraySpots } from './power.js';
 
 /**
  * @param {object} sim
@@ -13,6 +16,8 @@ export function createEffects(sim, { particles, lighting, presets, rand }) {
   let debrisSeen = 0, prevState = null, prevVy = 0;
   sim.events.on('socketFilled', ({ x, y }) => P('buildPuff', x, y));
   sim.events.on('hurt', () => { const p = sim.player; P('hurtSpark', p.body.x + p.body.w / 2, p.body.y + 20); });
+  sim.events.on('thwack', ({ x, y }) => P('buildPuff', x, y + 6));
+  sim.events.on('power:short', ({ x, y }) => P('hurtSpark', x, y - 6, 12));
 
   return {
     /** Call once per rendered step (after sim.step). */
@@ -25,6 +30,7 @@ export function createEffects(sim, { particles, lighting, presets, rand }) {
       const st = p.fsm.state;
       if ((prevState === 'fall' || prevState === 'air') && st !== 'fall' && st !== 'air' && prevVy > 420) P('landDust', fx, fy);
       prevState = st; prevVy = p.body.vy;
+      if (sim.power?.energized && rand() < 0.3) for (const f of fraySpots(sim)) P('hurtSpark', f.x, f.y - 6, 1);
       if (p.riding && Math.abs(p.body.vx) > sim.T.board.maxSpeed * 0.7 && rand() < 0.4) P('boardSpark', fx - Math.sign(p.body.vx) * 14, fy + 4);
       particles.windX = (sim.wind?.force(1, sim.T.wind.baseForce, sim.T.wind.gustMax) ?? 0) * 0.5;
       const w = sim.wind?.value ?? 0;
@@ -44,8 +50,10 @@ export function createEffects(sim, { particles, lighting, presets, rand }) {
 
 /** Night lights from decor and builds. */
 function addLights(sim, L) {
+  if (sim.power?.live) for (const d of sim.power.devices) if (d.kind === 'lamp') { L.addLight(d.x, d.y - 26, 70, 1, '#fff4d0'); L.addLight(d.x, d.y + 10, 170, 0.9, '#ffe0a0'); } // first: the light cap must not crowd it out
   for (const id of sim.world.query('deco')) {
     const d = sim.world.get(id, 'deco');
+    if (d.type === 'lights' && sim.power?.gen && !sim.power.live) continue; // Level 3: they run off the generator now
     if (d.type === 'lights') for (let i = 0; i < d.w; i += 16) L.addLight(d.x + i + 2, d.y + 6 * Math.sin(i / 30) + 2, 34, 0.9, '#ffe7a0');
     else if (d.type === 'house') L.addLight(d.x + 50, d.y - d.h + 45, 70, 0.8, '#ffd890');
     else if (d.type === 'playhouse') L.addLight(d.x + 54, d.y - 30, 46, 0.5, '#ffc8d8');
@@ -67,7 +75,7 @@ export function drawForeground(ctx, sim, view, VIEW, bushes = null) {
     const cx = view.x + VIEW.w / 2;
     const sx = Math.round(d.x - view.x - (cx - d.x) * 0.2), sy = Math.round(d.canopyY + d.canopyH * 0.12 - view.y); // above the decks that hang below the canopy
     if (sx < -260 || sx > VIEW.w + 260) continue;
-    const near = Math.abs(px - d.x) < d.canopyW * 0.45 && py > d.canopyY && py < d.canopyY + d.canopyH * 0.6;
+    const near = Math.abs(px - d.x) < d.canopyW * 0.45 && py > d.canopyY - d.canopyH * 0.5 && py < d.canopyY + d.canopyH * 0.6; // up to the loft (Level 3)
     ctx.save();
     ctx.globalAlpha = near ? 0.3 : 0.9;
     if (bushes?.length) { // M7: baked leafy clusters

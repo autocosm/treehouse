@@ -26,7 +26,7 @@ export function lukeClip(p, s) {
   if (st === 'fall') return 'fall';
   if (p.action?.type === 'build' || p.repairing) return 'hammer';
   if (p.action) return 'interact';
-  if ((p.swingT ?? 0) > 0) return 'hammer';
+  if ((p.swingT ?? 0) > 0) return p.swingPlank ? 'interact' : 'hammer'; // plank thwack: arms out, the plank is drawn on top
   if (s.landT > 0) return 'land';
   if (lumber) return moving ? 'carry_run' : 'carry_idle'; // the sheet draws the beam
   return moving ? 'run' : 'idle';
@@ -65,6 +65,23 @@ export function createLukeView(atlas) {
       const head = fy - (p.riding ? 6 : 0) - 62; // top of the hair
       if (p.armor?.hat) blit(ctx, kit.sprites.hat, fx - 10 + 3 * p.facing, head - 4);
       if (p.carry && !LUMBER.has(p.carry.kind)) drawCarried(ctx, kit, p.carry.kind, fx, head - (p.armor?.hat ? 5 : 1));
+      if (p.swingPlank && (p.swingT ?? 0) > 0 && kit.items.plank) drawPlankSwing(ctx, p, kit.items.plank, fx, fy);
     },
   };
+}
+
+/** Swung plank: rotates from over the shoulder to straight out in front across swing.plankTime, then is held out for the cooldown. */
+function drawPlankSwing(ctx, p, img, fx, fy) {
+  const S = p.T.swing, u = Math.max(0, Math.min(1, 1 - (p.swingT - S.cooldown) / S.plankTime));
+  const e = 1 - (1 - u) * (1 - u), a = -2.0 + 2.25 * e; // radians: from up and behind to slightly below level
+  ctx.save();
+  ctx.translate(Math.round(fx + p.facing * 6), Math.round(fy - 36));
+  if (p.facing < 0) ctx.scale(-1, 1);
+  if (u > 0.3 && u < 1) { // whoosh arc
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, img.width - 4, -1.6, a, false); ctx.stroke(); ctx.lineWidth = 1;
+  }
+  ctx.rotate(a);
+  ctx.drawImage(img, 0, -img.height / 2);
+  ctx.restore();
 }

@@ -1,0 +1,284 @@
+{
+  "level": "level-03",
+  "notes": "Happy path for Level 3 on top of Levels 1 and 2: restock (tape is new), hard hat for the squirrel's acorns, two planks up for the loft frame (a raccoon that comes for a plank gets thwacked), a plank ladder to the loft, gas can into the generator, rubber gloves, pull start, three cable runs (ground, up the second oak, along the bridge), breaker on the main platform, work lamp in the loft, switch on. Reflexes shoo the squirrel, tape live frays and reset a tripped breaker.",
+  "floors": {
+    "ground": {
+      "y": [
+        596,
+        700
+      ],
+      "x": [
+        0,
+        3200
+      ]
+    },
+    "landing1": {
+      "y": [
+        536,
+        552
+      ],
+      "x": [
+        1630,
+        1762
+      ]
+    },
+    "landing2": {
+      "y": [
+        440,
+        456
+      ],
+      "x": [
+        1340,
+        1442
+      ]
+    },
+    "top": {
+      "y": [
+        376,
+        392
+      ],
+      "x": [
+        1530,
+        1956
+      ]
+    },
+    "top2": {
+      "y": [
+        376,
+        392
+      ],
+      "x": [
+        2362,
+        2700
+      ]
+    },
+    "loft": {
+      "y": [
+        248,
+        264
+      ],
+      "x": [
+        1760,
+        1920
+      ]
+    }
+  },
+  "links": [
+    {
+      "from": "ground",
+      "to": "landing1",
+      "kind": "stair",
+      "at": 1284,
+      "exit": 1640,
+      "hold": [
+        "up"
+      ]
+    },
+    {
+      "from": "landing1",
+      "to": "landing2",
+      "kind": "stair",
+      "at": 1740,
+      "exit": 1386,
+      "hold": [
+        "up"
+      ]
+    },
+    {
+      "from": "landing2",
+      "to": "top",
+      "kind": "stair",
+      "at": 1364,
+      "exit": 1599,
+      "hold": [
+        "up"
+      ]
+    },
+    {
+      "from": "top",
+      "to": "landing2",
+      "kind": "stair",
+      "at": 1595,
+      "exit": 1360,
+      "hold": [
+        "down"
+      ]
+    },
+    {
+      "from": "landing2",
+      "to": "landing1",
+      "kind": "stair",
+      "at": 1389,
+      "exit": 1744,
+      "hold": [
+        "down"
+      ]
+    },
+    {
+      "from": "landing1",
+      "to": "ground",
+      "kind": "stair",
+      "at": 1635,
+      "exit": 1280,
+      "hold": [
+        "down"
+      ]
+    },
+    {
+      "from": "ground",
+      "to": "top",
+      "kind": "ladder",
+      "at": 1552,
+      "exit": 1552,
+      "hold": [
+        "up"
+      ]
+    },
+    {
+      "from": "top",
+      "to": "ground",
+      "kind": "ladder",
+      "at": 1552,
+      "exit": 1552,
+      "hold": [
+        "down"
+      ]
+    },
+    {
+      "from": "top",
+      "to": "top2",
+      "kind": "bridge",
+      "at": 1946,
+      "exit": 2404,
+      "hold": [
+        "right"
+      ],
+      "needs": "bridge"
+    },
+    {
+      "from": "top2",
+      "to": "top",
+      "kind": "bridge",
+      "at": 2404,
+      "exit": 1946,
+      "hold": [
+        "left"
+      ],
+      "needs": "bridge"
+    },
+    {
+      "from": "ground",
+      "to": "top2",
+      "kind": "ladder",
+      "at": 2384,
+      "exit": 2384,
+      "hold": [
+        "up"
+      ]
+    },
+    {
+      "from": "top2",
+      "to": "ground",
+      "kind": "ladder",
+      "at": 2384,
+      "exit": 2384,
+      "hold": [
+        "down"
+      ]
+    },
+    {
+      "from": "top",
+      "to": "loft",
+      "kind": "ladder",
+      "at": 1776,
+      "exit": 1776,
+      "hold": [
+        "up"
+      ],
+      "needs": "l3-loft-ladder"
+    },
+    {
+      "from": "loft",
+      "to": "top",
+      "kind": "ladder",
+      "at": 1776,
+      "exit": 1776,
+      "hold": [
+        "down"
+      ],
+      "needs": "l3-loft-ladder"
+    }
+  ],
+  "steps": [
+    {
+      "caption": "demo.l3.intro",
+      "wait": 2.5
+    },
+    {
+      "caption": "demo.l3.supplies",
+      "restock": true
+    },
+    {
+      "caption": "demo.l3.hat",
+      "wear": "hat"
+    },
+    {
+      "caption": "demo.l3.loft",
+      "build": "l3-loft",
+      "once": true
+    },
+    {
+      "caption": "demo.l3.thwack",
+      "thwack": "raccoon",
+      "max": 45
+    },
+    {
+      "caption": "demo.l3.loft2",
+      "build": "l3-loft"
+    },
+    {
+      "caption": "demo.l3.ladder",
+      "build": "l3-ladder"
+    },
+    {
+      "caption": "demo.l3.fuel",
+      "build": "l3-fuel"
+    },
+    {
+      "caption": "demo.l3.rubber",
+      "wear": "rubber"
+    },
+    {
+      "caption": "demo.l3.start",
+      "build": "l3-start"
+    },
+    {
+      "caption": "demo.l3.cable1",
+      "build": "l3-cable-1"
+    },
+    {
+      "caption": "demo.l3.cable2",
+      "build": "l3-cable-2"
+    },
+    {
+      "caption": "demo.l3.cable3",
+      "build": "l3-cable-3"
+    },
+    {
+      "caption": "demo.l3.breaker",
+      "build": "l3-breaker"
+    },
+    {
+      "caption": "demo.l3.lamp",
+      "build": "l3-lamp"
+    },
+    {
+      "caption": "demo.l3.switch",
+      "build": "l3-switch"
+    },
+    {
+      "caption": "demo.l3.done",
+      "wait": 3
+    }
+  ]
+}

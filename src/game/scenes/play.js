@@ -5,6 +5,7 @@
 // board, wind, inherited additions from the save), M6 (theme sky and
 // plates with parallax, lighting overlay, particles, foreground, pixel-font HUD and bubbles), M7 (baked
 // art kit for tiles, decor, props and creatures, Luke on his sprite sheet, procedural sound), M8 (Esc pushes the pause menu; level complete pushes its screen).
+// Level 3: shed, generator, cables, breaker, lamp, fridge, frays and squirrels (art/draw-power.js), power debug.
 // Demo mode (params.demo, game/demo/): the autopilot drives its own input, nothing is saved, any key returns to the title.
 
 import { LAYER, createCamera, gradientLayer, plateLayer, createTileRenderer, createPixelFont, createParticles, createLighting, createRng } from '../engine.js';
@@ -21,6 +22,9 @@ import { drawBridge, debugBridge } from '../entities/bridge.js';
 import { drawPulley, debugPulley } from '../entities/pulley.js';
 import { debugBoard } from '../entities/board.js';
 import { debugWorkday } from '../systems/workday.js';
+import { debugPower } from '../systems/power.js';
+import { drawSquirrels, debugSquirrels } from '../entities/squirrel.js';
+import { drawShed, drawPower, drawSquirrelsArt } from '../art/draw-power.js';
 import { ITEM_COLOURS } from '../entities/player.js';
 import { createEffects, drawForeground } from '../systems/effects.js';
 import { loadTheme, skyAt, plateAlpha, PLATE_ORDER, PLATE_PARALLAX } from '../art/themes.js';
@@ -71,7 +75,7 @@ export function createPlayScene(game) {
       const presets = (await game.assets.json('fx:particles', 'data/fx/particles.json')) ?? {};
       const fxRng = createRng(0x7ee);
       const particles = createParticles({ capacity: 400, rand: fxRng.next, order: LAYER.PARTICLES });
-      const lighting = createLighting({ width: VIEW.w, height: VIEW.h, order: LAYER.LIGHTING });
+      const lighting = createLighting({ width: VIEW.w, height: VIEW.h, order: LAYER.LIGHTING, maxLights: 48 });
       const effects = createEffects(s, { particles, lighting, presets, rand: fxRng.next });
       const hud = createGameHud(s, font, VIEW);
       s.promptOpts.font = font;
@@ -84,16 +88,16 @@ export function createPlayScene(game) {
       const lukeView = kit?.luke ? createLukeView(kit.luke) : null;
       const sound = game.sfx ? createSound(s, game.sfx) : null;
       if (kit) {
-        addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => ART.drawDecorArt(c, kit, s.world, v) });
+        addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => { ART.drawDecorArt(c, kit, s.world, v); drawShed(c, kit, s.world, v); } });
         addLayer({ order: LAYER.NEIGHBORHOOD + 0.5, parallax: 1, draw: (c, v) => ART.drawNeighborArt(c, kit, s.neighbor, v, s.values.anger) });
-      } else addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => { drawStations(c, s.world, v, 'back'); drawNeighbor(c, s.neighbor, v); } });
+      } else addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => { drawStations(c, s.world, v, 'back'); drawShed(c, null, s.world, v); drawNeighbor(c, s.neighbor, v); } });
       addLayer(createTileRenderer(level.map, { colors: TILE_COLOURS, order: LAYER.TILES, paint: kit?.paint ?? null }));
       addLayer({ order: LAYER.ADDITIONS, parallax: 1, draw: kit
-        ? (c, v) => { ART.drawRampsArt(c, kit, level.ramps, v); ART.drawBridgeArt(c, kit, s, v); ART.drawPulleyArt(c, kit, s, v); ART.drawDebrisArt(c, kit, s, v); drawStructure(c, s, v, s.t, true); drawSockets(c, s.world, v, s.t, s.player.carry); }
-        : (c, v) => { drawRamps(c, level.ramps, v); drawBridge(c, s, v); drawPulley(c, s, v, ITEM_COLOURS); drawStructure(c, s, v, s.t); drawSockets(c, s.world, v, s.t, s.player.carry); } });
+        ? (c, v) => { ART.drawRampsArt(c, kit, level.ramps, v); ART.drawBridgeArt(c, kit, s, v); ART.drawPulleyArt(c, kit, s, v); ART.drawDebrisArt(c, kit, s, v); drawPower(c, kit, s, v, s.t); drawStructure(c, s, v, s.t, true); drawSockets(c, s.world, v, s.t, s.player.carry); }
+        : (c, v) => { drawRamps(c, level.ramps, v); drawBridge(c, s, v); drawPulley(c, s, v, ITEM_COLOURS); drawPower(c, null, s, v, s.t); drawStructure(c, s, v, s.t); drawSockets(c, s.world, v, s.t, s.player.carry); } });
       addLayer({ order: LAYER.ENTITIES, parallax: 1, draw: kit
-        ? (c, v, a) => { ART.drawStationsArt(c, kit, s.world, v); ART.drawPickupsArt(c, kit, s.world, v, s.t); ART.drawItemsArt(c, kit, s.world, v, ITEM_COLOURS); ART.drawRaccoonsArt(c, kit, s.world, v, s.t); if (lukeView) lukeView.draw(c, s.player, v, a, kit); else drawPlayer(c, s.player, v, a); }
-        : (c, v, a) => { drawStations(c, s.world, v, 'front'); drawPickups(c, s.world, v, s.t); drawItems(c, s.world, v); drawRaccoons(c, s.world, v); drawPlayer(c, s.player, v, a); } });
+        ? (c, v, a) => { ART.drawStationsArt(c, kit, s.world, v); ART.drawPickupsArt(c, kit, s.world, v, s.t); ART.drawItemsArt(c, kit, s.world, v, ITEM_COLOURS); ART.drawRaccoonsArt(c, kit, s.world, v, s.t); drawSquirrelsArt(c, kit, s, v, s.t); if (lukeView) lukeView.draw(c, s.player, v, a, kit); else drawPlayer(c, s.player, v, a); }
+        : (c, v, a) => { drawStations(c, s.world, v, 'front'); drawPickups(c, s.world, v, s.t); drawItems(c, s.world, v); drawRaccoons(c, s.world, v); drawSquirrels(c, s, v); drawPlayer(c, s.player, v, a); } });
       addLayer(particles);
       addLayer({ order: LAYER.FOREGROUND, parallax: 1, draw: (c, v) => drawForeground(c, s, v, VIEW, kit?.bushes) });
       addLayer(lighting);
@@ -146,6 +150,8 @@ function debugSim(sim, overlay) {
   debugPulley(sim, overlay);
   debugBoard(sim, overlay);
   debugRaccoons(sim.world, overlay);
+  debugSquirrels(sim, overlay);
+  debugPower(sim, overlay);
   debugStructure(sim, overlay);
   debugWorkday(sim, overlay);
   const { world } = sim;

@@ -1,0 +1,13 @@
+{
+  "level": 3,
+  "tiles": [],
+  "id": "l3-generator-fuel",
+  "name": "generator fuel",
+  "load": 0,
+  "requires": [],
+  "spawns": [
+    {
+      "type": "fuel"
+    }
+  ]
+}
