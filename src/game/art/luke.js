@@ -18,9 +18,9 @@ export function lukeClip(p, s) {
   const st = p.fsm.state, moving = Math.abs(p.body.vx) > 12;
   if (p.quarters <= 0) return 'ko';
   if (s.hurtT > 0) return 'hurt';
-  if (p.riding) return 'balance';
-  if (st === 'climb') return 'climb';
   const lumber = p.carry && LUMBER.has(p.carry.kind);
+  if (p.riding) return lumber ? 'carry_idle' : 'balance'; // M11 hauling: the plank stays on his shoulder (Mike)
+  if (st === 'climb') return 'climb';
   if (lumber && (st === 'air' || st === 'fall' || s.landT > 0)) return 'carry_idle'; // keep the beam on his shoulder
   if (st === 'air') return 'jump';
   if (st === 'fall') return 'fall';
