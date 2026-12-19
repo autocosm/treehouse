@@ -5,7 +5,8 @@
 // banner (the level-complete screen takes over after it, M8), the day + clock (amber near lights out) and
 // the lights-out card while Luke sleeps. World-anchored: stamina ring under ui.ringBelow, "!!" at critical
 // haste, build / cut progress, weak-spot and carry-target arrows at the screen edge, and one-liners
-// as speech bubbles. Precarity is never shown. Milestone: M3, M4, M6 (pixel font, slots, bubbles).
+// as speech bubbles. Precarity is never shown. Level 3: the power panel (state, fuel, load against
+// capacity) once the generator has started. Milestone: M3, M4, M6 (pixel font, slots, bubbles), Level 3.
 
 import { createHud, createBubbles, widgets } from '../engine.js';
 import { targetsFor, goalSockets } from '../entities/socket.js';
@@ -55,11 +56,11 @@ export function createGameHud(sim, font, VIEW) {
       ctx.fillStyle = '#3a2a36'; ctx.fillRect(11 + i * 14, VIEW.h - 33, 11, 10);
       ctx.fillStyle = HEART; ctx.fillRect(11 + i * 14, VIEW.h - 33 + Math.round(10 * (1 - q / 4)), 11, Math.round(10 * q / 4));
     }
-    font.draw(ctx, `x${p.lives}${p.armor.hat ? '  hat' : ''}${p.armor.gloves ? '  gloves' : ''}`, 11, VIEW.h - 20, INK);
+    font.draw(ctx, `x${p.lives}${p.armor.hat ? '  hat' : ''}${p.armor.gloves ? '  gloves' : ''}${p.armor.rubber ? '  rubber' : ''}`, 11, VIEW.h - 20, INK);
   });
   hud.slot('supplies', (ctx) => {
-    const rope = sim.level.def.supplies?.rope;
-    const s = `nails ${p.inv.nails}/${T.supplies.nailsMax}${rope ? `  rope ${p.inv.rope}/${T.supplies.ropeMax}` : ''}`;
+    const rope = sim.level.def.supplies?.rope, tape = sim.level.def.supplies?.tape;
+    const s = `nails ${p.inv.nails}/${T.supplies.nailsMax}${rope ? `  rope ${p.inv.rope}/${T.supplies.ropeMax}` : ''}${tape ? `  tape ${p.inv.tape}/${T.supplies.tapeMax}` : ''}`;
     panel(ctx, 6, VIEW.h - 58, font.measure(s) + 10, LH + 4);
     font.draw(ctx, s, 11, VIEW.h - 55, INK);
   }, false);
@@ -74,6 +75,16 @@ export function createGameHud(sim, font, VIEW) {
     panel(ctx, 6, y, 72, LH + 4);
     font.draw(ctx, 'wind', 10, y + 3, INK);
     for (let i = 0; i < 5; i++) { ctx.fillStyle = i < n ? (sim.wind.gust > 0.4 ? WARN : '#cfe6f4') : 'rgba(255,255,255,0.2)'; ctx.fillRect(40 + i * 7, y + 3, 5, 8); }
+  }, false);
+  hud.slot('power', (ctx) => {
+    const P = sim.power, W = T.power, y = 12 + LH * 2;
+    const state = P.tripped ? 'TRIPPED' : P.live ? 'ON' : P.energized ? 'ready' : 'off';
+    panel(ctx, VIEW.w - 120, y, 114, LH * 3 + 8);
+    font.draw(ctx, `power ${state}`, VIEW.w - 115, y + 3, P.tripped ? '#ff6a4a' : P.live ? GOOD : INK);
+    meter(ctx, VIEW.w - 115, y + 4 + LH, 60, 5, P.gen.fuel, { fill: '#e0a04a', warn: '#ff6a4a', warnBelow: 0.2 });
+    font.draw(ctx, 'fuel', VIEW.w - 50, y + 1 + LH, DIM);
+    meter(ctx, VIEW.w - 115, y + 4 + LH * 2, 60, 5, Math.min(1, P.load / W.capacity), { fill: P.load > W.capacity * 0.85 ? WARN : '#9fd0ff' });
+    font.draw(ctx, 'load', VIEW.w - 50, y + 1 + LH * 2, DIM);
   }, false);
   hud.slot('board', (ctx) => {
     const r = p.riding;
@@ -110,6 +121,7 @@ export function createGameHud(sim, font, VIEW) {
       hud.show('carry', !!p.carry);
       hud.show('wind', sim.wind.value >= 0.25);
       hud.show('board', !!p.riding);
+      hud.show('power', !!sim.power?.gen?.started);
       hud.show('sleep', !!sim.sleep);
       hud.show('banner', sim.complete && completeT < 7 && !sim.completeScreen);
       sim.completeT = completeT;

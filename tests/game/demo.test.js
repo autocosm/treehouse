@@ -7,6 +7,7 @@ import { exitPressed } from '../../src/game/demo/demo-mode.js';
 
 const L1 = await loadDefs('level-01'), L2 = await loadDefs('level-02');
 const D1 = await readJson('data/demo/level-01.json'), D2 = await readJson('data/demo/level-02.json');
+const L3 = await loadDefs('level-03'), D3 = await readJson('data/demo/level-03.json');
 
 /** Run the autopilot until its script ends (or `secs` of sim time). Watches what happened on the way. */
 function play(defs, demo, { secs = 400, start } = {}) {
@@ -66,4 +67,15 @@ test('demo exit keys are gameplay actions, not debug digits', () => {
   const fake = (a) => ({ pressed: (x) => x === a });
   ok(exitPressed(fake('jump')) && exitPressed(fake('pause')), 'jump, pause');
   ok(!exitPressed(fake('debugOverlay')) && !exitPressed(fake('mute')), 'debug and mute ignored');
+});
+test('Level 3 demo: loft built up, a plank thwack, generator, 3 cable runs, breaker, lamp, power on', () => {
+  const { sim, bot } = play(L3, D3);
+  ok(sim.complete, `complete (${sim.progress.filled}/${sim.progress.required})`);
+  ok(bot.thwacks >= 1, 'thwacked the raccoon with a plank');
+  ok(sim.power.live, 'power on'); eq(Object.keys(sim.power.runs).length, 3);
+  ok(sim.applied.includes('l3-loft-ladder'), 'loft ladder'); eq(bot.skipped, 0);
+});
+test('Level 3 demo started at 9 PM: sleeps through lights out and still powers up', () => {
+  const { sim, bot, seen } = play(L3, D3, { start: 21, secs: 600 });
+  ok(seen.nights >= 1, 'slept'); ok(sim.complete, 'complete'); eq(bot.skipped, 0);
 });

@@ -138,7 +138,7 @@ export const PLAYER_STATES = {
     exit(p) { p.body.climbing = false; },
     update(p, dt) {
       const { input: I, T, map, body } = p;
-      const dir = p.canClimb === false ? 0 : I.axis('up', 'down');
+      const dir = p.canClimb === false ? 1 : I.axis('up', 'down'); // too spent (or loaded) to hold on: slide down and rest (was: hang there forever)
       const side = I.axis('left', 'right');
       if (I.pressed('jump')) {
         I.consume('jump');
@@ -159,6 +159,11 @@ export const PLAYER_STATES = {
         return 'ground';
       }
       if (c.onGround && dir > 0) { p.onGround = true; return 'ground'; }
+      const ts = map.tileSize, under = Math.floor((body.y + body.h) / ts), uf = map.flagsAt(p.ladderX, under);
+      if (dir > 0 && !(uf & FLAG.LADDER) && uf & FLAG.ONEWAY) { // a ladder that stands on a deck (the loft's): step off onto it
+        body.y = under * ts - body.h; body.vy = 0; p.onGround = true; p.groundFlags = FLAG.ONEWAY;
+        return 'ground';
+      }
       if (!onLadder) return 'fall';
     },
   },

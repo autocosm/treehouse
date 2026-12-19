@@ -5,10 +5,11 @@ One autoplay script per level (src/game/demo/). Captions are string keys in `str
 | Key | Meaning |
 | --- | --- |
 | `floors` | `{id: {y: [min, max], x: [min, max]}}`: where Luke's feet can stand (feet-height band and x span). Mid-stair, mid-ladder and mid-bridge are on no floor |
-| `links` | `{from, to, kind, at, exit, hold, needs?, cost?}`: walk to `at` on `from`, hold the `hold` actions until standing on `to`. `kind` stair / ladder (closed to loads over `carry.ladderMaxWeight`) / bridge (`needs: "bridge"`: only once built). `exit` is the x on arrival (route costs) |
-| `steps` | In order. Each may have `caption`. Kinds: `{wait: s}`, `{goto: {x, floor}}`, `{wear: "hat"}`, `{restock: true}` (nearest toolbox, until full), `{take: kind}`, `{cut: true}` (a spare beam at the saw), `{build: socketId, once?, at?}` (fetches its material, restocks if short, uses the crate pulley when shorter; done when the socket is filled, or after one piece with `once`; `at` overrides where to stand) |
+| `links` | `{from, to, kind, at, exit, hold, needs?, cost?}`: walk to `at` on `from`, hold the `hold` actions until standing on `to`. `kind` stair / ladder (closed to loads over `carry.ladderMaxWeight`) / bridge (`needs: "bridge"`: only once built); `needs: "<addition id>"` opens a link once that addition is applied (the loft ladder). `exit` is the x on arrival (route costs) |
+| `steps` | In order. Each may have `caption`. Kinds: `{wait: s}`, `{goto: {x, floor}}`, `{wear: "hat"}`, `{restock: true}` (nearest toolbox, until full), `{take: kind}`, `{cut: true}` (a spare beam at the saw), `{build: socketId, once?, at?}` (fetches its material, restocks if short, uses the crate pulley when shorter; done when the socket is filled, or after one piece with `once`; `at` overrides where to stand; a `needsPower` socket first tapes a dead short and resets a tripped breaker), `{thwack: "raccoon", max?}` (take a plank, walk up to the raccoon and thwack it once) |
 
 | File | Path |
 | --- | --- |
 | `level-01.json` | Hard hat, nails, gloves, the string lights up the ladder, 3 beams up the switchback stairs, a spare beam cut for the sign (about 2 minutes) |
 | `level-02.json` | Rope and nails, anchor ropes, 2 planks up the ladder, gloves and rope at the far toolbox, the railing across the bridge, the crate pulley, 2 beams hoisted to frame the second platform (about 1.5 minutes, day 1) |
+| `level-03.json` | Nails, rope and tape, the hard hat (acorns), a plank for the loft frame, a plank thwack on the raccoon, the second loft plank, the loft ladder, gas can into the generator, rubber gloves, pull start, 3 cable runs (ground, up the second oak, along the bridge), the breaker, the work lamp in the loft, switch on (about 2.5 minutes, day 1) |

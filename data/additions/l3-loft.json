@@ -1,0 +1,19 @@
+{
+  "level": 3,
+  "tiles": [
+    {
+      "layer": "geometry",
+      "x": 56,
+      "y": 8,
+      "w": 4,
+      "h": 1,
+      "type": "oneway"
+    }
+  ],
+  "id": "l3-loft",
+  "name": "loft",
+  "load": 4,
+  "capacity": 16,
+  "requires": [],
+  "spawns": []
+}

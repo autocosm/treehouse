@@ -15,11 +15,12 @@ export function floorOf(floors, x, feetY) {
 /** Floor for a world point (sockets, piles, the pulley): same bands, used for targets. */
 export const floorAt = (floors, x, y) => floorOf(floors, x, y);
 
-/** Can Luke use this link right now? Heavy loads can't go up ladders; the bridge has to exist. */
+/** Can Luke use this link right now? Heavy loads can't go up ladders; the bridge (or the addition named in `needs`) has to exist. */
 export function linkOpen(link, sim) {
   const p = sim.player, C = sim.T.carry;
   if (link.kind === 'ladder' && (p.exhausted || (p.carry && p.carry.weight > C.ladderMaxWeight))) return false;
   if (link.needs === 'bridge' && !sim.bridge) return false;
+  if (link.needs && link.needs !== 'bridge' && !sim.applied.includes(link.needs)) return false; // an addition id (the loft ladder)
   return true;
 }
 

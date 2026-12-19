@@ -26,7 +26,7 @@ export function createPlayer(spawn, T) {
     mods: { speed: 1, jump: 1, accel: 1, climb: 1 },
     // M3: carrying, supplies, stamina, haste, timed actions (set by game/systems/*)
     carry: null,        // { kind, weight, home } while holding an item
-    inv: { nails: T.supplies.nailsStart, bolts: T.supplies.boltsStart, rope: T.supplies.ropeStart },
+    inv: { nails: T.supplies.nailsStart, bolts: T.supplies.boltsStart, rope: T.supplies.ropeStart, tape: T.supplies.tapeStart },
     stamina: 1, exhausted: false, restT: 0,
     haste: 0,
     action: null,       // { type: 'build' | 'saw', t, dur, target }
@@ -34,7 +34,7 @@ export function createPlayer(spawn, T) {
     canJump: true, canClimb: true, ladderBlocked: false,
     // M4: health and upgrades
     quarters: T.hearts.start * 4, maxQuarters: T.hearts.start * 4, lives: T.lives.start,
-    iFrames: 0, stun: 0, armor: { hat: false, gloves: false }, defense: 0, strength: 1, tokens: 0,
+    iFrames: 0, stun: 0, armor: { hat: false, gloves: false, rubber: false }, defense: 0, strength: 1, tokens: 0,
     fsm: null,
     // set by the scene each step
     input: null, map: null, ramps: [], T,
@@ -80,14 +80,16 @@ export function drawPlayer(ctx, p, view, alpha) {
   ctx.fillRect(p.facing > 0 ? sx + p.body.w - 7 : sx + 3, sy + 10, 4, 4); // eye
   if (p.riding) { ctx.fillStyle = ITEM_COLOURS.board; ctx.fillRect(sx - 10, sy + p.body.h - 2, p.body.w + 20, 5); ctx.fillStyle = '#222'; ctx.fillRect(sx + p.body.w / 2 - 5, sy + p.body.h, 10, 6); }
   if (p.armor.hat) { ctx.fillStyle = '#f0c020'; ctx.fillRect(sx - 2, sy - 3, p.body.w + 4, 5); }
-  if (p.swingT > 0) { ctx.fillStyle = '#c0c8d0'; ctx.fillRect(p.facing > 0 ? sx + p.body.w : sx - (p.swingBig ? 22 : 14), sy + 20, p.swingBig ? 22 : 14, 4); }
-  if (p.carry) { // held item over the head
+  if (p.swingT > 0 && p.swingPlank) { ctx.fillStyle = ITEM_COLOURS.plank; ctx.fillRect(p.facing > 0 ? sx + p.body.w : sx - 40, sy + 18, 40, 6); }
+  else if (p.swingT > 0) { ctx.fillStyle = '#c0c8d0'; ctx.fillRect(p.facing > 0 ? sx + p.body.w : sx - (p.swingBig ? 22 : 14), sy + 20, p.swingBig ? 22 : 14, 4); }
+  if (p.carry && !(p.swingT > 0 && p.swingPlank)) { // held item over the head
     const w = { beam: 72, plank: 40, board: 44 }[p.carry.kind] ?? 20;
     ctx.fillStyle = ITEM_COLOURS[p.carry.kind] ?? '#c8a070';
     ctx.fillRect(sx + Math.round(p.body.w / 2 - w / 2), sy - 8, w, 7);
   }
 }
-export const ITEM_COLOURS = { beam: '#c89a5a', plank: '#e0b880', lights: '#f0e060', sign: '#d8c8a0', hammock: '#e07a6a', board: '#3a3a44' };
+export const ITEM_COLOURS = { beam: '#c89a5a', plank: '#e0b880', lights: '#f0e060', sign: '#d8c8a0', hammock: '#e07a6a', board: '#3a3a44',
+  gascan: '#d03a2a', cable: '#e08a2a', breaker: '#9aa0a8', lamp: '#f0d040', fridge: '#e8ecf0' };
 const STATE_COLOURS = { ground: '#e8c070', air: '#f0d890', fall: '#f0d890', climb: '#90c8e8', ramp: '#e8a070', ride: '#a0e0a0' };
 
 /** Debug view: collision box, feet, state, speeds. */
@@ -104,6 +106,6 @@ export function debugPlayer(p, overlay) {
   overlay.value('speed', `vx ${Math.round(b.vx)} vy ${Math.round(b.vy)} coyote ${p.coyote.toFixed(2)}`);
   overlay.value('wind push', `${Math.round(p.windPush ?? 0)} px/s`);
   overlay.value('carry', p.carry ? `${p.carry.kind} w${p.carry.weight}` : '—');
-  overlay.value('supplies', `nails ${p.inv.nails} rope ${p.inv.rope}`);
-  overlay.value('armor', `hat ${p.armor.hat ? '✓' : '–'} gloves ${p.armor.gloves ? '✓' : '–'}`);
+  overlay.value('supplies', `nails ${p.inv.nails} rope ${p.inv.rope} tape ${p.inv.tape}`);
+  overlay.value('armor', `hat ${p.armor.hat ? '✓' : '–'} gloves ${p.armor.gloves ? '✓' : '–'} rubber ${p.armor.rubber ? '✓' : '–'}`);
 }

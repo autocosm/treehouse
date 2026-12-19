@@ -1,0 +1,13 @@
+{
+  "level": 3,
+  "tiles": [],
+  "id": "l3-power-on",
+  "name": "power on",
+  "load": 0,
+  "requires": [],
+  "spawns": [
+    {
+      "type": "switchOn"
+    }
+  ]
+}

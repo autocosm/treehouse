@@ -1,7 +1,8 @@
 // Render-side sound: plays procedural presets (data/sfx/presets.json) for what the simulation did.
 // Listens to sim events (hurt, socket filled, swing, collapse, level complete, stumble) and watches
 // the player for jumps, landings, pickups and the saw. Never changes the simulation. Footsteps come
-// from Luke's animation frame events. Milestone: M7.
+// from Luke's animation frame events. Level 3: thwack, zap (shock, short), breaker trip, the
+// generator's engine thrum near it. Milestone: M7, Level 3.
 
 /**
  * @param {object} sim
@@ -20,6 +21,11 @@ export function createSound(sim, sfx) {
   ev.on('levelComplete', () => play('complete'));
   ev.on('lifeLost', () => play('hurt', { pitch: 0.6 }));
   ev.on('neighbor:appear', () => play('grumble'));
+  ev.on('thwack', () => play('thwack'));
+  ev.on('hurt', ({ kind }) => { if (kind === 'shock') play('zap'); });
+  ev.on('power:short', () => play('zap', { pitch: 0.8 }));
+  ev.on('power:trip', () => play('trip'));
+  let engineT = 0;
 
   return {
     get last() { return last; },
@@ -34,6 +40,8 @@ export function createSound(sim, sfx) {
       if (p.action?.type === 'saw') { sawT -= dt; if (sawT <= 0) { play('saw'); sawT = 0.38; } } else sawT = 0;
       if (p.action?.type === 'build' && prev.action?.type !== 'build') play('hammer', { volume: 0.6 });
       for (const e of events) if (e === 'step' && (st === 'ground' || st === 'ramp')) play('step', { volume: p.running ? 0.9 : 0.6 });
+      const g = sim.power?.gen; // the generator thrums when Luke is near it
+      if (g?.running) { engineT -= dt; const d = Math.abs(g.x - (p.body.x + p.body.w / 2)); if (engineT <= 0 && d < 400) { play('engine', { volume: 1 - d / 400 }); engineT = 0.55; } }
       creakT -= dt; // weak additions creak now and then
       if (creakT <= 0) {
         creakT = 3;

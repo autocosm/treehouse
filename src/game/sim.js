@@ -1,11 +1,12 @@
 // The simulation for one level: all state plus the systems, in a fixed order. No DOM and no fetch,
 // so tests drive exactly the code the game runs. Step order:
-//   player -> items -> raccoons -> clock -> workday -> wind -> values -> bridge -> stamina -> haste -> carrying ->
-//   precarity -> board -> pulley -> repair -> pickups -> damage -> structure -> checkpoints ->
+//   player -> items -> raccoons -> squirrels -> clock -> workday -> wind -> values -> bridge -> stamina -> haste -> carrying ->
+//   precarity -> board -> pulley -> power -> repair -> pickups -> damage -> structure -> checkpoints ->
 //   objectives -> neighbor -> texts -> camera
 // Milestone: M3 (carrying), M4 (raccoons, health, structure, clock, neighbor), M5 (wind, bridge,
 // precarity, pulley, board, inherited additions), tuning (workday: lights out at 11 PM, sleep freezes
-// every other system, next-day lumber delivery).
+// every other system, next-day lumber delivery), Level 3 (squirrels, power: generator, cable, breaker,
+// devices, frays and shocks).
 
 import { createWorld, createSystems, createPrompts, createEvents } from './engine.js';
 import { createPlayer, updatePlayer, centre } from './entities/player.js';
@@ -33,6 +34,8 @@ import { createLevelWind, windSystem } from './systems/wind.js';
 import { precaritySystem } from './systems/precarity.js';
 import { applyAddition, applyInherited } from './progression.js';
 import { createValues, couple } from './values.js';
+import { createPower, spawnGenerator, powerSystem } from './systems/power.js';
+import { spawnSquirrel, squirrelSystem } from './entities/squirrel.js';
 
 /**
  * @param {{level: object, T: object, input: object, rng: object, strings: object, additions: Record<string, object>, events?: object, camera?: object, inherited?: string[]}} o
@@ -61,12 +64,15 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
     bridgeRailing: () => spawnRailing(sim),
     pulley: (sp, add) => spawnPulley(sim, sp, add),
   };
+  createPower(sim);
   sim.noise = createNoise(sim);
   const structure = createStructureGlue(sim);
   for (const o of level.def.objects ?? []) {
     if (o.type === 'socket') spawnSocket(world, o);
     else if (o.type === 'item') spawnItem(world, o.kind, o.x, o.y);
     else if (o.type === 'raccoonSpawn') spawnRaccoon(sim, o);
+    else if (o.type === 'squirrelSpawn') spawnSquirrel(sim, o);
+    else if (o.type === 'generator') spawnGenerator(sim, o);
     else if (o.type === 'neighborFence') spawnNeighbor(sim, o);
     else if (o.type === 'pickup') spawnPickup(world, o);
     else if (o.type === 'board') spawnBoard(world, o.x, o.y, o.charge ?? 1);
@@ -86,6 +92,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
   systems.add({ name: 'player', update: (s, dt) => updatePlayer(s.player, { input: s.input, map: s.level.map, ramps: s.level.ramps, T: s.T }, dt) });
   systems.add({ name: 'items', update: (s, dt) => updateItems(s.world, s.level, s.T, dt) });
   systems.add(raccoonSystem);
+  systems.add(squirrelSystem);
   systems.add(clockSystem);
   const workday = createWorkday(sim);
   systems.add(workday);
@@ -98,6 +105,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
   systems.add(precaritySystem);
   systems.add(boardSystem);
   systems.add({ name: 'pulley', update: updatePulley });
+  systems.add(powerSystem);
   systems.add(repairSystem);
   systems.add(pickupsSystem);
   systems.add(damageSystem);

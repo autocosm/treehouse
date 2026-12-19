@@ -6,7 +6,7 @@
 import { normalizeRamp } from './engine.js';
 import { spawnStation } from './entities/stations.js';
 
-export const LEVEL_ORDER = Object.freeze(['level-01', 'level-02']);
+export const LEVEL_ORDER = Object.freeze(['level-01', 'level-02', 'level-03']);
 
 /**
  * @param {object} addition JSON from data/additions/

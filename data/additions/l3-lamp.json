@@ -1,0 +1,32 @@
+{
+  "level": 3,
+  "tiles": [],
+  "id": "l3-lamp",
+  "name": "work lamp",
+  "load": 1,
+  "capacity": 6,
+  "requires": [
+    "l3-loft"
+  ],
+  "spawns": [
+    {
+      "type": "lamp",
+      "x": 1880,
+      "y": 256,
+      "wire": [
+        [
+          1904,
+          354
+        ],
+        [
+          1912,
+          262
+        ],
+        [
+          1884,
+          220
+        ]
+      ]
+    }
+  ]
+}

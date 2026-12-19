@@ -1,4 +1,4 @@
-// Pickups: wearables (hard hat, gloves: L to wear), strength tokens (walk over; 3 make a strength
+// Pickups: wearables (hard hat, gloves, rubber gloves for live wires (Level 3): L to wear), strength tokens (walk over; 3 make a strength
 // step), heart containers (walk over; +1 max heart, full refill). Milestone: M4.
 
 export function spawnPickup(world, def) {
@@ -12,9 +12,9 @@ export const pickupsSystem = {
     for (const id of sim.world.query('pickup')) {
       const q = sim.world.get(id, 'pickup');
       if (q.taken || Math.abs(fx - q.x) > 18 || Math.abs(fy - q.y) > 30) continue;
-      if (q.kind === 'hat' || q.kind === 'gloves') {
+      if (q.kind === 'hat' || q.kind === 'gloves' || q.kind === 'rubber') {
         sim.prompts.show('L', 'Wear', { x: fx, y: p.body.y - 18 });
-        if (sim.input.pressed('interact') && !p.carry) { q.taken = true; p.armor[q.kind] = true; sim.prompts.used('Wear'); sim.say(p, q.kind === 'hat' ? 'Hard hat on.' : 'Gloves on.'); }
+        if (sim.input.pressed('interact') && !p.carry) { q.taken = true; p.armor[q.kind] = true; sim.prompts.used('Wear'); sim.say(p, WORN[q.kind]); }
       } else if (q.kind === 'token') {
         q.taken = true; p.tokens++;
         if (p.tokens % sim.T.strength.tokensPerStep === 0 && p.strength < sim.T.strength.steps) { p.strength++; sim.say(p, `Strength ${p.strength}`); }
@@ -26,7 +26,8 @@ export const pickupsSystem = {
   },
 };
 
-const COL = { hat: '#f0c020', gloves: '#c08040', token: '#c88ae0', heart: '#e05a6a' };
+const WORN = { hat: 'Hard hat on.', gloves: 'Gloves on.', rubber: 'Rubber gloves on. Live wires next.' };
+const COL = { hat: '#f0c020', gloves: '#c08040', rubber: '#f0a020', token: '#c88ae0', heart: '#e05a6a' };
 export function drawPickups(ctx, world, view, t) {
   for (const id of world.query('pickup')) {
     const q = world.get(id, 'pickup');

@@ -1,0 +1,25 @@
+{
+  "level": 3,
+  "tiles": [],
+  "id": "l3-loft-ladder",
+  "name": "loft ladder",
+  "load": 1,
+  "capacity": 6,
+  "requires": [
+    "l3-loft"
+  ],
+  "span": {
+    "x": 1760,
+    "y": 384,
+    "w": 32,
+    "h": 8
+  },
+  "spawns": [
+    {
+      "type": "ladder",
+      "x": 55,
+      "y": 8,
+      "h": 4
+    }
+  ]
+}

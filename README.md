@@ -1,14 +1,83 @@
 # Luke's Treehouse
 
-A 2D pixel-art platformer for the browser, about a treehouse that keeps growing long after its original purpose (a playhouse for Luke's daughter) has passed. Built on our own engines in plain HTML, CSS and JavaScript ES modules: no framework, no bundler, no package manager, no third-party code.
+A 2D pixel-art platformer for the browser, about a treehouse that keeps growing long after its original purpose (a playhouse for Luke's daughter) has passed. Each level builds on top of the last one, and upward.
 
-## Run it
+It is built on our own engines in plain HTML, CSS and JavaScript ES modules. There is no framework, bundler, package manager or third-party code.
+
+## Quick start
 
 ```sh
 python3 -m http.server 8000     # from the repo root, then open http://localhost:8000/?debug
 ```
 
-Modules don't load from `file://`; any static server works (see [tools/serve.md](tools/serve.md)). The game opens on the title screen (Continue, New game, Watch demo, Settings; left alone for 30 s, or opened with `?demo`, it plays an autoplay demo of both levels with a caption per objective, and any key returns to the title); Esc or P in a level opens the pause menu (Resume, Settings with volume, mute and key remapping, Restart level, Quit to title). Level 1 (Ground Work) is fully dressed in baked pixel art, with sound after your first key press (M mutes, `?mute` starts muted). A/D move, Shift or double-tap to run, K or Space to jump (hold for higher). W climbs ladders and takes a stair when held at its foot, S takes it down from the top (W/S or A/D move along it). L takes, drops, builds (hold) and wears pickups. J swings (tap, or hold and release for a big swing), repairs a weak spot (hold) and cuts a beam at the saw (hold). S + jump drops through one-way platforms. Raccoons knock beams out of your hands and bite once it gets dark; a swing scares them off. Pieces wear under load and collapse at 0 integrity. Carry 3 beams from the pile by the house, over the hill and the dip, up the three switchback flights (beams are too heavy for the ladder), and build them onto the platform. When it is done, the level-complete screen lists what you built and Continue plays a short intermission, then Level 2 (Expansion Phase), which starts on top of what you built: get rope at a toolbox, tie the bridge anchor and lay 3 planks (cut beams at the saw, or the plank pile), add the railing (hold S on the bridge to brace in a gust; gloves stop rope burn), build the crate pulley on the far perch, send 2 beams up in the crate (load at the ground, hold L at the top), and frame the second platform. A raccoon gnaws the anchor stake; repair it with J. The board by the house rides with L (S + L carries it) and charges at the outlet: lean with A/D to drive, lean back to brake, and once slow it pivots round to roll the other way; slopes pull it downhill. K hops; K again in the air, or W + K, jumps off and the board rolls on. Debug tools: open the page with `?debug` (or click the faint "debug" link in the bottom-right corner). A toolbar appears there with Overlay, Tunables, Pause, Step, Slow-mo and Level buttons; the keys are 1 overlay (a readout panel to the left of the game), 2 tunables (a panel to the right), 0 freeze time, 3 step a frame, 4 slow motion, 9 next level (no fn needed on a Mac; backtick and F1-F4 also work). The Level button lists every level, Level 2 on the default earlier build, the intermission, the title and the test room, and jumps straight there (it also has Demo: Level 1 / Level 2). `?level=level-02` skips the title and starts Level 2 directly (with the save's Level 1 build, or the default platforms); `?level=test-room` opens the movement test room; `?scene=boot` the M1 smoke test.
+Modules don't load from `file://`, so any static server works (see [tools/serve.md](tools/serve.md)). The game opens on the title screen: Continue, New game, Watch demo and Settings.
+
+Useful URL flags:
+
+| Flag | Effect |
+| --- | --- |
+| `?debug` | Debug toolbar and keys (see [Debug tools](#debug-tools)) |
+| `?level=level-03` | Skip the title and start a level (with the save's earlier builds, or the defaults) |
+| `?level=test-room` | The movement test room |
+| `?demo` | Start the autoplay demo |
+| `?mute` | Start muted |
+| `?scene=boot` | The M1 engine smoke test |
+
+## Playing
+
+### Controls
+
+All keys can be remapped in Settings. Sound starts after your first key press.
+
+| Key | Action |
+| --- | --- |
+| A / D | Move. Shift or a double tap runs |
+| K or Space | Jump (hold for higher). S + jump drops through a one-way deck |
+| W / S | Climb ladders. Hold W at the foot of a stair to take it up, S at the top to come down |
+| L | Take, drop, build (hold), wear a pickup, restock at a toolbox, reset the breaker |
+| J | Tool: tap to swing, hold and release for a big swing, hold at a weak spot to repair, hold at the saw to cut a beam, hold at a live fray to tape it. With a plank in hand, J swings the plank |
+| Esc or P | Pause menu: Resume, Settings (volume, mute, key remapping), Restart level, Quit |
+| M | Mute |
+
+### Levels
+
+Each level starts on top of what you built in the levels before it.
+
+| Level | Goal | What it adds |
+| --- | --- | --- |
+| 1. Ground Work | Carry 3 beams over a hill and a dip, up three switchback stairs, and extend the platform toward the oak | Carrying, sockets, stamina, haste, the saw, the raccoon, weak spots and collapse. Extras: string lights, a Keep Out sign |
+| 2. Expansion Phase | Bridge to the second oak and frame a deck there | Rope, the verlet rope bridge with sway and bracing, wind gusts, the crate pulley for beams, a raccoon gnawing the anchor stake, the board. Extra: a hammock |
+| 3. Electrification | Build a loft above the main platform, then power the treehouse: fuel and pull-start the generator, lay 3 cable runs, mount the breaker, hang the work lamp, switch on | Fuel, load and fray values, breaker trips, live-wire shocks, rubber gloves, electrical tape, the squirrel, the plank thwack. Extra: a mini fridge |
+
+When a level is done, the level-complete screen lists what you built and what you earned. Continue plays a short intermission, then the next level.
+
+### Hazards and helpers
+
+- **Raccoons** knock items out of your hands and bite once it gets dark. A swing scares them off, and a swung plank knocks them flying.
+- **The squirrel** (Level 3) chews cable runs and drops acorns on you. The hard hat blocks acorns.
+- **Wear.** Pieces wear under load and collapse at 0 integrity. Repair weak spots with J.
+- **Live wires** (Level 3) shock you when they are frayed. Rubber gloves stop the shock, and tape fixes the fray. Too much load, or a dead short, trips the breaker.
+- **Lights out** at 11 PM. Luke sleeps and goes back to work the next morning, and lumber arrives at 11 AM.
+- **The board** by the house: L rides it and S + L carries it. Lean with A/D to drive and lean back to brake. It charges at the outlet.
+
+## Demo mode
+
+Watch demo on the title screen, `?demo`, or 30 s of idling on the title plays each level's happy path by itself, with a caption per objective. The autopilot presses the same actions a player would, nothing is saved, and any key returns to the title. Scripts live in [data/demo/](data/demo/README.md).
+
+## Debug tools
+
+Open the page with `?debug`, or click the faint "debug" link in the bottom-right corner. A toolbar appears there, and these keys work (no fn needed on a Mac; backtick and F1-F4 also work):
+
+| Key | Tool |
+| --- | --- |
+| 1 | Overlay: a readout panel to the left of the game with every value as a meter (world, Luke, power, structures, demo) |
+| 2 | Tunables: a panel to the right with every feel value, live |
+| 0 | Freeze time |
+| 3 | Step one frame |
+| 4 | Slow motion |
+| 9 | Next level |
+
+The toolbar's Level button jumps straight to any level, any level on the default earlier build, any level's demo, the intermissions, the title or the test room.
 
 ## Milestones
 
@@ -23,30 +92,31 @@ Modules don't load from `file://`; any static server works (see [tools/serve.md]
 | 7 | Art and audio | Done: baked pixel art for the world, Luke animated, procedural sound |
 | 8 | MVP wrap | Done: title, pause, settings and key remap, level complete, intermission, save v2 |
 | - | Level 2 tuning | Done: 4 lumber needed, slower wear, 11 PM lights out, sleep, 11 AM delivery |
-| - | Demo mode | Done: autoplay of both levels' happy paths with objective captions |
+| - | Demo mode | Done: autoplay of every level's happy path with objective captions |
+| - | Level 3 | Done: Electrification, the loft, the squirrel and the plank thwack |
 
-Details and checks in [docs/MILESTONES.md](docs/MILESTONES.md); per-engine status in [src/engine/README.md](src/engine/README.md).
+Details and checks are in [docs/MILESTONES.md](docs/MILESTONES.md). Per-engine status is in [src/engine/README.md](src/engine/README.md).
 
 ## Build and check
 
 ```sh
-node tools/check.mjs    # syntax, layering rules, JSON, tests
+node tools/check.mjs    # syntax, layering rules, JSON, READMEs, tests
 tools/build.sh          # shell only: checks (if Node is installed), then assemble dist/ (the folder to deploy)
 tools/build.sh --art    # also regenerate art from tools/art/ (python3 + Pillow)
 ```
 
-There is no compile step: `dist/` is a checked copy of `index.html`, `styles.css`, `src/`, `data/` and `assets/`.
+There is no compile step. `dist/` is a checked copy of `index.html`, `styles.css`, `src/`, `data/` and `assets/`. Tests also run in the browser at `/tests/`.
 
-## Layout
+## Repository layout
 
 | Folder | What lives there |
 | --- | --- |
 | `src/engine/` | The 14 game-agnostic engines, one folder each with an `index.js` public API |
-| `src/game/` | Everything specific to Luke's Treehouse: tunables, scenes, entities, systems, HUD layout, procedural art |
-| `data/` | Levels, additions, themes, sound presets and strings, all JSON |
+| `src/game/` | Everything specific to Luke's Treehouse: tunables, scenes, entities, systems, HUD layout, procedural art, the demo autopilot |
+| `data/` | Levels, additions, demo scripts, themes, sound presets and strings, all JSON |
 | `assets/` | Shipped static files: AI background plates, sprite sheets, tiles, pixel fonts |
-| `tools/` | Checks, build, local server notes, and the dev-time art generators |
-| `tests/` | Zero-dependency tests that run in Node and in the browser (`/tests/`) |
-| `docs/` | The MVP spec, architecture, milestones, design decisions, asset pipeline |
+| `tools/` | Checks, build, local server notes, and the dev-time art and level generators |
+| `tests/` | Zero-dependency tests that run in Node and in the browser |
+| `docs/` | The spec, architecture, milestones, design decisions, asset pipeline |
 
-Every folder has a README.md describing its files and their status. Start with [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), then [src/engine/README.md](src/engine/README.md).
+Every folder has a README.md describing its files and their status. Start with [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), then [src/engine/README.md](src/engine/README.md). The working rules for changes are in [CLAUDE.md](CLAUDE.md).

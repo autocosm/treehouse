@@ -1,0 +1,22 @@
+{
+  "level": 3,
+  "tiles": [],
+  "id": "l3-breaker",
+  "name": "breaker box",
+  "load": 1,
+  "capacity": 6,
+  "requires": [],
+  "span": {
+    "x": 1880,
+    "y": 384,
+    "w": 48,
+    "h": 8
+  },
+  "spawns": [
+    {
+      "type": "breaker",
+      "x": 1904,
+      "y": 384
+    }
+  ]
+}

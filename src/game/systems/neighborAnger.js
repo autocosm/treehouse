@@ -12,6 +12,6 @@ export const neighborAngerSystem = {
     const v = sim.values, N = sim.T.neighbor;
     if (v.anger < N.appearAt) return;
     v.anger = N.appearAt * 0.5;
-    sim.events.emit('neighbor:appear', { line: sim.strings.get('neighbor.night') });
+    sim.events.emit('neighbor:appear', { line: sim.strings.get(sim.power?.gen?.running ? 'neighbor.generator' : 'neighbor.night') }); // Level 3: the generator
   },
 };

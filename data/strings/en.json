@@ -65,5 +65,41 @@
   "demo.hat": "The hard hat is free armor: walk up to it and press L.",
   "demo.l1.gloves": "Gloves by the toolbox, for rope burn later.",
   "demo.l2.gloves": "Gloves first: bracing on the railing burns bare hands.",
-  "demo.l2.rope2": "The far toolbox tops up rope and nails."
+  "demo.l2.rope2": "The far toolbox tops up rope and nails.",
+  "l3.title": "Level 3: Electrification",
+  "l3-main": "Power the treehouse: loft, generator, cable, breaker, lamp",
+  "l3-fridge": "Plug in the mini fridge",
+  "l3.beat.grounded": [
+    "Luke, is that thing even grounded?"
+  ],
+  "l4.teaser.upward": "Next: Going Up",
+  "level-03.complete": "Lights on in the treehouse!",
+  "level-03.name": "Level 3: Electrification",
+  "intermission.level-02": [
+    "She was ten when the bridge went across.",
+    "She was eleven when he bought the generator.",
+    "She is twelve. She asked for Wi-Fi up there."
+  ],
+  "neighbor.generator": [
+    "Is that a GENERATOR?",
+    "It's ten at night, Luke!",
+    "My TV is flickering!"
+  ],
+  "demo.l3.intro": "Level 3: power the treehouse. It starts at dusk.",
+  "demo.l3.supplies": "Restock: tape is new. Every cable run takes 1.",
+  "demo.l3.hat": "The hard hat stops acorns. There's a squirrel up the second oak.",
+  "demo.l3.loft": "Build up first: 2 planks frame a loft over the main platform.",
+  "demo.l3.thwack": "A plank in hand? J swings it. Raccoons hate that.",
+  "demo.l3.ladder": "1 more plank makes the ladder up to the loft.",
+  "demo.l3.fuel": "Gas can from the shed into the generator.",
+  "demo.l3.rubber": "Rubber gloves: frayed live cable shocks bare hands.",
+  "demo.l3.start": "Pull start. Hold L. At night it's loud.",
+  "demo.l3.cable1": "Cable reels from the shed. Run 1: along the ground to the oak.",
+  "demo.l3.cable2": "Run 2: up the trunk to the second deck. The squirrel chews cable.",
+  "demo.l3.cable3": "Run 3: along the bridge to the main platform.",
+  "demo.l3.breaker": "Mount the breaker box where the cable lands.",
+  "demo.l3.lamp": "Hang the work lamp up in the loft.",
+  "demo.l3.switch": "Switch on. Too much load trips the breaker: L resets it.",
+  "demo.l3.done": "Power on. The treehouse has lights.",
+  "demo.l3.loft2": "Second plank: the loft frame is done. Each piece is a checkpoint."
 }

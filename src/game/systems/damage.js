@@ -1,5 +1,5 @@
 // Hearts in quarter steps. hurt() applies armor (hard hat subtracts quarters, gloves stop rope
-// burn), knockback and i-frames. Falls over fall.safeDrop and hazard tiles hurt. Hearts at 0 or
+// burn, rubber gloves stop shocks, which the hat can't), knockback and i-frames. Falls over fall.safeDrop and hazard tiles hurt. Hearts at 0 or
 // falling off the map: -1 life, respawn at the checkpoint (respawn() returns the item, costs nails).
 // Lives at 0: game over (the scene restarts the level). Milestone: M4.
 
@@ -11,7 +11,8 @@ export function hurt(sim, quarters, kind, fromX) {
   if (p.iFrames > 0 || sim.over) return false;
   let q = quarters;
   if (kind === 'ropeBurn' && p.armor.gloves) q = 0;
-  else if (p.armor.hat && kind !== 'hazard') q -= T.armor.hatDefense;
+  else if (kind === 'shock' && p.armor.rubber) q = 0;
+  else if (p.armor.hat && kind !== 'hazard' && kind !== 'shock') q -= T.armor.hatDefense;
   q -= p.defense;
   q = Math.max(kind === 'fall' ? 1 : 0, q);
   if (q <= 0) { sim.say(p, 'Blocked'); return false; }
