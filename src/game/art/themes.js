@@ -49,5 +49,14 @@ export function skyAt(day, night, light) {
   return [0, 0.5, 1].map((o) => [o, mixColor(sampleStops(day, o), sampleStops(night, o), t)]);
 }
 
+/**
+ * M13: the sky higher up a tall level. Pushes the gradient's stops down by altitude a (0..1) so the
+ * upper colour fills more of the view; quantised so the cached gradient isn't rebuilt every frame.
+ */
+export function skyHigh(stops, a, stretch) {
+  const q = Math.round(a * 20) / 20;
+  return q ? stops.map(([o, c]) => [Math.min(1, o * (1 + q * stretch)), c]) : stops;
+}
+
 /** Daylight plate alpha: AI plates fade out toward night (night stays the gradient + lighting). */
 export const plateAlpha = (light) => Math.max(0.25, Math.min(1, (light - 0.1) / 0.5));

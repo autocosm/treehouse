@@ -77,6 +77,7 @@ const JUMPS = [
   { label: 'Intermission (after Level 2)', scene: 'intermission', from: 'level-02', next: 'level-03' },
   { label: 'Intermission (after Level 3)', scene: 'intermission', from: 'level-03', next: 'level-04' },
   { label: 'Test room', scene: 'play', level: 'test-room' },
+  { label: 'Limb room (M13)', scene: 'play', level: 'limb-room' },
 ];
 function jumpTo(j) { time.paused = false; game.scenes.go(j.scene, { level: j.level, fresh: j.fresh, from: j.from, next: j.next, demo: j.demo }); }
 function levelChoices() {

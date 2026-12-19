@@ -1,5 +1,6 @@
 // Camera: follows a target with a deadzone and look-ahead in the facing direction, clamps to level
 // bounds, shake (trauma that decays), and an external sway offset the game can feed (precarity).
+// M13: a vertical look bias (target.lookY) so tall levels show what is above or below.
 // Camera state updates in the fixed step; render interpolates between steps. Milestone: M2.
 
 /**
@@ -11,19 +12,21 @@ export function createCamera(view, bounds) {
     x: 0, y: 0, px: 0, py: 0, view, bounds,
     trauma: 0, shakeX: 0, shakeY: 0,
     sway: { x: 0, y: 0 },
-    lookX: 0,
+    lookX: 0, lookY: 0,
     /** Jump straight to a target (level start, respawn). */
     snapTo(tx, ty) { cam.x = tx - view.w / 2; cam.y = ty - view.h / 2; clampToBounds(); cam.px = cam.x; cam.py = cam.y; },
     /**
-     * @param {{x: number, y: number, facing?: number}} target point to keep in frame (player centre)
-     * @param {{deadzoneX: number, deadzoneY: number, lookAhead: number, lerp: number}} p
+     * @param {{x: number, y: number, facing?: number, lookY?: number}} target point to keep in frame (player centre);
+     *   lookY biases the frame up (<0) or down (>0), eased by p.lookLerp
+     * @param {{deadzoneX: number, deadzoneY: number, lookAhead: number, lerp: number, lookLerp?: number}} p
      * @param {number} dt
      * @param {() => number} [rand] seeded random for shake (keep simulation deterministic)
      */
     follow(target, p, dt, rand) {
       cam.px = cam.x; cam.py = cam.y;
       cam.lookX += ((target.facing ?? 0) * p.lookAhead - cam.lookX) * Math.min(1, p.lerp * 0.5 * dt);
-      const cx = cam.x + view.w / 2 - cam.lookX, cy = cam.y + view.h / 2;
+      cam.lookY += ((target.lookY ?? 0) - cam.lookY) * Math.min(1, (p.lookLerp ?? p.lerp * 0.5) * dt);
+      const cx = cam.x + view.w / 2 - cam.lookX, cy = cam.y + view.h / 2 - cam.lookY;
       let dx = 0, dy = 0;
       if (target.x > cx + p.deadzoneX) dx = target.x - (cx + p.deadzoneX);
       else if (target.x < cx - p.deadzoneX) dx = target.x - (cx - p.deadzoneX);

@@ -40,7 +40,8 @@ export const tunables = {
     recoverAt: 0.35, bigSwing: 0.22, smallSwing: 0.03, plankSwing: 0.08, exhaustedSpeed: 0.5 },
   haste: { sprintGain: 0.2, carryGain: 0.45, urgencyGain: 0.03, decay: 0.18, stumbleAt: 0.40, stumbleRate: 3.0,
     buildQualityLoss: 0.55, buildSpeedGain: 0.4, rushedWear: 0.25, criticalAt: 0.7 },
-  precarity: { start: 6 * TILE, full: 12 * TILE, accelLoss: 0.25, windGain: 1.0, camSway: 2 }, // 192..384 px up (was 320..512: MVP decks sit 256 px up)
+  precarity: { start: 6 * TILE, full: 12 * TILE, accelLoss: 0.25, windGain: 1.0, camSway: 2, ceiling: 40 * TILE, altitudeWind: 0.8, altitudeSway: 1.5 },
+  // precarity 192..384 px up (was 320..512: MVP decks sit 256 px up); M13: altitude 0..1 from full to ceiling, more wind exposure and camera sway
 
   wind: { baseForce: 2.5 * TILE, gustMax: 8.75 * TILE, groundExposure: 0.35, bridgeExposure: 1.6, braceAt: 0.7, braceTime: 0.8,
     pushScale: 0.3, airScale: 0.6, footing: 300 }, // push = force x pushScale px/s on foot; airScale while airborne; footing: force a standing Luke resists
@@ -48,7 +49,7 @@ export const tunables = {
     windLift: 1400, loadPull: 2600, swayThreshold: 0.55, swayWear: 0.012, stumbleCooldown: 2.5, braceSway: 0.4 },
 
   hurt: { knockback: 10 * TILE, iFrames: 1.0, stun: 0.3 },
-  damage: { bite: 2, fallingObject: 2, ropeBurn: 1, fall: 4, fallMinPx: 6 * TILE, bail: 1, shock: 3, acorn: 1 }, // quarters of a heart
+  damage: { bite: 2, fallingObject: 2, ropeBurn: 1, fall: 4, fallMinPx: 6 * TILE, bail: 1, shock: 3, acorn: 1, branch: 3 }, // quarters of a heart
   lives: { start: 3, nailCost: 2 },
   hearts: { start: 3, max: 8 },                 // heart containers; damage is in quarters
   armor: { hatDefense: 1, glovesBlockRopeBurn: 1 }, // quarters subtracted / 1 = gloves stop rope burn; rubber gloves stop shocks; the hat does nothing for a shock
@@ -100,7 +101,14 @@ export const tunables = {
   // route cost in px of walking, brace above this sway, set a load down when a raccoon is this close
   demo: { attractAfter: 30, completeHold: 5, arriveTol: 4, settleSpeed: 60, linkTimeout: 30, stepTimeout: 150, pulleyCost: 300, braceSway: 0.45, guardRange: 110, repair: 1, seed: 1 },
 
-  camera: { deadzoneX: 48, deadzoneY: 32, lookAhead: 40, lerp: 8 },
+  // M13: look up while climbing, down while holding S / descending (px); the sky deepens as the view climbs skyRange px above the ground view
+  camera: { deadzoneX: 48, deadzoneY: 32, lookAhead: 40, lerp: 8, lookUp: 88, lookDown: 96, lookLerp: 3, skyRange: 640, skyStretch: 1.2 },
+  // M13 live limbs: capacity (moment units at r 6), dip px per unit, settle rate, sway px at full wind, wear per s per overload, braced / dead multipliers,
+  // creak warning, prune time and reach, falling branch gravity share, max fall, how long it lies there
+  limb: { capacity: 1.6, playerLoad: 1, give: 14, settle: 6, swayAmp: 5, swayRate: 1.7, wearRate: 0.6, braceMult: 4, braceStiff: 3, deadMult: 0.35, deadWear: 3,
+    creakAt: 0.5, pruneTime: 1.6, pruneReach: 24, branchGravity: 0.6, branchMaxFall: 700, branchLinger: 4 },
+  // M13 grip: litter 1 -> grip 1 - litterLoss; stopping rate lost at grip 0; a beam slips (per s, scaled by how far under slipBelow) above slipSpeed x run; a swing sweeps
+  grip: { litterLoss: 0.8, stopLoss: 0.75, slipBelow: 0.5, slipSpeed: 0.5, slipRate: 2.5, sweep: 0.35, bigSweep: 2 },
   ui: { promptFadeAfter: 3, promptHideAfter: 6, ringBelow: 0.4, sweatBelow: 0.6 },
 };
 

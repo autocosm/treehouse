@@ -7,7 +7,7 @@ Never call getImageData, ctx.filter or shadowBlur during play; round every draw 
 | [`screen.js`](screen.js) | 640x360 buffer scaled by the largest whole number that fits, one copy per frame | done (M1) |
 | [`renderer.js`](renderer.js) | Ordered layer stack, draw-call count | done (M1) |
 | [`layers.js`](layers.js) | `LAYER` order constants; gradient sky (fixed stops or a function, re-baked only on change); parallax plate layer (mirror-tiled strip, vertical parallax from a reference view y, alpha); `mixColor` | done (M2, M6) |
-| [`camera.js`](camera.js) | Deadzone, look-ahead, bounds clamp, shake, sway offset, interpolated pixel-snapped view | done (M2) |
+| [`camera.js`](camera.js) | Deadzone, look-ahead, vertical look bias (`target.lookY`, M13), bounds clamp, shake, sway offset, interpolated pixel-snapped view | done (M2, M13) |
 | [`tiles.js`](tiles.js) | Tile layer baked into 512 px chunk canvases, re-baked when the map changes; optional `paint` hook draws tiles (greybox colours otherwise) | done (M2, M7) |
 | [`sprite.js`](sprite.js) | `drawFrame` (atlas frame at its pivot, flip, whole pixels) and `blit` (a baked canvas, optional mirror) | done (M7) |
 | [`animation.js`](animation.js) | `createAnimator`: ms frame timing, loop or hold last, frame events, speed (0 freezes), restart | done (M7) |

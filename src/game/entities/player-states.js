@@ -17,7 +17,8 @@ function horizontal(p, dt, inAir, dirOverride) {
   const footed = !inAir && !dir && Math.abs(p.windForce ?? 0) < T.wind.footing;
   const wind = footed ? 0 : (p.windPush ?? 0) * (inAir ? T.wind.airScale : 1);
   const target = dir * T.runSpeed * p.mods.speed * run * (p.slopeMult ?? 1) + wind;
-  let rate = (dir && Math.sign(dir) === Math.sign(p.body.vx || dir) ? T.groundAccel : T.groundDecel) * p.mods.accel;
+  const driving = dir && Math.sign(dir) === Math.sign(p.body.vx || dir);
+  let rate = (driving ? T.groundAccel : T.groundDecel * (1 - T.grip.stopLoss * (1 - (p.grip ?? 1)))) * p.mods.accel; // M13: low grip, longer stops
   if (inAir) rate *= T.airControl;
   p.body.vx = approach(p.body.vx, target, rate * dt);
 }
