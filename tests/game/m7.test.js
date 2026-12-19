@@ -37,7 +37,7 @@ test('Luke picks the right clip for what he is doing', () => {
   eq(lukeClip(P({ carry: { kind: 'beam' }, fsm: { state: 'air' } }), s), 'carry_idle', 'the beam stays on his shoulder in a jump');
   eq(lukeClip(P({ carry: { kind: 'lights' } }), s), 'idle', 'small items are drawn over his head');
   eq(lukeClip(P({ action: { type: 'build' } }), s), 'hammer'); eq(lukeClip(P({ action: { type: 'saw' } }), s), 'interact');
-  eq(lukeClip(P({ riding: {} }), s), 'balance'); eq(lukeClip(P(), { landT: 0.1, hurtT: 0 }), 'land');
+  eq(lukeClip(P({ riding: {} }), s), 'balance'); eq(lukeClip(P({ riding: {}, carry: { kind: 'plank' } }), s), 'carry_idle', 'M11: a plank on the board stays on his shoulder'); eq(lukeClip(P(), { landT: 0.1, hurtT: 0 }), 'land');
   eq(lukeClip(P(), { landT: 0, hurtT: 0.2 }), 'hurt'); eq(lukeClip(P({ quarters: 0 }), s), 'ko');
 });
 
