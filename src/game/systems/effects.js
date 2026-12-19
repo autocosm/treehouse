@@ -5,6 +5,7 @@
 // and playhouse windows, the pulley lamp. Level 3: the work lamp, string lights only while the power
 // is live (in a level with a generator), sparks at live frays, a puff on a thwack. Milestone: M6, Level 3.
 
+import { lightsPath } from './supports.js';
 import { fraySpots } from './power.js';
 
 /**
@@ -43,18 +44,19 @@ export function createEffects(sim, { particles, lighting, presets, rand }) {
       particles.update(dt);
       lighting.update(dt);
       lighting.ambient = Math.max(0, Math.min(0.75, (0.8 - sim.values.light) * 1.1)); // capped so night still reads
-      if (lighting.ambient > 0.01) addLights(sim, lighting);
+      if (lighting.ambient > 0.01) addLights(sim, lighting, view);
     },
   };
 }
 
 /** Night lights from decor and builds. */
-function addLights(sim, L) {
+function addLights(sim, L, view = null) {
+  const seen = (x) => !view || (x > view.x - 40 && x < view.x + 680);
   if (sim.power?.live) for (const d of sim.power.devices) if (d.kind === 'lamp') { L.addLight(d.x, d.y - 26, 70, 1, '#fff4d0'); L.addLight(d.x, d.y + 10, 170, 0.9, '#ffe0a0'); } // first: the light cap must not crowd it out
   for (const id of sim.world.query('deco')) {
     const d = sim.world.get(id, 'deco');
     if (d.type === 'lights' && sim.power?.gen && !sim.power.live) continue; // Level 3: they run off the generator now
-    if (d.type === 'lights') for (let i = 0; i < d.w; i += 16) L.addLight(d.x + i + 2, d.y + 6 * Math.sin(i / 30) + 2, 34, 0.9, '#ffe7a0');
+    if (d.type === 'lights') lightsPath(d).forEach((q, i) => { if ((i % 2 === 0 || d.x0 == null) && seen(q.x)) L.addLight(q.x + 2, q.y + 4, 34, 0.9, '#ffe7a0'); }); // M9: along the sag
     else if (d.type === 'house') L.addLight(d.x + 50, d.y - d.h + 45, 70, 0.8, '#ffd890');
     else if (d.type === 'playhouse') L.addLight(d.x + 54, d.y - 30, 46, 0.5, '#ffc8d8');
   }
@@ -71,9 +73,10 @@ export function drawForeground(ctx, sim, view, VIEW, bushes = null) {
   const p = sim.player, px = p.body.x + p.body.w / 2, py = p.body.y + p.body.h / 2;
   for (const id of sim.world.query('deco')) {
     const d = sim.world.get(id, 'deco');
-    if (d.type !== 'oak') continue;
+    if (d.type !== 'oak' && d.type !== 'poplar') continue; // M9: the stair tree's high canopy too
     const cx = view.x + VIEW.w / 2;
-    const sx = Math.round(d.x - view.x - (cx - d.x) * 0.2), sy = Math.round(d.canopyY + d.canopyH * 0.12 - view.y); // above the decks that hang below the canopy
+    const sx = Math.round(d.x - view.x - (cx - d.x) * 0.2), sy = Math.round((d.type === 'poplar' ? d.canopyY - 24 : d.canopyY + d.canopyH * 0.12) - view.y); // above the decks that hang below the canopy
+    if (sy < -40) continue;
     if (sx < -260 || sx > VIEW.w + 260) continue;
     const near = Math.abs(px - d.x) < d.canopyW * 0.45 && py > d.canopyY - d.canopyH * 0.5 && py < d.canopyY + d.canopyH * 0.6; // up to the loft (Level 3)
     ctx.save();

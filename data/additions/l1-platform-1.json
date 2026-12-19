@@ -15,7 +15,18 @@
       "type": "oneway"
     }
   ],
-  "spawns": [],
+  "spawns": [
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 1818,
+      "y0": 393,
+      "x1": 1818,
+      "y1": 640,
+      "knees": "left",
+      "owner": "l1-platform-1"
+    }
+  ],
   "art": {
     "sprite": "platform_a",
     "x": 1760,

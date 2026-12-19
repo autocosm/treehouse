@@ -61,6 +61,7 @@ const toolbar = createDebugToolbar(document.getElementById('ui-root'), { debug, 
   { label: 'Pause', key: '0', run: () => { time.paused = !time.paused; }, active: () => time.paused },
   { label: 'Step', key: '3', run: () => { time.paused = true; time.stepOnce = true; } },
   { label: 'Slow-mo', key: '4', run: () => cycleSlowMo(time), active: () => time.scale !== 1 },
+  { label: 'Supports', key: '5', run: () => { game.showSupports = !game.showSupports; }, active: () => !!game.showSupports },
   { label: 'Level', key: '9', choices: levelChoices },
 ] });
 game.toolbar = toolbar;
@@ -98,6 +99,7 @@ function update(dt) {
   if (input.pressed('tunablesPanel')) { game.tunablesPanel?.toggle(); layoutPanels(); }
   if (input.pressed('debugPause')) time.paused = !time.paused;
   if (input.pressed('debugLevel')) nextJump();
+  if (input.pressed('debugSupports')) game.showSupports = !game.showSupports;
   if (input.pressed('mute')) updateSettings(game, (st) => { st.muted = !game.mixer.muted; });
   game.scenes.update(dt);
   if (debug) toolbar.refresh();
@@ -117,6 +119,7 @@ function whilePaused() {
   if (game.input.pressed('debugPause')) time.paused = false;
   if (game.input.pressed('debugLevel')) nextJump();
   if (game.input.pressed('stepFrame')) time.stepOnce = true;
+  if (game.input.pressed('debugSupports')) game.showSupports = !game.showSupports;
   if (game.input.pressed('debugOverlay')) game.overlay.toggle();
   if (game.input.pressed('tunablesPanel')) { game.tunablesPanel?.toggle(); layoutPanels(); }
   if (debug) toolbar.refresh();

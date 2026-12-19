@@ -13,10 +13,10 @@ Fourteen engines, each a folder with an `index.js` public API. They know about p
 | 7 | Verlet | [world/](world/README.md) | Done: chains, loads, lift, walkable height, sway | M5 |
 | 8 | Entities | [ecs/](ecs/README.md) | Done: world, components, ordered systems | M3 |
 | 9 | State machines | [ecs/](ecs/README.md) | Done | M2 |
-| 10 | Structure | [structure/](structure/README.md) | Done: socket graph with load flowing down supports, integrity with wear sources, repair, debris collapse | M4 |
+| 10 | Structure | [structure/](structure/README.md) | Done: socket graph with load flowing down supports, integrity with wear sources, repair, debris collapse; anchor solver (what holds what up) | M4, M9 |
 | 11 | Renderer | [render/](render/README.md) | Done: screen, layer stack, camera, chunked tiles with paint hook, sky gradient, parallax plates, pixel font, sprites, animation | M1, M2, M6, M7 |
 | 12 | Lighting and particles | [render/](render/README.md) | Done: half-res lighting with coloured cut-outs and flash; pooled particles | M6 |
 | 13 | Audio | [audio/](audio/README.md) | Done: mixer buses, procedural sfx presets | M7 |
-| 14 | UI and debug | [ui/](ui/README.md), [debug/](debug/README.md) | Prompts, widgets, HUD slots, bubbles, overlay, profiler, tunables panel, debug toolbar (with level jump), side readout panel with meters, menus done | M1-M3, M6, M8 |
+| 14 | UI and debug | [ui/](ui/README.md), [debug/](debug/README.md) | Prompts, widgets, HUD slots, bubbles, overlay, profiler, tunables panel, debug toolbar (with level jump; key 5 is the game's support view), side readout panel with meters, menus done | M1-M3, M6, M8, M9 |
 
 Build order: each engine depends only on the ones above it.

@@ -15,5 +15,26 @@
   "load": 4,
   "capacity": 16,
   "requires": [],
-  "spawns": []
+  "spawns": [
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 1798,
+      "y0": 265,
+      "x1": 1798,
+      "y1": 384,
+      "knees": "right",
+      "owner": "l3-loft"
+    },
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 1914,
+      "y0": 265,
+      "x1": 1914,
+      "y1": 384,
+      "knees": "left",
+      "owner": "l3-loft"
+    }
+  ]
 }

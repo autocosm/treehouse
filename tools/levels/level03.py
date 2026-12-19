@@ -4,7 +4,9 @@ to it), then runs power from the generator to the second oak, up its trunk, acro
 breaker box on the main platform, and hangs a work lamp in the loft. Reads data/levels/level-02.json,
 so run level02.py first. Run from the repo root: python3 tools/levels/level03.py. Writes
 data/levels/level-03.json and the l3-* additions."""
-import json
+import json, os, sys
+sys.path.insert(0, os.path.dirname(__file__))
+from trees import scaffold_decor, PERCH_SUPPORTS, post
 L2 = json.load(open('data/levels/level-02.json'))
 W, H, T, GY = L2['width'], L2['height'], 32, 640
 rows = [list(r) for r in L2['layers'][0]['rows']]
@@ -15,6 +17,7 @@ cable = lambda sid, x, y, w, add, req, note: {"type": "socket", "id": sid, "x": 
   "addition": add, "requires": req, "required": True, "verb": "Lay cable", "note": note}
 objects = [
   {"type": "house", "x": 32, "y": GY, "w": 224, "h": 160},
+  *scaffold_decor(), *PERCH_SUPPORTS,
   {"type": "oak", "x": 2010, "y": GY, "trunkW": 80, "canopyY": 300, "canopyW": 420, "canopyH": 260},
   {"type": "oak", "x": 2690, "y": GY, "trunkW": 90, "canopyY": 280, "canopyW": 460, "canopyH": 280},
   {"type": "playhouse", "x": 1860, "y": GY},
@@ -81,7 +84,8 @@ open('data/levels/level-03.json', 'w').write(json.dumps(lvl, indent=2) + '\n')
 cab = lambda run, pts: [{"type": "cable", "run": run, "points": pts}]
 adds = [
   {"id": "l3-loft", "name": "loft", "load": 4, "capacity": 16, "requires": [],  # on its own posts (no wear on the old decks yet)
-   "tiles": [{"layer": "geometry", "x": 56, "y": 8, "w": 4, "h": 1, "type": "oneway"}], "spawns": []},
+   "tiles": [{"layer": "geometry", "x": 56, "y": 8, "w": 4, "h": 1, "type": "oneway"}],
+   "spawns": [post(1798, LOFT_Y, MAIN_Y, knees="right", owner="l3-loft"), post(1914, LOFT_Y, MAIN_Y, knees="left", owner="l3-loft")]},
   {"id": "l3-loft-ladder", "name": "loft ladder", "load": 1, "capacity": 6, "requires": ["l3-loft"], "span": span(1760, MAIN_Y, 32),
    "spawns": [{"type": "ladder", "x": 55, "y": 8, "h": 4}]},
   {"id": "l3-generator-fuel", "name": "generator fuel", "load": 0, "requires": [], "spawns": [{"type": "fuel"}]},

@@ -1,6 +1,9 @@
 // Fixed stations: lumber pile (take an item while count > 0), toolbox (restock supplies), saw (hold
 // the tool key with a beam to cut it into 2 planks), plus greybox decor (house, playhouse, oak).
 // Milestone: M3. M5: the ground outlet (charges the board) and the hammock are decor here.
+// M9: the stair tree (poplar), its dormant limbs and the supports (posts, ledgers, braces, hooks).
+
+import { lightsPath, supportActive } from '../systems/supports.js';
 
 export function spawnStation(world, def) {
   const { type, x, y } = def;
@@ -10,7 +13,7 @@ export function spawnStation(world, def) {
 }
 
 /** Greybox drawing for piles, stations and decor. */
-export function drawStations(ctx, world, view, layer) {
+export function drawStations(ctx, world, view, layer, sim = null) {
   const X = (v) => Math.round(v - view.x), Y = (v) => Math.round(v - view.y);
   if (layer === 'back') {
     for (const id of world.query('deco')) {
@@ -27,12 +30,19 @@ export function drawStations(ctx, world, view, layer) {
         ctx.fillStyle = '#e8d0c8'; ctx.fillRect(X(d.x), Y(d.y - 96), 112, 96);
         ctx.fillStyle = '#c86a8a'; ctx.fillRect(X(d.x + 40), Y(d.y - 52), 28, 52);
         ctx.fillStyle = '#a85a5a'; ctx.beginPath(); ctx.moveTo(X(d.x - 8), Y(d.y - 96)); ctx.lineTo(X(d.x + 56), Y(d.y - 140)); ctx.lineTo(X(d.x + 120), Y(d.y - 96)); ctx.fill();
+      } else if (d.type === 'poplar') {
+        ctx.fillStyle = '#6a6258'; ctx.fillRect(X(d.x - d.trunkW / 2), Math.max(0, Y(-40)), d.trunkW, Y(d.y) - Math.max(0, Y(-40)));
+        ctx.fillStyle = '#3a5a32'; ctx.beginPath(); ctx.ellipse(X(d.x), Y(d.canopyY - 60), 130, 80, 0, 0, Math.PI * 2); ctx.fill();
+      } else if (d.type === 'limb') {
+        ctx.strokeStyle = '#6a6258'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(X(d.x0), Y(d.y0)); ctx.lineTo(X(d.x1), Y(d.y1)); ctx.stroke(); ctx.lineWidth = 1;
       } else if (d.type === 'sign' || d.type === 'lights') {
         ctx.fillStyle = d.type === 'sign' ? '#d8c8a0' : '#f0e060';
         if (d.type === 'sign') { ctx.fillRect(X(d.x - 2), Y(d.y - 40), 4, 40); ctx.fillRect(X(d.x - 24), Y(d.y - 44), 48, 18); }
-        else for (let i = 0; i < d.w; i += 16) ctx.fillRect(X(d.x + i), Y(d.y + 6 * Math.sin(i / 30)), 4, 4);
+        else for (const q of lightsPath(d)) ctx.fillRect(X(q.x), Y(q.y), 4, 4);
       } else if (d.type === 'outlet') {
         ctx.fillStyle = '#d8d8d0'; ctx.fillRect(X(d.x - 6), Y(d.y - 18), 12, 18); ctx.fillStyle = '#2a2236'; ctx.fillRect(X(d.x - 3), Y(d.y - 13), 2, 4); ctx.fillRect(X(d.x + 1), Y(d.y - 13), 2, 4);
+      } else if (d.type === 'support' && (!sim || supportActive(sim, d))) {
+        ctx.strokeStyle = '#8a6a44'; ctx.lineWidth = d.kind === 'brace' ? 3 : 5; ctx.beginPath(); ctx.moveTo(X(d.x0), Y(d.y0)); ctx.lineTo(X(d.x1), Y(d.y1)); ctx.stroke(); ctx.lineWidth = 1;
       } else if (d.type === 'hammock') {
         ctx.strokeStyle = '#e07a6a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X(d.x), Y(d.y - 40)); ctx.quadraticCurveTo(X(d.x + d.w / 2), Y(d.y - 4), X(d.x + d.w), Y(d.y - 40)); ctx.stroke(); ctx.lineWidth = 1;
       }

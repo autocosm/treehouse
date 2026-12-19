@@ -17,7 +17,17 @@
       "type": "oneway"
     }
   ],
-  "spawns": [],
+  "spawns": [
+    {
+      "type": "support",
+      "kind": "brace",
+      "x0": 1880,
+      "y0": 396,
+      "x1": 1820,
+      "y1": 452,
+      "owner": "l1-platform-2"
+    }
+  ],
   "art": {
     "sprite": "platform_a",
     "x": 1824,

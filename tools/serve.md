@@ -12,7 +12,7 @@ Useful URL flags:
 
 | Flag | Effect |
 | --- | --- |
-| `?debug` | Shows the debug toolbar (bottom right) and enables the debug keys: 1 overlay, 2 tunables, 3 frame step, 4 slow motion (also backtick and F1-F4), plus `window.debug`. Without it, the faint "debug" corner link reloads with it |
+| `?debug` | Shows the debug toolbar (bottom right) and enables the debug keys: 1 overlay, 2 tunables, 3 frame step, 4 slow motion (also backtick and F1-F4), 5 supports view, 0 time pause, 9 next level, plus `window.debug`. Without it, the faint "debug" corner link reloads with it |
 | `?scene=boot` | Start in a given scene (boot is the engine smoke test) |
 | `?seed=7` | Seed for the simulation RNG |
 | `?demo` | Start the autoplay demo (Levels 1, 2 and 3 in turn); with `?level=level-03` the demo starts at that level |

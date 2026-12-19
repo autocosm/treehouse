@@ -1,4 +1,6 @@
-import json, math
+import json, math, os, sys
+sys.path.insert(0, os.path.dirname(__file__))
+from trees import scaffold_decor, PLATFORM_SUPPORTS, LIGHTS
 W,H=70,22
 T=32
 g=[['.']*W for _ in range(H)]
@@ -29,6 +31,7 @@ ramps=[
 ]
 objects=[
  {"type":"house","x":32,"y":GY,"w":224,"h":160},
+ *scaffold_decor(),
  {"type":"oak","x":2010,"y":GY,"trunkW":80,"canopyY":300,"canopyW":420,"canopyH":260},
  {"type":"playhouse","x":1860,"y":GY},
  {"type":"lumberPile","x":340,"y":GY,"material":"beam","count":4,"w":96},
@@ -39,8 +42,8 @@ objects=[
 for i in range(3):
     objects.append({"type":"socket","id":f"l1-beam-{i+1}","x":1760+64*i,"y":384,"w":64,"accepts":"beam",
       "addition":f"l1-platform-{i+1}","cost":{"nails":2},"ghost":{"type":"deck","y":384,"h":10},"requires":[f"l1-beam-{i}"] if i else [],"required":True})
-objects.append({"type":"socket","id":"l1-lights","x":1584,"y":384,"w":160,"accepts":"lights","addition":"l1-string-lights","requires":[],"required":False,
-  "ghost":{"type":"lights","y":330},"note":"hooks across the scaffold top; open from the start (Mike: no obvious place before)"})
+objects.append({"type":"socket","id":"l1-lights","x":1568,"y":384,"w":96,"accepts":"lights","addition":"l1-string-lights","requires":[],"required":False,
+  "ghost":{"type":"lights","y":330},"note":"by the stair tree at the scaffold top: a cup hook on the tree, strung down to the house gutter (M9); open from the start (Mike: no obvious place before)"})
 objects.append({"type":"socket","id":"l1-sign","x":1780,"y":GY,"w":48,"accepts":"plank","addition":"l1-keep-out-sign","cost":{"nails":1},"required":False})
 objects.append({"type":"raccoonSpawn","x":1500,"y":GY,"patrol":[1150,1750]})
 objects.append({"type":"neighborFence","x":2180,"y":GY})
@@ -54,13 +57,13 @@ lvl={"id":"level-01","name":"Ground Work","theme":"dusk","clock":{"start":0.64,"
  "tileTypes":{".":"empty","#":"solid","=":"oneway","H":"ladder","^":"hazard","s":"shelter"},
  "ramps":ramps,"layers":[{"name":"geometry","rows":[''.join(x) for x in g]}],
  "objects":objects,"objectives":{"main":"l1-main","extras":["l1-lights","l1-sign"]},"beat":"l1.beat.nextTree",
- "notes":"Greybox. House on the left, a hill and a dip in the yard, then a scaffold with three 15° switchback flights (beams are too heavy for the ladder). Three beam sockets extend the platform toward the oak, one after another. Extras: string lights from the house, a sign from a plank cut at the saw."}
+ "notes":"Greybox. House on the left, a hill and a dip in the yard, then a scaffold with three 15° switchback flights (beams are too heavy for the ladder). Three beam sockets extend the platform toward the oak, one after another. Extras: string lights from the house, a sign from a plank cut at the saw. M9: the stair tree (a tulip poplar) stands in the scaffold; landings ledger into it or stand on posts, the platforms kick onto landing 1 and ledger into the oak, and the lights hang from a cup hook on the tree to the house gutter."}
 open('data/levels/level-01.json','w').write(json.dumps(lvl,indent=2)+'\n')
 for i in range(3):
     a={"id":f"l1-platform-{i+1}","level":1,"load":4,"name":f"platform {i+1}","capacity":[30,20,10][i],"requires":[f"l1-platform-{i}"] if i else [],
-       "tiles":[{"layer":"geometry","x":55+2*i,"y":12,"w":2,"h":1,"type":"oneway"}],"spawns":[],
+       "tiles":[{"layer":"geometry","x":55+2*i,"y":12,"w":2,"h":1,"type":"oneway"}],"spawns":PLATFORM_SUPPORTS[f"l1-platform-{i+1}"],
        "art":{"sprite":"platform_a","x":1760+64*i,"y":384}}
     open(f'data/additions/l1-platform-{i+1}.json','w').write(json.dumps(a,indent=2)+'\n')
-open('data/additions/l1-string-lights.json','w').write(json.dumps({"id":"l1-string-lights","level":1,"load":1,"requires":[],"tiles":[],"spawns":[{"type":"lights","x":1584,"y":330,"w":160}],"art":{"sprite":"string_lights"}},indent=2)+'\n')
+open('data/additions/l1-string-lights.json','w').write(json.dumps({"id":"l1-string-lights","level":1,"load":1,"requires":[],"tiles":[],"spawns":[LIGHTS],"art":{"sprite":"string_lights"}},indent=2)+'\n')
 open('data/additions/l1-keep-out-sign.json','w').write(json.dumps({"id":"l1-keep-out-sign","level":1,"load":1,"requires":[],"tiles":[],"spawns":[{"type":"sign","x":1804,"y":GY,"text":"KEEP OUT RACCOONS"}],"art":{"sprite":"sign_keep_out"}},indent=2)+'\n')
 print('\n'.join(''.join(x) for x in g))
