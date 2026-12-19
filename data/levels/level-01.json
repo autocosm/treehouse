@@ -166,6 +166,11 @@
       "cost": {
         "nails": 2
       },
+      "ghost": {
+        "type": "deck",
+        "y": 384,
+        "h": 10
+      },
       "requires": [],
       "required": true
     },
@@ -179,6 +184,11 @@
       "addition": "l1-platform-2",
       "cost": {
         "nails": 2
+      },
+      "ghost": {
+        "type": "deck",
+        "y": 384,
+        "h": 10
       },
       "requires": [
         "l1-beam-1"
@@ -195,6 +205,11 @@
       "addition": "l1-platform-3",
       "cost": {
         "nails": 2
+      },
+      "ghost": {
+        "type": "deck",
+        "y": 384,
+        "h": 10
       },
       "requires": [
         "l1-beam-2"

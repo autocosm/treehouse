@@ -34,8 +34,15 @@ export function targetsFor(world, carry) {
   return out;
 }
 
+/** Open required sockets: where the main objective is built next (marked even with empty hands). */
+export function goalSockets(world) {
+  const out = [];
+  for (const id of world.query('socket')) { const s = world.get(id, 'socket'); if (s.required && socketOpen(world, s)) out.push(s); }
+  return out;
+}
+
 /**
- * Open sockets: dashed slot. When Luke carries what one takes, a bobbing arrow marks it and its
+ * Open sockets: dashed slot. Open required sockets (the goal) get a white "build here" arrow. When Luke carries what one takes, a bobbing arrow marks it and its
  * `ghost` (a preview of the finished piece, e.g. the string lights' hooks and line) shows.
  * Locked sockets for the carried item show faintly with a lock. Milestone: M3, M6 (targets).
  */
@@ -43,21 +50,21 @@ export function drawSockets(ctx, world, view, t, carry = null) {
   for (const id of world.query('socket')) {
     const s = world.get(id, 'socket');
     if (s.filled) continue;
-    const open = socketOpen(world, s), wanted = carry && s.accepts === carry.kind;
+    const open = socketOpen(world, s), wanted = carry && s.accepts === carry.kind, goal = open && s.required;
     if (!open && !wanted) continue;
     const x = Math.round(s.x - view.x), y = Math.round(s.y - view.y);
     const on = Math.floor(t * 3) % 2 === 0;
     ctx.save();
     if (!open) ctx.globalAlpha = 0.35;
-    if (s.ghost && (wanted || !open)) drawGhost(ctx, s, x, y, t);
+    if (s.ghost && (wanted || goal || !open)) drawGhost(ctx, s, x, y, t);
     ctx.strokeStyle = wanted && open ? (on ? '#fff3a0' : '#ffd24a') : on ? '#ffffff' : '#9fd0ff';
     ctx.setLineDash([4, 3]);
     ctx.strokeRect(x + 0.5, y - 7.5, s.w - 1, 8);
     ctx.setLineDash([]);
     if (s.need > 1) { ctx.fillStyle = '#ffffff'; ctx.font = '8px monospace'; ctx.fillText(`${s.have}/${s.need}`, x + 2, y - 12); }
-    if (wanted) {
+    if (wanted || goal) {
       const ax = x + s.w / 2, ay = y - 40 - Math.round(Math.sin(t * 5) * 3);
-      ctx.fillStyle = open ? '#ffd24a' : '#9a9aa8';
+      ctx.fillStyle = wanted ? (open ? '#ffd24a' : '#9a9aa8') : '#ffffff';
       ctx.beginPath(); ctx.moveTo(ax - 6, ay); ctx.lineTo(ax + 6, ay); ctx.lineTo(ax, ay + 8); ctx.closePath(); ctx.fill();
       ctx.fillRect(ax - 2, ay - 8, 4, 8);
       if (!open) { ctx.fillStyle = '#e8e0d0'; ctx.font = '8px monospace'; ctx.fillText('later', ax - 10, ay - 12); }
@@ -72,6 +79,10 @@ function drawGhost(ctx, s, x, y, t) {
   if (g.type === 'lights') { // two hook posts and the sag of the string
     ctx.fillRect(x, gy, 3, y - gy); ctx.fillRect(x + s.w - 3, gy, 3, y - gy);
     ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(x + 1, gy); ctx.quadraticCurveTo(x + s.w / 2, gy + 16, x + s.w - 1, gy); ctx.stroke(); ctx.setLineDash([]);
+    return;
+  }
+  if (g.type === 'deck') { // the plank section the beam becomes
+    ctx.setLineDash([3, 3]); ctx.strokeRect(x + 0.5, y + 0.5, s.w - 1, g.h ?? 10); ctx.setLineDash([]);
     return;
   }
   ctx.setLineDash([2, 3]); ctx.strokeRect(x + 0.5, gy + 0.5, s.w - 1, y - gy - 1); ctx.setLineDash([]);

@@ -8,6 +8,7 @@ import { socketOpen } from '../entities/socket.js';
 import { spawnItem } from '../entities/material.js';
 import { rampEndNear } from '../engine.js';
 import { pulleyInteract } from '../entities/pulley.js';
+import { spareOf } from './objectives.js';
 import { boardInteract } from '../entities/board.js';
 
 const near = (fx, fy, x0, x1, y, reach) => fx >= x0 - reach && fx <= x1 + reach && Math.abs(fy - y) <= 40;
@@ -110,6 +111,7 @@ export const carryingSystem = {
     }
     if (p.carry) {
       if (tool?.type === 'saw' && p.carry.kind === 'beam' && grounded) {
+        if (spareOf(sim, 'beam') < 1) { sim.prompts.show('J', 'Needed for the build', head, true); return; } // no spare: cutting would strand the goal
         sim.prompts.show('J', 'Cut', head);
         if (I.pressed('tool')) { p.action = { type: 'saw', t: 0, dur: T.saw.cutTime, target: tool }; p.locked = true; p.body.vx = 0; }
         return;

@@ -1,4 +1,5 @@
-// Objectives: the main goal is "every required socket filled"; extras are optional sockets. Emits
+// Objectives: the main goal is "every required socket filled"; extras are optional sockets. The
+// saw asks spareOf() first, so cutting can never cause a shortfall (only losing an item can). Emits
 // levelComplete once. Objective failure (a required material lost with no spare left, or an
 // in-world timer such as a gnawed rope in M5) sends Luke back to the checkpoint without costing a
 // life, and restocks what was lost. Milestone: M3 (goals), M4 (failure).
@@ -13,7 +14,8 @@ export function failObjective(sim, reason) {
   sim.say(sim.player, reason);
 }
 
-function materialShortfall(sim) {
+/** Material still needed by open required sockets, and what is left (piles, loose, carried, crate). */
+function materialCounts(sim) {
   const need = {}, have = {};
   const { world, player: p } = sim;
   for (const id of world.query('socket')) {
@@ -24,6 +26,17 @@ function materialShortfall(sim) {
   for (const id of world.query('item')) { const it = world.get(id, 'item'); have[it.kind] = (have[it.kind] ?? 0) + 1; }
   if (p.carry) have[p.carry.kind] = (have[p.carry.kind] ?? 0) + 1;
   if (sim.pulley?.load) have[sim.pulley.load.kind] = (have[sim.pulley.load.kind] ?? 0) + 1;
+  return { need, have };
+}
+
+/** How many of `kind` are left over after the required sockets are served (negative = short). */
+export function spareOf(sim, kind) {
+  const { need, have } = materialCounts(sim);
+  return (have[kind] ?? 0) - (need[kind] ?? 0);
+}
+
+function materialShortfall(sim) {
+  const { need, have } = materialCounts(sim);
   for (const [k, n] of Object.entries(need)) if ((have[k] ?? 0) < n) return [k, n - (have[k] ?? 0)];
   return null;
 }

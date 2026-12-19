@@ -33,7 +33,7 @@ objects = [
   {"type": "socket", "id": "l2-planks", "x": 1888, "y": 384, "w": 64, "accepts": "plank", "count": 3, "cost": {"nails": 1}, "addition": "l2-bridge-planks", "requires": ["l2-anchor"], "required": True},
   {"type": "socket", "id": "l2-railing", "x": 2400, "y": 384, "w": 48, "accepts": None, "cost": {"rope": 1}, "addition": "l2-bridge-railing", "requires": ["l2-planks"], "required": True},
   {"type": "socket", "id": "l2-pulley", "x": 2496, "y": 384, "w": 48, "accepts": None, "cost": {"rope": 2}, "addition": "l2-pulley", "required": True},
-  {"type": "socket", "id": "l2-frame", "x": 2560, "y": 384, "w": 128, "accepts": "beam", "count": 2, "cost": {"nails": 2}, "addition": "l2-second-platform", "requires": ["l2-pulley"], "required": True},
+  {"type": "socket", "id": "l2-frame", "x": 2560, "y": 384, "w": 128, "accepts": "beam", "count": 2, "cost": {"nails": 2}, "ghost": {"type": "deck", "y": 384, "h": 10}, "addition": "l2-second-platform", "requires": ["l2-pulley"], "required": True},
   {"type": "socket", "id": "l2-hammock", "x": 2600, "y": 384, "w": 64, "accepts": "hammock", "addition": "l2-hammock", "requires": ["l2-frame"], "required": False},
   {"type": "raccoonSpawn", "x": 2300, "y": GY, "patrol": [2080, 2500], "gnaws": "l2-bridge-anchor"},
   {"type": "neighborFence", "x": 3100, "y": GY},

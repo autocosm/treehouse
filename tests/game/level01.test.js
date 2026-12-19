@@ -75,3 +75,21 @@ test('the string lights hang on the scaffold top from the start, and the socket 
   sim.run(Math.ceil(1.2 / (1 / 60)) + 5, { interact: true });
   ok(sim.applied.includes('l1-string-lights'), 'lights hung');
 });
+test('the saw will not cut a beam the platform still needs (no false "lost beam" failure)', async () => {
+  const { spareOf } = await import('../../src/game/systems/objectives.js');
+  const sim = makeSim();
+  let failed = 0; sim.events.on('objectiveFailed', () => failed++);
+  const cut = () => {
+    sim.put(380, 640); sim.run(10); tap(sim, { interact: true });
+    sim.put(1160, 640); sim.run(10);
+    sim.run(Math.ceil(tunables.saw.cutTime / DT) + 5, { tool: true });
+  };
+  cut(); eq(spareOf(sim, 'beam'), 0, 'one spare beam, now cut');
+  cut(); eq(sim.player.carry?.kind, 'beam', 'second cut refused, still holding it');
+  eq(failed, 0);
+});
+test('the next beam socket is a goal even with empty hands', async () => {
+  const { goalSockets } = await import('../../src/game/entities/socket.js');
+  const sim = makeSim();
+  eq(goalSockets(sim.world).map((s) => s.id).join(), 'l1-beam-1');
+});

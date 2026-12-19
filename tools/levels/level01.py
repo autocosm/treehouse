@@ -38,7 +38,7 @@ objects=[
 ]
 for i in range(3):
     objects.append({"type":"socket","id":f"l1-beam-{i+1}","x":1760+64*i,"y":384,"w":64,"accepts":"beam",
-      "addition":f"l1-platform-{i+1}","cost":{"nails":2},"requires":[f"l1-beam-{i}"] if i else [],"required":True})
+      "addition":f"l1-platform-{i+1}","cost":{"nails":2},"ghost":{"type":"deck","y":384,"h":10},"requires":[f"l1-beam-{i}"] if i else [],"required":True})
 objects.append({"type":"socket","id":"l1-lights","x":1584,"y":384,"w":160,"accepts":"lights","addition":"l1-string-lights","requires":[],"required":False,
   "ghost":{"type":"lights","y":330},"note":"hooks across the scaffold top; open from the start (Mike: no obvious place before)"})
 objects.append({"type":"socket","id":"l1-sign","x":1780,"y":GY,"w":48,"accepts":"plank","addition":"l1-keep-out-sign","cost":{"nails":1},"required":False})

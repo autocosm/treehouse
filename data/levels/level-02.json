@@ -294,6 +294,11 @@
       "cost": {
         "nails": 2
       },
+      "ghost": {
+        "type": "deck",
+        "y": 384,
+        "h": 10
+      },
       "addition": "l2-second-platform",
       "requires": [
         "l2-pulley"
