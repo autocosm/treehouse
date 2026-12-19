@@ -20,24 +20,28 @@ export function createWorkday(sim) {
 /** Is the workday rule on for this level? */
 export const workdayOn = (sim) => sim.level.def.workday !== false;
 
-/** Lights out: drop the carried item where Luke stands, freeze the world, show the sleep card. */
+/** Lights out: set the carried item down where Luke stands (mid-stair, mid-ladder or mid-bridge he
+ *  takes it with him and sets it down at the checkpoint in the morning), freeze the world, show the sleep card. */
 export function beginSleep(sim) {
-  const p = sim.player;
-  if (p.carry) sim.dropCarried(0);
+  const p = sim.player, st = p.fsm.state;
+  const between = st === 'climb' || (st === 'ramp' && p.ramp?.kind !== 'terrain' && !(sim.limbs ?? []).some((l) => l.flex === p.ramp));
+  let carry = null;
+  if (p.carry && between) { carry = p.carry; p.carry = null; } else if (p.carry) sim.dropCarried(0);
   p.action = null; p.repairing = null; p.locked = true; p.body.vx = 0;
-  sim.sleep = { t: 0, day: sim.day };
+  sim.sleep = { t: 0, day: sim.day, carry };
   sim.events.emit('dayEnd', { day: sim.day });
 }
 
 /** Next morning: wake hour, day + 1, back at the checkpoint, rested. */
 export function wake(sim) {
-  const W = sim.T.workday, p = sim.player;
+  const W = sim.T.workday, p = sim.player, carry = sim.sleep?.carry;
   sim.sleep = null;
   sim.day++;
   sim.clock.t = W.wakeHour / 24;
   sim.workdayLog = { delivered: false, warned: false };
   respawn(sim, { costNails: false });
   p.stamina = 1; p.exhausted = false; p.haste = 0;
+  if (carry) { p.carry = carry; sim.dropCarried(0); } // what he took to bed from a stair, ladder or the bridge
   sim.say(p, sim.strings.get('workday.wake').replace('{day}', sim.day));
   sim.events.emit('dayStart', { day: sim.day });
 }

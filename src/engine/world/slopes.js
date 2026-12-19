@@ -59,14 +59,16 @@ export const rampFootNear = (ramps, fx, fy, reach) => rampEndNear(ramps, fx, fy,
 /**
  * Terrain under the feet: a terrain ramp whose surface is within `snap` px of the feet (walking), or
  * that the feet crossed this step (landing from the air: prevFy above, fy at or below the surface).
- * @param {Ramp[]} ramps @param {number} fx @param {number} fy @param {number} prevFy @param {number} snap
+ * With `stairs`, a stair also catches feet that cross it from above (a bail off a ladder).
+ * @param {Ramp[]} ramps @param {number} fx @param {number} fy @param {number} prevFy @param {number} snap @param {boolean} [stairs]
  */
-export function terrainUnder(ramps, fx, fy, prevFy, snap) {
+export function terrainUnder(ramps, fx, fy, prevFy, snap, stairs = false) {
   for (const r of ramps) {
-    if (r.kind !== 'terrain' && !r.walkable) continue;
+    const stair = stairs && r.kind === 'stair';
+    if (r.kind !== 'terrain' && !r.walkable && !stair) continue;
     const y = rampHeightAt(r, fx);
     if (y === null) continue;
-    if (Math.abs(fy - y) <= snap || (prevFy <= y + 0.5 && fy >= y)) return r;
+    if ((!stair && Math.abs(fy - y) <= snap) || (prevFy <= y + 0.5 && fy >= y)) return r;
   }
   return null;
 }

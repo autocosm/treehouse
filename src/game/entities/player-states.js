@@ -28,6 +28,7 @@ export function physicsStep(p, dt) {
   const { T } = p;
   integrate(p.body, { gravity: T.gravity, maxFall: T.maxFallSpeed, maxStep: T.maxStep }, dt);
   const prevFeet = p.body.y + p.body.h;
+  p.bailT = Math.max(0, (p.bailT ?? 0) - dt);
   const c = moveAndCollide(p.body, p.map, dt);
   p.contacts = c;
   p.onGround = c.onGround;
@@ -36,7 +37,7 @@ export function physicsStep(p, dt) {
   p.terrainHit = null;
   if (p.body.vy >= 0) {
     const fx = p.body.x + p.body.w / 2;
-    p.terrainHit = terrainUnder(p.ramps, fx, p.body.y + p.body.h, prevFeet, T.slope.terrainSnap);
+    p.terrainHit = terrainUnder(p.ramps, fx, p.body.y + p.body.h, prevFeet, T.slope.terrainSnap, (p.bailT ?? 0) > 0); // off a ladder: stairs are surfaces too
     if (p.terrainHit && p.onGround && c.groundFlags & FLAG.SOLID && rampHeightAt(p.terrainHit, fx) > p.body.y + p.body.h + 0.5) p.terrainHit = null; // solid floor above the slope wins
   }
   return c;
@@ -136,10 +137,12 @@ export const PLAYER_STATES = {
   },
   climb: {
     enter(p) { p.body.vx = 0; p.body.vy = 0; p.body.climbing = true; p.running = false; },
-    exit(p) { p.body.climbing = false; },
+    exit(p) { p.body.climbing = false; p.bailT = p.T.ladder.bailTime; }, // a stair below catches a bail for a moment
     update(p, dt) {
       const { input: I, T, map, body } = p;
-      const dir = p.canClimb === false ? 1 : I.axis('up', 'down'); // too spent (or loaded) to hold on: slide down and rest (was: hang there forever)
+      // too heavy to hold on: slide down. Spent: hang there and get your breath back (stamina.js), S still climbs down
+      const heavy = p.canClimb === false && !p.exhausted;
+      const dir = heavy ? 1 : p.exhausted ? (I.held('down') ? 1 : 0) : I.axis('up', 'down');
       const side = I.axis('left', 'right');
       if (I.pressed('jump')) {
         I.consume('jump');
