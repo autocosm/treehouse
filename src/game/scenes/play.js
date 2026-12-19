@@ -19,6 +19,7 @@ import { drawStructure, debugStructure } from '../systems/structure.js';
 import { drawBridge, debugBridge } from '../entities/bridge.js';
 import { drawPulley, debugPulley } from '../entities/pulley.js';
 import { debugBoard } from '../entities/board.js';
+import { debugWorkday } from '../systems/workday.js';
 import { ITEM_COLOURS } from '../entities/player.js';
 import { createEffects, drawForeground } from '../systems/effects.js';
 import { loadTheme, skyAt, plateAlpha, PLATE_ORDER, PLATE_PARALLAX } from '../art/themes.js';
@@ -139,6 +140,7 @@ function debugSim(sim, overlay) {
   debugBoard(sim, overlay);
   debugRaccoons(sim.world, overlay);
   debugStructure(sim, overlay);
+  debugWorkday(sim, overlay);
   const { world } = sim;
   for (const id of world.query('socket')) { const s = world.get(id, 'socket'); overlay.box(s.x, s.y - 40, s.w, 40, s.filled ? '#888' : '#9fd0ff'); overlay.label(s.x, s.y - 50, `${s.id} ${s.have}/${s.need}`); }
   for (const id of world.query('item', 'body')) { const b = world.get(id, 'body'); overlay.box(b.x, b.y, b.w, b.h, '#ff0'); }

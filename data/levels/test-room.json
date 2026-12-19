@@ -2,6 +2,7 @@
   "id": "test-room",
   "name": "Movement test room",
   "theme": "afternoon",
+  "workday": false,
   "tileSize": 32,
   "width": 84,
   "height": 17,

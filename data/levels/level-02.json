@@ -26,6 +26,10 @@
   "supplies": {
     "rope": true
   },
+  "delivery": {
+    "plank": 2,
+    "beam": 1
+  },
   "tileSize": 32,
   "width": 100,
   "height": 22,
@@ -244,7 +248,7 @@
       "y": 384,
       "w": 64,
       "accepts": "plank",
-      "count": 3,
+      "count": 2,
       "cost": {
         "nails": 1
       },
@@ -360,5 +364,5 @@
   },
   "beat": "l2.beat.permit",
   "teaser": "l3.teaser.extensionCord",
-  "notes": "Greybox. Level 1's yard and treehouse (its saved additions are re-applied), widened to a second oak. Rope from the toolboxes builds the bridge anchor, railing and pulley; 3 planks make the bridge deck; beams go up by the crate pulley (too heavy for the ladder) to frame the second platform. A raccoon gnaws the anchor stake; the wind gusts."
+  "notes": "Greybox. Level 1's yard and treehouse (its saved additions are re-applied), widened to a second oak. Rope from the toolboxes builds the bridge anchor, railing and pulley; 2 planks make the bridge deck (the pile holds 3, so one spare); beams go up by the crate pulley (too heavy for the ladder) to frame the second platform. A raccoon gnaws the anchor stake; the wind gusts. Lights out at 11 PM; from day 2 lumber arrives at 11 AM."
 }

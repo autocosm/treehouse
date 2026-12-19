@@ -2,7 +2,8 @@
 // slots that fade in only when relevant: objectives + clock (top left), integrity of the weakest
 // piece (top right), hearts and lives (bottom left), supplies near a toolbox / socket / weak spot,
 // the carry panel, wind above breezy, board charge and balance while riding, the level-complete
-// banner (the level-complete screen takes over after it, M8). World-anchored: stamina ring under ui.ringBelow, "!!" at critical
+// banner (the level-complete screen takes over after it, M8), the day + clock (amber near lights out) and
+// the lights-out card while Luke sleeps. World-anchored: stamina ring under ui.ringBelow, "!!" at critical
 // haste, build / cut progress, weak-spot and carry-target arrows at the screen edge, and one-liners
 // as speech bubbles. Precarity is never shown. Milestone: M3, M4, M6 (pixel font, slots, bubbles).
 
@@ -11,6 +12,7 @@ import { targetsFor, goalSockets } from '../entities/socket.js';
 import { objectiveLines } from '../systems/objectives.js';
 import { weakSpots } from '../systems/structure.js';
 import { clockLabel } from '../systems/clock.js';
+import { workdayOn, hoursLeft } from '../systems/workday.js';
 import { bandOf } from '../values.js';
 
 const { panel, meter, ring } = widgets;
@@ -34,9 +36,9 @@ export function createGameHud(sim, font, VIEW) {
     objW = Math.max(...lines.map((l) => font.measure(l.s))) + 10;
     panel(ctx, 6, 6, objW, 6 + lines.length * LH);
     lines.forEach((l, i) => font.draw(ctx, l.s, 11, 9 + i * LH, l.done ? GOOD : l.extra ? DIM : '#ffffff'));
-    const cl = clockLabel(sim.clock.t), cw = font.measure(cl) + 10;
+    const wd = workdayOn(sim), cl = `${wd ? `day ${sim.day}  ` : ''}${clockLabel(sim.clock.t)}`, cw = font.measure(cl) + 10;
     panel(ctx, objW + 10, 6, cw, LH + 4);
-    font.draw(ctx, cl, objW + 15, 9, INK);
+    font.draw(ctx, cl, objW + 15, 9, wd && hoursLeft(sim) <= T.workday.quitHour - T.workday.warnHour ? WARN : INK);
   });
   hud.slot('integrity', (ctx) => {
     const worst = weakest(sim);
@@ -90,6 +92,13 @@ export function createGameHud(sim, font, VIEW) {
     font.draw(ctx, sim.beatLine ?? '', VIEW.w / 2, 170, INK, 'center');
   }, false);
 
+  hud.slot('sleep', (ctx) => { // lights out: the yard goes dark, then the next morning
+    ctx.fillStyle = 'rgba(8,6,14,0.92)'; ctx.fillRect(0, 0, VIEW.w, VIEW.h);
+    const day = sim.sleep?.day ?? sim.day - 1;
+    font.draw(ctx, sim.strings.get('workday.sleep'), VIEW.w / 2, 150, INK, 'center');
+    font.draw(ctx, sim.strings.get('workday.sleepSub').replace('{day}', day), VIEW.w / 2, 170, DIM, 'center');
+  }, false);
+
   return {
     hud, bubbles,
     update(dt) {
@@ -101,6 +110,7 @@ export function createGameHud(sim, font, VIEW) {
       hud.show('carry', !!p.carry);
       hud.show('wind', sim.wind.value >= 0.25);
       hud.show('board', !!p.riding);
+      hud.show('sleep', !!sim.sleep);
       hud.show('banner', sim.complete && completeT < 7 && !sim.completeScreen);
       sim.completeT = completeT;
       for (const t of sim.texts) if (!seen.has(t)) { seen.add(t); bubbles.say({ x: t.x, y: t.y }, t.text, t.t + 0.3); }

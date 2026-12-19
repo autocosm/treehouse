@@ -17,6 +17,8 @@ Settled Dec 18-19, 2026 across seven question tracks. The spec (docs/SPEC.md, "V
 - Run: Shift or double-tap. Haste -> stumbles (the item stays where dropped); rushed builds are faster but weaker.
 - Dropped items and the board persist where set.
 - A day clock drives light; night means bold raccoons and an angry neighbor.
+- Workday (Mike, 2026-12-19): building ends at 11:00 PM, a hard stop. Luke sleeps and wakes the next day (7 AM) to resume; nothing wears overnight. New lumber arrives at 11 AM each new day. This is the seed of a later time and score element.
+- Early builds should be sturdy (Mike, 2026-12-19): ropes and decks must not fail quickly this early in the game. An untended raccoon now takes more than a full day to chew through the bridge anchor.
 - Lives: hearts 0 -> -1 life, checkpoint, small cost; lives 0 -> game over. No score; functional rewards.
 - Level 1 has an intermediate platform and no hidden path. In Level 2 Luke builds a crate pulley. Level 3 (electrification) is teased on the Level 2 complete screen.
 

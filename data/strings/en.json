@@ -38,5 +38,10 @@
     "She was six when he built the first platform.",
     "She was eight when he started on the second oak.",
     "She is ten now. He says it's almost done."
-  ]
+  ],
+  "workday.late": "Getting late. Lights out at 11.",
+  "workday.wake": "Day {day}. Back at it.",
+  "workday.delivery": "Lumber delivery!",
+  "workday.sleep": "11:00 PM. Lights out.",
+  "workday.sleepSub": "Luke turns in. Day {day} is done."
 }
