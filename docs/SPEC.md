@@ -28,7 +28,7 @@ The MVP is two short linear levels in one front yard, about 3–5 minutes each, 
 
 **In scope**
 
-- Player movement: walk, run (Shift or double-tap), jump, ladders, one-way platforms, 30° ramps (opt-in with up), carrying one item at a time.
+- Player movement: walk, run (Shift or double-tap), jump, ladders, one-way platforms, 15° ramps (opt-in with up), carrying one item at a time.
 - Fixed build sockets that turn delivered materials into new level geometry.
 - Repair loop: weak spots, consumable supplies (nails, bolts, rope), toolbox restock, saw station.
 - Day clock driving sunlight; haste (rushing causes drops, worse builds, more wear); neighbor anger from night noise.
@@ -114,7 +114,7 @@ Movement is a kinematic platformer model, not a rigid-body sim: tight and readab
 | bridge.segments / bridge.stiffness / bridge.damping | 12 / 0.9 / 0.985 | count / ratio / ratio |
 | hurt.knockback / hurt.iFrames | 320 / 1.0 | px/s / s |
 | sprint.mult / sprint.doubleTap | 1.45 / 0.25 | multiplier / s |
-| slope.rampGrade / upMult / downMult | 30 / 0.88 / 1.08 | degrees / multiplier |
+| slope.rampGrade / upMult / downMult | 15 / 0.94 / 1.04 | degrees / multiplier |
 | stamina.carryDrain / uphillDrain / regen / recoverAt | 0.10 / 0.40 / 0.30 / 0.35 | per s / per s / per s / value |
 | haste.stumbleAt / buildQualityLoss / rushedWear | 0.40 / 0.55 / 0.25 | value / fraction / per s |
 | clock.dayLengthSec | 480 | s per in-game day |
@@ -168,7 +168,7 @@ Fourteen engines, each a folder with a small public API. Build them in the order
 | 2 | Input | Keyboard to actions, pressed / held / released, jump buffer | Keyboard only; gamepad stub |
 | 3 | Assets | Load images, JSON and fonts with progress; missing art falls back to coloured boxes | Full |
 | 4 | Tilemap | Load level JSON, tile layers, solid / one-way / ladder / hazard flags, queries | Full |
-| 5 | Collision | AABB vs tiles, AABB vs AABB, triggers, one-way logic, sweep and resolve | Full; 30° slopes (opt-in ramps) |
+| 5 | Collision | AABB vs tiles, AABB vs AABB, triggers, one-way logic, sweep and resolve | Full; 15° slopes (opt-in ramps) |
 | 6 | Physics | Body integration, state modifiers, moving-platform riding, wind field | Full |
 | 7 | Verlet | Point-and-stick chains for rope bridge, crane rope, cables | Bridge only |
 | 8 | Entities | Entity registry, components as plain objects, systems, spawn / despawn, tags | Full |
@@ -237,7 +237,7 @@ Objectives are loose for now; each level has one main goal, optional extras and 
 
 - Setting: the front yard and one oak. At the base sits the daughter’s small pink-door playhouse, the original project.
 - Main objective: deliver 3 beams from the lumber pile to the build sockets in the tree, building the first real platform.
-- Teaches: walk, run, jump, the 30° ramp, ladders, one-way platforms, an intermediate scaffold platform as an alternate way up, picking up and placing, carrying penalties, repair, the saw.
+- Teaches: walk, run, jump, the 15° ramps between mezzanine landings, ladders, one-way platforms, an intermediate scaffold platform as an alternate way up, picking up and placing, carrying penalties, repair, the saw.
 - Threat: raccoons that knock items out of your hands or steal a bolt; a hammer swing scares them off.
 - Optional extras: string lights and a “Keep Out Raccoons” sign. Each adds score and a little load.
 - Comedic beat: the moment the platform finishes, Luke looks at the next tree.

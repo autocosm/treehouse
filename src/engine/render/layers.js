@@ -20,12 +20,26 @@ export function plateLayer(image, opts) {
 }
 
 /**
- * TODO(M6): implement.
- * @param {[number, string][]} stops
+ * Vertical gradient sky, cached to a canvas once per stops change. parallax 0 (screen space).
+ * @param {[number, string][]} stops [offset 0..1, colour]
  * @param {number} order
- * @returns {{order: number, parallax: number, draw: Function}}
  */
 export function gradientLayer(stops, order) {
-  void [stops, order];
-  throw new Error('gradientLayer: not implemented (M6)');
+  let cache = null;
+  return {
+    order, parallax: 0,
+    /** @param {CanvasRenderingContext2D} ctx */
+    draw(ctx, view, alpha, stats) {
+      if (!cache) {
+        cache = document.createElement('canvas');
+        cache.width = ctx.canvas.width; cache.height = ctx.canvas.height;
+        const g = cache.getContext('2d');
+        const grad = g.createLinearGradient(0, 0, 0, cache.height);
+        for (const [o, c] of stops) grad.addColorStop(o, c);
+        g.fillStyle = grad; g.fillRect(0, 0, cache.width, cache.height);
+      }
+      ctx.drawImage(cache, 0, 0);
+      if (stats) stats.drawCalls++;
+    },
+  };
 }

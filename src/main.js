@@ -2,10 +2,10 @@
 // No globals except window.debug when ?debug is set.
 
 import { Loop, createTime, cycleSlowMo, createEvents, createRng, createInput, createLoader,
-  createScreen, createRenderer, createOverlay, createProfiler } from './game/engine.js';
-import { createScenes } from './engine/core/scenes.js';
-import { tunables, VIEW } from './game/tunables.js';
+  createScreen, createRenderer, createOverlay, createProfiler, createTunablesPanel, createScenes } from './game/engine.js';
+import { tunables, tunableRanges, VIEW } from './game/tunables.js';
 import { createBootScene } from './game/scenes/boot.js';
+import { createPlayScene } from './game/scenes/play.js';
 
 const params = new URLSearchParams(location.search);
 const debug = params.has('debug');
@@ -28,19 +28,26 @@ const game = {
 };
 game.scenes = createScenes(game);
 game.scenes.register('boot', createBootScene(game));
+game.scenes.register('play', createPlayScene(game));
+if (debug) {
+  game.tunablesPanel = createTunablesPanel(document.getElementById('ui-root'), tunables, { storageKey: 'treehouse.tunables', ranges: tunableRanges });
+}
 
 function update(dt) {
   const { input } = game;
   input.sample(dt);
   if (input.pressed('debugOverlay')) game.overlay.toggle();
   if (input.pressed('slowMo')) cycleSlowMo(time);
+  if (input.pressed('tunablesPanel')) game.tunablesPanel?.toggle();
   if (input.pressed('pause')) time.paused = !time.paused;
   game.scenes.update(dt);
 }
 
 function render(alpha) {
-  game.renderer.draw(game.camera, alpha);
-  game.overlay.draw(screen.ctx, game.camera, game.profiler, game.renderer.stats);
+  const cam = game.camera;
+  const view = cam.viewAt ? cam.viewAt(alpha) : cam;
+  game.renderer.draw(view, alpha);
+  game.overlay.draw(screen.ctx, view, game.profiler, game.renderer.stats);
   screen.present();
 }
 
@@ -50,10 +57,11 @@ function whilePaused() {
   if (game.input.pressed('pause')) time.paused = false;
   if (game.input.pressed('stepFrame')) time.stepOnce = true;
   if (game.input.pressed('debugOverlay')) game.overlay.toggle();
+  if (game.input.pressed('tunablesPanel')) game.tunablesPanel?.toggle();
 }
 
 const loop = new Loop({ time, update, render, whilePaused, onFrameStats: (s) => game.profiler.frame(s) });
-game.scenes.go(params.get('scene') ?? 'boot');
+game.scenes.go(params.get('scene') ?? 'play', { level: params.get('level') ?? 'test-room' });
 loop.start();
 
 if (debug) window.debug = { game, loop };

@@ -15,12 +15,13 @@ export function createRenderer(screen) {
     addLayer(layer) { layers.push(layer); layers.sort((a, b) => a.order - b.order); return layer; },
     removeLayer(layer) { const i = layers.indexOf(layer); if (i >= 0) layers.splice(i, 1); },
     update(dt) { for (const l of layers) l.update?.(dt); },
-    draw(camera, alpha) {
+    /** @param {{x: number, y: number}} view pixel-snapped camera offset for this frame */
+    draw(view, alpha) {
       stats.drawCalls = 0;
       const ctx = screen.ctx;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, screen.width, screen.height);
-      for (const l of layers) if (l.visible !== false) l.draw(ctx, camera, alpha, stats);
+      for (const l of layers) if (l.visible !== false) l.draw(ctx, view, alpha, stats);
     },
   };
 }

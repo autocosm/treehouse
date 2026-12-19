@@ -21,9 +21,12 @@ export const tunables = {
   jumpBuffer: 0.10,
   climbSpeed: 3.75 * TILE,       // 120
   maxStep: 0.5 * TILE,           // no body moves more than half a tile per step
+  player: { w: 24, h: 58 },      // collision box (Luke's sprite is 64x64, about 60 px tall)
+  ladder: { grabReach: 10, jumpOffMult: 0.5 },
+  dropThroughTime: 0.18,         // s that one-way platforms ignore you after S + jump
 
   sprint: { mult: 1.45, doubleTap: 0.25, staminaDrain: 0.06 },
-  slope: { rampGrade: 30, upMult: 0.88, downMult: 1.08, snap: 9 },
+  slope: { rampGrade: 15, upMult: 0.94, downMult: 1.04, footReach: 12 }, // 15° (was 30°, Mike 2026-12-19); speed mults halved to match
   carry: { speedMult: 0.7, jumpMult: 0.75, climbMult: 0.7, ladderMaxWeight: 0.8 },
   strength: { steps: 5, tokensPerStep: 3, mitigationPerStep: 0.12 },
   stamina: { carryDrain: 0.10, uphillDrain: 0.40, climbDrain: 0.12, regen: 0.30, restDelay: 0.4,
@@ -63,6 +66,9 @@ export const tunableRanges = {
   gravity: [500, 6000, 10],
   jumpVelocity: [200, 1400, 10],
   airControl: [0, 1, 0.01],
+  'slope.rampGrade': [5, 30, 1],
+  'player.w': [8, 32, 1],
+  'player.h': [24, 62, 1],
   coyoteTime: [0, 0.3, 0.01],
   jumpBuffer: [0, 0.3, 0.01],
 };

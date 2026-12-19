@@ -8,13 +8,13 @@ A 2D pixel-art platformer for the browser, about a treehouse that keeps growing 
 python3 -m http.server 8000     # from the repo root, then open http://localhost:8000/?debug
 ```
 
-Modules don't load from `file://`; any static server works (see [tools/serve.md](tools/serve.md)). Right now the game boots the milestone 1 smoke test: a greybox box that moves with A/D, jumps with K, runs with Shift. With `?debug`, backtick toggles the overlay, Esc pauses, F3 steps a frame, F4 cycles slow motion.
+Modules don't load from `file://`; any static server works (see [tools/serve.md](tools/serve.md)). Right now the game boots the milestone 2 movement test room in greybox: A/D move, Shift or double-tap to run, K or Space to jump (hold for higher), W climbs ladders and takes a 15° ramp when held at its foot, S + jump drops through one-way platforms. With `?debug`: backtick toggles the overlay, F2 opens the live tunables panel, Esc pauses, F3 steps a frame, F4 cycles slow motion. `?scene=boot` runs the milestone 1 smoke test.
 
 ## Build and check
 
 ```sh
 node tools/check.mjs    # syntax, layering rules, JSON, tests
-tools/build.sh          # check, then assemble dist/ (the folder to deploy)
+tools/build.sh          # shell only: checks (if Node is installed), then assemble dist/ (the folder to deploy)
 tools/build.sh --art    # also regenerate art from tools/art/ (python3 + Pillow)
 ```
 

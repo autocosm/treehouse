@@ -1,14 +1,30 @@
-// Level loader: reads a level JSON, builds the tilemap, spawns entities from its object list, then asks
-// progression to re-apply saved additions on top.
-// Milestone: M2. See docs/MILESTONES.md.
+// Level loader: reads a level JSON, builds the tilemap and ramp list, and hands back the object list
+// for the scene to spawn. From M3, progression re-applies saved additions on top. Milestone: M2.
+
+import { createTilemap } from './engine.js';
 
 /**
- * TODO(M2): implement.
- * @param {string} id
- * @param {object} assets
- * @returns {Promise<{map: object, def: object}>}
+ * Build a level from already-loaded JSON (pure: no fetch, so tests can use it).
+ * @param {object} def level JSON
  */
-export function loadLevel(id, assets) {
-  void [id, assets];
-  throw new Error('loadLevel: not implemented (M2)');
+export function buildLevel(def) {
+  const map = createTilemap(def);
+  return {
+    def,
+    map,
+    ramps: (def.ramps ?? []).map((r) => ({ ...r })),
+    spawn: def.spawn,
+    bounds: { x: 0, y: 0, w: map.pixelWidth, h: map.pixelHeight },
+  };
+}
+
+/**
+ * Fetch and build a level by id (data/levels/<id>.json).
+ * @param {string} id
+ * @param {ReturnType<import('../engine/assets/loader.js').createLoader>} assets
+ */
+export async function loadLevel(id, assets) {
+  const def = await assets.json(`level:${id}`, `data/levels/${id}.json`);
+  if (!def) throw new Error(`Level ${id} could not be loaded`);
+  return buildLevel(def);
 }
