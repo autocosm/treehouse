@@ -100,6 +100,10 @@ The toolbar's Level button jumps straight to any level, any level on the default
 | - | Demo mode | Done: autoplay of every level's happy path with objective captions |
 | - | Level 4 | Done: Electrification, the loft, the squirrel and the plank thwack |
 | 9 | Trees hold things up | Done: the stair tree (a tulip poplar), posts, ledgers and braces under every piece, lights hung from the tree to the house gutter; support debug view |
+| 10 | Breaking Ground | Done: the new Level 1, Luke builds the stairs, no enemies |
+| 11 | The board hauls | Done: planks ride the board, board lanes, curb deliveries |
+| 12 | Loads and stations | Done: crate stacks, lumber rack, portable toolbox, tool bucket |
+| 13 | Taller world, live limbs | Done: flexing limbs (active, braced, dead), pruning and falling branches, grip and leaf litter, vertical camera look, the limb room (debug Level list) |
 
 Details and checks are in [docs/MILESTONES.md](docs/MILESTONES.md). Per-engine status is in [src/engine/README.md](src/engine/README.md).
 

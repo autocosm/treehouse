@@ -17,7 +17,7 @@ export function exposureOf(sim) {
   const tx = Math.floor((p.body.x + p.body.w / 2) / map.tileSize), ty = Math.floor((p.body.y + p.body.h / 2) / map.tileSize);
   if (map.flagsAt(tx, ty) & FLAG.SHELTER) return 0;
   if (onBridge(sim)) return W.bridgeExposure;
-  return W.groundExposure * (1 + sim.T.precarity.windGain * (p.precarity ?? 0) * 2);
+  return W.groundExposure * (1 + sim.T.precarity.windGain * (p.precarity ?? 0) * 2 + sim.T.precarity.altitudeWind * (p.altitude ?? 0) * 2); // M13: altitude
 }
 
 export const windSystem = {

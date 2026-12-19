@@ -1,12 +1,13 @@
 // The simulation for one level: all state plus the systems, in a fixed order. No DOM and no fetch,
 // so tests drive exactly the code the game runs. Step order:
 //   player -> items -> raccoons -> squirrels -> clock -> workday -> wind -> values -> bridge -> stamina -> haste -> carrying ->
-//   precarity -> board -> pulley -> loads -> rack -> bucket -> power -> repair -> pickups -> damage -> structure -> checkpoints ->
+//   precarity -> grip -> board -> limbs -> pulley -> loads -> rack -> bucket -> power -> repair -> pickups -> damage -> structure -> checkpoints ->
 //   objectives -> neighbor -> texts -> camera
 // Milestone: M3 (carrying), M4 (raccoons, health, structure, clock, neighbor), M5 (wind, bridge,
 // precarity, pulley, board, inherited additions), tuning (workday: lights out at 11 PM, sleep freezes
 // every other system, next-day lumber delivery), Level 4 (squirrels, power: generator, cable, breaker,
-// devices, frays and shocks), M12 (crate stacks, lumber racks, the tool bucket).
+// devices, frays and shocks), M12 (crate stacks, lumber racks, the tool bucket), M13 (live limbs, grip,
+// the camera looking up and down a tall level).
 
 import { createWorld, createSystems, createPrompts, createEvents } from './engine.js';
 import { createPlayer, updatePlayer, centre } from './entities/player.js';
@@ -39,6 +40,9 @@ import { applyAddition, applyInherited } from './progression.js';
 import { createValues, couple } from './values.js';
 import { createPower, spawnGenerator, powerSystem } from './systems/power.js';
 import { spawnSquirrel, squirrelSystem } from './entities/squirrel.js';
+import { spawnLimbs, braceLimb, limbSystem } from './entities/limb.js';
+import { createGrip } from './systems/grip.js';
+import { lookBias } from './systems/look.js';
 
 /**
  * @param {{level: object, T: object, input: object, rng: object, strings: object, additions: Record<string, object>, events?: object, camera?: object, inherited?: string[]}} o
@@ -68,7 +72,9 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
     pulley: (sp, add) => spawnPulley(sim, sp, add),
     rack: (sp, add) => spawnRack(sim, sp, add),           // M12
     bucketRope: (sp, add) => spawnBucketRope(sim, sp, add),
+    limbBrace: (sp) => braceLimb(sim, sp),                // M13
   };
+  spawnLimbs(sim);
   createPower(sim);
   sim.noise = createNoise(sim);
   const structure = createStructureGlue(sim);
@@ -109,7 +115,9 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
   systems.add(hasteSystem);
   systems.add(carryingSystem);
   systems.add(precaritySystem);
+  systems.add(createGrip(sim));
   systems.add(boardSystem);
+  systems.add(limbSystem);   // M13: flexing limbs, falling branches
   systems.add({ name: 'pulley', update: updatePulley });
   systems.add(loadsSystem);   // M12: crate sway and spills
   systems.add(rackSystem);
@@ -130,7 +138,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
     if (sim.sleep) { workday.update(sim, dt); sim.prompts.clear(); return; } // asleep: the world waits
     systems.run(sim, dt);
     world.flush();
-    if (sim.camera) sim.camera.follow(centre(sim.player), T.camera, dt, rng.next);
+    if (sim.camera) sim.camera.follow({ ...centre(sim.player), lookY: lookBias(sim) }, T.camera, dt, rng.next);
   };
   return sim;
 }

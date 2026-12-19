@@ -1,0 +1,24 @@
+{
+  "id": "lr-limb-brace",
+  "level": 0,
+  "name": "limb brace",
+  "load": 1,
+  "capacity": 8,
+  "requires": [],
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "limbBrace",
+      "limb": "limb-b"
+    },
+    {
+      "type": "support",
+      "kind": "brace",
+      "x0": 1180,
+      "y0": 838,
+      "x1": 990,
+      "y1": 900,
+      "owner": "lr-limb-brace"
+    }
+  ]
+}

@@ -1,7 +1,8 @@
-// Engines 4-7 · Tilemap, Collision, Physics, Verlet (+ wind field). Public API.
+// Engines 4-7 · Tilemap, Collision, Physics, Verlet (+ wind field, M13 flexing surfaces). Public API.
 export { createTilemap, FLAG, TYPE_FLAGS } from './tilemap.js';
 export { moveAndCollide, groundBelow, overlaps } from './collision.js';
 export { normalizeRamp, rampHeightAt, rampUpDir, rampClimbSign, rampEndNear, rampFootNear, terrainUnder, snapToRamp, rampSurface } from './slopes.js';
 export { createBody, snapshot, integrate, combineModifiers, lerpPos } from './physics.js';
 export { createChain, stepChain, applyLoad, chainSway, heightAt as chainHeightAt, slopeAt as chainSlopeAt } from './verlet.js';
 export { createWind } from './wind.js';
+export { createFlex, stepFlex } from './flex.js';

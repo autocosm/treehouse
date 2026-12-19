@@ -3,11 +3,13 @@
 // swing.bigTime and release for a big swing (more reach, costs stamina). Swings scare raccoons.
 // The saw cut is handled in carrying.js (it needs a beam in hand). With a plank in hand, J swings the
 // plank instead: longer reach, and a raccoon or squirrel it hits is thwacked (knocked flying, hides
-// longer). Luke keeps the plank. Milestone: M4, Level 4 (plank thwack).
+// longer). Luke keeps the plank. Milestone: M4, Level 4 (plank thwack). M13: at a limb marked for
+// pruning, hold J (empty hands) to saw it off; it falls as a branch.
 
 import { repair } from '../engine.js';
 import { weakSpots } from './structure.js';
 import { fraySpots, tapeFray } from './power.js';
+import { prunableNear, dropLimb } from '../entities/limb.js';
 
 export const repairSystem = {
   name: 'repair',
@@ -18,6 +20,10 @@ export const repairSystem = {
       const r = p.repairing;
       if (!I.held('tool')) { p.repairing = null; p.locked = false; return; }
       r.t += dt; p.locked = true;
+      if (r.prune) { // M13: sawing off a marked limb
+        if (r.t >= T.limb.pruneTime) { const l = sim.limbs.find((q) => q.id === r.prune); if (l && !l.flex.broken) dropLimb(sim, l, 'cut'); p.repairing = null; p.locked = false; sim.prompts.used('Prune (hold)'); }
+        return;
+      }
       if (r.fray) { // taping a frayed cable run (Level 4)
         if (r.t >= T.power.tapeTime) { p.inv.tape -= T.power.tape; tapeFray(sim, r.fray); p.repairing = null; p.locked = false; sim.prompts.used('Tape'); sim.say(p, 'Taped.'); }
         return;
@@ -37,6 +43,12 @@ export const repairSystem = {
     }
     if (p.action || p.carry || !p.onGround) { p.toolHold = 0; return; }
     const fx = p.body.x + p.body.w / 2, fy = p.body.y + p.body.h, head = { x: fx, y: p.body.y - 18 };
+    const limb = prunableNear(sim, fx, fy); // M13: a limb marked for the saw
+    if (limb) {
+      sim.prompts.show('J', 'Prune (hold)', head);
+      if (I.pressed('tool')) { p.repairing = { prune: limb.id, t: 0 }; p.locked = true; p.body.vx = 0; }
+      return;
+    }
     const spot = weakSpots(sim).find((w) => Math.abs(w.x - fx) < T.repair.reach + 40 && Math.abs(w.y - fy) < T.repair.reach);
     if (spot) {
       const ok = p.inv.nails >= T.repair.nails;

@@ -54,6 +54,12 @@ Quirky, escalating in absurdity. One-liners only. Cinematic intermissions (the d
 - M11 (the board hauls): Q3.1 default, only planks ride the board (`board.haul`); Q3.2 default, it stays "the board" in text. Deliveries land at the curb in front of the house so the board pays off.
 - String lights moved from Ground Work to Breaking Ground as an extra; Ground Work keeps the Keep Out sign.
 
+## Taller world, live limbs (M13, 2026-12-19)
+
+- Q2.2: grow level height level by level (the default): about 32 tiles in Level 5, 44 in Level 6. Levels 1-4 keep their height; the 44-tile limb room tests the systems.
+- Limbs: active (stand on it), braced (a plank brace: much stronger, no wear), dead (weak at the tip, cracks fast). Pruning is a held J at a marked root with empty hands (the saw is a station, so the cut is by hand). A falling branch hurts once.
+- Grip comes from leaf litter only for now; weather (rain, frost) can feed it in M17.
+
 ## Loads and stations (M12, 2026-12-19)
 
 - Q5.1: one portable toolbox (the default). It restocks only on a workbench or back where it started.

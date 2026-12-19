@@ -27,12 +27,14 @@ import { debugLoads } from '../systems/loads.js';
 import { debugBoard } from '../entities/board.js';
 import { debugWorkday } from '../systems/workday.js';
 import { debugPower } from '../systems/power.js';
+import { debugLimbs, drawBranches } from '../entities/limb.js';
+import { debugGrip } from '../systems/grip.js';
 import { drawSupportsDebug, debugSupports } from '../systems/supports.js';
 import { drawSquirrels, debugSquirrels } from '../entities/squirrel.js';
 import { drawShed, drawPower, drawSquirrelsArt } from '../art/draw-power.js';
 import { ITEM_COLOURS } from '../entities/player.js';
 import { createEffects, drawForeground } from '../systems/effects.js';
-import { loadTheme, skyAt, plateAlpha, PLATE_ORDER, PLATE_PARALLAX } from '../art/themes.js';
+import { loadTheme, skyAt, skyHigh, plateAlpha, PLATE_ORDER, PLATE_PARALLAX } from '../art/themes.js';
 import { additionsFor, inheritedFor, nextLevel, LEVEL_ORDER } from '../progression.js';
 import { loadSave, writeSave, recordLevel } from '../save.js';
 import { createSim } from '../sim.js';
@@ -85,7 +87,8 @@ export function createPlayScene(game) {
       const hud = createGameHud(s, font, VIEW);
       s.promptOpts.font = font;
       const viewY = level.bounds.h - VIEW.h;
-      addLayer(gradientLayer(() => skyAt(theme.def.sky, night.def.sky, s.values.light), LAYER.SKY));
+      const altitude = () => { const C = s.T.camera; return Math.max(0, Math.min(1, (viewY - game.camera.y) / C.skyRange)); }; // M13: how far up the view is
+      addLayer(gradientLayer(() => skyHigh(skyAt(theme.def.sky, night.def.sky, s.values.light), altitude(), s.T.camera.skyStretch), LAYER.SKY));
       if (theme.sky) { const l = addPlate(theme.sky.image, LAYER.SKY + 0.5, 0, theme.sky.y, viewY); plates.push(l); }
       PLATE_ORDER.forEach((k, i) => { const pl = theme.plates[k]; if (pl) plates.push(addPlate(pl.image, LAYER.DISTANT + i, PLATE_PARALLAX[k], pl.y, viewY)); });
       // M7: baked art (greybox if baking fails), Luke's sheet, sound
@@ -98,8 +101,8 @@ export function createPlayScene(game) {
       } else addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => { drawStations(c, s.world, v, 'back', s); drawShed(c, null, s.world, v); drawNeighbor(c, s.neighbor, v); } });
       addLayer(createTileRenderer(level.map, { colors: TILE_COLOURS, order: LAYER.TILES, paint: kit?.paint ?? null }));
       addLayer({ order: LAYER.ADDITIONS, parallax: 1, draw: kit
-        ? (c, v) => { ART.drawRampsArt(c, kit, level.ramps, v); ART.drawBridgeArt(c, kit, s, v); ART.drawPulleyArt(c, kit, s, v); ART.drawRackArt(c, kit, s, v); drawBucket(c, s, v); ART.drawDebrisArt(c, kit, s, v); drawPower(c, kit, s, v, s.t); drawStructure(c, s, v, s.t, true); drawSockets(c, s.world, v, s.t, s.player.carry); }
-        : (c, v) => { drawRamps(c, level.ramps, v); drawBridge(c, s, v); drawPulley(c, s, v, ITEM_COLOURS); drawRacks(c, s, v, ITEM_COLOURS); drawBucket(c, s, v); drawPower(c, null, s, v, s.t); drawStructure(c, s, v, s.t); drawSockets(c, s.world, v, s.t, s.player.carry); } });
+        ? (c, v) => { ART.drawRampsArt(c, kit, level.ramps, v); ART.drawBridgeArt(c, kit, s, v); ART.drawPulleyArt(c, kit, s, v); ART.drawRackArt(c, kit, s, v); drawBucket(c, s, v); ART.drawDebrisArt(c, kit, s, v); ART.drawBranchesArt(c, kit, s, v); drawPower(c, kit, s, v, s.t); drawStructure(c, s, v, s.t, true); drawSockets(c, s.world, v, s.t, s.player.carry); }
+        : (c, v) => { drawRamps(c, level.ramps, v); drawBridge(c, s, v); drawPulley(c, s, v, ITEM_COLOURS); drawRacks(c, s, v, ITEM_COLOURS); drawBucket(c, s, v); drawBranches(c, s, v); drawPower(c, null, s, v, s.t); drawStructure(c, s, v, s.t); drawSockets(c, s.world, v, s.t, s.player.carry); } });
       addLayer({ order: LAYER.ENTITIES, parallax: 1, draw: kit
         ? (c, v, a) => { ART.drawStationsArt(c, kit, s.world, v); ART.drawPickupsArt(c, kit, s.world, v, s.t); ART.drawItemsArt(c, kit, s.world, v, ITEM_COLOURS); ART.drawRaccoonsArt(c, kit, s.world, v, s.t); drawSquirrelsArt(c, kit, s, v, s.t); if (lukeView) lukeView.draw(c, s.player, v, a, kit); else drawPlayer(c, s.player, v, a); }
         : (c, v, a) => { drawStations(c, s.world, v, 'front'); drawPickups(c, s.world, v, s.t); drawItems(c, s.world, v); drawRaccoons(c, s.world, v); drawSquirrels(c, s, v); drawPlayer(c, s.player, v, a); } });
@@ -161,6 +164,8 @@ function debugSim(sim, overlay) {
   debugPower(sim, overlay);
   debugStructure(sim, overlay);
   debugSupports(sim, overlay);
+  debugLimbs(sim, overlay);
+  debugGrip(sim, overlay);
   debugWorkday(sim, overlay);
   const { world } = sim;
   for (const id of world.query('socket')) { const s = world.get(id, 'socket'); overlay.box(s.x, s.y - 40, s.w, 40, s.filled ? '#888' : '#9fd0ff'); overlay.label(s.x, s.y - 50, `${s.id} ${s.have}/${s.need}`); }
@@ -171,6 +176,7 @@ function debugSim(sim, overlay) {
   overlay.value('checkpoint', `${Math.round(sim.checkpoint.x)},${Math.round(sim.checkpoint.y)}`);
   overlay.value('applied', sim.applied.length);
   overlay.value('entities', world.count());
+  if (sim.camera) { overlay.value('look', `${Math.round(sim.camera.lookY)} px`); overlay.value('altitude', (sim.values.altitude ?? 0).toFixed(2)); } // M13
 }
 
 function drawRamps(ctx, ramps, v) {

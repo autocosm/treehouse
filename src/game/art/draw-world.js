@@ -6,6 +6,7 @@
 
 import { blit } from '../engine.js';
 import { drawPoplarArt, drawPoplarCanopy, drawLimbArt, drawSupportArt, drawLightsArt } from './draw-trees.js';
+export { drawBranchesArt } from './draw-trees.js';
 import { drawBucketShape } from '../entities/bucket.js';
 
 const X = (v, view) => Math.round(v - view.x), Y = (v, view) => Math.round(v - view.y);
@@ -18,7 +19,7 @@ const onScreen = (x, w, view) => x + w > view.x - 40 && x < view.x + 680;
 export function drawDecorArt(ctx, kit, world, view, sim = null) {
   const all = [...world.query('deco')].map((id) => world.get(id, 'deco'));
   for (const d of all) if (d.type === 'poplar') drawPoplarArt(ctx, kit, d, view);
-  for (const d of all) if (d.type === 'limb') drawLimbArt(ctx, kit, d, view);
+  for (const d of all) if (d.type === 'limb') drawLimbArt(ctx, kit, d, view, sim);
   for (const d of all) if (d.type === 'poplar') drawPoplarCanopy(ctx, kit, d, view);
   for (const d of all) {
     if (d.type === 'support') { if (sim) drawSupportArt(ctx, kit, sim, d, view); }

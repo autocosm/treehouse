@@ -1,7 +1,8 @@
 // Drawing for M9's trees and supports with the baked art kit: the stair tree's trunk strip tiled from
 // the ground to above the top of the view, its root flare and high canopy, dormant limbs, supports
 // as wood boards along their line (posts can carry knee braces), and string lights hung on cup hooks
-// with a sag. Same decor inputs as the greybox in entities/stations.js. Milestone: M9.
+// with a sag. Same decor inputs as the greybox in entities/stations.js. Milestone: M9. M13: live limbs
+// bend with their flex (dip and sway), falling branches tumble.
 
 import { blit } from '../engine.js';
 import { STRIP_H, SUPPORT_TH } from './bake-trees.js';
@@ -26,10 +27,30 @@ export function drawPoplarCanopy(ctx, kit, d, view) {
   blit(ctx, p.canopy, X(p.cx, view), Y(p.cy, view));
 }
 
-/** A dormant limb (art only until a later phase makes it a surface). */
-export function drawLimbArt(ctx, kit, d, view) {
-  const l = kit.limb(d);
-  blit(ctx, l.img, X(l.x, view), Y(l.y, view));
+/** A limb. Dormant: the baked image. Live (M13): drawn in vertical slices, each dropped by the
+ *  flex's dip and sway at that point (u^2 along the limb); a fallen limb draws as a branch instead. */
+export function drawLimbArt(ctx, kit, d, view, sim = null) {
+  const l = kit.limb(d), live = sim?.limbs?.find((q) => q.id === d.id);
+  if (!live) { blit(ctx, l.img, X(l.x, view), Y(l.y, view)); return; }
+  const f = live.flex;
+  if (f.broken) return;
+  const off = f.dip + f.sway, w = l.img.width, h = l.img.height;
+  if (Math.abs(off) < 0.5) { blit(ctx, l.img, X(l.x, view), Y(l.y, view)); return; }
+  for (let sx = 0; sx < w; sx += SLICE) {
+    const u = Math.max(0, Math.min(1, (l.x + sx + SLICE / 2 - f.rx0) / (f.rx1 - f.rx0)));
+    ctx.drawImage(l.img, sx, 0, Math.min(SLICE, w - sx), h, X(l.x + sx, view), Y(l.y + off * u * u, view), Math.min(SLICE, w - sx), h);
+  }
+}
+const SLICE = 4; // px: live-limb slice width (art only)
+
+/** Falling and fallen branches (M13): the limb's baked image, tumbling about its middle. */
+export function drawBranchesArt(ctx, kit, sim, view) {
+  for (const b of sim.branches ?? []) {
+    const l = kit.limb(b.def), cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2, ox = (b.def.x0 + b.def.x1) / 2 - l.x, oy = (b.def.y0 + b.def.y1) / 2 - l.y;
+    ctx.save(); ctx.translate(X(cx, view), Y(cy, view)); ctx.rotate(b.landed ? 0 : b.a);
+    if (b.landed) ctx.globalAlpha = Math.max(0, Math.min(1, (sim.T.limb.branchLinger - b.t) * 2));
+    ctx.drawImage(l.img, -ox, -oy); ctx.restore();
+  }
 }
 
 /** A support: a board along (x0, y0) -> (x1, y1); posts with `knees` get two 45-degree knee braces. */

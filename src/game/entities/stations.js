@@ -34,8 +34,9 @@ export function drawStations(ctx, world, view, layer, sim = null) {
       } else if (d.type === 'poplar') {
         ctx.fillStyle = '#6a6258'; ctx.fillRect(X(d.x - d.trunkW / 2), Math.max(0, Y(-40)), d.trunkW, Y(d.y) - Math.max(0, Y(-40)));
         ctx.fillStyle = '#3a5a32'; ctx.beginPath(); ctx.ellipse(X(d.x), Y(d.canopyY - 60), 130, 80, 0, 0, Math.PI * 2); ctx.fill();
-      } else if (d.type === 'limb') {
-        ctx.strokeStyle = '#6a6258'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(X(d.x0), Y(d.y0)); ctx.lineTo(X(d.x1), Y(d.y1)); ctx.stroke(); ctx.lineWidth = 1;
+      } else if (d.type === 'limb') { // M13: a live limb bends with its flex; a fallen one is a branch (play scene)
+        const f = sim?.limbs?.find((q) => q.id === d.id)?.flex, off = f ? f.dip + f.sway : 0;
+        if (!f?.broken) { ctx.strokeStyle = '#6a6258'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(X(d.x0), Y(d.y0)); ctx.quadraticCurveTo(X((d.x0 + d.x1) / 2), Y((d.y0 + d.y1) / 2), X(d.x1), Y(d.y1 + off)); ctx.stroke(); ctx.lineWidth = 1; }
       } else if (d.type === 'sign' || d.type === 'lights') {
         ctx.fillStyle = d.type === 'sign' ? '#d8c8a0' : '#f0e060';
         if (d.type === 'sign') { ctx.fillRect(X(d.x - 2), Y(d.y - 40), 4, 40); ctx.fillRect(X(d.x - 24), Y(d.y - 44), 48, 18); }
