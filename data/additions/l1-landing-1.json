@@ -1,0 +1,40 @@
+{
+  "level": 1,
+  "tiles": [
+    {
+      "layer": "geometry",
+      "x": 51,
+      "y": 17,
+      "w": 4,
+      "h": 1,
+      "type": "oneway"
+    }
+  ],
+  "id": "l1-landing-1",
+  "name": "landing 1",
+  "load": 3,
+  "capacity": 24,
+  "requires": [],
+  "spawns": [
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 1638,
+      "y0": 553,
+      "x1": 1638,
+      "y1": 640,
+      "knees": "right",
+      "owner": "l1-landing-1"
+    },
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 1754,
+      "y0": 553,
+      "x1": 1754,
+      "y1": 640,
+      "knees": "left",
+      "owner": "l1-landing-1"
+    }
+  ]
+}

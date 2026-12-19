@@ -1,9 +1,10 @@
 // localStorage save with a version number: unlocked levels and the additions applied per level (so
-// Level 2 starts on top of what was built in Level 1). Storage is injectable for tests. Bad or
+// Level 3 starts on top of what was built in Level 2). Storage is injectable for tests. Bad or
 // missing data falls back to a fresh save. Milestone: M5 (levels + additions); M8: settings (volume,
-// mute, key remaps), the level to continue from, and migrations from older versions.
+// mute, key remaps), the level to continue from, and migrations from older versions. M10: v3, with
+// Breaking Ground as Level 1 and every older level and addition id moved one up.
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 const KEY = 'treehouse.save';
 
 /** @returns {{master: number, sfx: number, muted: boolean, bindings: Record<string, string[]>}} */
@@ -16,9 +17,25 @@ export function migrate(s) {
   if (!s || typeof s !== 'object') return freshSave();
   let out = { ...s };
   if ((out.version ?? 1) < 2) out = { ...out, version: 2, current: out.unlocked?.at(-1) ?? null, settings: freshSettings() };
+  if (out.version === 2) out = renumberV2(out);
   if (out.version !== SAVE_VERSION) return freshSave(); // from the future: start clean
   return { ...freshSave(), ...out, settings: { ...freshSettings(), ...(out.settings ?? {}) } };
 }
+const upLevel = (id) => id?.replace(/^level-0([1-3])$/, (_, n) => `level-0${+n + 1}`) ?? null;
+const upAddition = (id) => id.replace(/^l([1-3])-/, (_, n) => `l${+n + 1}-`);
+
+/**
+ * v2 -> v3 (M10): Breaking Ground became Level 1, so every level id and addition id moves one up.
+ * Level 1 has no saved builds, so the levels after it start on its default build (the finished
+ * stairs). The old Level 1 string lights moved into Breaking Ground and come with that default.
+ */
+function renumberV2(s) {
+  const additions = {};
+  for (const [lvl, ids] of Object.entries(s.additions ?? {})) additions[upLevel(lvl)] = ids.map(upAddition).filter((id) => id !== 'l2-string-lights');
+  const unlocked = ['level-01', ...(s.unlocked ?? []).map(upLevel)].filter((v, i, a) => a.indexOf(v) === i);
+  return { ...s, version: 3, additions, unlocked, current: upLevel(s.current) };
+}
+
 /** True when there is something to continue (a level was started or finished). */
 export const hasProgress = (s) => !!s.current || Object.keys(s.additions ?? {}).length > 0;
 

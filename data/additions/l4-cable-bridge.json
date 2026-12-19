@@ -1,14 +1,14 @@
 {
-  "level": 3,
+  "level": 4,
   "tiles": [],
-  "id": "l3-cable-bridge",
+  "id": "l4-cable-bridge",
   "name": "cable: along the bridge",
   "load": 0,
   "requires": [],
   "spawns": [
     {
       "type": "cable",
-      "run": "l3-cable-bridge",
+      "run": "l4-cable-bridge",
       "points": [
         [
           2600,

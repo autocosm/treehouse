@@ -1,7 +1,7 @@
 {
-  "level": 3,
+  "level": 4,
   "tiles": [],
-  "id": "l3-generator-start",
+  "id": "l4-generator-start",
   "name": "generator",
   "load": 0,
   "requires": [],

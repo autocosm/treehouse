@@ -4,26 +4,26 @@ import { tunables } from '../../src/game/tunables.js';
 import { LEVEL_ORDER, nextLevel } from '../../src/game/progression.js';
 import { fraySpots } from '../../src/game/systems/power.js';
 
-const L3 = await loadDefs('level-03');
-const L1 = await loadDefs('level-01');
+const L4 = await loadDefs('level-04');
+const L2 = await loadDefs('level-02');
 const calm = (T) => { T.raccoon.aggroRange = 0; T.raccoon.gnawRate = 0; T.wind.pushScale = 0; T.squirrel.chewRate = 0; T.squirrel.acornRange = 0; };
 const hold = (sim, keys, s) => sim.run(Math.ceil(s / DT) + 5, keys);
 const sock = (sim, id) => { for (const e of sim.world.query('socket')) { const s = sim.world.get(e, 'socket'); if (s.id === id) return s; } return null; };
 const fill = (sim, id) => { const s = sock(sim, id); s.filled = true; s.have = s.need; sim.applyAddition(s.addition); };
-const wire = (sim) => { for (const id of ['l3-fuel', 'l3-start', 'l3-cable-1', 'l3-cable-2', 'l3-cable-3', 'l3-breaker']) fill(sim, id); };
+const wire = (sim) => { for (const id of ['l4-fuel', 'l4-start', 'l4-cable-1', 'l4-cable-2', 'l4-cable-3', 'l4-breaker']) fill(sim, id); };
 const first = (sim, tag) => { for (const id of sim.world.query(tag)) return sim.world.get(id, tag); return null; };
 const squirrel = (sim) => first(sim, 'squirrel');
 
-test('Level 3 follows Level 2 and starts on top of both earlier levels', () => {
-  eq(LEVEL_ORDER.at(-1), 'level-03'); eq(nextLevel('level-02'), 'level-03');
-  const sim = makeSim(L3, calm);
+test('Level 4 follows Level 3 and starts on top of both earlier levels', () => {
+  eq(LEVEL_ORDER.at(-1), 'level-04'); eq(nextLevel('level-03'), 'level-04');
+  const sim = makeSim(L4, calm);
   ok(sim.bridge && sim.pulley, 'bridge and pulley inherited');
-  ok(sim.applied.includes('l1-platform-3') && sim.applied.includes('l2-second-platform'), 'both decks inherited');
+  ok(sim.applied.includes('l2-platform-3') && sim.applied.includes('l3-second-platform'), 'both decks inherited');
   ok(sim.power.gen && !sim.power.gen.running, 'generator there, not running');
 });
 
 test('a swung plank thwacks a raccoon: knocked back, hides longer; Luke keeps the plank', () => {
-  const sim = makeSim(L1, (T) => { T.raccoon.aggroRange = 0; });
+  const sim = makeSim(L2, (T) => { T.raccoon.aggroRange = 0; });
   const c = first(sim, 'raccoon');
   sim.put(1400, 640); sim.run(20);
   c.body.x = 1440; c.body.y = 640 - c.body.h; c.fsm.go('patrol');
@@ -39,34 +39,34 @@ test('a swung plank thwacks a raccoon: knocked back, hides longer; Luke keeps th
 });
 
 test('Luke builds up: 2 planks frame the loft overhead, 1 plank makes its ladder, and he climbs to it', () => {
-  const sim = makeSim(L3, calm);
+  const sim = makeSim(L4, calm);
   sim.player.inv.nails = 8;
   for (let i = 0; i < 2; i++) { sim.put(1830, 384); sim.run(10); sim.player.carry = { kind: 'plank', weight: 0.4 }; hold(sim, { interact: true }, tunables.build.placeTime); }
-  ok(sock(sim, 'l3-loft').filled, 'loft framed');
+  ok(sock(sim, 'l4-loft').filled, 'loft framed');
   sim.put(1770, 384); sim.run(10); sim.player.carry = { kind: 'plank', weight: 0.4 }; hold(sim, { interact: true }, tunables.build.placeTime);
-  ok(sock(sim, 'l3-ladder').filled, 'ladder built');
+  ok(sock(sim, 'l4-ladder').filled, 'ladder built');
   sim.put(1776, 384); sim.run(10);
   sim.until(() => sim.player.fsm.state === 'climb', 60, { up: true });
   ok(sim.until(() => sim.player.fsm.state === 'ground' && sim.player.body.y + sim.player.body.h < 300, 400, { up: true, right: true }), 'on the loft');
 });
 
 test('the switch needs power; power on lights the lamp and finishes the level', () => {
-  const sim = makeSim(L3, calm);
-  for (const id of ['l3-loft', 'l3-ladder', 'l3-cable-1', 'l3-cable-2', 'l3-cable-3', 'l3-breaker', 'l3-lamp', 'l3-fuel']) fill(sim, id);
-  sock(sim, 'l3-start').filled = true; sim.applyAddition('l3-generator-start');
+  const sim = makeSim(L4, calm);
+  for (const id of ['l4-loft', 'l4-ladder', 'l4-cable-1', 'l4-cable-2', 'l4-cable-3', 'l4-breaker', 'l4-lamp', 'l4-fuel']) fill(sim, id);
+  sock(sim, 'l4-start').filled = true; sim.applyAddition('l4-generator-start');
   sim.power.gen.running = false; // stalled
   sim.put(1900, 384); sim.run(10); hold(sim, { interact: true }, 1);
-  ok(!sock(sim, 'l3-switch').filled, 'no power, no switch');
+  ok(!sock(sim, 'l4-switch').filled, 'no power, no switch');
   sim.power.gen.running = true; sim.run(2);
   sim.put(1900, 384); sim.run(10); hold(sim, { interact: true }, 1);
-  ok(sock(sim, 'l3-switch').filled && sim.power.live, 'switched on, power live');
+  ok(sock(sim, 'l4-switch').filled && sim.power.live, 'switched on, power live');
   ok(sim.power.load > 0.3, 'lamp and string lights draw load');
   ok(sim.complete, 'level complete');
 });
 
 test('overload trips the breaker; L at the box resets it', () => {
-  const sim = makeSim(L3, (T) => { calm(T); T.power.loads.lamp = 2; });
-  wire(sim); fill(sim, 'l3-loft'); fill(sim, 'l3-ladder'); fill(sim, 'l3-lamp'); fill(sim, 'l3-switch');
+  const sim = makeSim(L4, (T) => { calm(T); T.power.loads.lamp = 2; });
+  wire(sim); fill(sim, 'l4-loft'); fill(sim, 'l4-ladder'); fill(sim, 'l4-lamp'); fill(sim, 'l4-switch');
   sim.run(Math.ceil((tunables.power.tripAfter + 0.2) / DT));
   ok(sim.power.tripped && !sim.power.live, 'tripped');
   sim.T.power.loads.lamp = 0.3;
@@ -76,9 +76,9 @@ test('overload trips the breaker; L at the box resets it', () => {
 
 test('a live fray shocks Luke unless he wears rubber gloves; tape patches it', () => {
   for (const rubber of [false, true]) {
-    const sim = makeSim(L3, calm);
+    const sim = makeSim(L4, calm);
     wire(sim);
-    const run = sim.power.runs['l3-cable-ground']; run.fray = 0.8;
+    const run = sim.power.runs['l4-cable-ground']; run.fray = 0.8;
     eq(fraySpots(sim).length, 1);
     sim.player.armor.rubber = rubber; sim.player.inv.tape = 2;
     sim.put(run.x, 640); sim.run(10);
@@ -92,26 +92,26 @@ test('a live fray shocks Luke unless he wears rubber gloves; tape patches it', (
 });
 
 test('a rushed cable run starts frayed', () => {
-  const sim = makeSim(L3, calm);
+  const sim = makeSim(L4, calm);
   sim.put(2770, 640); sim.run(10); sim.player.carry = { kind: 'cable', weight: 0.6 }; sim.player.inv.tape = 1;
   sim.player.haste = 0.9;
   hold(sim, { interact: true }, tunables.build.placeTime);
-  ok(sock(sim, 'l3-cable-1').filled);
-  ok(sim.power.runs['l3-cable-ground'].fray >= tunables.power.frayAt, 'sparks once live');
+  ok(sock(sim, 'l4-cable-1').filled);
+  ok(sim.power.runs['l4-cable-ground'].fray >= tunables.power.frayAt, 'sparks once live');
 });
 
 test('the squirrel chews a live cable through: short circuit, breaker trips, squirrel zapped', () => {
-  const sim = makeSim(L3, (T) => { calm(T); T.squirrel.chewRate = 0.5; });
+  const sim = makeSim(L4, (T) => { calm(T); T.squirrel.chewRate = 0.5; });
   wire(sim);
   const c = squirrel(sim); c.chewCool = 0;
   ok(sim.until(() => c.fsm.state === 'zapped', 60 * 20), 'zapped');
   ok(sim.power.tripped, 'tripped');
-  ok(sim.power.runs['l3-cable-trunk'].fray >= 1 || sim.power.runs['l3-cable-bridge'].fray >= 1, 'a run chewed through');
+  ok(sim.power.runs['l4-cable-trunk'].fray >= 1 || sim.power.runs['l4-cable-bridge'].fray >= 1, 'a run chewed through');
 });
 
 test('acorns from the squirrel hurt a bare head; the hard hat blocks them', () => {
   for (const hat of [false, true]) {
-    const sim = makeSim(L3, (T) => { calm(T); T.squirrel.acornRange = 64; });
+    const sim = makeSim(L4, (T) => { calm(T); T.squirrel.acornRange = 64; });
     const c = squirrel(sim); c.chewCool = 99; c.acornCool = 0;
     sim.player.armor.hat = hat;
     sim.put(c.body.x + c.body.w / 2, 640); sim.run(5);
@@ -123,7 +123,7 @@ test('acorns from the squirrel hurt a bare head; the hard hat blocks them', () =
 });
 
 test('swinging at the squirrel shoos it up the trunk; a plank thwacks it', () => {
-  const sim = makeSim(L3, calm);
+  const sim = makeSim(L4, calm);
   const c = squirrel(sim);
   sim.put(c.body.x - 30, 384); sim.run(5); sim.player.facing = 1; c.body.x = sim.player.body.x + 50; c.fsm.go('patrol');
   sim.tap({ tool: true }); sim.run(30);
@@ -131,7 +131,7 @@ test('swinging at the squirrel shoos it up the trunk; a plank thwacks it', () =>
 });
 
 test('out of gas the generator stalls; a gas can refuels it and L pull-starts it', () => {
-  const sim = makeSim(L3, calm);
+  const sim = makeSim(L4, calm);
   wire(sim);
   sim.power.gen.fuel = 0; sim.run(30);
   ok(!sim.power.gen.running, 'stalled');

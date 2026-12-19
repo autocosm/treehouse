@@ -1,8 +1,8 @@
 // Stamina 0..1: drains while carrying (by weight), climbing ramps uphill, climbing ladders and
 // running; regenerates after a short rest on solid ground. At 0 Luke is exhausted (no jump or climb,
-// half speed) until it recovers to `recoverAt`. Milestone: M3.
+// half speed) until it recovers to `recoverAt`. Milestone: M3. M10: a rough (tread-less) stair drains a little more.
 
-import { rampClimbSign } from '../engine.js';
+import { rampClimbSign, rampSurface } from '../engine.js';
 
 export const staminaSystem = {
   name: 'stamina',
@@ -14,6 +14,7 @@ export const staminaSystem = {
     let drain = 0;
     if (p.carry && (moving || p.fsm.state === 'climb')) drain += S.carryDrain * w;
     if (p.fsm.state === 'ramp' && moving && rampClimbSign(p.ramp, p.body.vx) > 0) drain += S.uphillDrain;
+    if (p.fsm.state === 'ramp' && moving && rampSurface(p.ramp) === 'rough') drain += T.slope.roughDrain; // M10: bare stringer
     if (p.fsm.state === 'climb' && p.body.vy !== 0) drain += S.climbDrain * (1 + w);
     if (isRunning(p, I) && moving) drain += T.sprint.staminaDrain;
     if (drain > 0) { p.stamina -= drain * dt; p.restT = 0; }

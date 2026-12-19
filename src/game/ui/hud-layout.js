@@ -5,8 +5,8 @@
 // banner (the level-complete screen takes over after it, M8), the day + clock (amber near lights out) and
 // the lights-out card while Luke sleeps. World-anchored: stamina ring under ui.ringBelow, "!!" at critical
 // haste, build / cut progress, weak-spot and carry-target arrows at the screen edge, and one-liners
-// as speech bubbles. Precarity is never shown. Level 3: the power panel (state, fuel, load against
-// capacity) once the generator has started. Milestone: M3, M4, M6 (pixel font, slots, bubbles), Level 3.
+// as speech bubbles. Precarity is never shown. Level 4: the power panel (state, fuel, load against
+// capacity) once the generator has started. Milestone: M3, M4, M6 (pixel font, slots, bubbles), Level 4.
 
 import { createHud, createBubbles, widgets } from '../engine.js';
 import { targetsFor, goalSockets } from '../entities/socket.js';

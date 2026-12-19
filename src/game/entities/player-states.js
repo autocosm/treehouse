@@ -2,7 +2,7 @@
 // moves the body and returns the next state. Feel values come only from tunables (p.T).
 // Milestone: M2. M5: wind push (p.windPush), walkable bridges, bracing; the ride state lives in board.js.
 
-import { approach, integrate, moveAndCollide, FLAG, rampEndNear, rampHeightAt, rampClimbSign, rampUpDir, terrainUnder } from '../engine.js';
+import { approach, integrate, moveAndCollide, FLAG, rampEndNear, rampHeightAt, rampClimbSign, rampUpDir, terrainUnder, rampSurface } from '../engine.js';
 
 // ---------------------------------------------------------------- shared helpers
 function horizontal(p, dt, inAir, dirOverride) {
@@ -176,7 +176,7 @@ export const PLAYER_STATES = {
       // on a stair, up / down also move along it (up climbs, down descends); left / right always work
       let dir = I.axis('left', 'right');
       if (!dir && r.kind === 'stair') dir = I.held('up') ? rampUpDir(r) : I.held('down') ? -rampUpDir(r) : 0;
-      p.slopeMult = dir && !r.walkable ? (rampClimbSign(r, dir) > 0 ? T.slope.upMult : T.slope.downMult) : 1;
+      p.slopeMult = dir && !r.walkable ? (rampClimbSign(r, dir) > 0 ? T.slope.upMult : T.slope.downMult) * (T.slope.surfaceMult[rampSurface(r)] ?? 1) : 1; // M10: a bare stringer is slow
       if (r.walkable && I.held('down') && tryGrabLadder(p)) return 'climb'; // a ladder under the bridge end (second oak)
       if (p.bracing) dir = 0; // holding the bridge railing
       horizontal(p, dt, false, dir);

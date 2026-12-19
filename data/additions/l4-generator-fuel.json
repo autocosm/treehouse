@@ -1,7 +1,7 @@
 {
-  "level": 3,
+  "level": 4,
   "tiles": [],
-  "id": "l3-generator-fuel",
+  "id": "l4-generator-fuel",
   "name": "generator fuel",
   "load": 0,
   "requires": [],

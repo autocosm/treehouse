@@ -1,5 +1,5 @@
 {
-  "level": 3,
+  "level": 4,
   "tiles": [
     {
       "layer": "geometry",
@@ -10,7 +10,7 @@
       "type": "oneway"
     }
   ],
-  "id": "l3-loft",
+  "id": "l4-loft",
   "name": "loft",
   "load": 4,
   "capacity": 16,
@@ -24,7 +24,7 @@
       "x1": 1798,
       "y1": 384,
       "knees": "right",
-      "owner": "l3-loft"
+      "owner": "l4-loft"
     },
     {
       "type": "support",
@@ -34,7 +34,7 @@
       "x1": 1914,
       "y1": 384,
       "knees": "left",
-      "owner": "l3-loft"
+      "owner": "l4-loft"
     }
   ]
 }

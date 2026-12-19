@@ -3,7 +3,7 @@
 // carried item and keep their distance otherwise; bold ones bite. A swing in reach scares them off.
 // A raccoon with `gnaws` (an addition id) goes to that piece's ground stake and chews it (wear, faster
 // when bold) until scared off. A swung plank thwacks it: knocked back, dazed, then it flees and hides
-// longer. Feel values: tunables.raccoon. Milestone: M4, M5 (gnawing), Level 3 (thwack).
+// longer. Feel values: tunables.raccoon. Milestone: M4, M5 (gnawing), Level 4 (thwack).
 
 import { createBody, integrate, moveAndCollide, terrainUnder, rampHeightAt, approach, createFSM } from '../engine.js';
 import { hurt } from '../systems/damage.js';

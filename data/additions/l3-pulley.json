@@ -1,7 +1,7 @@
 {
-  "level": 2,
+  "level": 3,
   "tiles": [],
-  "id": "l2-pulley",
+  "id": "l3-pulley",
   "name": "crate pulley",
   "load": 3,
   "capacity": 12,

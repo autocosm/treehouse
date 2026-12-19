@@ -1,12 +1,12 @@
 {
-  "level": 3,
+  "level": 4,
   "tiles": [],
-  "id": "l3-fridge",
+  "id": "l4-fridge",
   "name": "mini fridge",
   "load": 3,
   "capacity": 10,
   "requires": [
-    "l2-second-platform"
+    "l3-second-platform"
   ],
   "span": {
     "x": 2640,

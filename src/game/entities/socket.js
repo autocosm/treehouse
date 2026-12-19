@@ -1,8 +1,8 @@
 // Build socket: a slot that accepts one material kind (`count` of them), costs supplies, and needs
 // other sockets filled first (`requires`). Holding interact with the right item builds it (an
 // interruptible hold, faster but weaker when rushed). When full, it applies its addition and sets a
-// checkpoint. Level 3: a socket can name its prompt `verb` ("Lay cable", "Pull start"), its own hold
-// `time` in s, and `needsPower` (the switch: only once power reaches it). Milestone: M3, Level 3.
+// checkpoint. Level 4: a socket can name its prompt `verb` ("Lay cable", "Pull start"), its own hold
+// `time` in s, and `needsPower` (the switch: only once power reaches it). Milestone: M3, Level 4.
 
 /** @returns {number} entity id */
 export function spawnSocket(world, def) {
@@ -90,6 +90,12 @@ function drawGhost(ctx, s, x, y, t) {
   if (g.type === 'ladder') { // rails and rungs up to g.y
     ctx.setLineDash([2, 3]); ctx.strokeRect(x + 6.5, gy + 0.5, s.w - 13, y - gy - 1); ctx.setLineDash([]);
     for (let ry = gy + 8; ry < y; ry += 12) ctx.fillRect(x + 7, ry, s.w - 14, 1);
+    return;
+  }
+  if (g.type === 'flight') { // M10: the stair the stringer becomes, from foot to top (world coords)
+    const X = (v) => Math.round(v - s.x) + x + 0.5, Y = (v) => Math.round(v - s.y) + y + 0.5;
+    ctx.setLineDash([4, 3]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(g.x0), Y(g.y0)); ctx.lineTo(X(g.x1), Y(g.y1)); ctx.stroke();
+    ctx.lineWidth = 1; ctx.setLineDash([]);
     return;
   }
   if (g.type === 'lamp') { ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.arc(x + s.w / 2, gy + 8, 8, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); return; }

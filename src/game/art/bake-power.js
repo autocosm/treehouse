@@ -1,7 +1,7 @@
-// Level 3 art, baked once: the garden shed, the generator, carried power items (gas can, cable
+// Level 4 art, baked once: the garden shed, the generator, carried power items (gas can, cable
 // reel, breaker box, work lamp, mini fridge), rubber gloves and the squirrel's frames (walk 4,
 // busy/chew 2, idle 1, zapped 1, facing left). Same pixel-buffer style as bake-props.js.
-// Milestone: Level 3.
+// Milestone: Level 4.
 
 import { ramp, mix, darkOf, MATERIALS } from './palette.js';
 import { createPixelBuffer, baked } from './pixelbuffer.js';
@@ -105,7 +105,7 @@ export function squirrelFrame(kind, f) {
   });
 }
 
-/** Bake everything Level 3 draws (kit.js calls this). */
+/** Bake everything Level 4 draws (kit.js calls this). */
 export function bakePower() {
   for (let f = 0; f < 4; f++) squirrelFrame('walk', f);
   squirrelFrame('busy', 0); squirrelFrame('busy', 1); squirrelFrame('idle', 0); squirrelFrame('zapped', 0);

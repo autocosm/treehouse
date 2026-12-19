@@ -1,7 +1,7 @@
-// Level 3 drawing: the shed, the generator (shakes while it runs), cable runs (along the bridge's
+// Level 4 drawing: the shed, the generator (shakes while it runs), cable runs (along the bridge's
 // live deck), the breaker box (lever and trip light), the work lamp with its glow, the mini fridge,
 // sparking frays, the squirrel and its acorns. With a baked kit (bake-power.js) it blits sprites;
-// without one (greybox) it draws boxes. Render-side only. Milestone: Level 3.
+// without one (greybox) it draws boxes. Render-side only. Milestone: Level 4.
 
 import { blit } from '../engine.js';
 import { fraySpots } from '../systems/power.js';

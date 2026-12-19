@@ -1,12 +1,12 @@
 {
-  "level": 2,
+  "level": 3,
   "tiles": [],
-  "id": "l2-bridge-planks",
+  "id": "l3-bridge-planks",
   "name": "bridge deck",
   "load": 6,
   "capacity": 20,
   "requires": [
-    "l2-bridge-anchor"
+    "l3-bridge-anchor"
   ],
   "span": {
     "x": 1952,

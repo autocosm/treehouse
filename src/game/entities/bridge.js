@@ -1,4 +1,4 @@
-// Rope bridge (L2), built in three sockets: anchor ropes (rope), planks (3 planks), railing (rope).
+// Rope bridge (L3), built in three sockets: anchor ropes (rope), planks (3 planks), railing (rope).
 // The planks are a verlet chain (engine/world/verlet.js) pushed into level.ramps as a walkable
 // surface, so Luke walks it like terrain. Each step: wind lifts the chain, Luke's weight pulls it
 // down, and the motion gives a 0..1 sway. Sway over the threshold wears the planks and makes Luke

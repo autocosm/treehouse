@@ -1,8 +1,8 @@
 // Render-side sound: plays procedural presets (data/sfx/presets.json) for what the simulation did.
 // Listens to sim events (hurt, socket filled, swing, collapse, level complete, stumble) and watches
 // the player for jumps, landings, pickups and the saw. Never changes the simulation. Footsteps come
-// from Luke's animation frame events. Level 3: thwack, zap (shock, short), breaker trip, the
-// generator's engine thrum near it. Milestone: M7, Level 3.
+// from Luke's animation frame events. Level 4: thwack, zap (shock, short), breaker trip, the
+// generator's engine thrum near it. Milestone: M7, Level 4.
 
 /**
  * @param {object} sim

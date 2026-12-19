@@ -113,8 +113,8 @@ LIGHT = (-0.55, -0.83)  # light from upper left (screen space; sprite faces righ
 
 def seg_dist(px_, py_, ax, ay, bx, by):
     vx, vy = bx - ax, by - ay
-    L2 = vx * vx + vy * vy or 1e-9
-    u = max(0.0, min(1.0, ((px_ - ax) * vx + (py_ - ay) * vy) / L2))
+    L3 = vx * vx + vy * vy or 1e-9
+    u = max(0.0, min(1.0, ((px_ - ax) * vx + (py_ - ay) * vy) / L3))
     cx, cy = ax + u * vx, ay + u * vy
     return math.hypot(px_ - cx, py_ - cy), u, (px_ - cx, py_ - cy)
 

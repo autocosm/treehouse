@@ -1,9 +1,9 @@
 // The tool key (J), one control by context. At a weak spot with supplies: hold to repair (uses
-// nails automatically). At a sparking cable fray (Level 3): hold to tape it. Elsewhere with empty hands: tap for a quick swing, hold past
+// nails automatically). At a sparking cable fray (Level 4): hold to tape it. Elsewhere with empty hands: tap for a quick swing, hold past
 // swing.bigTime and release for a big swing (more reach, costs stamina). Swings scare raccoons.
 // The saw cut is handled in carrying.js (it needs a beam in hand). With a plank in hand, J swings the
 // plank instead: longer reach, and a raccoon or squirrel it hits is thwacked (knocked flying, hides
-// longer). Luke keeps the plank. Milestone: M4, Level 3 (plank thwack).
+// longer). Luke keeps the plank. Milestone: M4, Level 4 (plank thwack).
 
 import { repair } from '../engine.js';
 import { weakSpots } from './structure.js';
@@ -18,7 +18,7 @@ export const repairSystem = {
       const r = p.repairing;
       if (!I.held('tool')) { p.repairing = null; p.locked = false; return; }
       r.t += dt; p.locked = true;
-      if (r.fray) { // taping a frayed cable run (Level 3)
+      if (r.fray) { // taping a frayed cable run (Level 4)
         if (r.t >= T.power.tapeTime) { p.inv.tape -= T.power.tape; tapeFray(sim, r.fray); p.repairing = null; p.locked = false; sim.prompts.used('Tape'); sim.say(p, 'Taped.'); }
         return;
       }

@@ -75,6 +75,7 @@ const JUMPS = [
   ...LEVEL_ORDER.map((level, i) => ({ label: `Demo: Level ${i + 1}`, scene: 'play', ...demoParams(level) })),
   { label: 'Intermission (after Level 1)', scene: 'intermission', from: 'level-01', next: 'level-02' },
   { label: 'Intermission (after Level 2)', scene: 'intermission', from: 'level-02', next: 'level-03' },
+  { label: 'Intermission (after Level 3)', scene: 'intermission', from: 'level-03', next: 'level-04' },
   { label: 'Test room', scene: 'play', level: 'test-room' },
 ];
 function jumpTo(j) { time.paused = false; game.scenes.go(j.scene, { level: j.level, fresh: j.fresh, from: j.from, next: j.next, demo: j.demo }); }
@@ -82,7 +83,7 @@ function levelChoices() {
   const cur = game.scenes.top()?.levelId;
   return JUMPS.map((j) => ({ label: j.label, current: !j.fresh && !j.demo && j.level && j.level === cur, run: () => jumpTo(j) }));
 }
-/** Digit9: the next level in the list after the one being played (wraps; from other screens, Level 1). */
+/** Digit9: the next level in the list after the one being played (wraps; from other screens, Level 2). */
 function nextJump() {
   const cur = game.scenes.top()?.levelId;
   const plays = JUMPS.filter((j) => j.scene === 'play' && !j.fresh && !j.demo);

@@ -13,7 +13,7 @@ export const BANDS = Object.freeze({
   haste: [{ name: 'calm', from: 0 }, { name: 'hurried', from: 0.4 }, { name: 'frantic', from: 0.7 }],
   anger: [{ name: 'fine', from: 0 }, { name: 'annoyed', from: 0.3 }, { name: 'angry', from: 0.6 }],
   sway: [{ name: 'steady', from: 0 }, { name: 'swaying', from: 0.3 }, { name: 'wild', from: 0.55 }],
-  load: [{ name: 'light', from: 0 }, { name: 'heavy', from: 0.7 }, { name: 'overload', from: 1 }], // Level 3: load / capacity
+  load: [{ name: 'light', from: 0 }, { name: 'heavy', from: 0.7 }, { name: 'overload', from: 1 }], // Level 4: load / capacity
   fuel: [{ name: 'empty', from: 0 }, { name: 'low', from: 0.01 }, { name: 'half', from: 0.35 }, { name: 'full', from: 0.75 }],
 });
 

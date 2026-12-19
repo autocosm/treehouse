@@ -1,5 +1,7 @@
 # Architecture
 
+> **Level numbering (M10, 2026-12-19):** Breaking Ground became the new Level 1, so the old Levels 1, 2 and 3 are now Levels 2, 3 and 4 (data ids `level-0N` and `lN-*` shifted one up). Text written before M10 uses the old numbers.
+
 How the source is organised, what depends on what, and how a build turns it into the browser game. The full design is in [SPEC.md](SPEC.md); this file is the map of the code.
 
 ## Three layers

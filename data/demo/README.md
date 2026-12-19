@@ -10,6 +10,7 @@ One autoplay script per level (src/game/demo/). Captions are string keys in `str
 
 | File | Path |
 | --- | --- |
-| `level-01.json` | Hard hat, nails, gloves, the string lights up the ladder, 3 beams up the switchback stairs, a spare beam cut for the sign (about 2 minutes) |
-| `level-02.json` | Rope and nails, anchor ropes, 2 planks up the ladder, gloves and rope at the far toolbox, the railing across the bridge, the crate pulley, 2 beams hoisted to frame the second platform (about 1.5 minutes, day 1) |
-| `level-03.json` | Nails, rope and tape, the hard hat (acorns), a plank for the loft frame, a plank thwack on the raccoon, the second loft plank, the loft ladder, gas can into the generator, rubber gloves, pull start, 3 cable runs (ground, up the second oak, along the bridge), the breaker, the work lamp in the loft, switch on (about 2.5 minutes, day 1) |
+| `level-01.json` | Breaking Ground (M10): hard hat, nails, landing 1 framed from the ground, flight A's stringer and treads, landing 2, a beam up flight A for flight B, a beam up A and B for flight C, the spare beam sawn into planks that go up the old ladder to deck the scaffold top, the handrail and the string lights. Stair links carry `needs` (the flight's addition) so routes open as flights are laid |
+| `level-02.json` | Hard hat, nails, gloves, 3 beams up the switchback stairs, a spare beam cut for the sign (about 2 minutes) |
+| `level-03.json` | Rope and nails, anchor ropes, 2 planks up the ladder, gloves and rope at the far toolbox, the railing across the bridge, the crate pulley, 2 beams hoisted to frame the second platform (about 1.5 minutes, day 1) |
+| `level-04.json` | Nails, rope and tape, the hard hat (acorns), a plank for the loft frame, a plank thwack on the raccoon, the second loft plank, the loft ladder, gas can into the generator, rubber gloves, pull start, 3 cable runs (ground, up the second oak, along the bridge), the breaker, the work lamp in the loft, switch on (about 2.5 minutes, day 1) |

@@ -1,110 +1,78 @@
-"""Level 3 greybox (Electrification): Level 2's yard and both oaks, now with a generator and a garden
-shed by the neighbor's fence. Luke builds UP: a plank loft above the main platform (with a ladder
-to it), then runs power from the generator to the second oak, up its trunk, across the bridge to a
-breaker box on the main platform, and hangs a work lamp in the loft. Reads data/levels/level-02.json,
-so run level02.py first. Run from the repo root: python3 tools/levels/level03.py. Writes
-data/levels/level-03.json and the l3-* additions."""
+"""Level 3 greybox (Expansion Phase): Level 2's yard widened to 100 tiles, plus a second oak.
+Reads data/levels/level-02.json for the shared geometry, so run level02.py first. Run from the repo
+root: python3 tools/levels/level03.py. Writes data/levels/level-03.json and the l3-* additions."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from trees import scaffold_decor, PERCH_SUPPORTS, post
+from trees import scaffold_decor, PERCH_SUPPORTS, ledger
 L2 = json.load(open('data/levels/level-02.json'))
-W, H, T, GY = L2['width'], L2['height'], 32, 640
+W, H, T, GY = 100, 22, 32, 640
 rows = [list(r) for r in L2['layers'][0]['rows']]
-LOFT_Y, MAIN_Y = 256, 384           # loft deck (row 8) above the main platform (row 12)
-GEN_X, SHED_X = 2830, 2920
+w1 = len(rows[0])
+for y, r in enumerate(rows):
+    if y < 20: r[w1 - 1] = '.'                      # drop Level 2's right wall
+    r.extend(['#' if y >= 20 else '.'] * (W - w1))  # ground continues
+    if y < 20: r[W - 1] = '#'
+def fill(x0, x1, y0, y1, c):
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1): rows[y][x] = c
+fill(75, 79, 12, 12, '=')   # perch in the second oak (x 2400-2560, y 384)
+fill(74, 74, 12, 19, 'H')   # ladder up to the perch (light items only)
+fill(84, 86, 14, 19, 's')   # under the second oak's canopy: sheltered from wind
 span = lambda x, y, w, h=8: {"x": x, "y": y, "w": w, "h": h}
-cable = lambda sid, x, y, w, add, req, note: {"type": "socket", "id": sid, "x": x, "y": y, "w": w, "accepts": "cable", "cost": {"tape": 1},
-  "addition": add, "requires": req, "required": True, "verb": "Lay cable", "note": note}
 objects = [
   {"type": "house", "x": 32, "y": GY, "w": 224, "h": 160},
   *scaffold_decor(), *PERCH_SUPPORTS,
   {"type": "oak", "x": 2010, "y": GY, "trunkW": 80, "canopyY": 300, "canopyW": 420, "canopyH": 260},
   {"type": "oak", "x": 2690, "y": GY, "trunkW": 90, "canopyY": 280, "canopyW": 460, "canopyH": 280},
   {"type": "playhouse", "x": 1860, "y": GY},
-  {"type": "shed", "x": SHED_X, "y": GY, "w": 150, "h": 112},
-  {"type": "generator", "x": GEN_X, "y": GY},
-  {"type": "lumberPile", "x": 340, "y": GY, "material": "beam", "count": 1, "w": 96},
-  {"type": "lumberPile", "x": 1060, "y": GY, "material": "plank", "count": 4, "w": 40},
+  {"type": "lumberPile", "x": 340, "y": GY, "material": "beam", "count": 2, "w": 96},
+  {"type": "lumberPile", "x": 1060, "y": GY, "material": "plank", "count": 3, "w": 40},
   {"type": "saw", "x": 1130, "y": GY}, {"type": "toolbox", "x": 1220, "y": GY},
-  {"type": "toolbox", "x": 2160, "y": GY}, {"type": "toolbox", "x": 2884, "y": GY},
-  {"type": "lumberPile", "x": 2930, "y": GY, "material": "gascan", "count": 2, "w": 30},
-  {"type": "lumberPile", "x": 2990, "y": GY, "material": "cable", "count": 4, "w": 40},
-  {"type": "item", "kind": "breaker", "x": 3064, "y": GY},
-  {"type": "item", "kind": "lamp", "x": 3104, "y": GY},
-  {"type": "item", "kind": "fridge", "x": 2290, "y": GY},  # away from the crate (2540) and the ladder (2384)
+  {"type": "toolbox", "x": 2160, "y": GY},
+  {"type": "lumberPile", "x": 2236, "y": GY, "material": "beam", "count": 3, "w": 96},
   {"type": "outlet", "x": 200, "y": GY}, {"type": "board", "x": 250, "y": GY},
-  # build up first: a plank loft over the main platform, then a plank ladder to it
-  {"type": "socket", "id": "l3-loft", "x": 1824, "y": MAIN_Y, "w": 96, "accepts": "plank", "count": 2, "cost": {"nails": 1},
-   "ghost": {"type": "deck", "y": LOFT_Y, "h": 10}, "addition": "l3-loft", "required": True, "verb": "Frame overhead",
-   "note": "built from the main platform: Luke nails the loft deck in overhead"},
-  {"type": "socket", "id": "l3-ladder", "x": 1760, "y": MAIN_Y, "w": 32, "accepts": "plank", "cost": {"nails": 1},
-   "ghost": {"type": "ladder", "y": LOFT_Y}, "addition": "l3-loft-ladder", "requires": ["l3-loft"], "required": True},
-  # power: fuel and start the generator, three cable runs to the main platform
-  {"type": "socket", "id": "l3-fuel", "x": GEN_X - 8, "y": GY, "w": 64, "accepts": "gascan", "addition": "l3-generator-fuel", "required": True, "verb": "Fuel"},
-  {"type": "socket", "id": "l3-start", "x": GEN_X - 8, "y": GY, "w": 64, "accepts": None, "addition": "l3-generator-start", "requires": ["l3-fuel"],
-   "required": True, "verb": "Pull start", "time": 1.6},
-  cable("l3-cable-1", 2744, GY, 64, "l3-cable-ground", [], "generator to the foot of the second oak"),
-  cable("l3-cable-2", 2604, MAIN_Y, 64, "l3-cable-trunk", ["l3-cable-1"], "up the second oak's trunk to its deck"),
-  cable("l3-cable-3", 2408, MAIN_Y, 40, "l3-cable-bridge", ["l3-cable-2"], "along the bridge to the main platform"),
-  {"type": "socket", "id": "l3-breaker", "x": 1880, "y": MAIN_Y, "w": 48, "accepts": "breaker", "cost": {"nails": 2}, "addition": "l3-breaker",
-   "requires": ["l3-cable-3"], "required": True, "verb": "Mount"},
-  {"type": "socket", "id": "l3-lamp", "x": 1856, "y": LOFT_Y, "w": 48, "accepts": "lamp", "cost": {"nails": 1}, "addition": "l3-lamp",
-   "requires": ["l3-ladder", "l3-breaker"], "required": True, "verb": "Hang", "ghost": {"type": "lamp", "y": LOFT_Y - 44}},
-  {"type": "socket", "id": "l3-switch", "x": 1880, "y": MAIN_Y, "w": 48, "accepts": None, "addition": "l3-power-on",
-   "requires": ["l3-lamp", "l3-start"], "required": True, "verb": "Switch on", "time": 0.6, "needsPower": True},
-  # extra: a mini fridge on the second oak's deck (crate pulley only; its compressor surges)
-  {"type": "socket", "id": "l3-fridge", "x": 2640, "y": MAIN_Y, "w": 48, "accepts": "fridge", "addition": "l3-fridge", "requires": ["l3-cable-2"],
-   "required": False, "verb": "Plug in"},
-  {"type": "raccoonSpawn", "x": 1300, "y": GY, "patrol": [960, 1500]},
-  {"type": "raccoonSpawn", "x": 2300, "y": GY, "patrol": [2080, 2500], "gnaws": "l2-bridge-anchor"},
-  {"type": "squirrelSpawn", "x": 2520, "y": MAIN_Y, "patrol": [2412, 2684], "home": 2670},
-  {"type": "neighborFence", "x": 3140, "y": GY},
-  {"type": "pickup", "kind": "hat", "x": 420, "y": GY},
+  {"type": "item", "kind": "hammock", "x": 150, "y": GY},
+  {"type": "socket", "id": "l3-anchor", "x": 1888, "y": 384, "w": 64, "accepts": None, "cost": {"rope": 2}, "addition": "l3-bridge-anchor", "required": True},
+  {"type": "socket", "id": "l3-planks", "x": 1888, "y": 384, "w": 64, "accepts": "plank", "count": 2, "cost": {"nails": 1}, "addition": "l3-bridge-planks", "requires": ["l3-anchor"], "required": True},
+  {"type": "socket", "id": "l3-railing", "x": 2400, "y": 384, "w": 48, "accepts": None, "cost": {"rope": 1}, "addition": "l3-bridge-railing", "requires": ["l3-planks"], "required": True},
+  {"type": "socket", "id": "l3-pulley", "x": 2496, "y": 384, "w": 48, "accepts": None, "cost": {"rope": 2}, "addition": "l3-pulley", "required": True},
+  {"type": "socket", "id": "l3-frame", "x": 2560, "y": 384, "w": 128, "accepts": "beam", "count": 2, "cost": {"nails": 2}, "ghost": {"type": "deck", "y": 384, "h": 10}, "addition": "l3-second-platform", "requires": ["l3-pulley"], "required": True},
+  {"type": "socket", "id": "l3-hammock", "x": 2600, "y": 384, "w": 64, "accepts": "hammock", "addition": "l3-hammock", "requires": ["l3-frame"], "required": False},
+  {"type": "raccoonSpawn", "x": 2300, "y": GY, "patrol": [2080, 2500], "gnaws": "l3-bridge-anchor"},
+  {"type": "neighborFence", "x": 3100, "y": GY},
+  {"type": "pickup", "kind": "hat", "x": 280, "y": GY},
   {"type": "pickup", "kind": "gloves", "x": 2120, "y": GY},
-  {"type": "pickup", "kind": "rubber", "x": 2975, "y": GY},
-  {"type": "pickup", "kind": "token", "x": 1880, "y": LOFT_Y},
-  {"type": "pickup", "kind": "heart", "x": 2680, "y": MAIN_Y},
+  {"type": "pickup", "kind": "token", "x": 2470, "y": 384},
 ]
-lvl = {"id": "level-03", "name": "Electrification", "theme": "dusk",
-  "clock": {"start": 0.68, "rate": 0.4, "cloud": 0.1},
-  "wind": {"seed": 11, "base": 0.2, "gusts": [{"at": 120, "strength": 0.7, "duration": 3}]},
-  "supplies": {"rope": True, "tape": True},
-  "delivery": {"gascan": 1, "cable": 1},  # 11 AM from day 2 (systems/workday.js)
+lvl = {"id": "level-03", "name": "Expansion Phase", "theme": "overcast",
+  "clock": {"start": 0.45, "rate": 1, "cloud": 0.4},
+  "wind": {"seed": 7, "base": 0.35, "gusts": [{"at": 40, "strength": 0.9, "duration": 3}, {"at": 95, "strength": 1.0, "duration": 4}]},
+  "supplies": {"rope": True},
+  "delivery": {"plank": 2, "beam": 1},  # restocked at 11 AM from day 2 (systems/workday.js)
   "tileSize": T, "width": W, "height": H, "spawn": {"x": 300, "y": GY},
   "inherits": ["level-01", "level-02"],
-  "defaultInherited": {"level-01": ["l1-platform-1", "l1-platform-2", "l1-platform-3", "l1-string-lights"],
-                       "level-02": ["l2-bridge-anchor", "l2-bridge-planks", "l2-bridge-railing", "l2-pulley", "l2-second-platform"]},
-  "power": {"route": ["l3-cable-ground", "l3-cable-trunk", "l3-cable-bridge"]},
+  "defaultInherited": {"level-01": L2['defaultInherited']['level-01'], "level-02": ["l2-platform-1", "l2-platform-2", "l2-platform-3"]},
   "tileTypes": L2['tileTypes'], "ramps": L2['ramps'],
   "layers": [{"name": "geometry", "rows": [''.join(r) for r in rows]}],
-  "objects": objects, "objectives": {"main": "l3-main", "extras": ["l3-fridge"]},
-  "beat": "l3.beat.grounded", "teaser": "l4.teaser.upward",
-  "notes": "Greybox. Level 2's yard (its saved additions are re-applied) with a generator and shed by the neighbor's fence. Build up: 2 planks frame a loft over the main platform, 1 plank makes its ladder. Then fuel and pull-start the generator, lay 3 cable runs (tape each) to the second oak, up its trunk and along the bridge, mount the breaker on the main platform, hang the work lamp in the loft and switch on. Frayed live cable shocks without rubber gloves; a squirrel on the second oak's deck chews cable and drops acorns; overload trips the breaker. Extra: the mini fridge goes up by the crate pulley; its compressor surges."}
+  "objects": objects, "objectives": {"main": "l3-main", "extras": ["l3-hammock"]},
+  "beat": "l3.beat.permit", "teaser": "l4.teaser.extensionCord",
+  "notes": "Greybox. Level 2's yard and treehouse (its saved additions are re-applied), widened to a second oak. Rope from the toolboxes builds the bridge anchor, railing and pulley; 2 planks make the bridge deck (the pile holds 3, so one spare); beams go up by the crate pulley (too heavy for the ladder) to frame the second platform. A raccoon gnaws the anchor stake; the wind gusts. Lights out at 11 PM; from day 2 lumber arrives at 11 AM."}
 open('data/levels/level-03.json', 'w').write(json.dumps(lvl, indent=2) + '\n')
-cab = lambda run, pts: [{"type": "cable", "run": run, "points": pts}]
 adds = [
-  {"id": "l3-loft", "name": "loft", "load": 4, "capacity": 16, "requires": [],  # on its own posts (no wear on the old decks yet)
-   "tiles": [{"layer": "geometry", "x": 56, "y": 8, "w": 4, "h": 1, "type": "oneway"}],
-   "spawns": [post(1798, LOFT_Y, MAIN_Y, knees="right", owner="l3-loft"), post(1914, LOFT_Y, MAIN_Y, knees="left", owner="l3-loft")]},
-  {"id": "l3-loft-ladder", "name": "loft ladder", "load": 1, "capacity": 6, "requires": ["l3-loft"], "span": span(1760, MAIN_Y, 32),
-   "spawns": [{"type": "ladder", "x": 55, "y": 8, "h": 4}]},
-  {"id": "l3-generator-fuel", "name": "generator fuel", "load": 0, "requires": [], "spawns": [{"type": "fuel"}]},
-  {"id": "l3-generator-start", "name": "generator", "load": 0, "requires": [], "spawns": [{"type": "genStart"}]},
-  {"id": "l3-cable-ground", "name": "cable: ground run", "load": 0, "requires": [], "spawns": cab("l3-cable-ground",
-    [[GEN_X + 4, GY - 14], [2780, GY - 2], [2700, GY - 2], [2668, GY - 12]])},
-  {"id": "l3-cable-trunk", "name": "cable: up the oak", "load": 0, "requires": [], "spawns": cab("l3-cable-trunk",
-    [[2668, GY - 12], [2660, 420], [2648, MAIN_Y - 6], [2600, MAIN_Y - 6]])},
-  {"id": "l3-cable-bridge", "name": "cable: along the bridge", "load": 0, "requires": [], "spawns": cab("l3-cable-bridge",
-    [[2600, MAIN_Y - 6], [2408, MAIN_Y - 6], "bridge", [1952, MAIN_Y - 6], [1904, MAIN_Y - 14]])},
-  {"id": "l3-breaker", "name": "breaker box", "load": 1, "capacity": 6, "requires": [], "span": span(1880, MAIN_Y, 48),
-   "spawns": [{"type": "breaker", "x": 1904, "y": MAIN_Y}]},
-  {"id": "l3-lamp", "name": "work lamp", "load": 1, "capacity": 6, "requires": ["l3-loft"],
-   "spawns": [{"type": "lamp", "x": 1880, "y": LOFT_Y, "wire": [[1904, MAIN_Y - 30], [1912, LOFT_Y + 6], [1884, LOFT_Y - 36]]}]},
-  {"id": "l3-power-on", "name": "power on", "load": 0, "requires": [], "spawns": [{"type": "switchOn"}]},
-  {"id": "l3-fridge", "name": "mini fridge", "load": 3, "capacity": 10, "requires": ["l2-second-platform"], "span": span(2640, MAIN_Y, 48),
-   "spawns": [{"type": "fridge", "x": 2664, "y": MAIN_Y}]},
+  {"id": "l3-bridge-anchor", "name": "bridge anchor ropes", "load": 2, "capacity": 30, "requires": [], "span": span(2408, GY, 24),
+   "spawns": [{"type": "bridgeAnchor", "ax": 1952, "ay": 384, "bx": 2400, "by": 384, "stake": {"x": 2420, "y": GY}}]},
+  {"id": "l3-bridge-planks", "name": "bridge deck", "load": 6, "capacity": 20, "requires": ["l3-bridge-anchor"], "span": span(1952, 384, 448),
+   "spawns": [{"type": "bridge", "segments": 12}]},
+  {"id": "l3-bridge-railing", "name": "bridge railing", "load": 1, "capacity": 6, "requires": ["l3-bridge-planks"], "span": span(2140, 384, 64),
+   "spawns": [{"type": "bridgeRailing"}]},
+  {"id": "l3-pulley", "name": "crate pulley", "load": 3, "capacity": 12, "requires": [], "span": span(2516, 384, 48),
+   "spawns": [{"type": "pulley", "x": 2540, "y": 384, "groundY": GY}]},
+  {"id": "l3-second-platform", "name": "second platform", "load": 8, "capacity": 30, "requires": [],
+   "tiles": [{"layer": "geometry", "x": 80, "y": 12, "w": 4, "h": 1, "type": "oneway"}], "spawns": [ledger(2630, 2662, 384, owner="l3-second-platform")]},
+  {"id": "l3-hammock", "name": "hammock", "load": 2, "capacity": 8, "requires": ["l3-second-platform"],
+   "spawns": [{"type": "hammock", "x": 2600, "y": 384, "w": 64}]},
 ]
 for a in adds:
     a = {"level": 3, "tiles": [], **a}
     open(f"data/additions/{a['id']}.json", 'w').write(json.dumps(a, indent=2) + '\n')
-print('\n'.join(''.join(r[48:]) for r in rows[6:21]))
+print('\n'.join(''.join(r) for r in rows))

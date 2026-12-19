@@ -1,5 +1,7 @@
 # Design decisions
 
+> **Level numbering (M10, 2026-12-19):** Breaking Ground became the new Level 1, so the old Levels 1, 2 and 3 are now Levels 2, 3 and 4 (data ids `level-0N` and `lN-*` shifted one up). Text written before M10 uses the old numbers.
+
 Settled Dec 18-19, 2026 across seven question tracks. The spec (docs/SPEC.md, "Value model and systems") is the canonical write-up; this is the short list.
 
 ## Values
@@ -41,3 +43,11 @@ Concept-art layout. Prompts are a key glyph plus one verb and fade after use. We
 
 ## Story
 Quirky, escalating in absurdity. One-liners only. Cinematic intermissions (the daughter growing up). The neighbor is comic relief; the HOA comes later.
+
+## Breaking Ground (M10, 2026-12-19)
+
+- Breaking Ground is the new Level 1: Luke builds the ramps and landings the old Level 1 started with. Old Levels 1-3 are now 2-4.
+- No enemy characters in Breaking Ground (Mike). The raccoon arrives in Level 2.
+- Q1.1: treads cost nails only (the default); the stringer is a beam.
+- Q1.2: rushed flights wear when a heavy load (a beam) crosses them (the default).
+- String lights moved from Ground Work to Breaking Ground as an extra; Ground Work keeps the Keep Out sign.

@@ -57,14 +57,19 @@ export const pileImg = (w, n, kind) => baked(`pile:${w}:${n}:${kind}`, () => {
   return pb.canvas();
 });
 
-/** Stair ramp between landings: stringer with treads, posts down to `base`, a handrail. */
 /** World x of a stair flight's two posts (a third and two thirds along). */
 export function stairPostXs(r) {
   const xa = Math.min(r.x0, r.x1), w = Math.ceil(Math.max(r.x0, r.x1) - xa) + 1;
   return [xa + Math.round(w * 0.33) + 2, xa + Math.round(w * 0.66) + 2];
 }
+/**
+ * Stair ramp between landings: a stringer, posts down to `base` (or each post's own base), treads
+ * unless the flight is still `rough` (M10: a bare stringer), and a handrail when it has one (flights
+ * an addition lays get theirs from the handrail extra; authored stairs keep theirs).
+ */
 export function stairImg(r, base, postBases = null) {
-  return baked(`stair:${r.x0}:${r.y0}:${r.x1}:${r.y1}:${base}:${postBases ?? ''}`, () => {
+  const rough = r.surface === 'rough', rail = r.rail ?? !r.id;
+  return baked(`stair:${r.x0}:${r.y0}:${r.x1}:${r.y1}:${base}:${postBases ?? ''}:${rough}:${rail}`, () => {
     const xa = Math.min(r.x0, r.x1), xb = Math.max(r.x0, r.x1), top = Math.min(r.y0, r.y1) - 24, w = Math.ceil(xb - xa) + 1;
     const h = Math.ceil(Math.max(base, ...(postBases ?? [])) - top) + 1;
     const pb = createPixelBuffer(w, h), yAt = (x) => r.y0 + ((r.y1 - r.y0) * (xa + x - r.x0)) / (r.x1 - r.x0 || 1) - top;
@@ -75,10 +80,16 @@ export function stairImg(r, base, postBases = null) {
     });
     for (let x = 0; x < w; x++) {
       const y = Math.round(yAt(x));
+      if (rough) { // bare stringer: one sloped beam a little below the walk line, no treads
+        for (let k = 1; k < 7; k++) pb.set(x, y + k, dark[k === 1 ? 4 : k < 3 ? 3 : k > 5 ? 0 : 2]);
+        if (x % 48 === 10) nail(pb, x, y + 3);
+        continue;
+      }
       for (let k = 0; k < 7; k++) pb.set(x, y + k, WOOD[k === 0 ? 4 : k < 2 ? 3 : k > 5 ? 0 : 2]);
       if (x % 14 === 0) for (let k = 0; k < 7; k++) pb.set(x, y + k, WOOD[0]);
       if (x % 14 === 4) nail(pb, x, y + 2);
     }
+    if (!rail) return { img: pb.canvas(), x: Math.floor(xa), y: Math.floor(top) };
     for (let x = 4; x < w - 2; x += 36) { const y = Math.round(yAt(x)); woodFill(pb, x, y - 18, 3, 18, WOOD, x, 0, true); }
     for (let x = 4; x < w - 2; x++) { const y = Math.round(yAt(x) - 18); pb.set(x, y, WOOD[4]); pb.set(x, y + 1, WOOD[2]); pb.set(x, y + 2, WOOD[0]); }
     return { img: pb.canvas(), x: Math.floor(xa), y: Math.floor(top) };

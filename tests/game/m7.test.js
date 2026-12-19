@@ -42,9 +42,9 @@ test('Luke picks the right clip for what he is doing', () => {
 });
 
 test('sound: jumps, landings, pickups and sim events play presets; the sim is unchanged by it', async () => {
-  const L1 = await loadDefs('level-01');
+  const L2 = await loadDefs('level-02');
   const played = [];
-  const sim = makeSim(L1), quiet = makeSim(L1);
+  const sim = makeSim(L2), quiet = makeSim(L2);
   const sound = createSound(sim, { play: (n) => { played.push(n); return true; } });
   for (const s of [sim, quiet]) { s.put(600, 600); s.run(30); }
   for (let i = 0; i < 40; i++) { sim.run(1, { jump: i < 8 }); quiet.run(1, { jump: i < 8 }); sound.update(DT); }

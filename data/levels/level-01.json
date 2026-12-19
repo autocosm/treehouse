@@ -1,9 +1,9 @@
 {
   "id": "level-01",
-  "name": "Ground Work",
-  "theme": "dusk",
+  "name": "Breaking Ground",
+  "theme": "afternoon",
   "clock": {
-    "start": 0.64,
+    "start": 0.45,
     "rate": 0.5,
     "cloud": 0
   },
@@ -54,30 +54,6 @@
       "y1": 640,
       "kind": "terrain",
       "note": "dip up"
-    },
-    {
-      "x0": 1280,
-      "y0": 640,
-      "x1": 1638.3,
-      "y1": 544,
-      "kind": "stair",
-      "note": "flight A: up and right to landing 1"
-    },
-    {
-      "x0": 1744,
-      "y0": 544,
-      "x1": 1385.7,
-      "y1": 448,
-      "kind": "stair",
-      "note": "flight B: up and left to landing 2"
-    },
-    {
-      "x0": 1360,
-      "y0": 448,
-      "x1": 1598.9,
-      "y1": 384,
-      "kind": "stair",
-      "note": "flight C: up and right to the scaffold top"
     }
   ],
   "layers": [
@@ -96,12 +72,12 @@
         "#....................................................................#",
         "#....................................................................#",
         "#....................................................................#",
-        "#...............................................H======..............#",
-        "#...............................................H....................#",
-        "#.........................................===...H....................#",
+        "#...............................................H=...................#",
         "#...............................................H....................#",
         "#...............................................H....................#",
-        "#...............................................H..====..............#",
+        "#...............................................H....................#",
+        "#...............................................H....................#",
+        "#...............................................H....................#",
         "#...............................................H....................#",
         "#................####...........................H....................#",
         "##########################........####################################",
@@ -175,56 +151,12 @@
     },
     {
       "type": "support",
-      "kind": "post",
-      "x0": 1638,
-      "y0": 553,
-      "x1": 1638,
-      "y1": 640,
-      "knees": "right"
-    },
-    {
-      "type": "support",
-      "kind": "post",
-      "x0": 1754,
-      "y0": 553,
-      "x1": 1754,
-      "y1": 640,
-      "knees": "left"
-    },
-    {
-      "type": "support",
-      "kind": "ledger",
-      "x0": 1436,
-      "y0": 460,
-      "x1": 1490,
-      "y1": 460
-    },
-    {
-      "type": "support",
-      "kind": "post",
-      "x0": 1350,
-      "y0": 457,
-      "x1": 1350,
-      "y1": 640,
-      "knees": "right"
-    },
-    {
-      "type": "support",
       "kind": "ledger",
       "x0": 1572,
       "y0": 396,
       "x1": 1526,
-      "y1": 396
-    },
-    {
-      "type": "support",
-      "kind": "post",
-      "x0": 1754,
-      "y0": 393,
-      "x1": 1754,
-      "y1": 544,
-      "knees": "left",
-      "note": "scaffold top's outer post stands on landing 1"
+      "y1": 396,
+      "note": "the old ladder's top step"
     },
     {
       "type": "oak",
@@ -245,8 +177,16 @@
       "x": 340,
       "y": 640,
       "material": "beam",
-      "count": 4,
+      "count": 6,
       "w": 96
+    },
+    {
+      "type": "lumberPile",
+      "x": 1060,
+      "y": 640,
+      "material": "plank",
+      "count": 1,
+      "w": 40
     },
     {
       "type": "item",
@@ -266,102 +206,232 @@
     },
     {
       "type": "socket",
-      "id": "l1-beam-1",
-      "x": 1760,
-      "y": 384,
-      "w": 64,
+      "id": "l1-landing-1",
+      "x": 1632,
+      "y": 640,
+      "w": 128,
       "accepts": "beam",
-      "addition": "l1-platform-1",
       "cost": {
         "nails": 2
       },
+      "addition": "l1-landing-1",
       "ghost": {
         "type": "deck",
-        "y": 384,
+        "y": 544,
         "h": 10
       },
-      "requires": [],
-      "required": true
+      "required": true,
+      "verb": "Frame overhead",
+      "note": "ledger and posts, framed from the ground"
     },
     {
       "type": "socket",
-      "id": "l1-beam-2",
-      "x": 1824,
-      "y": 384,
-      "w": 64,
+      "id": "l1-landing-2",
+      "x": 1344,
+      "y": 640,
+      "w": 96,
       "accepts": "beam",
-      "addition": "l1-platform-2",
       "cost": {
         "nails": 2
       },
+      "addition": "l1-landing-2",
       "ghost": {
         "type": "deck",
-        "y": 384,
+        "y": 448,
         "h": 10
       },
       "requires": [
-        "l1-beam-1"
+        "l1-treads-a"
       ],
-      "required": true
+      "required": true,
+      "verb": "Frame overhead",
+      "note": "ledger into the stair tree and a post, framed from the ground"
     },
     {
       "type": "socket",
-      "id": "l1-beam-3",
-      "x": 1888,
-      "y": 384,
-      "w": 64,
+      "id": "l1-flight-a",
+      "x": 1280,
+      "y": 640,
+      "w": 48,
       "accepts": "beam",
-      "addition": "l1-platform-3",
+      "cost": {
+        "nails": 1
+      },
+      "addition": "l1-flight-a",
+      "requires": [
+        "l1-landing-1"
+      ],
+      "required": true,
+      "verb": "Lay stringer",
+      "ghost": {
+        "type": "flight",
+        "x0": 1280,
+        "y0": 640,
+        "x1": 1638.3,
+        "y1": 544
+      }
+    },
+    {
+      "type": "socket",
+      "id": "l1-treads-a",
+      "x": 1280,
+      "y": 640,
+      "w": 48,
+      "accepts": null,
       "cost": {
         "nails": 2
       },
+      "addition": "l1-treads-a",
+      "requires": [
+        "l1-flight-a"
+      ],
+      "required": true,
+      "verb": "Nail treads",
+      "time": 1.2
+    },
+    {
+      "type": "socket",
+      "id": "l1-flight-b",
+      "x": 1712,
+      "y": 544,
+      "w": 48,
+      "accepts": "beam",
+      "cost": {
+        "nails": 1
+      },
+      "addition": "l1-flight-b",
+      "requires": [
+        "l1-treads-a",
+        "l1-landing-2"
+      ],
+      "required": true,
+      "verb": "Lay stringer",
+      "ghost": {
+        "type": "flight",
+        "x0": 1744,
+        "y0": 544,
+        "x1": 1385.7,
+        "y1": 448
+      }
+    },
+    {
+      "type": "socket",
+      "id": "l1-treads-b",
+      "x": 1712,
+      "y": 544,
+      "w": 48,
+      "accepts": null,
+      "cost": {
+        "nails": 2
+      },
+      "addition": "l1-treads-b",
+      "requires": [
+        "l1-flight-b"
+      ],
+      "required": true,
+      "verb": "Nail treads",
+      "time": 1.2
+    },
+    {
+      "type": "socket",
+      "id": "l1-flight-c",
+      "x": 1344,
+      "y": 448,
+      "w": 48,
+      "accepts": "beam",
+      "cost": {
+        "nails": 1
+      },
+      "addition": "l1-flight-c",
+      "requires": [
+        "l1-treads-b"
+      ],
+      "required": true,
+      "verb": "Lay stringer",
+      "ghost": {
+        "type": "flight",
+        "x0": 1360,
+        "y0": 448,
+        "x1": 1598.9,
+        "y1": 384
+      }
+    },
+    {
+      "type": "socket",
+      "id": "l1-treads-c",
+      "x": 1344,
+      "y": 448,
+      "w": 48,
+      "accepts": null,
+      "cost": {
+        "nails": 2
+      },
+      "addition": "l1-treads-c",
+      "requires": [
+        "l1-flight-c"
+      ],
+      "required": true,
+      "verb": "Nail treads",
+      "time": 1.2
+    },
+    {
+      "type": "socket",
+      "id": "l1-top-deck",
+      "x": 1568,
+      "y": 384,
+      "w": 192,
+      "accepts": "plank",
+      "count": 2,
+      "cost": {
+        "nails": 1
+      },
+      "addition": "l1-top-deck",
+      "requires": [
+        "l1-landing-1"
+      ],
+      "required": true,
+      "verb": "Deck",
       "ghost": {
         "type": "deck",
         "y": 384,
         "h": 10
       },
+      "note": "planks go up the old ladder; Luke decks from its top step"
+    },
+    {
+      "type": "socket",
+      "id": "l1-handrail",
+      "x": 1400,
+      "y": 448,
+      "w": 40,
+      "accepts": "plank",
+      "cost": {
+        "nails": 1
+      },
+      "addition": "l1-handrail",
       "requires": [
-        "l1-beam-2"
+        "l1-treads-c"
       ],
-      "required": true
+      "required": false,
+      "verb": "Rail"
     },
     {
       "type": "socket",
       "id": "l1-lights",
-      "x": 1568,
+      "x": 1600,
       "y": 384,
       "w": 96,
       "accepts": "lights",
       "addition": "l1-string-lights",
-      "requires": [],
+      "requires": [
+        "l1-top-deck"
+      ],
       "required": false,
       "ghost": {
         "type": "lights",
         "y": 330
       },
-      "note": "by the stair tree at the scaffold top: a cup hook on the tree, strung down to the house gutter (M9); open from the start (Mike: no obvious place before)"
-    },
-    {
-      "type": "socket",
-      "id": "l1-sign",
-      "x": 1780,
-      "y": 640,
-      "w": 48,
-      "accepts": "plank",
-      "addition": "l1-keep-out-sign",
-      "cost": {
-        "nails": 1
-      },
-      "required": false
-    },
-    {
-      "type": "raccoonSpawn",
-      "x": 1500,
-      "y": 640,
-      "patrol": [
-        1150,
-        1750
-      ]
+      "note": "a cup hook on the stair tree, strung down to the house gutter"
     },
     {
       "type": "neighborFence",
@@ -376,21 +446,9 @@
     },
     {
       "type": "pickup",
-      "kind": "gloves",
-      "x": 1255,
-      "y": 640
-    },
-    {
-      "type": "pickup",
       "kind": "token",
       "x": 608,
       "y": 608
-    },
-    {
-      "type": "pickup",
-      "kind": "token",
-      "x": 1392,
-      "y": 448
     },
     {
       "type": "pickup",
@@ -402,10 +460,11 @@
   "objectives": {
     "main": "l1-main",
     "extras": [
-      "l1-lights",
-      "l1-sign"
+      "l1-handrail",
+      "l1-lights"
     ]
   },
-  "beat": "l1.beat.nextTree",
-  "notes": "Greybox. House on the left, a hill and a dip in the yard, then a scaffold with three 15\u00b0 switchback flights (beams are too heavy for the ladder). Three beam sockets extend the platform toward the oak, one after another. Extras: string lights from the house, a sign from a plank cut at the saw. M9: the stair tree (a tulip poplar) stands in the scaffold; landings ledger into it or stand on posts, the platforms kick onto landing 1 and ledger into the oak, and the lights hang from a cup hook on the tree to the house gutter."
+  "beat": "l1.beat.farOak",
+  "teaser": "l2.teaser.groundWork",
+  "notes": "M10. The yard (house, hill, dip, stair tree with the old ladder, oak, playhouse) with no scaffold yet and no enemies. Luke frames 2 landings overhead from the ground (1 beam each: ledger and posts), lays 3 stringers (1 beam each; rough until treaded) and nails their treads (nails only), and decks the scaffold top from the old ladder's top step (2 planks from the 6th beam at the saw). Extras: a handrail on flight C (the spare plank) and the string lights."
 }

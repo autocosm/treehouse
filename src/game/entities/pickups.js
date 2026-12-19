@@ -1,4 +1,4 @@
-// Pickups: wearables (hard hat, gloves, rubber gloves for live wires (Level 3): L to wear), strength tokens (walk over; 3 make a strength
+// Pickups: wearables (hard hat, gloves, rubber gloves for live wires (Level 4): L to wear), strength tokens (walk over; 3 make a strength
 // step), heart containers (walk over; +1 max heart, full refill). Milestone: M4.
 
 export function spawnPickup(world, def) {

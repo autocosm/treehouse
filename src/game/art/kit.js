@@ -28,7 +28,7 @@ export function createArtKit(level, themeDef, luke = null) {
     playhouse: P.PLAYHOUSE(), sawhorse: P.SAWHORSE(), saw: P.SAW(), toolbox: P.TOOLBOX(), hat: P.HAT(), gloves: P.GLOVES(),
     token: P.TOKEN(), heart: P.HEART(), crate: P.CRATE(36, 26), board: P.BOARD(), outlet: P.OUTLET(), sign: P.SIGN(), hand: handImg(),
   };
-  const power = bakePower(); // Level 3: shed, generator, power items, squirrel
+  const power = bakePower(); // Level 4: shed, generator, power items, squirrel
   Object.assign(sprites, power.sprites);
   const items = { beam: P.beamImg(72, 8), plank: P.beamImg(40, 6), board: sprites.board, sign: sprites.sign, ...power.items };
   const kit = {

@@ -2,6 +2,8 @@
 
 A 2D pixel-art platformer for the browser, about a treehouse that keeps growing long after its original purpose (a playhouse for Luke's daughter) has passed. Each level builds on top of the last one, and upward.
 
+**Play it:** [autocosm.github.io/treehouse](https://autocosm.github.io/treehouse) · **Watch the demo:** [autocosm.github.io/treehouse?demo](https://autocosm.github.io/treehouse?demo)
+
 It is built on our own engines in plain HTML, CSS and JavaScript ES modules. There is no framework, bundler, package manager or third-party code.
 
 ## Quick start
@@ -17,7 +19,7 @@ Useful URL flags:
 | Flag | Effect |
 | --- | --- |
 | `?debug` | Debug toolbar and keys (see [Debug tools](#debug-tools)) |
-| `?level=level-03` | Skip the title and start a level (with the save's earlier builds, or the defaults) |
+| `?level=level-04` | Skip the title and start a level (with the save's earlier builds, or the defaults) |
 | `?level=test-room` | The movement test room |
 | `?demo` | Start the autoplay demo |
 | `?mute` | Start muted |
@@ -45,18 +47,19 @@ Each level starts on top of what you built in the levels before it.
 
 | Level | Goal | What it adds |
 | --- | --- | --- |
-| 1. Ground Work | Carry 3 beams over a hill and a dip, up three switchback stairs, and extend the platform toward the oak | Carrying, sockets, stamina, haste, the saw, the raccoon, weak spots and collapse. Extras: string lights, a Keep Out sign |
-| 2. Expansion Phase | Bridge to the second oak and frame a deck there | Rope, the verlet rope bridge with sway and bracing, wind gusts, the crate pulley for beams, a raccoon gnawing the anchor stake, the board. Extra: a hammock |
-| 3. Electrification | Build a loft above the main platform, then power the treehouse: fuel and pull-start the generator, lay 3 cable runs, mount the breaker, hang the work lamp, switch on | Fuel, load and fray values, breaker trips, live-wire shocks, rubber gloves, electrical tape, the squirrel, the plank thwack. Extra: a mini fridge |
+| 1. Breaking Ground | Build the stairs up to the scaffold: frame two landings, lay three rough stringers, nail on the treads, and deck the top | Beams, nails, landings on posts and ledgers, flights built in two passes (a rough stringer is slow and tiring to climb; treads make it a real stair), rushed flights that wear under heavy loads. No enemies. Extras: a handrail, string lights |
+| 2. Ground Work | Carry 3 beams over a hill and a dip, up the stairs you built, and extend the platform toward the oak | Carrying, sockets, stamina, haste, the saw, the raccoon, weak spots and collapse. Extra: a Keep Out sign |
+| 3. Expansion Phase | Bridge to the second oak and frame a deck there | Rope, the verlet rope bridge with sway and bracing, wind gusts, the crate pulley for beams, a raccoon gnawing the anchor stake, the board. Extra: a hammock |
+| 4. Electrification | Build a loft above the main platform, then power the treehouse: fuel and pull-start the generator, lay 3 cable runs, mount the breaker, hang the work lamp, switch on | Fuel, load and fray values, breaker trips, live-wire shocks, rubber gloves, electrical tape, the squirrel, the plank thwack. Extra: a mini fridge |
 
 When a level is done, the level-complete screen lists what you built and what you earned. Continue plays a short intermission, then the next level.
 
 ### Hazards and helpers
 
 - **Raccoons** knock items out of your hands and bite once it gets dark. A swing scares them off, and a swung plank knocks them flying.
-- **The squirrel** (Level 3) chews cable runs and drops acorns on you. The hard hat blocks acorns.
+- **The squirrel** (Level 4) chews cable runs and drops acorns on you. The hard hat blocks acorns.
 - **Wear.** Pieces wear under load and collapse at 0 integrity. Repair weak spots with J.
-- **Live wires** (Level 3) shock you when they are frayed. Rubber gloves stop the shock, and tape fixes the fray. Too much load, or a dead short, trips the breaker.
+- **Live wires** (Level 4) shock you when they are frayed. Rubber gloves stop the shock, and tape fixes the fray. Too much load, or a dead short, trips the breaker.
 - **Lights out** at 11 PM. Luke sleeps and goes back to work the next morning, and lumber arrives at 11 AM.
 - **The board** by the house: L rides it and S + L carries it. Lean with A/D to drive and lean back to brake. It charges at the outlet.
 
@@ -86,15 +89,15 @@ The toolbar's Level button jumps straight to any level, any level on the default
 | --- | --- | --- |
 | 1 | Skeleton | Done |
 | 2 | Greybox movement | Done |
-| 3 | Carrying and sockets | Done: Level 1 completable in greybox |
+| 3 | Carrying and sockets | Done: Level 2 completable in greybox |
 | 4 | Raccoon, health, failure | Done |
-| 5 | Level 2 systems | Done: Level 2 completable in greybox on top of Level 1 |
+| 5 | Level 3 systems | Done: Level 3 completable in greybox on top of Level 2 |
 | 6 | Rendering pass | Done: plates, lighting, particles, pixel-font HUD |
 | 7 | Art and audio | Done: baked pixel art for the world, Luke animated, procedural sound |
 | 8 | MVP wrap | Done: title, pause, settings and key remap, level complete, intermission, save v2 |
-| - | Level 2 tuning | Done: 4 lumber needed, slower wear, 11 PM lights out, sleep, 11 AM delivery |
+| - | Level 3 tuning | Done: 4 lumber needed, slower wear, 11 PM lights out, sleep, 11 AM delivery |
 | - | Demo mode | Done: autoplay of every level's happy path with objective captions |
-| - | Level 3 | Done: Electrification, the loft, the squirrel and the plank thwack |
+| - | Level 4 | Done: Electrification, the loft, the squirrel and the plank thwack |
 | 9 | Trees hold things up | Done: the stair tree (a tulip poplar), posts, ledgers and braces under every piece, lights hung from the tree to the house gutter; support debug view |
 
 Details and checks are in [docs/MILESTONES.md](docs/MILESTONES.md). Per-engine status is in [src/engine/README.md](src/engine/README.md).

@@ -1,8 +1,8 @@
-// Squirrel (Level 3), the second pest. It lives on a deck in a tree: patrols it, chews the cable
+// Squirrel (Level 4), the second pest. It lives on a deck in a tree: patrols it, chews the cable
 // runs laid across its patrol (fray; a live run frayed through is a dead short, which trips the
 // breaker and zaps the squirrel), and drops acorns on Luke when he walks below (the hard hat blocks
 // them). A swing in reach shoos it up the trunk; a swung plank thwacks it off the deck. It hides
-// in the canopy for a while, then comes back down. Feel values: tunables.squirrel. Milestone: Level 3.
+// in the canopy for a while, then comes back down. Feel values: tunables.squirrel. Milestone: Level 4.
 
 import { createBody, integrate, moveAndCollide, approach, createFSM, FLAG } from '../engine.js';
 import { hurt } from '../systems/damage.js';
