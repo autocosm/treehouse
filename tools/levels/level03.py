@@ -18,6 +18,8 @@ def fill(x0, x1, y0, y1, c):
 fill(75, 79, 12, 12, '=')   # perch in the second oak (x 2400-2560, y 384)
 fill(74, 74, 12, 19, 'H')   # ladder up to the perch (light items only)
 fill(84, 86, 14, 19, 's')   # under the second oak's canopy: sheltered from wind
+from haul import curb, board_lane
+LANE_SOCKET, LANE_ADD = board_lane(3, "b")
 span = lambda x, y, w, h=8: {"x": x, "y": y, "w": w, "h": h}
 objects = [
   {"type": "house", "x": 32, "y": GY, "w": 224, "h": 160},
@@ -32,6 +34,7 @@ objects = [
   {"type": "lumberPile", "x": 2236, "y": GY, "material": "beam", "count": 3, "w": 96},
   {"type": "outlet", "x": 200, "y": GY}, {"type": "board", "x": 250, "y": GY},
   {"type": "item", "kind": "hammock", "x": 150, "y": GY},
+  *curb(), LANE_SOCKET,  # M11: deliveries land at the curb; a board lane for flight B
   {"type": "socket", "id": "l3-anchor", "x": 1888, "y": 384, "w": 64, "accepts": None, "cost": {"rope": 2}, "addition": "l3-bridge-anchor", "required": True},
   {"type": "socket", "id": "l3-planks", "x": 1888, "y": 384, "w": 64, "accepts": "plank", "count": 2, "cost": {"nails": 1}, "addition": "l3-bridge-planks", "requires": ["l3-anchor"], "required": True},
   {"type": "socket", "id": "l3-railing", "x": 2400, "y": 384, "w": 48, "accepts": None, "cost": {"rope": 1}, "addition": "l3-bridge-railing", "requires": ["l3-planks"], "required": True},
@@ -54,7 +57,7 @@ lvl = {"id": "level-03", "name": "Expansion Phase", "theme": "overcast",
   "defaultInherited": {"level-01": L2['defaultInherited']['level-01'], "level-02": ["l2-platform-1", "l2-platform-2", "l2-platform-3"]},
   "tileTypes": L2['tileTypes'], "ramps": L2['ramps'],
   "layers": [{"name": "geometry", "rows": [''.join(r) for r in rows]}],
-  "objects": objects, "objectives": {"main": "l3-main", "extras": ["l3-hammock"]},
+  "objects": objects, "objectives": {"main": "l3-main", "extras": ["l3-hammock", "l3-board-lane"]},
   "beat": "l3.beat.permit", "teaser": "l4.teaser.extensionCord",
   "notes": "Greybox. Level 2's yard and treehouse (its saved additions are re-applied), widened to a second oak. Rope from the toolboxes builds the bridge anchor, railing and pulley; 2 planks make the bridge deck (the pile holds 3, so one spare); beams go up by the crate pulley (too heavy for the ladder) to frame the second platform. A raccoon gnaws the anchor stake; the wind gusts. Lights out at 11 PM; from day 2 lumber arrives at 11 AM."}
 open('data/levels/level-03.json', 'w').write(json.dumps(lvl, indent=2) + '\n')
@@ -76,3 +79,4 @@ for a in adds:
     a = {"level": 3, "tiles": [], **a}
     open(f"data/additions/{a['id']}.json", 'w').write(json.dumps(a, indent=2) + '\n')
 print('\n'.join(''.join(r) for r in rows))
+open('data/additions/l3-board-lane.json', 'w').write(json.dumps(LANE_ADD, indent=2) + '\n')

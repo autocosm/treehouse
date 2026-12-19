@@ -65,11 +65,12 @@ export function stairPostXs(r) {
 /**
  * Stair ramp between landings: a stringer, posts down to `base` (or each post's own base), treads
  * unless the flight is still `rough` (M10: a bare stringer), and a handrail when it has one (flights
- * an addition lays get theirs from the handrail extra; authored stairs keep theirs).
+ * an addition lays get theirs from the handrail extra; authored stairs keep theirs). M11: a `smooth`
+ * flight (the board lane) gets a long plank over its treads.
  */
 export function stairImg(r, base, postBases = null) {
-  const rough = r.surface === 'rough', rail = r.rail ?? !r.id;
-  return baked(`stair:${r.x0}:${r.y0}:${r.x1}:${r.y1}:${base}:${postBases ?? ''}:${rough}:${rail}`, () => {
+  const rough = r.surface === 'rough', smooth = r.surface === 'smooth', rail = r.rail ?? !r.id;
+  return baked(`stair:${r.x0}:${r.y0}:${r.x1}:${r.y1}:${base}:${postBases ?? ''}:${rough}:${rail}:${smooth}`, () => {
     const xa = Math.min(r.x0, r.x1), xb = Math.max(r.x0, r.x1), top = Math.min(r.y0, r.y1) - 24, w = Math.ceil(xb - xa) + 1;
     const h = Math.ceil(Math.max(base, ...(postBases ?? [])) - top) + 1;
     const pb = createPixelBuffer(w, h), yAt = (x) => r.y0 + ((r.y1 - r.y0) * (xa + x - r.x0)) / (r.x1 - r.x0 || 1) - top;
@@ -88,6 +89,11 @@ export function stairImg(r, base, postBases = null) {
       for (let k = 0; k < 7; k++) pb.set(x, y + k, WOOD[k === 0 ? 4 : k < 2 ? 3 : k > 5 ? 0 : 2]);
       if (x % 14 === 0) for (let k = 0; k < 7; k++) pb.set(x, y + k, WOOD[0]);
       if (x % 14 === 4) nail(pb, x, y + 2);
+      if (smooth) { // M11 board lane: one long plank laid over the treads
+        const lane = WOOD.map((c) => mix(c, '#f0d8a8', 0.25));
+        pb.set(x, y - 2, lane[4]); pb.set(x, y - 1, lane[3]); pb.set(x, y, lane[2]);
+        if (x % 40 === 20) nail(pb, x, y - 1);
+      }
     }
     if (!rail) return { img: pb.canvas(), x: Math.floor(xa), y: Math.floor(top) };
     for (let x = 4; x < w - 2; x += 36) { const y = Math.round(yAt(x)); woodFill(pb, x, y - 18, 3, 18, WOOD, x, 0, true); }

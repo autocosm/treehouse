@@ -302,6 +302,47 @@
       "y": 640
     },
     {
+      "type": "lumberPile",
+      "x": 40,
+      "y": 640,
+      "material": "plank",
+      "count": 0,
+      "w": 40,
+      "curb": true
+    },
+    {
+      "type": "lumberPile",
+      "x": 88,
+      "y": 640,
+      "material": "beam",
+      "count": 0,
+      "w": 48,
+      "curb": true
+    },
+    {
+      "type": "socket",
+      "id": "l3-board-lane",
+      "x": 1696,
+      "y": 544,
+      "w": 48,
+      "accepts": "plank",
+      "cost": {
+        "nails": 1
+      },
+      "addition": "l3-board-lane",
+      "requires": [],
+      "required": false,
+      "verb": "Lay board lane",
+      "ghost": {
+        "type": "flight",
+        "x0": 1744,
+        "y0": 544,
+        "x1": 1385.7,
+        "y1": 448
+      },
+      "note": "a plank down the middle of flight B: smooth for the board"
+    },
+    {
       "type": "socket",
       "id": "l3-anchor",
       "x": 1888,
@@ -432,7 +473,8 @@
   "objectives": {
     "main": "l3-main",
     "extras": [
-      "l3-hammock"
+      "l3-hammock",
+      "l3-board-lane"
     ]
   },
   "beat": "l3.beat.permit",

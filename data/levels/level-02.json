@@ -199,6 +199,34 @@
       "w": 96
     },
     {
+      "type": "lumberPile",
+      "x": 40,
+      "y": 640,
+      "material": "plank",
+      "count": 1,
+      "w": 40,
+      "curb": true
+    },
+    {
+      "type": "lumberPile",
+      "x": 88,
+      "y": 640,
+      "material": "beam",
+      "count": 0,
+      "w": 48,
+      "curb": true
+    },
+    {
+      "type": "outlet",
+      "x": 160,
+      "y": 640
+    },
+    {
+      "type": "board",
+      "x": 196,
+      "y": 640
+    },
+    {
       "type": "saw",
       "x": 1130,
       "y": 640
@@ -271,6 +299,29 @@
     },
     {
       "type": "socket",
+      "id": "l2-board-lane",
+      "x": 1280,
+      "y": 640,
+      "w": 48,
+      "accepts": "plank",
+      "cost": {
+        "nails": 1
+      },
+      "addition": "l2-board-lane",
+      "requires": [],
+      "required": false,
+      "verb": "Lay board lane",
+      "ghost": {
+        "type": "flight",
+        "x0": 1280,
+        "y0": 640,
+        "x1": 1638.3,
+        "y1": 544
+      },
+      "note": "a plank down the middle of flight A: smooth for the board"
+    },
+    {
+      "type": "socket",
       "id": "l2-sign",
       "x": 1780,
       "y": 640,
@@ -330,7 +381,8 @@
   "objectives": {
     "main": "l2-main",
     "extras": [
-      "l2-sign"
+      "l2-sign",
+      "l2-board-lane"
     ]
   },
   "beat": "l2.beat.nextTree",
