@@ -12,6 +12,7 @@ nails only. Extras: a handrail on flight C (1 plank) and the string lights (tree
 import json, math, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from trees import scaffold_decor, LANDING_SUPPORTS, LIGHTS
+from yard import HOUSE, LEFT, SPAWN, at, carve, hill_ramps, beam_pile, plank_pile, house_front, stations
 W, H, T, GY = 70, 22, 32, 640
 g = [['.'] * W for _ in range(H)]
 def fill(x0, x1, y0, y1, c):
@@ -19,17 +20,11 @@ def fill(x0, x1, y0, y1, c):
         for x in range(x0, x1 + 1): g[y][x] = c
 t15 = math.tan(math.radians(15)); RUN1 = 32 / t15; RUN2 = 64 / t15; RUN3 = 96 / t15
 fill(0, W - 1, 20, 21, '#'); fill(0, 0, 0, 19, '#'); fill(W - 1, W - 1, 0, 19, '#')
-fill(17, 20, 19, 19, '#')   # hill between the house and the yard: plateau row 19 tiles 17-20 (x 544-672, y 608)
-fill(26, 33, 20, 20, '.')   # dip: tiles 26-33 of row 20 removed, floor y 672
+carve(g)                    # the house on its hill; the yard left of it walled off (yard.py)
 fill(48, 48, 12, 19, 'H')   # the old playhouse-era ladder, nailed up beside the stair tree (light items only)
 fill(49, 49, 12, 12, '=')   # its top step (x 1568-1600, y 384): where the scaffold top gets decked from
 r = lambda x0, y0, x1, y1, **k: dict(x0=round(x0, 1), y0=y0, x1=round(x1, 1), y1=y1, **k)
-ramps = [
-    r(544 - RUN1, GY, 544, 608, kind='terrain', note='hill up'),
-    r(672 + RUN1, GY, 672, 608, kind='terrain', note='hill down'),
-    r(832 + RUN1, 672, 832, GY, kind='terrain', note='dip down'),
-    r(1088 - RUN1, 672, 1088, GY, kind='terrain', note='dip up'),
-]
+ramps = hill_ramps(r)
 FLIGHTS = {  # built by additions (M10): id -> segment, foot first
     'a': r(1280, GY, 1280 + RUN3, 544, note='flight A: up and right to landing 1'),
     'b': r(1744, 544, 1744 - RUN3, 448, note='flight B: up and left to landing 2'),
@@ -40,16 +35,14 @@ LAND_REQ = {'a': ['l1-landing-1'], 'b': ['l1-landing-1', 'l1-landing-2'], 'c': [
 SOCK_REQ = {'a': ['l1-landing-1'], 'b': ['l1-treads-a', 'l1-landing-2'], 'c': ['l1-treads-b']}
 
 objects = [
-    {"type": "house", "x": 32, "y": GY, "w": 224, "h": 160},
+    HOUSE,
     *scaffold_decor(),
     {"type": "oak", "x": 2010, "y": GY, "trunkW": 80, "canopyY": 300, "canopyW": 420, "canopyH": 260},
     {"type": "playhouse", "x": 1860, "y": GY},
-    {"type": "lumberPile", "x": 340, "y": GY, "material": "beam", "count": 6, "w": 96},
-    {"type": "lumberPile", "x": 1060, "y": GY, "material": "plank", "count": 1, "w": 40},
-    {"type": "item", "kind": "lights", "x": 120, "y": GY},
-    {"type": "outlet", "x": 160, "y": GY}, {"type": "board", "x": 196, "y": GY},  # M11: the board, from the start
-    {"type": "saw", "x": 1130, "y": GY},
-    {"type": "toolbox", "x": 1220, "y": GY},
+    beam_pile(6), plank_pile(1),
+    {"type": "item", "kind": "lights", **at(HOUSE["x"] + 16)},
+    *house_front(66, 102),  # M11: the board, from the start
+    *stations(),
     {"type": "socket", "id": "l1-landing-1", "x": 1632, "y": GY, "w": 128, "accepts": "beam", "cost": {"nails": 2}, "addition": "l1-landing-1",
      "ghost": {"type": "deck", "y": 544, "h": 10}, "required": True, "verb": "Frame overhead", "note": "ledger and posts, framed from the ground"},
     {"type": "socket", "id": "l1-landing-2", "x": 1344, "y": GY, "w": 96, "accepts": "beam", "cost": {"nails": 2}, "addition": "l1-landing-2",
@@ -72,17 +65,17 @@ objects += [
     {"type": "socket", "id": "l1-lights", "x": 1600, "y": 384, "w": 96, "accepts": "lights", "addition": "l1-string-lights", "requires": ["l1-top-deck"],
      "required": False, "ghost": {"type": "lights", "y": 330}, "note": "a cup hook on the stair tree, strung down to the house gutter"},
     {"type": "neighborFence", "x": 2180, "y": GY},
-    {"type": "pickup", "kind": "hat", "x": 280, "y": GY},
-    {"type": "pickup", "kind": "token", "x": 608, "y": 608},
-    {"type": "pickup", "kind": "token", "x": 1000, "y": 672},
+    {"type": "pickup", "kind": "hat", **at(HOUSE["x"] + 176)},
+    {"type": "pickup", "kind": "token", "x": 1080, "y": 624},  # on the slope down from the house
+    {"type": "pickup", "kind": "token", "x": 1480, "y": GY},
 ]
 lvl = {"id": "level-01", "name": "Breaking Ground", "theme": "afternoon", "clock": {"start": 0.45, "rate": 0.5, "cloud": 0},
-       "tileSize": T, "width": W, "height": H, "spawn": {"x": 300, "y": GY},
+       "tileSize": T, "width": W, "height": H, "left": LEFT, "spawn": SPAWN,
        "tileTypes": {".": "empty", "#": "solid", "=": "oneway", "H": "ladder", "^": "hazard", "s": "shelter"},
        "ramps": ramps, "layers": [{"name": "geometry", "rows": [''.join(x) for x in g]}],
        "objects": objects, "objectives": {"main": "l1-main", "extras": ["l1-handrail", "l1-lights"]},
        "beat": "l1.beat.farOak", "teaser": "l2.teaser.groundWork",
-       "notes": "M10. The yard (house, hill, dip, stair tree with the old ladder, oak, playhouse) with no scaffold yet and no enemies. Luke frames 2 landings overhead from the ground (1 beam each: ledger and posts), lays 3 stringers (1 beam each; rough until treaded) and nails their treads (nails only), and decks the scaffold top from the old ladder's top step (2 planks from the 6th beam at the saw). Extras: a handrail on flight C (the spare plank) and the string lights."}
+       "notes": "M10. The yard (house on its hill, stair tree with the old ladder, oak, playhouse) with no scaffold yet and no enemies. Luke frames 2 landings overhead from the ground (1 beam each: ledger and posts), lays 3 stringers (1 beam each; rough until treaded) and nails their treads (nails only), and decks the scaffold top from the old ladder's top step (2 planks from the 6th beam at the saw). Extras: a handrail on flight C (the spare plank) and the string lights."}
 open('data/levels/level-01.json', 'w').write(json.dumps(lvl, indent=2) + '\n')
 
 adds = [

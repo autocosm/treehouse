@@ -48,7 +48,7 @@ Each level starts on top of what you built in the levels before it.
 | Level | Goal | What it adds |
 | --- | --- | --- |
 | 1. Breaking Ground | Build the stairs up to the scaffold: frame two landings, lay three rough stringers, nail on the treads, and deck the top | Beams, nails, landings on posts and ledgers, flights built in two passes (a rough stringer is slow and tiring to climb; treads make it a real stair), rushed flights that wear under heavy loads. No enemies. Extras: a handrail, string lights |
-| 2. Ground Work | Carry 3 beams over a hill and a dip, up the stairs you built, and extend the platform toward the oak | Carrying, sockets, stamina, haste, the saw, the raccoon, weak spots and collapse. Extras: a Keep Out sign, a board lane on flight A |
+| 2. Ground Work | Carry 3 beams down the house's hill, up the stairs you built, and extend the platform toward the oak | Carrying, sockets, stamina, haste, the saw, the raccoon, weak spots and collapse. Extras: a Keep Out sign, a board lane on flight A |
 | 3. Expansion Phase | Bridge to the second oak and frame a deck there | Rope, the verlet rope bridge with sway and bracing, wind gusts, the crate pulley for beams, a raccoon gnawing the anchor stake, the board. Extras: a hammock, a board lane on flight B, a lumber rack, a workbench for the toolbox |
 | 4. Electrification | Build a loft above the main platform, then power the treehouse: fuel and pull-start the generator, lay 3 cable runs, mount the breaker, hang the work lamp, switch on | Fuel, load and fray values, breaker trips, live-wire shocks, rubber gloves, electrical tape, the squirrel, the plank thwack. Extras: a mini fridge, a tool bucket rope |
 

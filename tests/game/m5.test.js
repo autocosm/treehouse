@@ -78,7 +78,7 @@ test('a raccoon gnaws the anchor stake; a collapse takes the bridge out and reop
   const sim = makeSim(L3, (T) => { T.raccoon.aggroRange = 0; T.raccoon.gnawRate = 0.5; T.wind.pushScale = 0; });
   bridge(sim);
   for (const id of sim.world.query('socket')) { const s = sim.world.get(id, 'socket'); if (s.id === 'l3-anchor' || s.id === 'l3-planks') s.filled = true; }
-  sim.put(600, 608);
+  sim.put(700, 608);
   ok(sim.until(() => !sim.bridge, 60 * 30), 'gnawed through');
   ok(!sim.bridgeAnchor && sim.level.ramps.every((r) => r.kind !== 'bridge'));
   const open = []; for (const id of sim.world.query('socket')) { const s = sim.world.get(id, 'socket'); if (!s.filled) open.push(s.id); }
@@ -98,12 +98,13 @@ test('pulley: load a beam at the ground, hoist it at the top, take it out', () =
 });
 test('board: ride builds momentum and drains charge; a hard landing bails', () => {
   const sim = makeSim(L3, calm);
-  sim.put(250, 640); sim.run(10); sim.tap({ interact: true });
+  sim.put(714, 608); sim.run(10); sim.tap({ interact: true });
   eq(sim.player.fsm.state, 'ride');
   sim.run(90, { right: true });
   ok(sim.player.body.vx > tunables.runSpeed * 1.4, `fast: ${sim.player.body.vx.toFixed(0)}`);
   ok(sim.player.riding.charge < 1);
-  sim.player.body.y -= 300; sim.player.body.vy = 1400; sim.player.onGround = false; sim.player.riding.wasAir = true;
+  sim.player.riding.balance = 0.5; // a wobbly run (the old route bumped up the hill first)
+  sim.player.body.x = 1480; sim.player.body.y -= 300; sim.player.body.vy = 1400; // clear of the flights sim.player.onGround = false; sim.player.riding.wasAir = true;
   sim.until(() => sim.player.fsm.state !== 'ride', 120);
   ok(sim.player.fsm.state !== 'ride' && sim.player.quarters < 12, 'bailed and hurt');
   let boards = 0; for (const id of sim.world.query('item', 'board')) { boards++; void id; } eq(boards, 1, 'board left behind');
@@ -113,10 +114,10 @@ test('board: S + L carries it (too heavy for ladders); it charges by the outlet'
   for (const id of sim.world.query('item', 'board')) sim.world.get(id, 'board').charge = 0.5;
   sim.run(120);
   let charge = 0; for (const id of sim.world.query('item', 'board')) charge = sim.world.get(id, 'board').charge;
-  ok(charge === 0.5, 'board at 250 is not by the outlet');
-  sim.put(250, 640); sim.run(10); sim.tap({ interact: true, down: true });
+  ok(charge === 0.5, 'board at 700 is not by the outlet');
+  sim.put(714, 608); sim.run(10); sim.tap({ interact: true, down: true });
   eq(sim.player.carry?.kind, 'board'); ok(!sim.player.canClimb, 'no ladders');
-  sim.put(205, 640); sim.run(10); sim.tap({ interact: true }); sim.run(120);
+  sim.put(664, 608); sim.run(10); sim.tap({ interact: true }); sim.run(120);
   for (const id of sim.world.query('item', 'board')) charge = sim.world.get(id, 'board').charge;
   ok(charge > 0.6, `charged to ${charge.toFixed(2)}`);
 });
@@ -187,7 +188,7 @@ test('board: slopes pull it downhill, flat ground does not', () => {
   const sim = makeSim(L3, calm), p = sim.player;
   ride(sim, 1300, 640); sim.run(60); eq(Math.round(p.body.vx), 0, 'flat: stays put');
   const hill = makeSim(L3, calm);
-  ride(hill, 600, 608); // hill top; the slope at 672..791 falls to the right
+  ride(hill, 990, 608); // the house's hill; the slope at 1024..1143 falls to the right
   hill.run(25, { right: true }); hill.run(50);
-  ok(hill.player.body.vx > 60 && hill.player.body.x + hill.player.body.w / 2 > 700, `rolled down: ${hill.player.body.vx.toFixed(0)}`);
+  ok(hill.player.body.vx > 60 && hill.player.body.x + hill.player.body.w / 2 > 1040, `rolled down: ${hill.player.body.vx.toFixed(0)}`);
 });

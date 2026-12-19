@@ -3,6 +3,7 @@ the first platform toward the oak. Reads data/levels/level-01.json, so run level
 the repo root: python3 tools/levels/level02.py. Writes data/levels/level-02.json and the l2-* additions."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
+from yard import HOUSE, LEFT, SPAWN, at, beam_pile, plank_pile, house_front, stations
 from trees import scaffold_decor, PLATFORM_SUPPORTS
 from haul import curb, board_lane
 L1 = json.load(open('data/levels/level-01.json'))
@@ -12,15 +13,14 @@ L1_BUILD = [o['addition'] for o in L1['objects'] if o['type'] == 'socket']  # ev
 CURB = curb(planks=1)
 LANE_SOCKET, LANE_ADD = board_lane(2, "a")
 objects = [
-    {"type": "house", "x": 32, "y": GY, "w": 224, "h": 160},
+    HOUSE,
     *scaffold_decor(),
     {"type": "oak", "x": 2010, "y": GY, "trunkW": 80, "canopyY": 300, "canopyW": 420, "canopyH": 260},
     {"type": "playhouse", "x": 1860, "y": GY},
-    {"type": "lumberPile", "x": 340, "y": GY, "material": "beam", "count": 4, "w": 96},
+    beam_pile(4),
     *CURB,  # M11: deliveries land at the curb; one plank waits there for the board lane
-    {"type": "outlet", "x": 160, "y": GY}, {"type": "board", "x": 196, "y": GY},
-    {"type": "saw", "x": 1130, "y": GY},
-    {"type": "toolbox", "x": 1220, "y": GY},
+    *house_front(66, 102),
+    *stations(),
 ]
 for i in range(3):
     objects.append({"type": "socket", "id": f"l2-beam-{i+1}", "x": 1760 + 64 * i, "y": 384, "w": 64, "accepts": "beam",
@@ -31,14 +31,14 @@ objects += [
     {"type": "socket", "id": "l2-sign", "x": 1780, "y": GY, "w": 48, "accepts": "plank", "addition": "l2-keep-out-sign", "cost": {"nails": 1}, "required": False},
     {"type": "raccoonSpawn", "x": 1500, "y": GY, "patrol": [1150, 1750]},
     {"type": "neighborFence", "x": 2180, "y": GY},
-    {"type": "pickup", "kind": "hat", "x": 280, "y": GY},
+    {"type": "pickup", "kind": "hat", **at(HOUSE["x"] + 176)},
     {"type": "pickup", "kind": "gloves", "x": 1255, "y": GY},
-    {"type": "pickup", "kind": "token", "x": 608, "y": 608},
+    {"type": "pickup", "kind": "token", "x": 1080, "y": 624},
     {"type": "pickup", "kind": "token", "x": 1392, "y": 448},
-    {"type": "pickup", "kind": "token", "x": 1000, "y": 672},
+    {"type": "pickup", "kind": "token", "x": 1480, "y": GY},
 ]
 lvl = {"id": "level-02", "name": "Ground Work", "theme": "dusk", "clock": {"start": 0.64, "rate": 0.5, "cloud": 0},
-       "tileSize": T, "width": W, "height": H, "spawn": {"x": 300, "y": GY},
+       "tileSize": T, "width": W, "height": H, "left": LEFT, "spawn": SPAWN,
        "inherits": ["level-01"], "defaultInherited": {"level-01": L1_BUILD},
        "tileTypes": L1['tileTypes'], "ramps": L1['ramps'], "layers": [{"name": "geometry", "rows": rows}],
        "objects": objects, "objectives": {"main": "l2-main", "extras": ["l2-sign", "l2-board-lane"]}, "beat": "l2.beat.nextTree",

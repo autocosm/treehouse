@@ -6,6 +6,7 @@ so run level03.py first. Run from the repo root: python3 tools/levels/level04.py
 data/levels/level-04.json and the l4-* additions."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
+from yard import HOUSE, LEFT, SPAWN, at, beam_pile, plank_pile, house_front, stations
 from trees import scaffold_decor, PERCH_SUPPORTS, post
 L3 = json.load(open('data/levels/level-03.json'))
 W, H, T, GY = L3['width'], L3['height'], 32, 640
@@ -16,16 +17,16 @@ span = lambda x, y, w, h=8: {"x": x, "y": y, "w": w, "h": h}
 cable = lambda sid, x, y, w, add, req, note: {"type": "socket", "id": sid, "x": x, "y": y, "w": w, "accepts": "cable", "cost": {"tape": 1},
   "addition": add, "requires": req, "required": True, "verb": "Lay cable", "note": note}
 objects = [
-  {"type": "house", "x": 32, "y": GY, "w": 224, "h": 160},
+  HOUSE,
   *scaffold_decor(), *PERCH_SUPPORTS,
   {"type": "oak", "x": 2010, "y": GY, "trunkW": 80, "canopyY": 300, "canopyW": 420, "canopyH": 260},
   {"type": "oak", "x": 2690, "y": GY, "trunkW": 90, "canopyY": 280, "canopyW": 460, "canopyH": 280},
   {"type": "playhouse", "x": 1860, "y": GY},
   {"type": "shed", "x": SHED_X, "y": GY, "w": 150, "h": 112},
   {"type": "generator", "x": GEN_X, "y": GY},
-  {"type": "lumberPile", "x": 340, "y": GY, "material": "beam", "count": 1, "w": 96},
-  {"type": "lumberPile", "x": 1060, "y": GY, "material": "plank", "count": 4, "w": 40},
-  {"type": "saw", "x": 1130, "y": GY}, {"type": "toolbox", "x": 1220, "y": GY},
+  beam_pile(1),
+  plank_pile(4),
+  *stations(),
   {"type": "toolbox", "x": 2160, "y": GY}, {"type": "toolbox", "x": 2884, "y": GY},
   {"type": "lumberPile", "x": 2930, "y": GY, "material": "gascan", "count": 2, "w": 30},
   {"type": "lumberPile", "x": 2990, "y": GY, "material": "cable", "count": 4, "w": 40},
@@ -35,7 +36,7 @@ objects = [
   {"type": "item", "kind": "bucket", "x": 1270, "y": GY},  # M12: fill it at the toolbox, hang it on the bucket rope
   {"type": "socket", "id": "l4-bucket-rope", "x": 1784, "y": MAIN_Y, "w": 32, "accepts": None, "cost": {"rope": 1}, "addition": "l4-bucket-rope",
    "required": False, "verb": "Tie bucket rope", "note": "a rope off the main platform's edge: haul nails up by hand"},  # away from the crate (2540) and the ladder (2384)
-  {"type": "outlet", "x": 200, "y": GY}, {"type": "board", "x": 250, "y": GY},
+  *house_front(66, 116),
   # build up first: a plank loft over the main platform, then a plank ladder to it
   {"type": "socket", "id": "l4-loft", "x": 1824, "y": MAIN_Y, "w": 96, "accepts": "plank", "count": 2, "cost": {"nails": 1},
    "ghost": {"type": "deck", "y": LOFT_Y, "h": 10}, "addition": "l4-loft", "required": True, "verb": "Frame overhead",
@@ -58,11 +59,11 @@ objects = [
   # extra: a mini fridge on the second oak's deck (crate pulley only; its compressor surges)
   {"type": "socket", "id": "l4-fridge", "x": 2640, "y": MAIN_Y, "w": 48, "accepts": "fridge", "addition": "l4-fridge", "requires": ["l4-cable-2"],
    "required": False, "verb": "Plug in"},
-  {"type": "raccoonSpawn", "x": 1300, "y": GY, "patrol": [960, 1500]},
+  {"type": "raccoonSpawn", "x": 1300, "y": GY, "patrol": [1150, 1500]},
   {"type": "raccoonSpawn", "x": 2300, "y": GY, "patrol": [2080, 2500], "gnaws": "l3-bridge-anchor"},
   {"type": "squirrelSpawn", "x": 2520, "y": MAIN_Y, "patrol": [2412, 2684], "home": 2670},
   {"type": "neighborFence", "x": 3140, "y": GY},
-  {"type": "pickup", "kind": "hat", "x": 420, "y": GY},
+  {"type": "pickup", "kind": "hat", **at(HOUSE["x"] + 176)},
   {"type": "pickup", "kind": "gloves", "x": 2120, "y": GY},
   {"type": "pickup", "kind": "rubber", "x": 2975, "y": GY},
   {"type": "pickup", "kind": "token", "x": 1880, "y": LOFT_Y},
@@ -73,7 +74,7 @@ lvl = {"id": "level-04", "name": "Electrification", "theme": "dusk",
   "wind": {"seed": 11, "base": 0.2, "gusts": [{"at": 120, "strength": 0.7, "duration": 3}]},
   "supplies": {"rope": True, "tape": True},
   "delivery": {"gascan": 1, "cable": 1},  # 11 AM from day 2 (systems/workday.js)
-  "tileSize": T, "width": W, "height": H, "spawn": {"x": 300, "y": GY},
+  "tileSize": T, "width": W, "height": H, "left": LEFT, "spawn": SPAWN,
   "inherits": ["level-01", "level-02", "level-03"],
   "defaultInherited": {"level-01": L3['defaultInherited']['level-01'], "level-02": ["l2-platform-1", "l2-platform-2", "l2-platform-3"],
                        "level-03": ["l3-bridge-anchor", "l3-bridge-planks", "l3-bridge-railing", "l3-pulley", "l3-second-platform"]},

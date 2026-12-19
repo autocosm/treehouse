@@ -2,13 +2,14 @@
 the 11 AM lumber delivery lands, and the board-lane extra (1 plank on a flight makes it smooth, so the
 board doesn't rattle on it). Flight segments come from Breaking Ground's additions (level01.py first)."""
 import json
+from yard import CURB_PLANK_X, CURB_BEAM_X, HILL_Y
 GY = 640
 
 
 def curb(planks=0, beams=0):
-    """The curb piles: planks at x 40, beams at x 88. Deliveries prefer piles marked `curb`."""
-    return [{"type": "lumberPile", "x": 40, "y": GY, "material": "plank", "count": planks, "w": 40, "curb": True},
-            {"type": "lumberPile", "x": 88, "y": GY, "material": "beam", "count": beams, "w": 48, "curb": True}]
+    """The curb piles on the hill by the house (yard.py). Deliveries prefer piles marked `curb`."""
+    return [{"type": "lumberPile", "x": CURB_PLANK_X, "y": HILL_Y, "material": "plank", "count": planks, "w": 40, "curb": True},
+            {"type": "lumberPile", "x": CURB_BEAM_X, "y": HILL_Y, "material": "beam", "count": beams, "w": 40, "curb": True}]
 
 
 def board_lane(level, flight):
