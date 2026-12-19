@@ -61,7 +61,8 @@ export const tunables = {
   pulley: { hoistSpeed: 60, strengthBonus: 0.25, staminaDrain: 0.12, rope: 2, reach: 36, lowerSpeed: 160 },
   board: { maxSpeed: 440, accel: 520, brake: 900, coast: 220, hop: 0.55, balanceRecover: 0.45,
     landImpact: 520, roughness: 0.5, chargeDrain: 0.035, idleDrain: 0.004, chargeRate: 0.12,
-    pushback: 0.15, pushbackMult: 0.45, weight: 1.2, outletReach: 40, bailBelow: 0.05, turnBrake: 1.6 },
+    pushback: 0.15, pushbackMult: 0.45, weight: 1.2, outletReach: 40, bailBelow: 0.05, turnBrake: 1.6,
+    pivotSpeed: 40, pivotTime: 0.22, slopeGain: 0.5, leapCarry: 0.6, boardKeep: 0.8, rollFriction: 240 },
 
   clock: { dayLengthSec: 480, sunrise: 0.25, sunset: 0.8, nightLight: 0.06 },
   neighbor: { quietBelowLight: 0.35, hammerNoise: 0.12, buildNoise: 0.15, sawNoise: 0.45, decay: 0.02, appearAt: 0.6 },

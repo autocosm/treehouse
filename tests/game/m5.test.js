@@ -3,6 +3,7 @@ import { loadDefs, makeSim, DT } from './helpers.js';
 import { tunables } from '../../src/game/tunables.js';
 import { loadSave, writeSave, recordLevel, resetSave } from '../../src/game/save.js';
 import { inheritedFor } from '../../src/game/progression.js';
+import { spawnBoard } from '../../src/game/entities/board.js';
 
 const L2 = await loadDefs('level-02');
 const calm = (T) => { T.raccoon.aggroRange = 0; T.raccoon.gnawRate = 0; T.wind.pushScale = 0; };
@@ -146,4 +147,35 @@ test('Level 2 is completable through its sockets: anchor, planks, railing, pulle
     sim.put(2550, 384); sim.run(10); buildHere(sim);
   }
   ok(done, `complete (${sim.progress.filled}/${sim.progress.required})`);
+});
+
+const ride = (sim, x, feetY) => { spawnBoard(sim.world, x, feetY); sim.put(x, feetY); sim.run(10); sim.tap({ interact: true }); eq(sim.player.fsm.state, 'ride'); };
+test('board turns like a one-wheel: lean back to brake, pivot when slow, roll the other way (wind cannot pin it at 0)', () => {
+  const sim = makeSim(L2), p = sim.player; // wind on: it used to hold the board at a standstill
+  ride(sim, 1300, 640);
+  sim.run(60, { right: true }); ok(p.body.vx > 300 && p.facing === 1, 'riding right');
+  sim.run(20, { left: true }); ok(p.body.vx > 0 && p.facing === 1, 'leaning back brakes first, nose still right');
+  sim.until(() => p.facing === -1, 90, { left: true }); eq(p.facing, -1, 'pivoted');
+  sim.run(45, { left: true }); ok(p.body.vx < -200, `rolling left ${p.body.vx.toFixed(0)}`);
+  eq(p.fsm.state, 'ride');
+});
+test('board: K again in the air jumps off, W + K jumps off from the ground; the board rolls on', () => {
+  const sim = makeSim(L2, calm), p = sim.player;
+  ride(sim, 1300, 640);
+  sim.run(40, { right: true });
+  sim.tap({ jump: true }); sim.run(4); ok(p.riding, 'a hop keeps him on');
+  sim.run(1, { jump: true }); ok(!p.riding && p.body.vy < -400, `second K leaps off (${p.body.vy.toFixed(0)})`); sim.run(1);
+  const bb = [...sim.world.query('item', 'board')].map((id) => sim.world.get(id, 'body')).find((b) => b.x > 1000);
+  ok(bb.vx > 50, `board keeps momentum ${bb.vx.toFixed(0)}`);
+  sim.run(180); ok(bb.resting && bb.vx === 0, 'and rolls to a stop');
+  ride(sim, 1300, 640); sim.run(30, { right: true });
+  sim.tap({ up: true, jump: true }); ok(!p.riding && p.fsm.state === 'air', 'W + K jumps off');
+});
+test('board: slopes pull it downhill, flat ground does not', () => {
+  const sim = makeSim(L2, calm), p = sim.player;
+  ride(sim, 1300, 640); sim.run(60); eq(Math.round(p.body.vx), 0, 'flat: stays put');
+  const hill = makeSim(L2, calm);
+  ride(hill, 600, 608); // hill top; the slope at 672..791 falls to the right
+  hill.run(25, { right: true }); hill.run(50);
+  ok(hill.player.body.vx > 60 && hill.player.body.x + hill.player.body.w / 2 > 700, `rolled down: ${hill.player.body.vx.toFixed(0)}`);
 });

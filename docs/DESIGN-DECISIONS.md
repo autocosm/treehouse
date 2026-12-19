@@ -12,7 +12,7 @@ Settled Dec 18-19, 2026 across seven question tracks. The spec (docs/SPEC.md, "V
 - Luke builds and patches: weak spots, consumables (nails, bolts, rope), one repair control, toolbox restock, free roam back to the toolbox, saw (beam -> 2 planks) and lumber pile.
 - Older additions wear under new load. Integrity 0 -> the addition collapses with physics and must be rebuilt.
 - Stamina 0: no jump or climb, half speed. Big swings cost stamina. Socket build is a short interruptible hold.
-- Armor: hard hat and gloves. The board (one-wheel style, name TBD, avoid the brand): momentum, balance, charge, ground outlet; carrying it fills your hands and is too heavy for ladders.
+- Armor: hard hat and gloves. The board (one-wheel style, name TBD, avoid the brand): momentum, balance, charge, ground outlet; carrying it fills your hands and is too heavy for ladders. One-wheel physics (Mike QA, 2026-12-19): lean forward drives, lean back brakes, a pivot turns it round when slow, slopes pull downhill; K hops, K again in the air or W + K jumps off and the board rolls on.
 - Ramps are 15 degrees (changed from 30 on Dec 19: more true to life) and opt-in: hold W at the foot, otherwise walk past on level ground. The gentle grade means short ramps between more mezzanine landings rather than one long ramp.
 - Run: Shift or double-tap. Haste -> stumbles (the item stays where dropped); rushed builds are faster but weaker.
 - Dropped items and the board persist where set.
