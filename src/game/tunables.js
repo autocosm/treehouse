@@ -22,7 +22,7 @@ export const tunables = {
   climbSpeed: 3.75 * TILE,       // 120
   maxStep: 0.5 * TILE,           // no body moves more than half a tile per step
   player: { w: 24, h: 58 },      // collision box (Luke's sprite is 64x64, about 60 px tall)
-  ladder: { grabReach: 10, jumpOffMult: 0.5 },
+  ladder: { grabReach: 10, jumpOffMult: 0.5, restRegen: 0.5, bailTime: 0.6 }, // spent on a ladder: hang there, regen x restRegen; for bailTime s after leaving one, a stair catches you
   dropThroughTime: 0.18,         // s that one-way platforms ignore you after S + jump
 
   sprint: { mult: 1.45, doubleTap: 0.25, staminaDrain: 0.06 },
@@ -98,8 +98,8 @@ export const tunables = {
 
   // demo mode autopilot (src/game/demo/): title idle s before the demo starts (0 = off), s on the
   // level-complete card, walk / link tolerances, give-up times, the crate pulley's
-  // route cost in px of walking, brace above this sway, set a load down when a raccoon is this close
-  demo: { attractAfter: 30, completeHold: 5, arriveTol: 4, settleSpeed: 60, linkTimeout: 30, stepTimeout: 150, pulleyCost: 300, braceSway: 0.45, guardRange: 110, repair: 1, seed: 1 },
+  // route cost in px of walking, rest at a ladder foot below climbRest stamina, brace above this sway, set a load down when a raccoon is this close
+  demo: { attractAfter: 30, completeHold: 5, arriveTol: 4, settleSpeed: 60, linkTimeout: 30, stepTimeout: 150, pulleyCost: 300, climbRest: 0.75, braceSway: 0.45, guardRange: 110, repair: 1, seed: 1 },
 
   // M13: look up while climbing, down while holding S / descending (px); the sky deepens as the view climbs skyRange px above the ground view
   camera: { deadzoneX: 48, deadzoneY: 32, lookAhead: 40, lerp: 8, lookUp: 88, lookDown: 96, lookLerp: 3, skyRange: 640, skyStretch: 1.2 },

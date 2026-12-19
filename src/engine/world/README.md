@@ -6,7 +6,7 @@ Units are pixels at 640x360 with 32 px tiles. **Status:** tilemap, collision, sl
 | --- | --- | --- |
 | [`tilemap.js`](tilemap.js) | Tile layers from level JSON, flags (solid, oneway, ladder, hazard, shelter), queries, patch / unpatch for additions | done (M2) |
 | [`collision.js`](collision.js) | Move and resolve X then Y; one-way platforms, drop-through, ladder tops as platforms, hazard contact | done (M2) |
-| [`slopes.js`](slopes.js) | Slopes as line segments: opt-in stairs (Castlevania-style, pass-through from the air) and terrain hills / dips (always followed); `rampSurface` (M10: rough, tread) | done (M2, M3, M10) |
+| [`slopes.js`](slopes.js) | Slopes as line segments: opt-in stairs (Castlevania-style, pass-through from the air) and terrain hills / dips (always followed); `rampSurface` (M10: rough, tread); `terrainUnder(..., stairs)` lets a stair catch a fall from above (a bail off a ladder) | done (M2, M3, M10) |
 | [`physics.js`](physics.js) | Kinematic bodies: gravity, velocity caps (half a tile per step), forces, modifier stacking, interpolation | done (M2) |
 | [`verlet.js`](verlet.js) | Point-and-stick chains (pinned ends, loads, external lift, fixed iterations): `heightAt` makes one walkable; `chainSway` 0..1 | done (M5) |
 | [`flex.js`](flex.js) | A flexing walkable segment (M13): dips with the moment of its loads (`give`, `stiffness`), sways with wind, wears when the stress passes 1 and breaks; `heightAt` makes it walkable, null once broken | done (M13) |

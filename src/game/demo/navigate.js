@@ -18,7 +18,7 @@ export const floorAt = (floors, x, y) => floorOf(floors, x, y);
 /** Can Luke use this link right now? Heavy loads can't go up ladders; the bridge (or the addition named in `needs`) has to exist. */
 export function linkOpen(link, sim) {
   const p = sim.player, C = sim.T.carry;
-  if (link.kind === 'ladder' && (p.exhausted || (p.carry && p.carry.weight > C.ladderMaxWeight))) return false;
+  if (link.kind === 'ladder' && p.carry && p.carry.weight > C.ladderMaxWeight) return false; // spent: rest at the foot instead (navigate)
   if (link.needs === 'bridge' && !sim.bridge) return false;
   if (link.needs && link.needs !== 'bridge' && !sim.applied.includes(link.needs)) return false; // an addition id (the loft ladder)
   return true;
@@ -77,6 +77,7 @@ export function navigate(nav, sim, target, keys, dt) {
     else if (nav.linkT > D.linkTimeout) { nav.status = `gave up on ${nav.link.kind}`; nav.link = null; }
     else { for (const k of nav.link.hold) keys[k] = true; nav.status = `${nav.link.kind} to ${nav.link.to}`; return 'moving'; }
   }
+  if (!floor && p.fsm.state === 'ramp' && p.ramp?.walkable) { nav.status = 'along the bridge'; return walkTo(sim, target.x, keys, D.arriveTol) ? 'arrived' : 'moving'; } // on the bridge with no link (woke on it): walk to the target along it
   if (!floor) { nav.status = 'in transit'; return 'moving'; } // falling, climbing out, mid-bridge: wait
   const route = planRoute(nav, sim, floor, fx, target.floor);
   nav.route = route ?? [];
@@ -84,6 +85,10 @@ export function navigate(nav, sim, target, keys, dt) {
   if (!route.length) { nav.status = `walk to ${Math.round(target.x)}`; return walkTo(sim, target.x, keys, target.tol ?? D.arriveTol) ? 'arrived' : 'moving'; }
   const l = route[0];
   nav.status = `to ${l.kind} at ${l.at}`;
-  if (walkTo(sim, l.at, keys, l.kind === 'ladder' ? Math.min(D.arriveTol, sim.T.ladder.grabReach - 2) : D.arriveTol)) { nav.link = l; nav.linkT = 0; for (const k of l.hold) keys[k] = true; }
+  if (walkTo(sim, l.at, keys, l.kind === 'ladder' ? Math.min(D.arriveTol, sim.T.ladder.grabReach - 2) : D.arriveTol)) {
+    const up = l.hold.includes('up'), need = l.kind === 'ladder' ? D.climbRest : 0;
+    if (up && (p.exhausted || p.stamina < need)) { nav.status = `catch breath before the ${l.kind}`; return 'moving'; } // rest at the foot, don't take the long way round
+    nav.link = l; nav.linkT = 0; for (const k of l.hold) keys[k] = true;
+  }
   return 'moving';
 }
