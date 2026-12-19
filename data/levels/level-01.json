@@ -3,8 +3,9 @@
   "name": "Ground Work",
   "theme": "dusk",
   "clock": {
-    "start": 0.62,
-    "rate": 1
+    "start": 0.64,
+    "rate": 0.5,
+    "cloud": 0
   },
   "tileSize": 32,
   "width": 70,
@@ -231,10 +232,44 @@
       "x": 1500,
       "y": 640,
       "patrol": [
-        1300,
-        1700
-      ],
-      "note": "M4"
+        1150,
+        1750
+      ]
+    },
+    {
+      "type": "neighborFence",
+      "x": 2180,
+      "y": 640
+    },
+    {
+      "type": "pickup",
+      "kind": "hat",
+      "x": 280,
+      "y": 640
+    },
+    {
+      "type": "pickup",
+      "kind": "gloves",
+      "x": 1255,
+      "y": 640
+    },
+    {
+      "type": "pickup",
+      "kind": "token",
+      "x": 608,
+      "y": 608
+    },
+    {
+      "type": "pickup",
+      "kind": "token",
+      "x": 1392,
+      "y": 448
+    },
+    {
+      "type": "pickup",
+      "kind": "token",
+      "x": 1000,
+      "y": 672
     }
   ],
   "objectives": {

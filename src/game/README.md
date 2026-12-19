@@ -8,7 +8,8 @@ Everything specific to Luke's Treehouse. Imports engines only through [`engine.j
 | [`engine.js`](engine.js) | The game's single door into the engines | done |
 | [`levels.js`](levels.js) | Builds a level (tilemap, stairs and terrain slopes) from data/levels JSON | done (M2) |
 | [`progression.js`](progression.js) | Applies and records additions; level order; re-applying saved additions | apply + record done (M3); re-apply M5 |
-| [`values.js`](values.js) | Value model bands and couplings (wind -> sway -> integrity, light -> boldness...) | stub (M4) |
+| [`values.js`](values.js) | Value model: named bands, couplings (light -> raccoon boldness, anger decay), debug readout | done (M4) |
+| [`sim.js`](sim.js) | One level's simulation: state plus systems in a fixed order; no DOM, so tests run the same code | done (M3, M4) |
 | [`save.js`](save.js) | localStorage save with versioning | stub (M8) |
 | [`scenes/`](scenes/README.md) | Boot, play, and the screens around it | |
 | [`entities/`](entities/README.md) | Player, materials, sockets, stations; raccoon and friends later | |

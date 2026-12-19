@@ -2,7 +2,8 @@
   "id": "l1-platform-2",
   "level": 1,
   "load": 4,
-  "capacity": 10,
+  "name": "platform 2",
+  "capacity": 20,
   "requires": [
     "l1-platform-1"
   ],

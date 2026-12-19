@@ -2,7 +2,8 @@
   "id": "l1-platform-1",
   "level": 1,
   "load": 4,
-  "capacity": 10,
+  "name": "platform 1",
+  "capacity": 30,
   "requires": [],
   "tiles": [
     {

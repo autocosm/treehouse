@@ -1,13 +1,97 @@
-// Raccoon: patrol, approach, steal/knock, gnaw rope, flee from a swing. Boldness = 1 - light.
-// Milestone: M4. See docs/MILESTONES.md.
+// Raccoon: patrol -> approach -> (knock the item out of Luke's hands | steal a nail | bite) -> flee,
+// hide for a while, then come back. Boldness (1 - light) decides: timid raccoons only go after a
+// carried item and keep their distance otherwise; bold ones bite. A swing in reach scares them off.
+// Gnawing a bridge rope arrives with M5. Feel values: tunables.raccoon. Milestone: M4.
 
-/**
- * TODO(M4): implement.
- * @param {object} world
- * @param {object} def
- * @returns {number}
- */
-export function spawnRaccoon(world, def) {
-  void [world, def];
-  throw new Error('spawnRaccoon: not implemented (M4)');
+import { createBody, integrate, moveAndCollide, terrainUnder, rampHeightAt, approach, createFSM } from '../engine.js';
+import { hurt } from '../systems/damage.js';
+
+export function spawnRaccoon(sim, def) {
+  const R = sim.T.raccoon;
+  const c = { body: createBody(def.x - R.w / 2, def.y - R.h, R.w, R.h), face: -1, home: { x: def.x, y: def.y },
+    patrol: def.patrol ?? [def.x - 150, def.x + 150], cool: 0.5, def, gnaws: def.gnaws ?? null, sim };
+  c.fsm = createFSM(STATES, 'patrol', c);
+  sim.world.spawn({ raccoon: c }, ['raccoon']);
+  sim.events.on('swing', (s) => {
+    if (c.fsm.state === 'hidden' || c.fsm.state === 'flee') return;
+    const dx = c.body.x + R.w / 2 - s.x;
+    if (Math.sign(dx) === s.facing && Math.abs(dx) <= s.reach && Math.abs(c.body.y + R.h - s.y) < 40) { c.fsm.go('flee'); sim.say(sim.player, s.big ? 'Shoo!' : 'Scram!'); }
+  });
+  return c;
+}
+
+const playerDx = (c) => { const p = c.sim.player; return p.body.x + p.body.w / 2 - (c.body.x + c.body.w / 2); };
+const sameLevel = (c) => { const p = c.sim.player; return Math.abs(p.body.y + p.body.h - (c.body.y + c.body.h)) < 40; };
+const wants = (c) => { const { player: p, values: v, T } = c.sim; return p.carry || v.boldness >= T.raccoon.boldAt || p.inv.nails > 0; };
+
+const STATES = {
+  patrol: {
+    update(c) {
+      const R = c.sim.T.raccoon, x = c.body.x + c.body.w / 2;
+      if (x <= c.patrol[0]) c.face = 1; else if (x >= c.patrol[1]) c.face = -1;
+      c.tv = c.face * R.speed * 0.5;
+      if (sameLevel(c) && Math.abs(playerDx(c)) < R.aggroRange && wants(c) && c.cool <= 0) return 'approach';
+    },
+  },
+  approach: {
+    update(c) {
+      const { T, player: p, values: v } = c.sim, R = T.raccoon;
+      const dx = playerDx(c);
+      c.face = Math.sign(dx) || c.face;
+      if (!sameLevel(c) || Math.abs(dx) > R.aggroRange * 1.4) return 'patrol';
+      const bold = v.boldness >= R.boldAt;
+      if (!p.carry && !bold && Math.abs(dx) < 80) { c.tv = -c.face * R.speed * 0.4; } // timid: keep a distance unless stealing
+      else c.tv = c.face * R.speed * (0.6 + 0.8 * v.boldness);
+      if (Math.abs(dx) > R.biteRange || c.cool > 0) return;
+      c.cool = R.biteCooldown;
+      if (p.carry) { c.sim.dropCarried(c.face * R.knockToss); c.sim.say(p, 'Hey! My beam!'); return 'flee'; }
+      if (bold) { hurt(c.sim, T.damage.bite, 'bite', c.body.x + c.body.w / 2); return 'retreat'; }
+      if (p.inv.nails > 0) { p.inv.nails--; c.sim.say(p, 'It took a nail!'); return 'flee'; }
+    },
+  },
+  retreat: { update(c, dt, f) { c.tv = -c.face * c.sim.T.raccoon.speed; if (f.time > 0.6) return 'approach'; } },
+  flee: {
+    enter(c) { c.face = -Math.sign(playerDx(c)) || 1; c.body.vy = -220; },
+    update(c, dt, f) { c.tv = c.face * c.sim.T.raccoon.fleeSpeed; if (f.time > 2.5) return 'hidden'; },
+  },
+  hidden: {
+    enter(c) { c.body.x = c.home.x; c.body.y = c.home.y - c.body.h; c.body.vx = c.body.vy = 0; },
+    update(c, dt, f) { c.tv = 0; if (f.time > c.sim.T.raccoon.hideTime) return 'patrol'; },
+  },
+};
+
+export const raccoonSystem = {
+  name: 'raccoons',
+  update(sim, dt) {
+    const T = sim.T;
+    for (const id of sim.world.query('raccoon')) {
+      const c = sim.world.get(id, 'raccoon');
+      c.cool = Math.max(0, c.cool - dt);
+      c.fsm.update(dt);
+      if (c.fsm.state === 'hidden') continue;
+      const b = c.body, prev = b.y + b.h;
+      b.vx = approach(b.vx, c.tv ?? 0, 1400 * dt);
+      integrate(b, { gravity: T.gravity, maxFall: T.maxFallSpeed, maxStep: T.maxStep }, dt);
+      const hit = moveAndCollide(b, sim.level.map, dt);
+      const r = terrainUnder(sim.level.ramps, b.x + b.w / 2, b.y + b.h, prev, 6);
+      if (r && b.vy >= 0) { b.y = rampHeightAt(r, b.x + b.w / 2) - b.h; b.vy = 0; }
+      if (hit.hitWall) c.face = -c.face;
+      if (b.y > sim.level.bounds.h) c.fsm.go('hidden');
+    }
+  },
+};
+
+export function drawRaccoons(ctx, world, view) {
+  for (const id of world.query('raccoon')) {
+    const c = world.get(id, 'raccoon');
+    if (c.fsm.state === 'hidden') continue;
+    const x = Math.round(c.body.x - view.x), y = Math.round(c.body.y - view.y);
+    ctx.fillStyle = '#7c7a88'; ctx.fillRect(x, y + 4, c.body.w, c.body.h - 4);
+    ctx.fillStyle = '#24202a'; ctx.fillRect(c.face > 0 ? x + c.body.w - 10 : x + 2, y + 6, 8, 4); // mask
+    ctx.fillStyle = '#4a4858'; for (let i = 0; i < 3; i++) ctx.fillRect(c.face > 0 ? x - 8 : x + c.body.w, y + 8 + i * 3, 8, 2); // tail
+  }
+}
+
+export function debugRaccoons(world, overlay) {
+  for (const id of world.query('raccoon')) { const c = world.get(id, 'raccoon'); overlay.box(c.body.x, c.body.y, c.body.w, c.body.h, '#f80'); overlay.label(c.body.x, c.body.y - 10, c.fsm.state); }
 }

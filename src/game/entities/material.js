@@ -18,6 +18,7 @@ export function updateItems(world, level, T, dt) {
   for (const id of world.query('item', 'body')) {
     const b = world.get(id, 'body');
     if (b.resting) continue;
+    if (b.y > level.bounds.h + T.objective.lostBelow) { world.despawn(id); continue; } // lost off the map
     const prev = b.y + b.h;
     integrate(b, { gravity: T.gravity, maxFall: T.maxFallSpeed, maxStep: T.maxStep }, dt);
     b.vx *= 0.9;

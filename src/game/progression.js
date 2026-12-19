@@ -12,15 +12,17 @@ export const LEVEL_ORDER = Object.freeze(['level-01', 'level-02']);
  * @param {object} addition JSON from data/additions/
  * @param {{level: object, world: object, applied: string[]}} sim
  */
-export function applyAddition(addition, sim) {
+export function applyAddition(addition, sim, quality = 1) {
   const { map, ramps } = sim.level;
-  map.patch((addition.tiles ?? []).map((t) => ({ x: t.x, y: t.y, w: t.w, h: t.h, type: t.type })));
+  const patched = (addition.tiles ?? []).map((t) => ({ x: t.x, y: t.y, w: t.w, h: t.h, type: t.type }));
+  map.patch(patched);
   for (const s of addition.spawns ?? []) {
     if (s.type === 'ladder') map.patch([{ x: s.x, y: s.y, w: 1, h: s.h, type: 'ladder' }]);
     else if (s.type === 'ramp') ramps.push(normalizeRamp(s));
     else spawnStation(sim.world, s);
   }
   sim.applied.push(addition.id);
+  sim.events?.emit('additionApplied', { def: addition, patched, quality });
 }
 
 /** Ids of every addition a level's sockets can apply (to preload). */

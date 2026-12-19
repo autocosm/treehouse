@@ -47,20 +47,26 @@ export const tunables = {
   hurt: { knockback: 10 * TILE, iFrames: 1.0, stun: 0.3 },
   damage: { bite: 2, fallingObject: 2, ropeBurn: 1, fall: 4, fallMinPx: 6 * TILE, bail: 1 }, // quarters of a heart
   lives: { start: 3, nailCost: 2 },
-  hearts: { start: 3 },
+  hearts: { start: 3, max: 8 },                 // heart containers; damage is in quarters
+  armor: { hatDefense: 1, glovesBlockRopeBurn: 1 }, // quarters subtracted / 1 = gloves stop rope burn
+  fall: { safeDrop: 6 * TILE },                  // px of drop before fall damage (damage.fall quarters)
+  hazardKnock: 420,
 
   build: { placeTime: 1.0, repairTime: 1.2, bigSwingHold: 0.3, repairRestore: 0.4, socketReach: 28 },
   saw: { cutTime: 1.2 },
-  structure: { wearAboveLoad: 0.7, wearRate: 0.06, windWear: 0.5, rainWear: 0.6, weakAt: 0.7 },
+  structure: { wearAboveLoad: 0.7, wearRate: 0.06, windWear: 0.5, rainWear: 0.6, weakAt: 0.7, playerLoad: 2, collapseGravity: 2000 },
+  repair: { reach: 40, nails: 1 },
+  swing: { quickTime: 0.25, bigTime: 0.4, cooldown: 0.15 },
   pulley: { hoistSpeed: 60, strengthBonus: 0.25, staminaDrain: 0.12, rope: 2 },
   board: { maxSpeed: 440, accel: 520, brake: 900, coast: 220, hop: 0.55, balanceRecover: 0.45,
     landImpact: 520, roughness: 0.5, chargeDrain: 0.035, idleDrain: 0.004, chargeRate: 0.12,
     pushback: 0.15, pushbackMult: 0.45, weight: 1.2 },
 
-  clock: { dayLengthSec: 480 },
+  clock: { dayLengthSec: 480, sunrise: 0.25, sunset: 0.8, nightLight: 0.06 },
   neighbor: { quietBelowLight: 0.35, hammerNoise: 0.12, buildNoise: 0.15, sawNoise: 0.45, decay: 0.02, appearAt: 0.6 },
   raccoon: { speed: 130, fleeSpeed: 230, scareReach: 52, bigReach: 96, biteRange: 22, biteCooldown: 1.4,
-    gnawRate: 0.045, pullDamage: 0.35, boldAt: 0.45 },
+    gnawRate: 0.045, pullDamage: 0.35, boldAt: 0.45, aggroRange: 220, hideTime: 8, knockToss: 140, w: 28, h: 20 },
+  objective: { lostBelow: 64 },
 
   camera: { deadzoneX: 48, deadzoneY: 32, lookAhead: 40, lerp: 8 },
   ui: { promptFadeAfter: 3, promptHideAfter: 6, ringBelow: 0.4, sweatBelow: 0.6 },

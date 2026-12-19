@@ -9,4 +9,6 @@ Zero-dependency tests that run in Node (`node tests/run.js`, also part of `tools
 | [`engine/input.test.js`](engine/input.test.js) | pressed / held / released, jump buffer, double tap, debug gating |
 | [`engine/world.test.js`](engine/world.test.js) | tiles, landing, one-way, drop-through, walls, ladder tops, hazards, 15° ramp maths, modifiers, FSM |
 | [`game/player.test.js`](game/player.test.js) | jump height and cut, run, stairs and switchbacks, terrain hills and dips, ladders, drop-through, coyote, determinism |
+| [`game/helpers.js`](game/helpers.js) | Load a level's JSON, build a sim, drive it with scripted input |
+| [`game/m4.test.js`](game/m4.test.js) | hearts, armor, lives, game over, fall damage, raccoon knock and scare, structure load, collapse cascade, repair, objective failure, light, neighbor |
 | [`game/level01.test.js`](game/level01.test.js) | take, ladder weight limit, build, interrupt, saw, respawn, Level 1 completion, carrying a beam up all three flights |

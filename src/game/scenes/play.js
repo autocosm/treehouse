@@ -1,78 +1,51 @@
-// Play scene: loads a level, builds the simulation state (`sim`) and runs its systems in a fixed
-// order each step: player -> items -> stamina -> haste -> carrying -> checkpoints -> objectives ->
-// text timers -> camera. Rendering: sky, decor, tiles, ramps, sockets, items, player, prompts, HUD.
-// Milestone: M2 (movement), M3 (carrying, sockets, objectives).
+// Play scene: loads a level and its strings and additions, builds the simulation (game/sim.js),
+// steps it, and draws it: sky, decor, tiles, ramps, structure, sockets, items, raccoons, player,
+// darkness (greybox lighting until M6), prompts and HUD. Lives at 0 pushes the game-over scene.
+// Milestone: M2 (movement), M3 (carrying), M4 (health, raccoons, structure).
 
-import { LAYER, createCamera, gradientLayer, createTileRenderer, createWorld, createSystems, createPrompts } from '../engine.js';
+import { LAYER, createCamera, gradientLayer, createTileRenderer } from '../engine.js';
 import { loadLevel } from '../levels.js';
-import { createPlayer, updatePlayer, drawPlayer, debugPlayer, centre } from '../entities/player.js';
-import { spawnItem, updateItems, drawItems } from '../entities/material.js';
-import { spawnStation, drawStations } from '../entities/stations.js';
-import { spawnSocket, drawSockets } from '../entities/socket.js';
-import { staminaSystem } from '../systems/stamina.js';
-import { hasteSystem } from '../systems/haste.js';
-import { carryingSystem } from '../systems/carrying.js';
-import { createCheckpoints } from '../systems/checkpoints.js';
-import { objectivesSystem } from '../systems/objectives.js';
-import { applyAddition, additionsFor } from '../progression.js';
+import { drawPlayer, debugPlayer } from '../entities/player.js';
+import { drawItems } from '../entities/material.js';
+import { drawStations } from '../entities/stations.js';
+import { drawSockets } from '../entities/socket.js';
+import { drawRaccoons, debugRaccoons } from '../entities/raccoon.js';
+import { drawNeighbor } from '../entities/neighbor.js';
+import { drawPickups } from '../entities/pickups.js';
+import { drawStructure, debugStructure } from '../systems/structure.js';
+import { additionsFor } from '../progression.js';
+import { createSim } from '../sim.js';
 import { createStrings } from '../ui/strings.js';
 import { drawHud } from '../ui/hud-layout.js';
+import { debugValues } from '../values.js';
 import { VIEW } from '../tunables.js';
 
 const TILE_COLOURS = { solid: '#5a4a3a', oneway: '#b08a5a', ladder: '#c8a070', hazard: '#d05a4a', shelter: '#3a4a3a' };
 const SKY = [[0, '#5a9ad8'], [1, '#cfe6f4']];
 
-/** Build the simulation for a loaded level. Pure enough for tests: no DOM, no fetch. */
-export function createSim({ level, T, input, rng, events, strings, additions, camera = null }) {
-  const world = createWorld();
-  const sim = {
-    level, T, input, rng, events, strings, world, camera,
-    player: createPlayer(level.spawn, T),
-    prompts: createPrompts({ get fadeAfter() { return T.ui.promptFadeAfter; }, get hideAfter() { return T.ui.promptHideAfter; } }),
-    applied: [], texts: [], complete: false, progress: { required: 0, filled: 0 }, t: 0,
-    say(p, text) { sim.texts.push({ text, x: p.body.x + p.body.w / 2, y: p.body.y - 26, t: 1.5 }); },
-    applyAddition(id) { const def = additions[id]; if (def) applyAddition(def, sim); else console.warn(`[play] missing addition ${id}`); },
-  };
-  for (const o of level.def.objects ?? []) {
-    if (o.type === 'socket') spawnSocket(world, o);
-    else if (o.type === 'item') spawnItem(world, o.kind, o.x, o.y);
-    else if (o.type !== 'raccoonSpawn') spawnStation(world, o);
-  }
-  events.on('levelComplete', () => { sim.beatLine = strings.all(level.def.beat ?? '').join(' '); });
-  const systems = createSystems();
-  systems.add({ name: 'player', update: (s, dt) => updatePlayer(s.player, { input: s.input, map: s.level.map, ramps: s.level.ramps, T: s.T }, dt) });
-  systems.add({ name: 'items', update: (s, dt) => updateItems(s.world, s.level, s.T, dt) });
-  systems.add(staminaSystem);
-  systems.add(hasteSystem);
-  systems.add(carryingSystem);
-  systems.add(createCheckpoints(sim));
-  systems.add(objectivesSystem);
-  systems.add({ name: 'texts', update: (s, dt) => { for (const t of s.texts) t.t -= dt; s.texts = s.texts.filter((t) => t.t > 0); } });
-  sim.step = (dt) => { sim.t += dt; systems.run(sim, dt); world.flush(); if (sim.camera) sim.camera.follow(centre(sim.player), T.camera, dt, rng.next); };
-  sim.systems = systems;
-  return sim;
-}
-
 export function createPlayScene(game) {
-  let sim = null, layers = [];
+  let sim = null, layers = [], levelId = null;
   const addLayer = (l) => layers.push(game.renderer.addLayer(l));
 
   return {
     async enter(ctx, params = {}) {
       sim = null;
-      const level = await loadLevel(params.level ?? 'test-room', game.assets);
+      levelId = params.level ?? 'level-01';
+      const level = await loadLevel(levelId, game.assets);
       const table = await game.assets.json('strings:en', 'data/strings/en.json');
       const additions = {};
       for (const id of additionsFor(level.def)) additions[id] = await game.assets.json(`addition:${id}`, `data/additions/${id}.json`);
       const camera = createCamera(VIEW, level.bounds);
       camera.snapTo(level.spawn.x, level.spawn.y - 60);
       game.camera = camera;
-      const s = createSim({ level, T: game.tunables, input: game.input, rng: game.rng, events: game.events, strings: createStrings(table, game.rng), additions, camera });
+      const s = createSim({ level, T: game.tunables, input: game.input, rng: game.rng, strings: createStrings(table, game.rng), additions, camera });
+      s.events.on('gameOver', () => game.scenes.push('gameOver', { level: levelId }));
       addLayer(gradientLayer(SKY, LAYER.SKY));
-      addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => drawStations(c, s.world, v, 'back') });
+      addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => { drawStations(c, s.world, v, 'back'); drawNeighbor(c, s.neighbor, v); } });
       addLayer(createTileRenderer(level.map, { colors: TILE_COLOURS, order: LAYER.TILES }));
-      addLayer({ order: LAYER.ADDITIONS, parallax: 1, draw: (c, v) => { drawRamps(c, level.ramps, v); drawSockets(c, s.world, v, s.t); } });
-      addLayer({ order: LAYER.ENTITIES, parallax: 1, draw: (c, v, a) => { drawStations(c, s.world, v, 'front'); drawItems(c, s.world, v); drawPlayer(c, s.player, v, a); } });
+      addLayer({ order: LAYER.ADDITIONS, parallax: 1, draw: (c, v) => { drawRamps(c, level.ramps, v); drawStructure(c, s, v, s.t); drawSockets(c, s.world, v, s.t); } });
+      addLayer({ order: LAYER.ENTITIES, parallax: 1, draw: (c, v, a) => { drawStations(c, s.world, v, 'front'); drawPickups(c, s.world, v, s.t); drawItems(c, s.world, v); drawRaccoons(c, s.world, v); drawPlayer(c, s.player, v, a); } });
+      addLayer({ order: LAYER.LIGHTING, parallax: 0, draw: (c) => { const d = (1 - s.values.light) * 0.62; if (d > 0.01) { c.fillStyle = `rgba(14,12,40,${d.toFixed(3)})`; c.fillRect(0, 0, VIEW.w, VIEW.h); } } });
       addLayer({ order: LAYER.HUD, parallax: 0, draw: (c, v) => { s.prompts.draw(c, v); drawHud(c, s, v); } });
       sim = s;
     },
@@ -89,6 +62,9 @@ export function createPlayScene(game) {
 
 function debugSim(sim, overlay) {
   debugPlayer(sim.player, overlay);
+  debugRaccoons(sim.world, overlay);
+  debugStructure(sim, overlay);
+  debugValues(sim.values, overlay);
   const { world } = sim;
   for (const id of world.query('socket')) { const s = world.get(id, 'socket'); overlay.box(s.x, s.y - 40, s.w, 40, s.filled ? '#888' : '#9fd0ff'); overlay.label(s.x, s.y - 50, `${s.id} ${s.have}/${s.need}`); }
   for (const id of world.query('item', 'body')) { const b = world.get(id, 'body'); overlay.box(b.x, b.y, b.w, b.h, '#ff0'); }

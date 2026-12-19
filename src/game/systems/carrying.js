@@ -18,13 +18,14 @@ export function dropCarried(sim, toss = 0) {
 }
 
 function setMods(p, T) {
-  const w = p.carry?.weight ?? 0, C = T.carry;
+  const C = T.carry;
+  const w = (p.carry?.weight ?? 0) * Math.max(0, 1 - T.strength.mitigationPerStep * (p.strength - 1)); // strength softens the load
   p.mods.speed = Math.pow(C.speedMult, w) * (p.exhausted ? T.stamina.exhaustedSpeed : 1);
   p.mods.jump = Math.pow(C.jumpMult, w);
   p.mods.climb = Math.pow(C.climbMult, w);
   p.mods.accel = Math.pow(C.accelMult, w);
   p.canJump = !p.exhausted;
-  p.canClimb = !p.exhausted && !(p.carry && w > C.ladderMaxWeight);
+  p.canClimb = !p.exhausted && !(p.carry && p.carry.weight > C.ladderMaxWeight);
 }
 
 function finishAction(sim, a) {
@@ -38,7 +39,7 @@ function finishAction(sim, a) {
     sim.prompts.used('Build');
     if (s.have >= s.need) {
       s.filled = true;
-      sim.applyAddition(s.addition);
+      sim.applyAddition(s.addition, s.quality);
       sim.events.emit('socketFilled', { socket: s, x: p.body.x + p.body.w / 2, y: p.body.y + p.body.h });
     }
   } else if (a.type === 'saw') {

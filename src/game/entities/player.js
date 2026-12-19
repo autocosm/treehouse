@@ -31,6 +31,9 @@ export function createPlayer(spawn, T) {
     action: null,       // { type: 'build' | 'saw', t, dur, target }
     locked: false,      // true during a timed action: no move, jump or climb
     canJump: true, canClimb: true, ladderBlocked: false,
+    // M4: health and upgrades
+    quarters: T.hearts.start * 4, maxQuarters: T.hearts.start * 4, lives: T.lives.start,
+    iFrames: 0, stun: 0, armor: { hat: false, gloves: false }, defense: 0, strength: 1, tokens: 0,
     fsm: null,
     // set by the scene each step
     input: null, map: null, ramps: [], T,
@@ -69,10 +72,13 @@ export const centre = (p) => ({ x: p.body.x + p.body.w / 2, y: p.body.y + p.body
 export function drawPlayer(ctx, p, view, alpha) {
   const [x, y] = lerpPos(p.body, alpha);
   const sx = Math.round(x - view.x), sy = Math.round(y - view.y);
+  if (p.iFrames > 0 && Math.floor(p.iFrames * 12) % 2 === 0) return; // hurt flicker
   ctx.fillStyle = STATE_COLOURS[p.fsm.state] ?? '#e8c070';
   ctx.fillRect(sx, sy, p.body.w, p.body.h);
   ctx.fillStyle = '#2a2236';
   ctx.fillRect(p.facing > 0 ? sx + p.body.w - 7 : sx + 3, sy + 10, 4, 4); // eye
+  if (p.armor.hat) { ctx.fillStyle = '#f0c020'; ctx.fillRect(sx - 2, sy - 3, p.body.w + 4, 5); }
+  if (p.swingT > 0) { ctx.fillStyle = '#c0c8d0'; ctx.fillRect(p.facing > 0 ? sx + p.body.w : sx - (p.swingBig ? 22 : 14), sy + 20, p.swingBig ? 22 : 14, 4); }
   if (p.carry) { // held item over the head
     const w = p.carry.kind === 'beam' ? 72 : p.carry.kind === 'plank' ? 40 : 20;
     ctx.fillStyle = ITEM_COLOURS[p.carry.kind] ?? '#c8a070';
@@ -97,4 +103,5 @@ export function debugPlayer(p, overlay) {
   overlay.value('haste', p.haste);
   overlay.value('carry', p.carry ? `${p.carry.kind} ${p.carry.weight}` : '-');
   overlay.value('nails', p.inv.nails);
+  overlay.value('hearts', `${p.quarters / 4}/${p.maxQuarters / 4} lives ${p.lives}`);
 }

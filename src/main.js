@@ -6,6 +6,7 @@ import { Loop, createTime, cycleSlowMo, createEvents, createRng, createInput, cr
 import { tunables, tunableRanges, VIEW } from './game/tunables.js';
 import { createBootScene } from './game/scenes/boot.js';
 import { createPlayScene } from './game/scenes/play.js';
+import { createGameOverScene } from './game/scenes/gameOver.js';
 
 const params = new URLSearchParams(location.search);
 const debug = params.has('debug');
@@ -29,6 +30,7 @@ const game = {
 game.scenes = createScenes(game);
 game.scenes.register('boot', createBootScene(game));
 game.scenes.register('play', createPlayScene(game));
+game.scenes.register('gameOver', createGameOverScene(game));
 if (debug) {
   game.tunablesPanel = createTunablesPanel(document.getElementById('ui-root'), tunables, { storageKey: 'treehouse.tunables', ranges: tunableRanges });
 }

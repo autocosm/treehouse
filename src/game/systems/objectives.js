@@ -1,6 +1,31 @@
 // Objectives: the main goal is "every required socket filled"; extras are optional sockets. Emits
-// levelComplete once. Failure conditions (lost material with no spare, timers) arrive with M4.
-// Milestone: M3.
+// levelComplete once. Objective failure (a required material lost with no spare left, or an
+// in-world timer such as a gnawed rope in M5) sends Luke back to the checkpoint without costing a
+// life, and restocks what was lost. Milestone: M3 (goals), M4 (failure).
+
+import { respawn } from './checkpoints.js';
+
+/** Fail the objective: back to the checkpoint, no life lost. */
+export function failObjective(sim, reason) {
+  sim.events.emit('objectiveFailed', { reason });
+  sim.failures = (sim.failures ?? 0) + 1;
+  respawn(sim, { costNails: false });
+  sim.say(sim.player, reason);
+}
+
+function materialShortfall(sim) {
+  const need = {}, have = {};
+  const { world, player: p } = sim;
+  for (const id of world.query('socket')) {
+    const s = world.get(id, 'socket');
+    if (s.required && !s.filled) need[s.accepts] = (need[s.accepts] ?? 0) + s.need - s.have;
+  }
+  for (const id of world.query('pile')) { const pl = world.get(id, 'pile'); have[pl.kind] = (have[pl.kind] ?? 0) + pl.count; }
+  for (const id of world.query('item')) { const it = world.get(id, 'item'); have[it.kind] = (have[it.kind] ?? 0) + 1; }
+  if (p.carry) have[p.carry.kind] = (have[p.carry.kind] ?? 0) + 1;
+  for (const [k, n] of Object.entries(need)) if ((have[k] ?? 0) < n) return [k, n - (have[k] ?? 0)];
+  return null;
+}
 
 export const objectivesSystem = {
   name: 'objectives',
@@ -13,6 +38,12 @@ export const objectivesSystem = {
       required++; if (s.filled) filled++;
     }
     sim.progress = { required, filled };
+    const short = materialShortfall(sim);
+    if (short) {
+      const [kind, n] = short;
+      for (const id of sim.world.query('pile')) { const pl = sim.world.get(id, 'pile'); if (pl.kind === kind) { pl.count += n; break; } }
+      failObjective(sim, `Lost a ${kind}. Back to the checkpoint.`);
+    }
     if (required > 0 && filled === required) { sim.complete = true; sim.events.emit('levelComplete', { applied: [...sim.applied] }); }
   },
 };

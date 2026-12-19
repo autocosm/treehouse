@@ -1,5 +1,54 @@
-// Repair loop: hold the tool key at a weak spot, consume the right supply (nails, bolts, rope) automatically.
-// Milestone: M4. See docs/MILESTONES.md.
+// The tool key (J), one control by context. At a weak spot with supplies: hold to repair (uses
+// nails automatically). Elsewhere with empty hands: tap for a quick swing, hold past
+// swing.bigTime and release for a big swing (more reach, costs stamina). Swings scare raccoons.
+// The saw cut is handled in carrying.js (it needs a beam in hand). Milestone: M4.
 
-// TODO(M4): implement.
-export const repairSystem = Object.freeze({});
+import { repair } from '../engine.js';
+import { weakSpots } from './structure.js';
+
+export const repairSystem = {
+  name: 'repair',
+  update(sim, dt) {
+    const p = sim.player, T = sim.T, I = sim.input;
+    p.swingT = Math.max(0, (p.swingT ?? 0) - dt);
+    if (p.repairing) {
+      const r = p.repairing;
+      if (!I.held('tool')) { p.repairing = null; p.locked = false; return; }
+      r.t += dt; p.locked = true;
+      sim.noise(T.neighbor.hammerNoise * dt);
+      if (r.t >= T.build.repairTime) {
+        p.inv.nails -= T.repair.nails;
+        repair(sim.structure, r.id, T.build.repairRestore, T.structure.weakAt, sim.events);
+        p.repairing = null; p.locked = false; sim.prompts.used('Repair'); sim.say(p, 'Patched.');
+      }
+      return;
+    }
+    if (p.action || p.carry || !p.onGround) { p.toolHold = 0; return; }
+    const fx = p.body.x + p.body.w / 2, fy = p.body.y + p.body.h, head = { x: fx, y: p.body.y - 18 };
+    const spot = weakSpots(sim).find((w) => Math.abs(w.x - fx) < T.repair.reach + 40 && Math.abs(w.y - fy) < T.repair.reach);
+    if (spot) {
+      const ok = p.inv.nails >= T.repair.nails;
+      sim.prompts.show('J', ok ? 'Repair' : `Need ${T.repair.nails} nails`, head, !ok);
+      if (ok && I.pressed('tool')) { p.repairing = { id: spot.id, t: 0 }; p.locked = true; p.body.vx = 0; }
+      return;
+    }
+    // swing: tap = quick, hold + release = big
+    if (I.held('tool')) p.toolHold = (p.toolHold ?? 0) + dt;
+    else if (p.toolHold > 0 && p.swingT <= 0) {
+      const big = p.toolHold >= T.swing.bigTime && p.stamina > T.stamina.bigSwing * 0.5;
+      p.toolHold = 0;
+      swing(sim, big);
+    } else p.toolHold = 0;
+  },
+};
+
+function swing(sim, big) {
+  const p = sim.player, T = sim.T;
+  p.swingT = (big ? T.swing.bigTime : T.swing.quickTime) + T.swing.cooldown;
+  p.swingBig = big;
+  p.stamina = Math.max(0, p.stamina - (big ? T.stamina.bigSwing : T.stamina.smallSwing));
+  sim.noise(T.neighbor.hammerNoise * (big ? 0.6 : 0.3));
+  const reach = big ? T.raccoon.bigReach : T.raccoon.scareReach;
+  const fx = p.body.x + p.body.w / 2, fy = p.body.y + p.body.h;
+  sim.events.emit('swing', { x: fx, y: fy, facing: p.facing, reach, big });
+}

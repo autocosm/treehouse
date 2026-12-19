@@ -1,9 +1,14 @@
 // Greybox HUD in the concept-art layout: objective panel top-left, carrying panel bottom-centre only
 // while carrying, supplies only near a toolbox or socket, a stamina ring beside Luke under
-// `ui.ringBelow`, "!!" when haste is critical, a build/cut progress bar, and floating one-liners.
+// `ui.ringBelow`, "!!" when haste is critical, a build/cut progress bar, floating one-liners; M4 adds
+// the clock beside the objective, integrity top-right, hearts and lives bottom-left, and weak-spot
+// arrows at the screen edge.
 // Canvas system font until the pixel font and HUD widgets land (M6). Milestone: M3.
 
 import { objectiveLines } from '../systems/objectives.js';
+import { weakSpots } from '../systems/structure.js';
+import { clockLabel } from '../systems/clock.js';
+import { bandOf } from '../values.js';
 
 /** @param {CanvasRenderingContext2D} ctx */
 export function drawHud(ctx, sim, view) {
@@ -21,10 +26,45 @@ export function drawHud(ctx, sim, view) {
     ctx.fillText(`${l.done ? '✓' : l.extra ? '·' : '▸'} ${l.text}${pr}`, 11, 11 + i * 11);
   });
 
-  // supplies (only near a toolbox or socket)
-  if (p.nearSupplies) {
-    ctx.fillStyle = 'rgba(18,14,22,0.72)'; ctx.fillRect(6, 330, 92, 24);
-    ctx.fillStyle = '#e8e0d0'; ctx.fillText(`nails ${p.inv.nails}/${T.supplies.nailsMax}`, 11, 336);
+  // clock beside the objective
+  ctx.fillStyle = 'rgba(18,14,22,0.72)'; ctx.fillRect(panelW + 10, 6, 58, 16);
+  ctx.fillStyle = '#e8e0d0'; ctx.fillText(clockLabel(sim.clock.t), panelW + 15, 10);
+
+  // integrity (top-right): the weakest built piece
+  let worst = null;
+  for (const n of sim.structure.nodes()) if (!worst || n.integrity < worst.integrity) worst = n;
+  if (worst) {
+    ctx.fillStyle = 'rgba(18,14,22,0.72)'; ctx.fillRect(520, 6, 114, 22);
+    ctx.fillStyle = '#e8e0d0'; ctx.fillText(`integrity ${bandOf('integrity', worst.integrity)}`, 525, 9);
+    ctx.fillStyle = '#2a2236'; ctx.fillRect(525, 20, 104, 4);
+    ctx.fillStyle = worst.integrity < T.structure.weakAt ? '#ffb45a' : '#8fe08a'; ctx.fillRect(525, 20, Math.round(104 * worst.integrity), 4);
+  }
+
+  // hearts and lives (bottom-left)
+  ctx.fillStyle = 'rgba(18,14,22,0.72)'; ctx.fillRect(6, 322, 8 + (p.maxQuarters / 4) * 14, 32);
+  for (let i = 0; i < p.maxQuarters / 4; i++) {
+    const q = Math.max(0, Math.min(4, p.quarters - i * 4));
+    ctx.fillStyle = '#3a2a36'; ctx.fillRect(11 + i * 14, 327, 11, 10);
+    ctx.fillStyle = '#e05a6a'; ctx.fillRect(11 + i * 14, 327 + Math.round(10 * (1 - q / 4)), 11, Math.round(10 * q / 4));
+  }
+  ctx.fillStyle = '#e8e0d0'; ctx.fillText(`x${p.lives}${p.armor.hat ? '  hat' : ''}${p.armor.gloves ? '  gloves' : ''}`, 11, 341);
+
+  // supplies (only near a toolbox, socket or weak spot)
+  const spots = weakSpots(sim);
+  const nearWeak = spots.some((w) => Math.abs(w.x - (p.body.x + p.body.w / 2)) < 120 && Math.abs(w.y - p.body.y) < 120);
+  if (p.nearSupplies || nearWeak) {
+    ctx.fillStyle = 'rgba(18,14,22,0.72)'; ctx.fillRect(6, 304, 92, 16);
+    ctx.fillStyle = '#e8e0d0'; ctx.fillText(`nails ${p.inv.nails}/${T.supplies.nailsMax}`, 11, 308);
+  }
+
+  // off-screen weak spots: arrows at the screen edge
+  for (const w of spots) {
+    const sx = w.x - view.x, sy = w.y - view.y;
+    if (sx >= 0 && sx <= 640 && sy >= 0 && sy <= 360) continue;
+    const ax = Math.max(10, Math.min(630, sx)), ay = Math.max(36, Math.min(300, sy));
+    ctx.fillStyle = '#ffb45a';
+    ctx.beginPath(); ctx.arc(ax, ay, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#2a2236'; ctx.fillText('!', ax - 2, ay - 4);
   }
 
   // carrying panel (bottom-centre)
@@ -57,7 +97,7 @@ export function drawHud(ctx, sim, view) {
   }
   ctx.globalAlpha = 1;
 
-  if (sim.complete) {
+  if (sim.complete && (sim.completeT = (sim.completeT ?? 0) + 1 / 60) < 7) {
     ctx.fillStyle = 'rgba(18,14,22,0.8)'; ctx.fillRect(170, 140, 300, 60);
     ctx.fillStyle = '#8fe08a'; ctx.textAlign = 'center';
     ctx.fillText(sim.strings.get(`${sim.level.def.id}.complete`), 320, 152);
