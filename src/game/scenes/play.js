@@ -6,6 +6,7 @@
 // plates with parallax, lighting overlay, particles, foreground, pixel-font HUD and bubbles), M7 (baked
 // art kit for tiles, decor, props and creatures, Luke on his sprite sheet, procedural sound), M8 (Esc pushes the pause menu; level complete pushes its screen).
 // Level 3: shed, generator, cables, breaker, lamp, fridge, frays and squirrels (art/draw-power.js), power debug.
+// M9: the support debug view (key 5) over everything but the HUD; supports readout in the overlay.
 // Demo mode (params.demo, game/demo/): the autopilot drives its own input, nothing is saved, any key returns to the title.
 
 import { LAYER, createCamera, gradientLayer, plateLayer, createTileRenderer, createPixelFont, createParticles, createLighting, createRng } from '../engine.js';
@@ -23,6 +24,7 @@ import { drawPulley, debugPulley } from '../entities/pulley.js';
 import { debugBoard } from '../entities/board.js';
 import { debugWorkday } from '../systems/workday.js';
 import { debugPower } from '../systems/power.js';
+import { drawSupportsDebug, debugSupports } from '../systems/supports.js';
 import { drawSquirrels, debugSquirrels } from '../entities/squirrel.js';
 import { drawShed, drawPower, drawSquirrelsArt } from '../art/draw-power.js';
 import { ITEM_COLOURS } from '../entities/player.js';
@@ -88,9 +90,9 @@ export function createPlayScene(game) {
       const lukeView = kit?.luke ? createLukeView(kit.luke) : null;
       const sound = game.sfx ? createSound(s, game.sfx) : null;
       if (kit) {
-        addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => { ART.drawDecorArt(c, kit, s.world, v); drawShed(c, kit, s.world, v); } });
+        addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => { ART.drawDecorArt(c, kit, s.world, v, s); drawShed(c, kit, s.world, v); } });
         addLayer({ order: LAYER.NEIGHBORHOOD + 0.5, parallax: 1, draw: (c, v) => ART.drawNeighborArt(c, kit, s.neighbor, v, s.values.anger) });
-      } else addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => { drawStations(c, s.world, v, 'back'); drawShed(c, null, s.world, v); drawNeighbor(c, s.neighbor, v); } });
+      } else addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => { drawStations(c, s.world, v, 'back', s); drawShed(c, null, s.world, v); drawNeighbor(c, s.neighbor, v); } });
       addLayer(createTileRenderer(level.map, { colors: TILE_COLOURS, order: LAYER.TILES, paint: kit?.paint ?? null }));
       addLayer({ order: LAYER.ADDITIONS, parallax: 1, draw: kit
         ? (c, v) => { ART.drawRampsArt(c, kit, level.ramps, v); ART.drawBridgeArt(c, kit, s, v); ART.drawPulleyArt(c, kit, s, v); ART.drawDebrisArt(c, kit, s, v); drawPower(c, kit, s, v, s.t); drawStructure(c, s, v, s.t, true); drawSockets(c, s.world, v, s.t, s.player.carry); }
@@ -101,6 +103,7 @@ export function createPlayScene(game) {
       addLayer(particles);
       addLayer({ order: LAYER.FOREGROUND, parallax: 1, draw: (c, v) => drawForeground(c, s, v, VIEW, kit?.bushes) });
       addLayer(lighting);
+      addLayer({ order: LAYER.HUD - 0.5, parallax: 1, draw: (c, v) => { if (game.showSupports) drawSupportsDebug(c, s, v); } }); // M9 debug: key 5
       addLayer({ order: LAYER.HUD, parallax: 0, draw: (c, v) => { s.prompts.draw(c, v); hud.draw(c, v); dm?.draw(c, font, VIEW); } });
       fx = { effects, hud, particles, lighting, lukeView, sound, kit };
       demo = dm; sim = s;
@@ -153,6 +156,7 @@ function debugSim(sim, overlay) {
   debugSquirrels(sim, overlay);
   debugPower(sim, overlay);
   debugStructure(sim, overlay);
+  debugSupports(sim, overlay);
   debugWorkday(sim, overlay);
   const { world } = sim;
   for (const id of world.query('socket')) { const s = world.get(id, 'socket'); overlay.box(s.x, s.y - 40, s.w, 40, s.filled ? '#888' : '#9fd0ff'); overlay.label(s.x, s.y - 50, `${s.id} ${s.have}/${s.need}`); }

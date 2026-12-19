@@ -103,6 +103,8 @@ export function bakeHouse(d, A) {
       return roof[edge ? 0 : (y - apex[1]) % 6 === 0 ? 1 : x < apex[0] ? 3 : 2];
     });
     pb.poly([[x0 - 12, top + 4], apex, [x0 + d.w + 12, top + 4], [x0 + d.w + 12, top + 7], apex.map((v, i) => v + (i ? 4 : 0)), [x0 - 12, top + 7]], trim);
+    pb.rect(x0 - 13, top + 7, d.w + 26, 3, '#8a8e94'); pb.rect(x0 - 13, top + 7, d.w + 26, 1, '#b8bcc2'); // gutter (M9: the lights hang from it)
+    pb.rect(x0 - 11, top + 10, 3, d.h - 10, '#7a7e84'); // downspout
     const win = (wx, wy, ww, wh) => {
       pb.rect(wx - 3, wy - 3, ww + 6, wh + 6, trim);
       pb.fill(wx, wy, wx + ww, wy + wh, (x, y) => { const k = (x - wx) + (y - wy); return k > 6 && k < 10 ? mix(A.lit, '#ffffff', 0.35) : y < wy + 3 ? mix(A.lit, A.roof, 0.55) : mix(A.lit, A.roof, 0.3); });

@@ -58,12 +58,21 @@ export const pileImg = (w, n, kind) => baked(`pile:${w}:${n}:${kind}`, () => {
 });
 
 /** Stair ramp between landings: stringer with treads, posts down to `base`, a handrail. */
-export function stairImg(r, base) {
-  return baked(`stair:${r.x0}:${r.y0}:${r.x1}:${r.y1}:${base}`, () => {
-    const xa = Math.min(r.x0, r.x1), xb = Math.max(r.x0, r.x1), top = Math.min(r.y0, r.y1) - 24, w = Math.ceil(xb - xa) + 1, h = Math.ceil(base - top) + 1;
+/** World x of a stair flight's two posts (a third and two thirds along). */
+export function stairPostXs(r) {
+  const xa = Math.min(r.x0, r.x1), w = Math.ceil(Math.max(r.x0, r.x1) - xa) + 1;
+  return [xa + Math.round(w * 0.33) + 2, xa + Math.round(w * 0.66) + 2];
+}
+export function stairImg(r, base, postBases = null) {
+  return baked(`stair:${r.x0}:${r.y0}:${r.x1}:${r.y1}:${base}:${postBases ?? ''}`, () => {
+    const xa = Math.min(r.x0, r.x1), xb = Math.max(r.x0, r.x1), top = Math.min(r.y0, r.y1) - 24, w = Math.ceil(xb - xa) + 1;
+    const h = Math.ceil(Math.max(base, ...(postBases ?? [])) - top) + 1;
     const pb = createPixelBuffer(w, h), yAt = (x) => r.y0 + ((r.y1 - r.y0) * (xa + x - r.x0)) / (r.x1 - r.x0 || 1) - top;
     const dark = WOOD.map((c) => mix(c, '#3a2418', 0.3));
-    for (const px of [Math.round(w * 0.33), Math.round(w * 0.66)]) { const y = Math.round(yAt(px)); woodFill(pb, px, y + 6, 4, h - y - 6, dark, px, 0, true); }
+    stairPostXs(r).forEach((wx, i) => { // M9: each post reaches the flight, deck or ground below it
+      const px = Math.round(wx - xa) - 2, y = Math.round(yAt(px + 2)), b = Math.round((postBases?.[i] ?? base) - top);
+      woodFill(pb, px, y + 6, 4, b - y - 6, dark, px, 0, true);
+    });
     for (let x = 0; x < w; x++) {
       const y = Math.round(yAt(x));
       for (let k = 0; k < 7; k++) pb.set(x, y + k, WOOD[k === 0 ? 4 : k < 2 ? 3 : k > 5 ? 0 : 2]);

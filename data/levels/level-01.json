@@ -118,6 +118,115 @@
       "h": 160
     },
     {
+      "type": "poplar",
+      "id": "stair-tree",
+      "species": "tulip poplar",
+      "x": 1508,
+      "y": 640,
+      "trunkW": 48,
+      "canopyY": 70,
+      "canopyW": 260,
+      "canopyH": 180,
+      "note": "M9: trunk runs above the top of the level; the landings ledger into it, the old ladder is nailed beside it"
+    },
+    {
+      "type": "limb",
+      "id": "stair-limb-1",
+      "tree": "stair-tree",
+      "x0": 1530,
+      "y0": 236,
+      "x1": 1650,
+      "y1": 196,
+      "r": 7,
+      "state": "dormant"
+    },
+    {
+      "type": "limb",
+      "id": "stair-limb-2",
+      "tree": "stair-tree",
+      "x0": 1486,
+      "y0": 176,
+      "x1": 1376,
+      "y1": 140,
+      "r": 6,
+      "state": "dormant"
+    },
+    {
+      "type": "limb",
+      "id": "stair-limb-3",
+      "tree": "stair-tree",
+      "x0": 1530,
+      "y0": 110,
+      "x1": 1680,
+      "y1": 70,
+      "r": 6,
+      "state": "dormant"
+    },
+    {
+      "type": "limb",
+      "id": "stair-limb-4",
+      "tree": "stair-tree",
+      "x0": 1486,
+      "y0": 60,
+      "x1": 1400,
+      "y1": 28,
+      "r": 5,
+      "state": "dormant"
+    },
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 1638,
+      "y0": 553,
+      "x1": 1638,
+      "y1": 640,
+      "knees": "right"
+    },
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 1754,
+      "y0": 553,
+      "x1": 1754,
+      "y1": 640,
+      "knees": "left"
+    },
+    {
+      "type": "support",
+      "kind": "ledger",
+      "x0": 1436,
+      "y0": 460,
+      "x1": 1490,
+      "y1": 460
+    },
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 1350,
+      "y0": 457,
+      "x1": 1350,
+      "y1": 640,
+      "knees": "right"
+    },
+    {
+      "type": "support",
+      "kind": "ledger",
+      "x0": 1572,
+      "y0": 396,
+      "x1": 1526,
+      "y1": 396
+    },
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 1754,
+      "y0": 393,
+      "x1": 1754,
+      "y1": 544,
+      "knees": "left",
+      "note": "scaffold top's outer post stands on landing 1"
+    },
+    {
       "type": "oak",
       "x": 2010,
       "y": 640,
@@ -219,9 +328,9 @@
     {
       "type": "socket",
       "id": "l1-lights",
-      "x": 1584,
+      "x": 1568,
       "y": 384,
-      "w": 160,
+      "w": 96,
       "accepts": "lights",
       "addition": "l1-string-lights",
       "requires": [],
@@ -230,7 +339,7 @@
         "type": "lights",
         "y": 330
       },
-      "note": "hooks across the scaffold top; open from the start (Mike: no obvious place before)"
+      "note": "by the stair tree at the scaffold top: a cup hook on the tree, strung down to the house gutter (M9); open from the start (Mike: no obvious place before)"
     },
     {
       "type": "socket",
@@ -298,5 +407,5 @@
     ]
   },
   "beat": "l1.beat.nextTree",
-  "notes": "Greybox. House on the left, a hill and a dip in the yard, then a scaffold with three 15\u00b0 switchback flights (beams are too heavy for the ladder). Three beam sockets extend the platform toward the oak, one after another. Extras: string lights from the house, a sign from a plank cut at the saw."
+  "notes": "Greybox. House on the left, a hill and a dip in the yard, then a scaffold with three 15\u00b0 switchback flights (beams are too heavy for the ladder). Three beam sockets extend the platform toward the oak, one after another. Extras: string lights from the house, a sign from a plank cut at the saw. M9: the stair tree (a tulip poplar) stands in the scaffold; landings ledger into it or stand on posts, the platforms kick onto landing 1 and ledger into the oak, and the lights hang from a cup hook on the tree to the house gutter."
 }

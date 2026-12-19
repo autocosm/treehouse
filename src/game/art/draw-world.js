@@ -1,18 +1,27 @@
 // Sprite drawing for the world with a baked art kit (kit.js): decor and oaks, stations and piles,
 // loose items, pickups, raccoons, the neighbor and fence, slopes and stairs, the rope bridge, the
 // pulley crate, collapse debris, foreground bushes. Same inputs as the greybox draws in entities/.
-// Milestone: M7.
+// Milestone: M7. M9: the stair tree, limbs, supports and hung lights (draw-trees.js); stair posts
+// reach down to the flight, deck or ground below.
 
 import { blit } from '../engine.js';
+import { drawPoplarArt, drawPoplarCanopy, drawLimbArt, drawSupportArt, drawLightsArt } from './draw-trees.js';
 
 const X = (v, view) => Math.round(v - view.x), Y = (v, view) => Math.round(v - view.y);
 const onScreen = (x, w, view) => x + w > view.x - 40 && x < view.x + 680;
 
-/** Back decor (TREES layer): house, oak trunks and canopies, playhouse, outlet, string lights, sign, hammock. */
-export function drawDecorArt(ctx, kit, world, view) {
-  for (const id of world.query('deco')) {
-    const d = world.get(id, 'deco');
-    if (d.type === 'house') { const h = kit.house(d); if (onScreen(h.x, h.img.width, view)) blit(ctx, h.img, h.x - view.x, h.y - view.y); }
+/**
+ * Back decor (TREES layer): the stair tree and its limbs first, then the house, oak trunks and
+ * canopies, playhouse, outlet, supports, string lights, sign, hammock.
+ */
+export function drawDecorArt(ctx, kit, world, view, sim = null) {
+  const all = [...world.query('deco')].map((id) => world.get(id, 'deco'));
+  for (const d of all) if (d.type === 'poplar') drawPoplarArt(ctx, kit, d, view);
+  for (const d of all) if (d.type === 'limb') drawLimbArt(ctx, kit, d, view);
+  for (const d of all) if (d.type === 'poplar') drawPoplarCanopy(ctx, kit, d, view);
+  for (const d of all) {
+    if (d.type === 'support') { if (sim) drawSupportArt(ctx, kit, sim, d, view); }
+    else if (d.type === 'house') { const h = kit.house(d); if (onScreen(h.x, h.img.width, view)) blit(ctx, h.img, h.x - view.x, h.y - view.y); }
     else if (d.type === 'oak') {
       const o = kit.oak(d);
       if (!onScreen(o.x, o.trunk.width, view)) continue;
@@ -20,20 +29,8 @@ export function drawDecorArt(ctx, kit, world, view) {
     } else if (d.type === 'playhouse') blit(ctx, kit.sprites.playhouse, X(d.x - 6, view), Y(d.y - 113, view));
     else if (d.type === 'outlet') blit(ctx, kit.sprites.outlet, X(d.x - 7, view), Y(d.y - 20, view));
     else if (d.type === 'sign') blit(ctx, kit.sprites.sign, X(d.x - 26, view), Y(d.y - 45, view));
-    else if (d.type === 'lights') drawLights(ctx, d, view);
+    else if (d.type === 'lights') drawLightsArt(ctx, kit, d, view);
     else if (d.type === 'hammock') drawHammock(ctx, d, view);
-  }
-}
-
-function drawLights(ctx, d, view) {
-  const y = (i) => Y(d.y + 6 * Math.sin(i / 30), view);
-  ctx.fillStyle = '#2a2230';
-  for (let i = 0; i < d.w; i += 2) ctx.fillRect(X(d.x + i, view), y(i) - 1, 2, 1);
-  const cols = ['#ffe7a0', '#ff9a8a', '#a0e0ff', '#ffe7a0', '#b8f0a0'];
-  for (let i = 0, k = 0; i < d.w; i += 16, k++) {
-    ctx.fillStyle = '#2a2230'; ctx.fillRect(X(d.x + i, view) + 1, y(i), 2, 2);
-    ctx.fillStyle = cols[k % cols.length]; ctx.fillRect(X(d.x + i, view), y(i) + 2, 4, 4);
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(X(d.x + i, view) + 1, y(i) + 3, 1, 1);
   }
 }
 

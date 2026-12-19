@@ -75,6 +75,7 @@ Open the page with `?debug`, or click the faint "debug" link in the bottom-right
 | 0 | Freeze time |
 | 3 | Step one frame |
 | 4 | Slow motion |
+| 5 | Supports: outlines every post, ledger and brace and flags any piece that hangs from nothing |
 | 9 | Next level |
 
 The toolbar's Level button jumps straight to any level, any level on the default earlier build, any level's demo, the intermissions, the title or the test room.
@@ -94,6 +95,7 @@ The toolbar's Level button jumps straight to any level, any level on the default
 | - | Level 2 tuning | Done: 4 lumber needed, slower wear, 11 PM lights out, sleep, 11 AM delivery |
 | - | Demo mode | Done: autoplay of every level's happy path with objective captions |
 | - | Level 3 | Done: Electrification, the loft, the squirrel and the plank thwack |
+| 9 | Trees hold things up | Done: the stair tree (a tulip poplar), posts, ledgers and braces under every piece, lights hung from the tree to the house gutter; support debug view |
 
 Details and checks are in [docs/MILESTONES.md](docs/MILESTONES.md). Per-engine status is in [src/engine/README.md](src/engine/README.md).
 

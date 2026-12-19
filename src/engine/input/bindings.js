@@ -22,7 +22,8 @@ export const DEFAULT_BINDINGS = {
   slowMo: ['F4', 'Digit4'],
   debugPause: ['Digit0'], // Esc / P open the game's pause menu; this freezes time for frame stepping
   debugLevel: ['Digit9'], // jump to the next level in the game's list
+  debugSupports: ['Digit5'], // the game's support view (what holds each piece up)
 };
 
 /** Actions that only work when the URL has ?debug. */
-export const DEBUG_ACTIONS = ['debugOverlay', 'tunablesPanel', 'stepFrame', 'slowMo', 'debugPause', 'debugLevel'];
+export const DEBUG_ACTIONS = ['debugOverlay', 'tunablesPanel', 'stepFrame', 'slowMo', 'debugPause', 'debugLevel', 'debugSupports'];

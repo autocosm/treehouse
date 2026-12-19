@@ -15,5 +15,15 @@
   "load": 8,
   "capacity": 30,
   "requires": [],
-  "spawns": []
+  "spawns": [
+    {
+      "type": "support",
+      "kind": "ledger",
+      "x0": 2630,
+      "y0": 396,
+      "x1": 2662,
+      "y1": 396,
+      "owner": "l2-second-platform"
+    }
+  ]
 }

@@ -1,7 +1,9 @@
 """Level 2 greybox (Expansion Phase): Level 1's yard widened to 100 tiles, plus a second oak.
 Reads data/levels/level-01.json for the shared geometry, so run level01.py first. Run from the repo
 root: python3 tools/levels/level02.py. Writes data/levels/level-02.json and the l2-* additions."""
-import json, os
+import json, os, sys
+sys.path.insert(0, os.path.dirname(__file__))
+from trees import scaffold_decor, PERCH_SUPPORTS, ledger
 L1 = json.load(open('data/levels/level-01.json'))
 W, H, T, GY = 100, 22, 32, 640
 rows = [list(r) for r in L1['layers'][0]['rows']]
@@ -19,6 +21,7 @@ fill(84, 86, 14, 19, 's')   # under the second oak's canopy: sheltered from wind
 span = lambda x, y, w, h=8: {"x": x, "y": y, "w": w, "h": h}
 objects = [
   {"type": "house", "x": 32, "y": GY, "w": 224, "h": 160},
+  *scaffold_decor(), *PERCH_SUPPORTS,
   {"type": "oak", "x": 2010, "y": GY, "trunkW": 80, "canopyY": 300, "canopyW": 420, "canopyH": 260},
   {"type": "oak", "x": 2690, "y": GY, "trunkW": 90, "canopyY": 280, "canopyW": 460, "canopyH": 280},
   {"type": "playhouse", "x": 1860, "y": GY},
@@ -65,7 +68,7 @@ adds = [
   {"id": "l2-pulley", "name": "crate pulley", "load": 3, "capacity": 12, "requires": [], "span": span(2516, 384, 48),
    "spawns": [{"type": "pulley", "x": 2540, "y": 384, "groundY": GY}]},
   {"id": "l2-second-platform", "name": "second platform", "load": 8, "capacity": 30, "requires": [],
-   "tiles": [{"layer": "geometry", "x": 80, "y": 12, "w": 4, "h": 1, "type": "oneway"}], "spawns": []},
+   "tiles": [{"layer": "geometry", "x": 80, "y": 12, "w": 4, "h": 1, "type": "oneway"}], "spawns": [ledger(2630, 2662, 384, owner="l2-second-platform")]},
   {"id": "l2-hammock", "name": "hammock", "load": 2, "capacity": 8, "requires": ["l2-second-platform"],
    "spawns": [{"type": "hammock", "x": 2600, "y": 384, "w": 64}]},
 ]

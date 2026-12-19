@@ -17,7 +17,17 @@
       "type": "oneway"
     }
   ],
-  "spawns": [],
+  "spawns": [
+    {
+      "type": "support",
+      "kind": "ledger",
+      "x0": 1944,
+      "y0": 396,
+      "x1": 1980,
+      "y1": 396,
+      "owner": "l1-platform-3"
+    }
+  ],
   "art": {
     "sprite": "platform_a",
     "x": 1888,

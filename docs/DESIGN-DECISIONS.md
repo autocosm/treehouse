@@ -34,6 +34,7 @@ Concept-art layout. Prompts are a key glyph plus one verb and fade after use. We
 
 ## Art
 - Luke keeps blonde hair and a graying blond beard, glasses, black tee, jeans, boots.
+- Nothing hangs from nothing (Mike, 2026-12-19; M9): every structure visibly attaches to a tree, a post or the house, and trees run above the top of the level. The stair tree is a tall tulip poplar (Q2.1: Mike took the default) standing in the scaffold; landings ledger into it or stand on posts; string lights hang from a cup hook on it to the house gutter. Limbs are authored as `limb` objects, `dormant` (art only) until later phases make them surfaces.
 - Canvas 2D through the MVP. WebGL only later, as an optional post-process pass, if Level 3 needs it.
 - Procedural art is baked to offscreen canvases at level load. Pixel fonts everywhere.
 - Only spec layers 1-4 (sky, far, town, near) are AI-generated, in three themes (dusk, overcast, afternoon). Night stays procedural. They ship as separate PNGs under assets/plates/, never embedded in code.
