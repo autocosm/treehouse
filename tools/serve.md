@@ -12,7 +12,7 @@ Useful URL flags:
 
 | Flag | Effect |
 | --- | --- |
-| `?debug` | Enables the debug keys (backtick / F1 overlay, F2 tunables, F3 frame step, F4 slow motion) and `window.debug` |
+| `?debug` | Shows the debug toolbar (bottom right) and enables the debug keys: 1 overlay, 2 tunables, 3 frame step, 4 slow motion (also backtick and F1-F4), plus `window.debug`. Without it, the faint "debug" corner link reloads with it |
 | `?scene=boot` | Start in a given scene (boot is the engine smoke test) |
 | `?seed=7` | Seed for the simulation RNG |
 | `?level=test-room` | Start a given level (default: the movement test room) |

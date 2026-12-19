@@ -84,7 +84,10 @@ export const carryingSystem = {
     let sock = null;
     for (const id of world.query('socket')) {
       const s = world.get(id, 'socket');
-      if (socketOpen(world, s) && near(fx, fy, s.x, s.x + s.w, s.y, T.build.socketReach)) { sock = s; break; }
+      if (!socketOpen(world, s) || !near(fx, fy, s.x, s.x + s.w, s.y, T.build.socketReach)) continue;
+      const fits = s.accepts ? s.accepts === p.carry?.kind : !p.carry;
+      if (!sock || fits) sock = s; // prefer the socket that takes what's in hand (sockets can be side by side)
+      if (fits) break;
     }
     if (sock) p.nearSupplies = true;
     let tool = null;

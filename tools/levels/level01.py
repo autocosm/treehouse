@@ -39,7 +39,8 @@ objects=[
 for i in range(3):
     objects.append({"type":"socket","id":f"l1-beam-{i+1}","x":1760+64*i,"y":384,"w":64,"accepts":"beam",
       "addition":f"l1-platform-{i+1}","cost":{"nails":2},"requires":[f"l1-beam-{i}"] if i else [],"required":True})
-objects.append({"type":"socket","id":"l1-lights","x":1776,"y":384,"w":160,"accepts":"lights","addition":"l1-string-lights","requires":["l1-beam-3"],"required":False})
+objects.append({"type":"socket","id":"l1-lights","x":1584,"y":384,"w":160,"accepts":"lights","addition":"l1-string-lights","requires":[],"required":False,
+  "ghost":{"type":"lights","y":330},"note":"hooks across the scaffold top; open from the start (Mike: no obvious place before)"})
 objects.append({"type":"socket","id":"l1-sign","x":1780,"y":GY,"w":48,"accepts":"plank","addition":"l1-keep-out-sign","cost":{"nails":1},"required":False})
 objects.append({"type":"raccoonSpawn","x":1500,"y":GY,"patrol":[1150,1750]})
 objects.append({"type":"neighborFence","x":2180,"y":GY})
@@ -60,6 +61,6 @@ for i in range(3):
        "tiles":[{"layer":"geometry","x":55+2*i,"y":12,"w":2,"h":1,"type":"oneway"}],"spawns":[],
        "art":{"sprite":"platform_a","x":1760+64*i,"y":384}}
     open(f'data/additions/l1-platform-{i+1}.json','w').write(json.dumps(a,indent=2)+'\n')
-open('data/additions/l1-string-lights.json','w').write(json.dumps({"id":"l1-string-lights","level":1,"load":1,"requires":["l1-platform-3"],"tiles":[],"spawns":[{"type":"lights","x":1776,"y":330,"w":160}],"art":{"sprite":"string_lights"}},indent=2)+'\n')
+open('data/additions/l1-string-lights.json','w').write(json.dumps({"id":"l1-string-lights","level":1,"load":1,"requires":[],"tiles":[],"spawns":[{"type":"lights","x":1584,"y":330,"w":160}],"art":{"sprite":"string_lights"}},indent=2)+'\n')
 open('data/additions/l1-keep-out-sign.json','w').write(json.dumps({"id":"l1-keep-out-sign","level":1,"load":1,"requires":[],"tiles":[],"spawns":[{"type":"sign","x":1804,"y":GY,"text":"KEEP OUT RACCOONS"}],"art":{"sprite":"sign_keep_out"}},indent=2)+'\n')
 print('\n'.join(''.join(x) for x in g))

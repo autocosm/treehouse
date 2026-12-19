@@ -66,3 +66,12 @@ test('walk a beam from the pile up all three switchback flights', () => {
   ok(sim.until(() => f().y <= 384.01 && sim.player.fsm.state === 'ground', 400, { up: true }), `scaffold top: ${st()}`);
   eq(sim.player.carry?.kind, 'beam');
 });
+test('the string lights hang on the scaffold top from the start, and the socket is a carry target', async () => {
+  const { targetsFor } = await import('../../src/game/entities/socket.js');
+  const sim = makeSim(await loadDefs('level-01'), (T) => { T.raccoon.aggroRange = 0; });
+  sim.put(1600, 384); sim.run(10);
+  sim.player.carry = { kind: 'lights', weight: 0.2 };
+  eq(targetsFor(sim.world, sim.player.carry).map((s) => s.id).join(), 'l1-lights');
+  sim.run(Math.ceil(1.2 / (1 / 60)) + 5, { interact: true });
+  ok(sim.applied.includes('l1-string-lights'), 'lights hung');
+});

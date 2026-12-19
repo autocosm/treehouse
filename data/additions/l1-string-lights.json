@@ -2,14 +2,12 @@
   "id": "l1-string-lights",
   "level": 1,
   "load": 1,
-  "requires": [
-    "l1-platform-3"
-  ],
+  "requires": [],
   "tiles": [],
   "spawns": [
     {
       "type": "lights",
-      "x": 1776,
+      "x": 1584,
       "y": 330,
       "w": 160
     }

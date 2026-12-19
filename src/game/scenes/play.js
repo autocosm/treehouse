@@ -53,7 +53,7 @@ export function createPlayScene(game) {
       addLayer(gradientLayer(SKY, LAYER.SKY));
       addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => { drawStations(c, s.world, v, 'back'); drawNeighbor(c, s.neighbor, v); } });
       addLayer(createTileRenderer(level.map, { colors: TILE_COLOURS, order: LAYER.TILES }));
-      addLayer({ order: LAYER.ADDITIONS, parallax: 1, draw: (c, v) => { drawRamps(c, level.ramps, v); drawBridge(c, s, v); drawPulley(c, s, v, ITEM_COLOURS); drawStructure(c, s, v, s.t); drawSockets(c, s.world, v, s.t); } });
+      addLayer({ order: LAYER.ADDITIONS, parallax: 1, draw: (c, v) => { drawRamps(c, level.ramps, v); drawBridge(c, s, v); drawPulley(c, s, v, ITEM_COLOURS); drawStructure(c, s, v, s.t); drawSockets(c, s.world, v, s.t, s.player.carry); } });
       addLayer({ order: LAYER.ENTITIES, parallax: 1, draw: (c, v, a) => { drawStations(c, s.world, v, 'front'); drawPickups(c, s.world, v, s.t); drawItems(c, s.world, v); drawRaccoons(c, s.world, v); drawPlayer(c, s.player, v, a); } });
       addLayer({ order: LAYER.LIGHTING, parallax: 0, draw: (c) => { const d = (1 - s.values.light) * 0.62; if (d > 0.01) { c.fillStyle = `rgba(14,12,40,${d.toFixed(3)})`; c.fillRect(0, 0, VIEW.w, VIEW.h); } } });
       addLayer({ order: LAYER.HUD, parallax: 0, draw: (c, v) => { s.prompts.draw(c, v); drawHud(c, s, v); drawWindPanel(c, s); drawBoardHud(c, s); drawNext(c, s, levelId); } });

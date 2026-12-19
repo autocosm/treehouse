@@ -2,7 +2,7 @@
 // No globals except window.debug when ?debug is set.
 
 import { Loop, createTime, cycleSlowMo, createEvents, createRng, createInput, createLoader,
-  createScreen, createRenderer, createOverlay, createProfiler, createTunablesPanel, createScenes } from './game/engine.js';
+  createScreen, createRenderer, createOverlay, createProfiler, createTunablesPanel, createDebugToolbar, createScenes } from './game/engine.js';
 import { tunables, tunableRanges, VIEW } from './game/tunables.js';
 import { createBootScene } from './game/scenes/boot.js';
 import { createPlayScene } from './game/scenes/play.js';
@@ -34,6 +34,14 @@ game.scenes.register('gameOver', createGameOverScene(game));
 if (debug) {
   game.tunablesPanel = createTunablesPanel(document.getElementById('ui-root'), tunables, { storageKey: 'treehouse.tunables', ranges: tunableRanges });
 }
+const toolbar = createDebugToolbar(document.getElementById('ui-root'), { debug, actions: [
+  { label: 'Overlay', key: '1', run: () => game.overlay.toggle(), active: () => game.overlay.visible },
+  { label: 'Tunables', key: '2', run: () => game.tunablesPanel?.toggle(), active: () => game.tunablesPanel?.visible },
+  { label: 'Pause', key: 'P', run: () => { time.paused = !time.paused; }, active: () => time.paused },
+  { label: 'Step', key: '3', run: () => { time.paused = true; time.stepOnce = true; } },
+  { label: 'Slow-mo', key: '4', run: () => cycleSlowMo(time), active: () => time.scale !== 1 },
+] });
+game.toolbar = toolbar;
 
 function update(dt) {
   const { input } = game;
@@ -43,6 +51,7 @@ function update(dt) {
   if (input.pressed('tunablesPanel')) game.tunablesPanel?.toggle();
   if (input.pressed('pause')) time.paused = !time.paused;
   game.scenes.update(dt);
+  if (debug) toolbar.refresh();
 }
 
 function render(alpha) {
@@ -60,6 +69,7 @@ function whilePaused() {
   if (game.input.pressed('stepFrame')) time.stepOnce = true;
   if (game.input.pressed('debugOverlay')) game.overlay.toggle();
   if (game.input.pressed('tunablesPanel')) game.tunablesPanel?.toggle();
+  if (debug) toolbar.refresh();
 }
 
 const loop = new Loop({ time, update, render, whilePaused, onFrameStats: (s) => game.profiler.frame(s) });

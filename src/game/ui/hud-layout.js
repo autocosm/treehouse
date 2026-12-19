@@ -5,6 +5,7 @@
 // arrows at the screen edge.
 // Canvas system font until the pixel font and HUD widgets land (M6). Milestone: M3.
 
+import { targetsFor } from '../entities/socket.js';
 import { objectiveLines } from '../systems/objectives.js';
 import { weakSpots } from '../systems/structure.js';
 import { clockLabel } from '../systems/clock.js';
@@ -66,6 +67,17 @@ export function drawHud(ctx, sim, view) {
     ctx.fillStyle = '#ffb45a';
     ctx.beginPath(); ctx.arc(ax, ay, 5, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#2a2236'; ctx.fillText('!', ax - 2, ay - 4);
+  }
+
+  // carrying: off-screen sockets that take the item get a yellow edge arrow
+  if (p.carry) for (const s of targetsFor(sim.world, p.carry)) {
+    const sx = s.x + s.w / 2 - view.x, sy = s.y - view.y;
+    if (sx >= 0 && sx <= 640 && sy >= 0 && sy <= 360) continue;
+    const ax = Math.max(10, Math.min(630, sx)), ay = Math.max(36, Math.min(300, sy));
+    const a = Math.atan2(sy - ay, sx - ax);
+    ctx.save(); ctx.translate(ax, ay); ctx.rotate(a);
+    ctx.fillStyle = '#ffd24a'; ctx.beginPath(); ctx.moveTo(7, 0); ctx.lineTo(-5, -6); ctx.lineTo(-5, 6); ctx.closePath(); ctx.fill();
+    ctx.restore();
   }
 
   // carrying panel (bottom-centre)

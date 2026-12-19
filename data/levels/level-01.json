@@ -204,15 +204,18 @@
     {
       "type": "socket",
       "id": "l1-lights",
-      "x": 1776,
+      "x": 1584,
       "y": 384,
       "w": 160,
       "accepts": "lights",
       "addition": "l1-string-lights",
-      "requires": [
-        "l1-beam-3"
-      ],
-      "required": false
+      "requires": [],
+      "required": false,
+      "ghost": {
+        "type": "lights",
+        "y": 330
+      },
+      "note": "hooks across the scaffold top; open from the start (Mike: no obvious place before)"
     },
     {
       "type": "socket",

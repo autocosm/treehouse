@@ -14,10 +14,11 @@ export const DEFAULT_BINDINGS = {
   tool: ['KeyJ', 'KeyC'],
   pause: ['Escape', 'KeyP'],
   confirm: ['Enter', 'NumpadEnter'],
-  debugOverlay: ['Backquote', 'F1'],
-  tunablesPanel: ['F2'],
-  stepFrame: ['F3'],
-  slowMo: ['F4'],
+  // debug: digits work on a Mac without fn; IntlBackslash is the key left of 1 on ISO keyboards
+  debugOverlay: ['Backquote', 'IntlBackslash', 'F1', 'Digit1'],
+  tunablesPanel: ['F2', 'Digit2'],
+  stepFrame: ['F3', 'Digit3'],
+  slowMo: ['F4', 'Digit4'],
 };
 
 /** Actions that only work when the URL has ?debug. */
