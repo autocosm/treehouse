@@ -9,6 +9,6 @@ Levels, additions and everything else that is content, as JSON. Code never hard-
 | `additions/` | One file per treehouse addition | `id`, `level`, `load`, `capacity`, `requires`, `tiles` (tile rects to patch), `spawns` (ladder, ramp, decor), `art` |
 | `themes/` | dusk, overcast, afternoon, night | sky stops, haze, plate folder, ambient darkness, grade; `art` (M7): leaf, trunk, grass, dirt, rim, fg, lit, wall, roof, trim colours the bakers build ramps from |
 | `sfx/` | `presets.json`: procedural sound presets, one per sound name the game plays (engine/audio/sfx.js) | `wave` (square, triangle, sawtooth, sine, noise), `freq` [start, end] Hz, `filter` [type, Hz], `lfo` [rate Hz, depth Hz], `dur` s, `env` [attack, decay, sustain 0..1, release], `vol` 0..1 |
-| `strings/` | `en.json` | key -> text, or an array to pick a one-liner from |
+| `strings/` | `en.json` | key -> text, or an array to pick a one-liner from; `intermission.<level>` is the list of cards shown after that level (M8) |
 
 Ramps: a `stair` is opt-in (hold W at the foot, S at the top) and can cross other stairs, so switchbacks work; a `terrain` slope is ground you always follow (hills and dips). Both are 15° in the shipped levels.

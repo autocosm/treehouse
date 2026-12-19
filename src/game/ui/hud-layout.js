@@ -2,7 +2,7 @@
 // slots that fade in only when relevant: objectives + clock (top left), integrity of the weakest
 // piece (top right), hearts and lives (bottom left), supplies near a toolbox / socket / weak spot,
 // the carry panel, wind above breezy, board charge and balance while riding, the level-complete
-// banner and the next-level line. World-anchored: stamina ring under ui.ringBelow, "!!" at critical
+// banner (the level-complete screen takes over after it, M8). World-anchored: stamina ring under ui.ringBelow, "!!" at critical
 // haste, build / cut progress, weak-spot and carry-target arrows at the screen edge, and one-liners
 // as speech bubbles. Precarity is never shown. Milestone: M3, M4, M6 (pixel font, slots, bubbles).
 
@@ -11,7 +11,6 @@ import { targetsFor, goalSockets } from '../entities/socket.js';
 import { objectiveLines } from '../systems/objectives.js';
 import { weakSpots } from '../systems/structure.js';
 import { clockLabel } from '../systems/clock.js';
-import { nextLevel } from '../progression.js';
 import { bandOf } from '../values.js';
 
 const { panel, meter, ring } = widgets;
@@ -85,17 +84,10 @@ export function createGameHud(sim, font, VIEW) {
     font.draw(ctx, 'balance', 86, y + 2 + LH, INK);
   }, false);
   hud.slot('banner', (ctx) => {
+    if (sim.completeScreen) return; // the level-complete screen has taken over (no fade: play is frozen under it)
     panel(ctx, VIEW.w / 2 - 150, 140, 300, 52, { bg: 'rgba(18,14,22,0.85)' });
     font.draw(ctx, sim.strings.get(`${sim.level.def.id}.complete`), VIEW.w / 2, 150, GOOD, 'center');
     font.draw(ctx, sim.beatLine ?? '', VIEW.w / 2, 170, INK, 'center');
-  }, false);
-  hud.slot('next', (ctx) => {
-    const next = nextLevel(sim.level.def.id), teaser = sim.level.def.teaser;
-    const s = next ? `Press Enter for ${sim.strings.get(`${next}.name`)}` : teaser ? sim.strings.get(teaser) : '';
-    if (!s) return;
-    const w = font.measure(s) + 16;
-    panel(ctx, VIEW.w / 2 - w / 2, 204, w, LH + 6);
-    font.draw(ctx, s, VIEW.w / 2, 208, '#ffe9a8', 'center');
   }, false);
 
   return {
@@ -109,8 +101,7 @@ export function createGameHud(sim, font, VIEW) {
       hud.show('carry', !!p.carry);
       hud.show('wind', sim.wind.value >= 0.25);
       hud.show('board', !!p.riding);
-      hud.show('banner', sim.complete && completeT < 7);
-      hud.show('next', sim.complete && completeT > 1.5);
+      hud.show('banner', sim.complete && completeT < 7 && !sim.completeScreen);
       sim.completeT = completeT;
       for (const t of sim.texts) if (!seen.has(t)) { seen.add(t); bubbles.say({ x: t.x, y: t.y }, t.text, t.t + 0.3); }
       hud.update(dt); bubbles.update(dt);

@@ -1,5 +1,52 @@
 // Cinematic intermission between levels: the daughter growing up while the treehouse keeps growing.
-// Milestone: M8. See docs/MILESTONES.md.
+// Three text cards over the yard vignette (the treehouse grows a stage per card); any key skips a
+// card, Esc skips all. Then the next level starts on top of what was built. Milestone: M8.
 
-// TODO(M8): implement.
-export const intermissionScene = Object.freeze({});
+import { LAYER } from '../engine.js';
+import { addVignette } from '../ui/vignette.js';
+import { uiFonts, INK, DIM } from '../ui/screens.js';
+
+const CARD_TIME = 3.2;
+const ANY = ['jump', 'interact', 'confirm', 'tool'];
+
+export function createIntermissionScene(game) {
+  let vig = null, fonts = null, hud = null, lines = [], i = 0, t = 0, next = null, ready = false;
+  const finish = () => game.scenes.go('play', { level: next });
+  return {
+    async enter(ctx, params = {}) {
+      ready = false; i = 0; t = 0;
+      next = params.next ?? 'level-02';
+      const table = await game.assets.json('strings:en', 'data/strings/en.json');
+      lines = table?.[`intermission.${params.from ?? 'level-01'}`] ?? [];
+      if (!lines.length) return finish();
+      game.camera = { x: 0, y: 0 };
+      fonts = await uiFonts(game);
+      vig = await addVignette(game, { theme: 'dusk', stage: 0 });
+      hud = game.renderer.addLayer({ order: LAYER.HUD, parallax: 0, draw });
+      ready = true;
+    },
+    exit() { for (const l of vig?.layers ?? []) game.renderer.removeLayer(l); if (hud) game.renderer.removeLayer(hud); vig = null; hud = null; },
+    update(dt) {
+      if (!ready) return;
+      t += dt;
+      game.camera.x += dt * 10;
+      vig.update(dt);
+      if (game.input.pressed('pause')) return finish();
+      if (t > CARD_TIME || (t > 0.3 && ANY.some((a) => game.input.pressed(a)))) {
+        i++; t = 0;
+        if (i >= lines.length) return finish();
+        vig.stage = Math.min(2, i);
+      }
+    },
+    get card() { return i; },
+  };
+  function draw(ctx) {
+    if (!fonts) return;
+    const a = Math.min(1, t / 0.5, (CARD_TIME - t) / 0.4);
+    ctx.fillStyle = 'rgba(10,8,16,0.35)'; ctx.fillRect(0, 0, 640, 110);
+    ctx.globalAlpha = Math.max(0, a);
+    fonts.big.draw(ctx, lines[i] ?? '', 320, 46, INK, 'center');
+    ctx.globalAlpha = 1;
+    fonts.body.draw(ctx, 'K skips   Esc skips all', 320, 346, DIM, 'center');
+  }
+}

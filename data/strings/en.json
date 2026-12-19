@@ -33,5 +33,10 @@
   "level-02.complete": "Bridge and platform done!",
   "test-room.complete": "Done",
   "level-01.name": "Level 1: Ground Work",
-  "level-02.name": "Level 2: Expansion Phase"
+  "level-02.name": "Level 2: Expansion Phase",
+  "intermission.level-01": [
+    "She was six when he built the first platform.",
+    "She was eight when he started on the second oak.",
+    "She is ten now. He says it's almost done."
+  ]
 }

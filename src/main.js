@@ -8,6 +8,13 @@ import { tunables, tunableRanges, VIEW } from './game/tunables.js';
 import { createBootScene } from './game/scenes/boot.js';
 import { createPlayScene } from './game/scenes/play.js';
 import { createGameOverScene } from './game/scenes/gameOver.js';
+import { createTitleScene } from './game/scenes/title.js';
+import { createPauseScene } from './game/scenes/pause.js';
+import { createSettingsScene } from './game/scenes/settings.js';
+import { createLevelCompleteScene } from './game/scenes/levelComplete.js';
+import { createIntermissionScene } from './game/scenes/intermission.js';
+import { applySettings, updateSettings } from './game/ui/screens.js';
+import { LEVEL_ORDER } from './game/progression.js';
 
 const params = new URLSearchParams(location.search);
 const debug = params.has('debug');
@@ -37,17 +44,46 @@ game.scenes = createScenes(game);
 game.scenes.register('boot', createBootScene(game));
 game.scenes.register('play', createPlayScene(game));
 game.scenes.register('gameOver', createGameOverScene(game));
+game.scenes.register('title', createTitleScene(game));
+game.scenes.register('pause', createPauseScene(game));
+game.scenes.register('settings', createSettingsScene(game));
+game.scenes.register('levelComplete', createLevelCompleteScene(game));
+game.scenes.register('intermission', createIntermissionScene(game));
+applySettings(game);
+if (params.has('mute')) game.mixer.muted = true;
 if (debug) {
   game.tunablesPanel = createTunablesPanel(document.getElementById('ui-root'), tunables, { storageKey: 'treehouse.tunables', ranges: tunableRanges });
 }
 const toolbar = createDebugToolbar(document.getElementById('ui-root'), { debug, actions: [
   { label: 'Overlay', key: '1', run: () => game.overlay.toggle(), active: () => game.overlay.visible },
   { label: 'Tunables', key: '2', run: () => { game.tunablesPanel?.toggle(); layoutPanels(); }, active: () => game.tunablesPanel?.visible },
-  { label: 'Pause', key: 'P', run: () => { time.paused = !time.paused; }, active: () => time.paused },
+  { label: 'Pause', key: '0', run: () => { time.paused = !time.paused; }, active: () => time.paused },
   { label: 'Step', key: '3', run: () => { time.paused = true; time.stepOnce = true; } },
   { label: 'Slow-mo', key: '4', run: () => cycleSlowMo(time), active: () => time.scale !== 1 },
+  { label: 'Level', key: '9', choices: levelChoices },
 ] });
 game.toolbar = toolbar;
+/** Debug level jump: every scene a tester may want to start from. `fresh` ignores the save's earlier builds. */
+const JUMPS = [
+  { label: 'Title screen', scene: 'title' },
+  ...LEVEL_ORDER.flatMap((level, i) => [
+    { label: `Level ${i + 1}`, scene: 'play', level },
+    ...(i > 0 ? [{ label: `Level ${i + 1} (default earlier build)`, scene: 'play', level, fresh: true }] : []),
+  ]),
+  { label: 'Intermission (after Level 1)', scene: 'intermission', from: 'level-01', next: 'level-02' },
+  { label: 'Test room', scene: 'play', level: 'test-room' },
+];
+function jumpTo(j) { time.paused = false; game.scenes.go(j.scene, { level: j.level, fresh: j.fresh, from: j.from, next: j.next }); }
+function levelChoices() {
+  const cur = game.scenes.top()?.levelId;
+  return JUMPS.map((j) => ({ label: j.label, current: !j.fresh && j.level && j.level === cur, run: () => jumpTo(j) }));
+}
+/** Digit9: the next level in the list after the one being played (wraps; from other screens, Level 1). */
+function nextJump() {
+  const cur = game.scenes.top()?.levelId;
+  const plays = JUMPS.filter((j) => j.scene === 'play' && !j.fresh);
+  jumpTo(plays[(plays.findIndex((j) => j.level === cur) + 1) % plays.length]);
+}
 /** Make room for the debug panels so they never cover play: readout on the left, tunables on the right. */
 function layoutPanels() { screen.setInsets(game.overlay.visible ? PANEL_W : 0, game.tunablesPanel?.visible ? 320 : 0); }
 
@@ -57,8 +93,9 @@ function update(dt) {
   if (input.pressed('debugOverlay')) game.overlay.toggle();
   if (input.pressed('slowMo')) cycleSlowMo(time);
   if (input.pressed('tunablesPanel')) { game.tunablesPanel?.toggle(); layoutPanels(); }
-  if (input.pressed('pause')) time.paused = !time.paused;
-  if (input.pressed('mute')) game.mixer.muted = !game.mixer.muted;
+  if (input.pressed('debugPause')) time.paused = !time.paused;
+  if (input.pressed('debugLevel')) nextJump();
+  if (input.pressed('mute')) updateSettings(game, (st) => { st.muted = !game.mixer.muted; });
   game.scenes.update(dt);
   if (debug) toolbar.refresh();
 }
@@ -74,7 +111,8 @@ function render(alpha) {
 // While paused the fixed step stops, so sample input once per frame for unpause and F3 frame step.
 function whilePaused() {
   game.input.sample(0);
-  if (game.input.pressed('pause')) time.paused = false;
+  if (game.input.pressed('debugPause')) time.paused = false;
+  if (game.input.pressed('debugLevel')) nextJump();
   if (game.input.pressed('stepFrame')) time.stepOnce = true;
   if (game.input.pressed('debugOverlay')) game.overlay.toggle();
   if (game.input.pressed('tunablesPanel')) { game.tunablesPanel?.toggle(); layoutPanels(); }
@@ -82,7 +120,8 @@ function whilePaused() {
 }
 
 const loop = new Loop({ time, update, render, whilePaused, onFrameStats: (s) => game.profiler.frame(s) });
-game.scenes.go(params.get('scene') ?? 'play', { level: params.get('level') ?? 'level-01' });
+// ?level= starts that level directly (as before M8); otherwise the title screen.
+game.scenes.go(params.get('scene') ?? (params.has('level') ? 'play' : 'title'), { level: params.get('level') ?? 'level-01' });
 loop.start();
 
 if (debug) window.debug = { game, loop };

@@ -1,13 +1,26 @@
 // localStorage save with a version number: unlocked levels and the additions applied per level (so
 // Level 2 starts on top of what was built in Level 1). Storage is injectable for tests. Bad or
-// missing data falls back to a fresh save. Milestone: M5 (levels + additions); M8 adds settings,
-// key remaps, upgrades, strength tokens and migrations.
+// missing data falls back to a fresh save. Milestone: M5 (levels + additions); M8: settings (volume,
+// mute, key remaps), the level to continue from, and migrations from older versions.
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 const KEY = 'treehouse.save';
 
-/** @returns {{version: number, unlocked: string[], additions: Record<string, string[]>}} */
-export const freshSave = () => ({ version: SAVE_VERSION, unlocked: ['level-01'], additions: {} });
+/** @returns {{master: number, sfx: number, muted: boolean, bindings: Record<string, string[]>}} */
+export const freshSettings = () => ({ master: 0.8, sfx: 1, muted: false, bindings: {} });
+/** @returns {{version: number, unlocked: string[], additions: Record<string, string[]>, current: string|null, settings: ReturnType<typeof freshSettings>}} */
+export const freshSave = () => ({ version: SAVE_VERSION, unlocked: ['level-01'], additions: {}, current: null, settings: freshSettings() });
+
+/** Old saves are upgraded, never wiped. v1 had levels and additions only. */
+export function migrate(s) {
+  if (!s || typeof s !== 'object') return freshSave();
+  let out = { ...s };
+  if ((out.version ?? 1) < 2) out = { ...out, version: 2, current: out.unlocked?.at(-1) ?? null, settings: freshSettings() };
+  if (out.version !== SAVE_VERSION) return freshSave(); // from the future: start clean
+  return { ...freshSave(), ...out, settings: { ...freshSettings(), ...(out.settings ?? {}) } };
+}
+/** True when there is something to continue (a level was started or finished). */
+export const hasProgress = (s) => !!s.current || Object.keys(s.additions ?? {}).length > 0;
 
 const store = (s) => s ?? (typeof localStorage !== 'undefined' ? localStorage : null);
 
@@ -17,9 +30,7 @@ export function loadSave(storage) {
   try {
     const raw = st?.getItem(KEY);
     if (!raw) return freshSave();
-    const s = JSON.parse(raw);
-    if (s?.version !== SAVE_VERSION) return freshSave(); // M8: migrate instead
-    return { ...freshSave(), ...s };
+    return migrate(JSON.parse(raw));
   } catch { return freshSave(); }
 }
 
@@ -38,5 +49,9 @@ export function resetSave(storage) {
 export function recordLevel(save, levelId, applied, next) {
   save.additions[levelId] = [...applied];
   if (next && !save.unlocked.includes(next)) save.unlocked.push(next);
+  save.current = next ?? levelId;
   return save;
 }
+
+/** New game: forget progress, keep settings. */
+export function newGame(save) { return { ...freshSave(), settings: save.settings ?? freshSettings() }; }

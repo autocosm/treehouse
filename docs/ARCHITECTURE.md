@@ -225,6 +225,7 @@ treehouse/
 │   │   │   ├── levelComplete.js
 │   │   │   ├── pause.js
 │   │   │   ├── play.js
+│   │   │   ├── settings.js
 │   │   │   └── title.js
 │   │   ├── systems/
 │   │   │   ├── README.md
@@ -245,7 +246,9 @@ treehouse/
 │   │   ├── ui/
 │   │   │   ├── README.md
 │   │   │   ├── hud-layout.js
-│   │   │   └── strings.js
+│   │   │   ├── screens.js
+│   │   │   ├── strings.js
+│   │   │   └── vignette.js
 │   │   ├── README.md
 │   │   ├── engine.js
 │   │   ├── levels.js

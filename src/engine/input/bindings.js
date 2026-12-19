@@ -20,7 +20,9 @@ export const DEFAULT_BINDINGS = {
   tunablesPanel: ['F2', 'Digit2'],
   stepFrame: ['F3', 'Digit3'],
   slowMo: ['F4', 'Digit4'],
+  debugPause: ['Digit0'], // Esc / P open the game's pause menu; this freezes time for frame stepping
+  debugLevel: ['Digit9'], // jump to the next level in the game's list
 };
 
 /** Actions that only work when the URL has ?debug. */
-export const DEBUG_ACTIONS = ['debugOverlay', 'tunablesPanel', 'stepFrame', 'slowMo'];
+export const DEBUG_ACTIONS = ['debugOverlay', 'tunablesPanel', 'stepFrame', 'slowMo', 'debugPause', 'debugLevel'];

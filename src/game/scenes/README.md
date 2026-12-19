@@ -5,9 +5,10 @@ Each scene is a plain object with `enter`, `exit`, `update`, `render` (see engin
 | File | Job | Status |
 | --- | --- | --- |
 | [`boot.js`](boot.js) | M1 smoke test: a box that moves (`?scene=boot`) | done |
-| [`play.js`](play.js) | Loads a level, its strings and additions, builds the simulation (game/sim.js), steps and draws it | done (M2-M4) |
-| [`title.js`](title.js) | Title screen | stub (M8) |
-| [`pause.js`](pause.js) | Pause overlay | stub (M8) |
-| [`levelComplete.js`](levelComplete.js) | Level-complete screen (M3 shows a banner in play) | stub (M8) |
-| [`intermission.js`](intermission.js) | Cinematic intermission between levels | stub (M8) |
+| [`play.js`](play.js) | Loads a level, its strings and additions, builds the simulation (game/sim.js), steps and draws it. Esc / P pushes the pause menu; 2.5 s after the level-complete banner it pushes the level-complete screen; entering a level records it as the one to continue | done (M2-M8) |
+| [`title.js`](title.js) | Title screen over the yard vignette: Continue (when the save has progress), New game (keeps settings), Settings. The default scene; `?level=` skips it | done (M8) |
+| [`pause.js`](pause.js) | Pause overlay: Resume, Settings, Restart level, Quit to title; Esc resumes | done (M8) |
+| [`settings.js`](settings.js) | Settings overlay (from title or pause): volume, sound effects, mute, remap any game action (press a key; it is taken off other actions), reset keys. Saved with the game | done (M8) |
+| [`levelComplete.js`](levelComplete.js) | Level-complete overlay: what this level built (not inherited), rewards, the beat line, the Level 3 teaser on the last level; Continue (intermission, then the next level) or Back to title. `completeSummary(sim)` is plain data for tests | done (M8) |
+| [`intermission.js`](intermission.js) | Three text cards (`intermission.<level>` in strings) over the vignette while the treehouse grows a stage per card; K skips a card, Esc skips all; then the next level | done (M8) |
 | [`gameOver.js`](gameOver.js) | Lives at 0: overlay, K or L restarts the level | done (M4) |

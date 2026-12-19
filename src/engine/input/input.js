@@ -9,7 +9,8 @@ import { createGamepad } from './gamepad.js';
 /**
  * @param {{bindings?: Record<string,string[]>, debug?: boolean, target?: EventTarget}} [opts]
  */
-export function createInput({ bindings = DEFAULT_BINDINGS, debug = false, target } = {}) {
+export function createInput({ bindings: initial = DEFAULT_BINDINGS, debug = false, target } = {}) {
+  const defaults = structuredClone(initial), bindings = structuredClone(initial);
   const captured = new Set(Object.values(bindings).flat());
   const kb = typeof window !== 'undefined' ? createKeyboard(target ?? window, captured) : null;
   const pad = createGamepad();
@@ -45,7 +46,18 @@ export function createInput({ bindings = DEFAULT_BINDINGS, debug = false, target
     doubleTapped: (a, window) => held[a] && !prev[a] && lastPress[a] - prevPress[a] <= window,
     /** Feed scripted input (object of action -> bool), or null to return to devices. */
     setScript(s) { script = s; },
-    rebind(action, codes) { bindings[action] = codes; codes.forEach((c) => captured.add(c)); },
+    /** Replace an action's keys (settings remap). Each key belongs to one action: it is taken off others. */
+    rebind(action, codes) {
+      for (const a of actions) if (a !== action) bindings[a] = bindings[a].filter((c) => !codes.includes(c));
+      bindings[action] = [...codes]; codes.forEach((c) => captured.add(c));
+    },
+    /** Current keys per action (a copy). */
+    bindings: () => structuredClone(bindings),
+    /** Apply saved overrides {action: codes[]}; unknown actions are ignored. */
+    applyBindings(over = {}) { for (const [a, codes] of Object.entries(over)) if (a in bindings && Array.isArray(codes)) this.rebind(a, codes); },
+    resetBindings() { for (const a of actions) bindings[a] = [...defaults[a]]; },
+    /** Remap helper: the next key pressed is handed to cb instead of the game. No-op without a keyboard. */
+    captureNext(cb) { kb?.captureNext(cb); return !!kb; },
     dispose() { kb?.dispose(); pad.dispose(); },
   };
 }

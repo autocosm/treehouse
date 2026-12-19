@@ -5,7 +5,7 @@ Fourteen engines, each a folder with an `index.js` public API. They know about p
 | # | Engine | Folder | Status | Milestone |
 | --- | --- | --- | --- | --- |
 | 1 | Core loop | [core/](core/README.md) | Done: fixed 60 Hz loop, interpolation, pause, frame step, slow motion, events, seeded rng, scenes | M1 |
-| 2 | Input | [input/](input/README.md) | Done (keyboard): actions, pressed / held / released, buffer, double tap, scripted input. Gamepad is a stub | M1 |
+| 2 | Input | [input/](input/README.md) | Done (keyboard): actions, pressed / held / released, buffer, double tap, scripted input, runtime remap. Gamepad is a stub | M1 |
 | 3 | Assets | [assets/](assets/README.md) | Done: loader, fallbacks, atlas | M1, M7 |
 | 4 | Tilemap | [world/](world/README.md) | Done: flags, queries, patch / unpatch | M2 |
 | 5 | Collision | [world/](world/README.md) | Done: X then Y, one-way, drop-through, ladder tops, hazards; stairs and terrain slopes | M2, M3 |
@@ -17,6 +17,6 @@ Fourteen engines, each a folder with an `index.js` public API. They know about p
 | 11 | Renderer | [render/](render/README.md) | Done: screen, layer stack, camera, chunked tiles with paint hook, sky gradient, parallax plates, pixel font, sprites, animation | M1, M2, M6, M7 |
 | 12 | Lighting and particles | [render/](render/README.md) | Done: half-res lighting with coloured cut-outs and flash; pooled particles | M6 |
 | 13 | Audio | [audio/](audio/README.md) | Done: mixer buses, procedural sfx presets | M7 |
-| 14 | UI and debug | [ui/](ui/README.md), [debug/](debug/README.md) | Prompts, widgets, HUD slots, bubbles, overlay, profiler, tunables panel, debug toolbar done; menu stub | M1-M3, M6, M8 |
+| 14 | UI and debug | [ui/](ui/README.md), [debug/](debug/README.md) | Prompts, widgets, HUD slots, bubbles, overlay, profiler, tunables panel, debug toolbar (with level jump), side readout panel with meters, menus done | M1-M3, M6, M8 |
 
 Build order: each engine depends only on the ones above it.

@@ -2,9 +2,9 @@
 // steps it, and draws it: sky, decor, tiles, ramps, structure, sockets, items, raccoons, player,
 // darkness (greybox lighting until M6), prompts and HUD. Lives at 0 pushes the game-over scene.
 // Milestone: M2 (movement), M3 (carrying), M4 (health, raccoons, structure), M5 (bridge, pulley,
-// board, wind, inherited additions from the save, Enter for the next level), M6 (theme sky and
+// board, wind, inherited additions from the save), M6 (theme sky and
 // plates with parallax, lighting overlay, particles, foreground, pixel-font HUD and bubbles), M7 (baked
-// art kit for tiles, decor, props and creatures, Luke on his sprite sheet, procedural sound).
+// art kit for tiles, decor, props and creatures, Luke on his sprite sheet, procedural sound), M8 (Esc pushes the pause menu; level complete pushes its screen).
 
 import { LAYER, createCamera, gradientLayer, plateLayer, createTileRenderer, createPixelFont, createParticles, createLighting, createRng } from '../engine.js';
 import { loadLevel } from '../levels.js';
@@ -22,7 +22,7 @@ import { debugBoard } from '../entities/board.js';
 import { ITEM_COLOURS } from '../entities/player.js';
 import { createEffects, drawForeground } from '../systems/effects.js';
 import { loadTheme, skyAt, plateAlpha, PLATE_ORDER, PLATE_PARALLAX } from '../art/themes.js';
-import { additionsFor, inheritedFor, nextLevel } from '../progression.js';
+import { additionsFor, inheritedFor, nextLevel, LEVEL_ORDER } from '../progression.js';
 import { loadSave, writeSave, recordLevel } from '../save.js';
 import { createSim } from '../sim.js';
 import { createArtKit } from '../art/kit.js';
@@ -34,16 +34,17 @@ import { createGameHud } from '../ui/hud-layout.js';
 import { debugValues } from '../values.js';
 import { VIEW } from '../tunables.js';
 
+const T_COMPLETE = 2.5; // s of banner before the level-complete screen (UI timing, not feel)
 const TILE_COLOURS = { solid: '#5a4a3a', oneway: '#b08a5a', ladder: '#c8a070', hazard: '#d05a4a', shelter: '#3a4a3a' };
 
 export function createPlayScene(game) {
-  let sim = null, layers = [], levelId = null, fx = null, plates = [];
+  let sim = null, layers = [], levelId = null, fx = null, plates = [], shownComplete = false;
   const addLayer = (l) => { layers.push(game.renderer.addLayer(l)); return l; };
   const addPlate = (img, order, parallax, y, viewY) => addLayer(plateLayer(img, { order, parallax, y, viewY }));
 
   return {
     async enter(ctx, params = {}) {
-      sim = null; fx = null; plates = [];
+      sim = null; fx = null; plates = []; shownComplete = false;
       levelId = params.level ?? 'level-01';
       const level = await loadLevel(levelId, game.assets);
       const table = await game.assets.json('strings:en', 'data/strings/en.json');
@@ -57,6 +58,7 @@ export function createPlayScene(game) {
       const s = createSim({ level, T: game.tunables, input: game.input, rng: game.rng, strings: createStrings(table, game.rng), additions, camera, inherited });
       s.events.on('gameOver', () => game.scenes.push('gameOver', { level: levelId }));
       s.events.on('levelComplete', ({ applied }) => writeSave(recordLevel(loadSave(), levelId, applied, nextLevel(levelId))));
+      if (LEVEL_ORDER.includes(levelId)) { const sv = loadSave(); sv.current = levelId; writeSave(sv); } // Continue resumes here
       // M6 rendering: theme sky + plates, lighting, particles, foreground, pixel-font HUD
       const theme = await loadTheme(level.def.theme ?? 'afternoon', game.assets);
       const night = await loadTheme('night', game.assets);
@@ -106,14 +108,12 @@ export function createPlayScene(game) {
         for (const pl of plates) pl.alpha = plateAlpha(sim.values.light);
       }
       if (game.overlay.visible) { debugSim(sim, game.overlay); if (fx) { game.overlay.section('RENDER'); game.overlay.value('anim', fx.lukeView ? `${fx.lukeView.anim.name} ${fx.lukeView.anim.index}` : 'greybox'); game.overlay.value('sound', `${fx.sound?.last ?? 'off'} voices ${game.sfx?.voices ?? 0}${game.mixer?.unlocked ? '' : ' (locked)'}`); if (fx.kit) game.overlay.value('baked', `${fx.kit.stats().count} in ${Math.round(fx.kit.stats().ms)} ms`); game.overlay.value('particles', fx.particles.live()); game.overlay.value('lights', `${fx.lighting.count} ambient ${fx.lighting.ambient.toFixed(2)}`); } }
-      // after the level-complete banner: Enter goes on to the next level (applied work carries over)
-      const next = nextLevel(levelId);
-      if (sim.complete && next && (sim.completeT ?? 0) > 1.5 && game.input.pressed('confirm')) {
-        writeSave(recordLevel(loadSave(), levelId, sim.applied, next));
-        game.scenes.go('play', { level: next });
-      }
+      if (game.input.pressed('pause') && !sim.over) game.scenes.push('pause', { level: levelId });
+      // after the in-level banner has had its moment, the level-complete screen (M8)
+      if (sim.complete && !shownComplete && (sim.completeT ?? 0) > T_COMPLETE) { shownComplete = true; sim.completeScreen = true; game.scenes.push('levelComplete', { sim }); }
     },
     get sim() { return sim; },
+    get levelId() { return levelId; },
     get player() { return sim?.player; },
   };
 }
