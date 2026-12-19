@@ -5,7 +5,7 @@ Things that exist in the level. Feel values come from tunables only.
 | File | Job | Status |
 | --- | --- | --- |
 | [`player.js`](player.js) | Luke: body, FSM, timers, carry / supplies / stamina / haste / health / armor fields, greybox draw, debug view | done (M2-M4) |
-| [`player-states.js`](player-states.js) | Movement FSM: ground, air, fall, climb, ramp (stairs, terrain, the bridge). Respects locked / canJump / canClimb; wind push; bracing | done (M2, M3, M5) |
+| [`player-states.js`](player-states.js) | Movement FSM: ground, air, fall, climb, ramp (stairs, terrain, the bridge). Respects locked / canJump / canClimb; wind push; bracing. S on the bridge end over a ladder grabs the ladder (the second oak's ladder sits under the bridge end) | done (M2, M3, M5) |
 | [`material.js`](material.js) | Carryable items with weight; dropped items fall and stay put | done (M3) |
 | [`socket.js`](socket.js) | Build sockets: accepts, count, cost, prerequisites, quality | done (M3) |
 | [`stations.js`](stations.js) | Lumber pile, toolbox, saw, and greybox decor (house, oak, playhouse, sign, lights, outlet, hammock) | done (M3, M5) |

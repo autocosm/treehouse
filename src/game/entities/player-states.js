@@ -172,6 +172,7 @@ export const PLAYER_STATES = {
       let dir = I.axis('left', 'right');
       if (!dir && r.kind === 'stair') dir = I.held('up') ? rampUpDir(r) : I.held('down') ? -rampUpDir(r) : 0;
       p.slopeMult = dir && !r.walkable ? (rampClimbSign(r, dir) > 0 ? T.slope.upMult : T.slope.downMult) : 1;
+      if (r.walkable && I.held('down') && tryGrabLadder(p)) return 'climb'; // a ladder under the bridge end (second oak)
       if (p.bracing) dir = 0; // holding the bridge railing
       horizontal(p, dt, false, dir);
       if (tryJump(p)) { p.ramp = null; physicsStep(p, dt); return 'air'; }

@@ -15,6 +15,7 @@ Useful URL flags:
 | `?debug` | Shows the debug toolbar (bottom right) and enables the debug keys: 1 overlay, 2 tunables, 3 frame step, 4 slow motion (also backtick and F1-F4), plus `window.debug`. Without it, the faint "debug" corner link reloads with it |
 | `?scene=boot` | Start in a given scene (boot is the engine smoke test) |
 | `?seed=7` | Seed for the simulation RNG |
+| `?demo` | Start the autoplay demo (Level 1, then Level 2); with `?level=level-02` the demo starts at Level 2 |
 | `?level=test-room` | Start a given level (default: the movement test room) |
 | `?plates=proc` | Procedural plates instead of the AI plates (from M6) |
 

@@ -1,20 +1,22 @@
 // Cinematic intermission between levels: the daughter growing up while the treehouse keeps growing.
 // Three text cards over the yard vignette (the treehouse grows a stage per card); any key skips a
-// card, Esc skips all. Then the next level starts on top of what was built. Milestone: M8.
+// card, Esc skips all. Then the next level starts on top of what was built. Milestone: M8. In the
+// demo (params.demo) the cards run on their own, the next level is the demo, and any key returns to the title.
 
 import { LAYER } from '../engine.js';
 import { addVignette } from '../ui/vignette.js';
 import { uiFonts, INK, DIM } from '../ui/screens.js';
+import { exitPressed, demoParams } from '../demo/demo-mode.js';
 
 const CARD_TIME = 3.2;
 const ANY = ['jump', 'interact', 'confirm', 'tool'];
 
 export function createIntermissionScene(game) {
-  let vig = null, fonts = null, hud = null, lines = [], i = 0, t = 0, next = null, ready = false;
-  const finish = () => game.scenes.go('play', { level: next });
+  let vig = null, fonts = null, hud = null, lines = [], i = 0, t = 0, next = null, ready = false, demo = false;
+  const finish = () => game.scenes.go('play', demo ? demoParams(next) : { level: next });
   return {
     async enter(ctx, params = {}) {
-      ready = false; i = 0; t = 0;
+      ready = false; i = 0; t = 0; demo = !!params.demo;
       next = params.next ?? 'level-02';
       const table = await game.assets.json('strings:en', 'data/strings/en.json');
       lines = table?.[`intermission.${params.from ?? 'level-01'}`] ?? [];
@@ -31,6 +33,7 @@ export function createIntermissionScene(game) {
       t += dt;
       game.camera.x += dt * 10;
       vig.update(dt);
+      if (demo && exitPressed(game.input)) return game.scenes.go('title');
       if (game.input.pressed('pause')) return finish();
       if (t > CARD_TIME || (t > 0.3 && ANY.some((a) => game.input.pressed(a)))) {
         i++; t = 0;
@@ -47,6 +50,6 @@ export function createIntermissionScene(game) {
     ctx.globalAlpha = Math.max(0, a);
     fonts.big.draw(ctx, lines[i] ?? '', 320, 46, INK, 'center');
     ctx.globalAlpha = 1;
-    fonts.body.draw(ctx, 'K skips   Esc skips all', 320, 346, DIM, 'center');
+    fonts.body.draw(ctx, demo ? 'DEMO   any key: title' : 'K skips   Esc skips all', 320, 346, DIM, 'center');
   }
 }

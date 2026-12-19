@@ -1,15 +1,17 @@
 // Level-complete screen (an overlay over the finished level): what was built, rewards earned, the
 // comedic beat, and Continue (intermission, then the next level) or Back to title. The save was
 // already written by the play scene when the level completed. The last level teases Level 3
-// (an extension cord up the tree) and Continue returns to the title. Milestone: M8.
+// (an extension cord up the tree) and Continue returns to the title. Milestone: M8. In the demo
+// (params.demo) it runs itself after tunables.demo.completeHold s, and any key returns to the title.
 
 import { LAYER, createMenu } from '../engine.js';
 import { nextLevel } from '../progression.js';
 import { uiFonts, card, menuSounds, INK, DIM, GOLD, WARM } from '../ui/screens.js';
+import { exitPressed } from '../demo/demo-mode.js';
 
 /**
  * Summary lines for a finished sim (plain data, testable without a canvas).
- * @param {object} sim @returns {{title: string, built: string[], rewards: string[], beat: string, teaser: string|null, next: string|null}}
+ * @param {object} sim @returns {{title: string, built: string[], rewards: string[], beat: string, teaser: string|null, next: string|null, from: string}}
  */
 export function completeSummary(sim) {
   const def = sim.level.def, s = sim.strings;
@@ -23,16 +25,16 @@ export function completeSummary(sim) {
   const next = nextLevel(def.id);
   return {
     title: s.get(`${def.id}.complete`), built, rewards,
-    beat: sim.beatLine ?? '', teaser: def.teaser ? s.get(def.teaser) : null, next,
+    beat: sim.beatLine ?? '', teaser: def.teaser ? s.get(def.teaser) : null, next, from: def.id,
   };
 }
 
 export function createLevelCompleteScene(game) {
-  let menu = null, fonts = null, layer = null, info = null, t = 0;
+  let menu = null, fonts = null, layer = null, info = null, t = 0, demo = false;
   return {
     overlay: true,
     async enter(ctx, params = {}) {
-      t = 0;
+      t = 0; demo = !!params.demo;
       info = completeSummary(params.sim);
       fonts = await uiFonts(game);
       const nextName = info.next ? params.sim.strings.get(`${info.next}.name`) : null;
@@ -44,7 +46,15 @@ export function createLevelCompleteScene(game) {
       layer = game.renderer.addLayer({ order: LAYER.HUD + 0.6, parallax: 0, draw });
     },
     exit() { if (layer) game.renderer.removeLayer(layer); layer = null; },
-    update(dt) { t += dt; if (t > 0.4) menu?.update(game.input); },
+    update(dt) {
+      t += dt;
+      if (demo) { // the demo moves on by itself: intermission and the next level, or the title
+        if (exitPressed(game.input)) return game.scenes.go('title');
+        if (t > game.tunables.demo.completeHold) game.scenes.go(info.next ? 'intermission' : 'title', info.next ? { from: info.from, next: info.next, demo: true } : {});
+        return;
+      }
+      if (t > 0.4) menu?.update(game.input);
+    },
     get menu() { return menu; },
     get info() { return info; },
   };
@@ -60,6 +70,7 @@ export function createLevelCompleteScene(game) {
     if (info.rewards.length) { y += 4; fonts.body.draw(ctx, 'EARNED', 320, y, DIM, 'center'); y += 12; fonts.body.draw(ctx, info.rewards.join(' / '), 320, y, INK, 'center'); y += 10; }
     if (info.beat) { y += 8; fonts.body.draw(ctx, `"${info.beat.replace(/^\.\.\.\s*/, '')}"`, 320, y, WARM, 'center'); y += 10; }
     if (info.teaser) { y += 6; fonts.big.draw(ctx, info.teaser, 320, y, GOLD, 'center'); }
-    menu?.draw(ctx, fonts.body, 320, 262, { bg: 'rgba(0,0,0,0)' });
+    if (demo) fonts.body.draw(ctx, 'DEMO', 320, 266, DIM, 'center');
+    else menu?.draw(ctx, fonts.body, 320, 262, { bg: 'rgba(0,0,0,0)' });
   }
 }

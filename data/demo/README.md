@@ -1,0 +1,14 @@
+# data/demo/
+
+One autoplay script per level (src/game/demo/). Captions are string keys in `strings/en.json` (`demo.*`).
+
+| Key | Meaning |
+| --- | --- |
+| `floors` | `{id: {y: [min, max], x: [min, max]}}`: where Luke's feet can stand (feet-height band and x span). Mid-stair, mid-ladder and mid-bridge are on no floor |
+| `links` | `{from, to, kind, at, exit, hold, needs?, cost?}`: walk to `at` on `from`, hold the `hold` actions until standing on `to`. `kind` stair / ladder (closed to loads over `carry.ladderMaxWeight`) / bridge (`needs: "bridge"`: only once built). `exit` is the x on arrival (route costs) |
+| `steps` | In order. Each may have `caption`. Kinds: `{wait: s}`, `{goto: {x, floor}}`, `{wear: "hat"}`, `{restock: true}` (nearest toolbox, until full), `{take: kind}`, `{cut: true}` (a spare beam at the saw), `{build: socketId, once?, at?}` (fetches its material, restocks if short, uses the crate pulley when shorter; done when the socket is filled, or after one piece with `once`; `at` overrides where to stand) |
+
+| File | Path |
+| --- | --- |
+| `level-01.json` | Hard hat, nails, gloves, the string lights up the ladder, 3 beams up the switchback stairs, a spare beam cut for the sign (about 2 minutes) |
+| `level-02.json` | Rope and nails, anchor ropes, 2 planks up the ladder, gloves and rope at the far toolbox, the railing across the bridge, the crate pulley, 2 beams hoisted to frame the second platform (about 1.5 minutes, day 1) |
