@@ -41,6 +41,10 @@ objects = [
   {"type": "socket", "id": "l3-pulley", "x": 2496, "y": 384, "w": 48, "accepts": None, "cost": {"rope": 2}, "addition": "l3-pulley", "required": True},
   {"type": "socket", "id": "l3-frame", "x": 2560, "y": 384, "w": 128, "accepts": "beam", "count": 2, "cost": {"nails": 2}, "ghost": {"type": "deck", "y": 384, "h": 10}, "addition": "l3-second-platform", "requires": ["l3-pulley"], "required": True},
   {"type": "socket", "id": "l3-hammock", "x": 2600, "y": 384, "w": 64, "accepts": "hammock", "addition": "l3-hammock", "requires": ["l3-frame"], "required": False},
+  # M12 extras: a lumber rack on the second platform (1 beam) and a workbench on the perch for the toolbox
+  {"type": "socket", "id": "l3-rack", "x": 2604, "y": 384, "w": 28, "accepts": "beam", "cost": {"nails": 1}, "addition": "l3-lumber-rack", "requires": ["l3-frame"], "required": False, "verb": "Build rack"},
+  {"type": "socket", "id": "l3-bench", "x": 2456, "y": 384, "w": 40, "accepts": "toolbox", "cost": {}, "addition": "l3-workbench", "required": False, "verb": "Set up bench",
+   "note": "the toolbox goes up in the crate (too heavy for ladders) and becomes the restock point up here"},
   {"type": "raccoonSpawn", "x": 2300, "y": GY, "patrol": [2080, 2500], "gnaws": "l3-bridge-anchor"},
   {"type": "neighborFence", "x": 3100, "y": GY},
   {"type": "pickup", "kind": "hat", "x": 280, "y": GY},
@@ -57,7 +61,7 @@ lvl = {"id": "level-03", "name": "Expansion Phase", "theme": "overcast",
   "defaultInherited": {"level-01": L2['defaultInherited']['level-01'], "level-02": ["l2-platform-1", "l2-platform-2", "l2-platform-3"]},
   "tileTypes": L2['tileTypes'], "ramps": L2['ramps'],
   "layers": [{"name": "geometry", "rows": [''.join(r) for r in rows]}],
-  "objects": objects, "objectives": {"main": "l3-main", "extras": ["l3-hammock", "l3-board-lane"]},
+  "objects": objects, "objectives": {"main": "l3-main", "extras": ["l3-hammock", "l3-board-lane", "l3-rack", "l3-bench"]},
   "beat": "l3.beat.permit", "teaser": "l4.teaser.extensionCord",
   "notes": "Greybox. Level 2's yard and treehouse (its saved additions are re-applied), widened to a second oak. Rope from the toolboxes builds the bridge anchor, railing and pulley; 2 planks make the bridge deck (the pile holds 3, so one spare); beams go up by the crate pulley (too heavy for the ladder) to frame the second platform. A raccoon gnaws the anchor stake; the wind gusts. Lights out at 11 PM; from day 2 lumber arrives at 11 AM."}
 open('data/levels/level-03.json', 'w').write(json.dumps(lvl, indent=2) + '\n')
@@ -72,6 +76,10 @@ adds = [
    "spawns": [{"type": "pulley", "x": 2540, "y": 384, "groundY": GY}]},
   {"id": "l3-second-platform", "name": "second platform", "load": 8, "capacity": 30, "requires": [],
    "tiles": [{"layer": "geometry", "x": 80, "y": 12, "w": 4, "h": 1, "type": "oneway"}], "spawns": [ledger(2630, 2662, 384, owner="l3-second-platform")]},
+  {"id": "l3-lumber-rack", "name": "lumber rack", "load": 1, "capacity": 12, "requires": ["l3-second-platform"], "tiles": [],
+   "spawns": [{"type": "rack", "x": 2604, "y": 384, "w": 28, "node": "l3-second-platform"}]},
+  {"id": "l3-workbench", "name": "workbench", "load": 1, "capacity": 8, "requires": [], "tiles": [], "span": span(2456, 384, 40),
+   "spawns": [{"type": "bench", "x": 2454, "y": 384, "w": 44}, {"type": "toolbox", "x": 2462, "y": 365}]},
   {"id": "l3-hammock", "name": "hammock", "load": 2, "capacity": 8, "requires": ["l3-second-platform"],
    "spawns": [{"type": "hammock", "x": 2600, "y": 384, "w": 64}]},
 ]

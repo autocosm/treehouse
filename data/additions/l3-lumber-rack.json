@@ -1,0 +1,20 @@
+{
+  "level": 3,
+  "tiles": [],
+  "id": "l3-lumber-rack",
+  "name": "lumber rack",
+  "load": 1,
+  "capacity": 12,
+  "requires": [
+    "l3-second-platform"
+  ],
+  "spawns": [
+    {
+      "type": "rack",
+      "x": 2604,
+      "y": 384,
+      "w": 28,
+      "node": "l3-second-platform"
+    }
+  ]
+}

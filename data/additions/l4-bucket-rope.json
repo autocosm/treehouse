@@ -1,0 +1,23 @@
+{
+  "level": 4,
+  "tiles": [],
+  "id": "l4-bucket-rope",
+  "name": "bucket rope",
+  "load": 1,
+  "capacity": 6,
+  "requires": [],
+  "span": {
+    "x": 1784,
+    "y": 384,
+    "w": 32,
+    "h": 8
+  },
+  "spawns": [
+    {
+      "type": "bucketRope",
+      "x": 1800,
+      "y": 384,
+      "groundY": 640
+    }
+  ]
+}

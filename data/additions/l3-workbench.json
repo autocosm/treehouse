@@ -1,0 +1,28 @@
+{
+  "level": 3,
+  "tiles": [],
+  "id": "l3-workbench",
+  "name": "workbench",
+  "load": 1,
+  "capacity": 8,
+  "requires": [],
+  "span": {
+    "x": 2456,
+    "y": 384,
+    "w": 40,
+    "h": 8
+  },
+  "spawns": [
+    {
+      "type": "bench",
+      "x": 2454,
+      "y": 384,
+      "w": 44
+    },
+    {
+      "type": "toolbox",
+      "x": 2462,
+      "y": 365
+    }
+  ]
+}

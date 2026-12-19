@@ -40,6 +40,9 @@
   "l3.title": "Level 3: Expansion Phase",
   "l3-main": "Bridge to the oak, frame a deck",
   "l3-hammock": "Hang the hammock",
+  "l3-rack": "Build a lumber rack on the second platform",
+  "l3-bench": "Set the toolbox up on a workbench on the perch",
+  "l4-bucket-rope": "Tie a bucket rope for nails",
   "l3.beat.permit": [
     "You getting a permit for that, Luke?"
   ],

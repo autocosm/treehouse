@@ -31,7 +31,10 @@ objects = [
   {"type": "lumberPile", "x": 2990, "y": GY, "material": "cable", "count": 4, "w": 40},
   {"type": "item", "kind": "breaker", "x": 3064, "y": GY},
   {"type": "item", "kind": "lamp", "x": 3104, "y": GY},
-  {"type": "item", "kind": "fridge", "x": 2290, "y": GY},  # away from the crate (2540) and the ladder (2384)
+  {"type": "item", "kind": "fridge", "x": 2290, "y": GY},
+  {"type": "item", "kind": "bucket", "x": 1270, "y": GY},  # M12: fill it at the toolbox, hang it on the bucket rope
+  {"type": "socket", "id": "l4-bucket-rope", "x": 1784, "y": MAIN_Y, "w": 32, "accepts": None, "cost": {"rope": 1}, "addition": "l4-bucket-rope",
+   "required": False, "verb": "Tie bucket rope", "note": "a rope off the main platform's edge: haul nails up by hand"},  # away from the crate (2540) and the ladder (2384)
   {"type": "outlet", "x": 200, "y": GY}, {"type": "board", "x": 250, "y": GY},
   # build up first: a plank loft over the main platform, then a plank ladder to it
   {"type": "socket", "id": "l4-loft", "x": 1824, "y": MAIN_Y, "w": 96, "accepts": "plank", "count": 2, "cost": {"nails": 1},
@@ -77,7 +80,7 @@ lvl = {"id": "level-04", "name": "Electrification", "theme": "dusk",
   "power": {"route": ["l4-cable-ground", "l4-cable-trunk", "l4-cable-bridge"]},
   "tileTypes": L3['tileTypes'], "ramps": L3['ramps'],
   "layers": [{"name": "geometry", "rows": [''.join(r) for r in rows]}],
-  "objects": objects, "objectives": {"main": "l4-main", "extras": ["l4-fridge"]},
+  "objects": objects, "objectives": {"main": "l4-main", "extras": ["l4-fridge", "l4-bucket-rope"]},
   "beat": "l4.beat.grounded", "teaser": "l5.teaser.upward",
   "notes": "Greybox. Level 3's yard (its saved additions are re-applied) with a generator and shed by the neighbor's fence. Build up: 2 planks frame a loft over the main platform, 1 plank makes its ladder. Then fuel and pull-start the generator, lay 3 cable runs (tape each) to the second oak, up its trunk and along the bridge, mount the breaker on the main platform, hang the work lamp in the loft and switch on. Frayed live cable shocks without rubber gloves; a squirrel on the second oak's deck chews cable and drops acorns; overload trips the breaker. Extra: the mini fridge goes up by the crate pulley; its compressor surges."}
 open('data/levels/level-04.json', 'w').write(json.dumps(lvl, indent=2) + '\n')
@@ -101,6 +104,8 @@ adds = [
   {"id": "l4-lamp", "name": "work lamp", "load": 1, "capacity": 6, "requires": ["l4-loft"],
    "spawns": [{"type": "lamp", "x": 1880, "y": LOFT_Y, "wire": [[1904, MAIN_Y - 30], [1912, LOFT_Y + 6], [1884, LOFT_Y - 36]]}]},
   {"id": "l4-power-on", "name": "power on", "load": 0, "requires": [], "spawns": [{"type": "switchOn"}]},
+  {"id": "l4-bucket-rope", "name": "bucket rope", "load": 1, "capacity": 6, "requires": [], "tiles": [], "span": span(1784, MAIN_Y, 32),
+   "spawns": [{"type": "bucketRope", "x": 1800, "y": MAIN_Y, "groundY": GY}]},
   {"id": "l4-fridge", "name": "mini fridge", "load": 3, "capacity": 10, "requires": ["l3-second-platform"], "span": span(2640, MAIN_Y, 48),
    "spawns": [{"type": "fridge", "x": 2664, "y": MAIN_Y}]},
 ]

@@ -340,6 +340,27 @@
       "y": 640
     },
     {
+      "type": "item",
+      "kind": "bucket",
+      "x": 1270,
+      "y": 640
+    },
+    {
+      "type": "socket",
+      "id": "l4-bucket-rope",
+      "x": 1784,
+      "y": 384,
+      "w": 32,
+      "accepts": null,
+      "cost": {
+        "rope": 1
+      },
+      "addition": "l4-bucket-rope",
+      "required": false,
+      "verb": "Tie bucket rope",
+      "note": "a rope off the main platform's edge: haul nails up by hand"
+    },
+    {
       "type": "outlet",
       "x": 200,
       "y": 640
@@ -606,7 +627,8 @@
   "objectives": {
     "main": "l4-main",
     "extras": [
-      "l4-fridge"
+      "l4-fridge",
+      "l4-bucket-rope"
     ]
   },
   "beat": "l4.beat.grounded",

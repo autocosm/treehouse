@@ -6,8 +6,11 @@
 // Costs no life. Additions without tiles (the bridge) give a px `span` instead. Milestone: M4, M5.
 // M10: an addition that lays a stair flight is a node too: Luke's weight counts while he is on the
 // flight, a rushed flight wears while he carries a heavy load on it, and a collapse takes the flight out.
+// M12: a lumber rack's contents are extra load on its platform; hoisting wears the pulley's rope by stack weight.
 
 import { createStructure, updateIntegrity, collapseNode, stepDebris, FLAG } from '../engine.js';
+import { rackLoads } from '../entities/rack.js';
+import { stackWeight } from './loads.js';
 
 export function createStructureGlue(sim) {
   const S = createStructure();
@@ -52,11 +55,13 @@ export function createStructureGlue(sim) {
       const p = sim.player;
       // Luke's weight on the piece he stands on
       const fx = p.body.x + p.body.w / 2, fy = p.body.y + p.body.h;
+      const racked = rackLoads(sim), c = sim.pulley; // M12: rack contents load their platform; hoisting wears the pulley rope
       for (const n of S.nodes()) {
         const onFlight = !!p.ramp && !!n.meta.ramps?.includes(p.ramp);
         const on = onFlight || (p.onGround && n.meta.rects.some((r) => !r.ramp && fx >= r.x && fx <= r.x + r.w && (r.loose ? fy >= r.y - 4 && fy <= r.y + 80 : Math.abs(fy - r.y) < 2)));
-        S.setExtra(n.id, on ? T.structure.playerLoad * (1 + (p.carry?.weight ?? 0)) : 0);
+        S.setExtra(n.id, (on ? T.structure.playerLoad * (1 + (p.carry?.weight ?? 0)) : 0) + (racked[n.id] ?? 0));
         const w = (sim.wear[n.id] ??= {});
+        w.rope = c && c.node === n.id && c.hoisting ? T.load.ropeWear * stackWeight(T, c.stack) : 0;
         w.rushed = n.meta.quality < 1 ? T.haste.rushedWear * (1 - n.meta.quality) * 0.1 : 0;
         // M10 (Q1.2): a rushed flight wears under a heavy load (beam traffic)
         w.rushedLoad = onFlight && n.meta.quality < 1 && (p.carry?.weight ?? 0) >= T.structure.heavyLoad ? T.structure.rushedStairWear * (1 - n.meta.quality) : 0;

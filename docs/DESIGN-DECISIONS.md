@@ -52,3 +52,9 @@ Quirky, escalating in absurdity. One-liners only. Cinematic intermissions (the d
 - Q1.2: rushed flights wear when a heavy load (a beam) crosses them (the default).
 - M11 (the board hauls): Q3.1 default, only planks ride the board (`board.haul`); Q3.2 default, it stays "the board" in text. Deliveries land at the curb in front of the house so the board pays off.
 - String lights moved from Ground Work to Breaking Ground as an extra; Ground Work keeps the Keep Out sign.
+
+## Loads and stations (M12, 2026-12-19)
+
+- Q5.1: one portable toolbox (the default). It restocks only on a workbench or back where it started.
+- Load weights for crates and racks are separate from carry weights, so carrying feels the same. The fridge counts 3 (not 5) so it still fits the 3-capacity crate in Electrification.
+- Crate hoisting is scaled to one beam, so the M5 beam hoist is unchanged.
