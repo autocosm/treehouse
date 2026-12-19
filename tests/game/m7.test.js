@@ -1,0 +1,55 @@
+import { test, eq, ok } from '../harness.js';
+import { ramp, mix, pack, unpack, vnoise, fbm, dith, MATERIALS } from '../../src/game/art/palette.js';
+import { createPixelBuffer } from '../../src/game/art/pixelbuffer.js';
+import { lukeClip } from '../../src/game/art/luke.js';
+import { createSound } from '../../src/game/systems/sound.js';
+import { loadDefs, makeSim, DT } from './helpers.js';
+
+test('palette: hue-shifted ramps, packing round trip, wrapping noise, ordered dither', () => {
+  const r = ramp('#b98a55', 5);
+  eq(r.length, 5); eq(r.join(), ramp('#b98a55', 5).join(), 'deterministic');
+  ok(r.every((c) => /^#[0-9a-f]{6}$/.test(c)));
+  eq(unpack(pack('#102030')).join(), '16,32,48'); eq(mix('#000000', '#ffffff', 0.5), '#808080');
+  ok(Math.abs(vnoise(0.3, 0.7, 1, 8) - vnoise(8.3, 8.7, 1, 8)) < 1e-9, 'period wraps');
+  ok(Math.abs(fbm(1.2, 3.4, 2, 2, 8) - fbm(9.2, 11.4, 2, 2, 8)) < 1e-9, 'fbm wraps');
+  ok(['#000000', '#ffffff'].includes(dith(['#000000', '#ffffff'], 0.5, 1, 2)));
+  for (const k of Object.keys(MATERIALS)) eq(MATERIALS[k].length, 5, k);
+});
+
+test('pixel buffer: rect, disc, poly, line, outline, all without a DOM', () => {
+  const pb = createPixelBuffer(20, 20);
+  pb.rect(2, 2, 4, 3, '#ff0000'); eq(pb.opaque(), 12);
+  ok(pb.has(2, 2) && !pb.has(6, 2)); eq(unpack(pb.get(3, 3)).join(), '255,0,0');
+  pb.disc(14, 14, 3, '#00ff00'); ok(pb.has(14, 14) && !pb.has(14, 18));
+  pb.poly([[0, 10], [5, 10], [0, 15]], '#0000ff'); ok(pb.has(1, 11));
+  pb.line(0, 19, 19, 19, '#ffffff'); ok(pb.has(10, 19));
+  const before = pb.opaque(); pb.outline('#000000'); ok(pb.opaque() > before, 'outline adds a ring');
+  pb.set(-1, -1, '#ffffff'); pb.set(99, 0, '#ffffff'); // out of range is ignored
+});
+
+const P = (over = {}) => ({ fsm: { state: 'ground' }, body: { vx: 0, vy: 0 }, quarters: 12, carry: null, action: null, swingT: 0, riding: null, ...over });
+test('Luke picks the right clip for what he is doing', () => {
+  const s = { landT: 0, hurtT: 0 };
+  eq(lukeClip(P(), s), 'idle'); eq(lukeClip(P({ body: { vx: 200 } }), s), 'run');
+  eq(lukeClip(P({ fsm: { state: 'air' } }), s), 'jump'); eq(lukeClip(P({ fsm: { state: 'fall' } }), s), 'fall');
+  eq(lukeClip(P({ fsm: { state: 'climb' } }), s), 'climb');
+  eq(lukeClip(P({ carry: { kind: 'beam' }, body: { vx: 200 } }), s), 'carry_run');
+  eq(lukeClip(P({ carry: { kind: 'beam' }, fsm: { state: 'air' } }), s), 'carry_idle', 'the beam stays on his shoulder in a jump');
+  eq(lukeClip(P({ carry: { kind: 'lights' } }), s), 'idle', 'small items are drawn over his head');
+  eq(lukeClip(P({ action: { type: 'build' } }), s), 'hammer'); eq(lukeClip(P({ action: { type: 'saw' } }), s), 'interact');
+  eq(lukeClip(P({ riding: {} }), s), 'balance'); eq(lukeClip(P(), { landT: 0.1, hurtT: 0 }), 'land');
+  eq(lukeClip(P(), { landT: 0, hurtT: 0.2 }), 'hurt'); eq(lukeClip(P({ quarters: 0 }), s), 'ko');
+});
+
+test('sound: jumps, landings, pickups and sim events play presets; the sim is unchanged by it', async () => {
+  const L1 = await loadDefs('level-01');
+  const played = [];
+  const sim = makeSim(L1), quiet = makeSim(L1);
+  const sound = createSound(sim, { play: (n) => { played.push(n); return true; } });
+  for (const s of [sim, quiet]) { s.put(600, 600); s.run(30); }
+  for (let i = 0; i < 40; i++) { sim.run(1, { jump: i < 8 }); quiet.run(1, { jump: i < 8 }); sound.update(DT); }
+  ok(played.includes('jump'), played.join()); ok(played.includes('land'), played.join());
+  sim.events.emit('hurt', {}); ok(played.includes('hurt'));
+  eq(Math.round(sim.player.body.x * 100), Math.round(quiet.player.body.x * 100), 'same position with or without sound');
+  eq(sound.last, played.at(-1));
+});

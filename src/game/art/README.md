@@ -1,11 +1,18 @@
 # game/art/
 
-Procedural art baked into offscreen canvases at level load, ported from Sandbox v4 (art_core / art_env / art_props). Nothing is drawn procedurally per frame.
+Procedural art baked into offscreen canvases at level load, ported from Sandbox v4 (art_core / art_env / art_props). Nothing is painted per pixel during play: the per-frame code only calls drawImage and a few fillRects. Colours come from the theme's `art` palette in data/themes/*.json. The sky and distant plates are PNGs (assets/plates/); night is the lighting overlay.
 
 | File | Job | Status |
 | --- | --- | --- |
-| [`palette.js`](palette.js) | Shared palette and hue-shifted ramps | stub (M7) |
-| [`pixelbuffer.js`](pixelbuffer.js) | Typed-array pixel buffer for baking | stub (M7) |
-| [`bake-env.js`](bake-env.js) | Sky, sun / moon, clouds, oaks, ground, foreground, night plates | stub (M7) |
-| [`bake-props.js`](bake-props.js) | Structures, props, raccoon, neighbor | stub (M7) |
+| [`palette.js`](palette.js) | Colour helpers, hue-shifted `ramp()`, hash and value noise (optionally wrapping, for tiling textures), ordered dither, shared wood / steel ramps | done (M7) |
+| [`pixelbuffer.js`](pixelbuffer.js) | Typed-array pixel buffer (rect, fill, disc, poly, line, limb, outline; `canvas()` is the only DOM call) and the keyed bake cache | done (M7) |
+| [`bake-ground.js`](bake-ground.js) | Tiling soil and grass lip, terrain wedges under slopes, deck / ladder / hazard / windbreak tile art, and the tile renderer's paint hook | done (M7) |
+| [`bake-env.js`](bake-env.js) | Oaks (limbs, flared trunk, layered lit canopy) sized from level decor, Luke's house, foreground leaf clusters | done (M7) |
+| [`bake-props.js`](bake-props.js) | Wood boards with grain, beams, planks, lumber piles, stair ramps, bridge planks, playhouse, fence, toolbox, saw and sawhorse, crate, board, outlet, hat, gloves, token, heart, sign, scaffold | done (M7) |
+| [`bake-creatures.js`](bake-creatures.js) | Raccoon frames (walk, gnaw, idle) and the neighbor's head by mood, and hands | done (M7) |
+| [`kit.js`](kit.js) | `createArtKit(level, themeDef, luke)`: bakes everything a level needs once and hands out canvases; null kit = greybox | done (M7) |
+| [`draw-world.js`](draw-world.js) | Sprite versions of the world draws (decor, stations, items, pickups, raccoons, neighbor, ramps, bridge, pulley, debris) | done (M7) |
+| [`luke.js`](luke.js) | Luke on his sheet: clip choice from player state, animator, hat / held item / board on top, footstep events for sound | done (M7) |
 | [`themes.js`](themes.js) | Theme loader (data/themes + assets/plates/<theme>/), sky blended toward night by light, plate alpha by light, plate parallax | done (M6) |
+
+Bake time and count show in the debug overlay (`baked`). If baking throws, the play scene logs a warning and draws the greybox instead.

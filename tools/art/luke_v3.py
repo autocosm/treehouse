@@ -605,7 +605,9 @@ def build(out_dir, preview=6):
             if name == 'ko' and i > 0: face = 'ko'
             img = render(p, face)
             sheet.paste(img, (i * W, r * H), img)
-            anim['frames'].append({'x': i * W, 'y': r * H, 'w': W, 'h': H, 'ms': durs[i]})
+            fr = {'x': i * W, 'y': r * H, 'w': W, 'h': H, 'ms': durs[i]}
+            if name in ('run', 'carry_run') and i in (0, len(frames) // 2): fr['event'] = 'step'  # footstep sound (M7)
+            anim['frames'].append(fr)
         atlas['animations'][name] = anim
     pt = portrait(); sheet.paste(pt, (0, len(S) * H), pt)
     sheet.save(f'{out_dir}/luke.png')

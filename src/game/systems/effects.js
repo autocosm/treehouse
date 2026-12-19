@@ -59,7 +59,7 @@ function addLights(sim, L) {
  * Foreground leaf clusters under each oak canopy at parallax 1.2 (in front of everything). They
  * fade when Luke is behind them so he is never hidden.
  */
-export function drawForeground(ctx, sim, view, VIEW) {
+export function drawForeground(ctx, sim, view, VIEW, bushes = null) {
   const p = sim.player, px = p.body.x + p.body.w / 2, py = p.body.y + p.body.h / 2;
   for (const id of sim.world.query('deco')) {
     const d = sim.world.get(id, 'deco');
@@ -70,10 +70,14 @@ export function drawForeground(ctx, sim, view, VIEW) {
     const near = Math.abs(px - d.x) < d.canopyW * 0.45 && py > d.canopyY && py < d.canopyY + d.canopyH * 0.6;
     ctx.save();
     ctx.globalAlpha = near ? 0.3 : 0.9;
-    ctx.fillStyle = '#2a4a26';
-    for (let i = -3; i <= 3; i++) {
-      const bx = sx + i * (d.canopyW / 8), by = sy + ((i * 37) % 13);
-      ctx.beginPath(); ctx.ellipse(bx, by, 30, 14, 0, 0, Math.PI * 2); ctx.fill();
+    if (bushes?.length) { // M7: baked leafy clusters
+      for (let i = -2; i <= 2; i++) { const img = bushes[(i + 3) % bushes.length]; ctx.drawImage(img, Math.round(sx + i * (d.canopyW / 6) - img.width / 2), sy - img.height + 14 + ((i * 37) % 11)); }
+    } else {
+      ctx.fillStyle = '#2a4a26';
+      for (let i = -3; i <= 3; i++) {
+        const bx = sx + i * (d.canopyW / 8), by = sy + ((i * 37) % 13);
+        ctx.beginPath(); ctx.ellipse(bx, by, 30, 14, 0, 0, Math.PI * 2); ctx.fill();
+      }
     }
     ctx.restore();
   }

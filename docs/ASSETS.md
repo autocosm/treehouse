@@ -17,7 +17,7 @@ Spec layers 1-4 only (sky 0, far 0.1, town 0.3, near 0.5 parallax). Each plate i
 { "meta": { "image": "luke.png", "frameSize": [64, 64], "pivot": [32, 63], "facing": "right" },
   "animations": { "idle": { "loop": true, "frames": [{ "x": 0, "y": 0, "w": 64, "h": 64, "ms": 220 }] } } }
 ```
-Frames face right; flip for left. The pivot is between the feet. Luke's atlas also has a `portrait` rect for the HUD.
+Frames face right; flip for left. The pivot is between the feet. Luke's atlas also has a `portrait` rect for the HUD. A frame may carry `"event": "step"` (or any name): the animator reports it when the frame starts, for footstep sounds.
 
 ## Fallbacks
 Every image load has a coloured-box fallback (`engine/assets/fallback.js`), so a missing file never stops the game, and the game is fully playable in greybox before any art exists.

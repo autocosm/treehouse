@@ -194,8 +194,13 @@ treehouse/
 │   ├── game/
 │   │   ├── art/
 │   │   │   ├── README.md
+│   │   │   ├── bake-creatures.js
 │   │   │   ├── bake-env.js
+│   │   │   ├── bake-ground.js
 │   │   │   ├── bake-props.js
+│   │   │   ├── draw-world.js
+│   │   │   ├── kit.js
+│   │   │   ├── luke.js
 │   │   │   ├── palette.js
 │   │   │   ├── pixelbuffer.js
 │   │   │   └── themes.js
@@ -233,6 +238,7 @@ treehouse/
 │   │   │   ├── objectives.js
 │   │   │   ├── precarity.js
 │   │   │   ├── repair.js
+│   │   │   ├── sound.js
 │   │   │   ├── stamina.js
 │   │   │   ├── structure.js
 │   │   │   └── wind.js

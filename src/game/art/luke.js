@@ -1,0 +1,70 @@
+// Luke on his sprite sheet (assets/sprites/luke.png + luke.json): picks the animation from the
+// player's state each rendered step, plays it with the engine animator, and draws the frame at his
+// feet with the hard hat, held item and board on top. Render-side only; never touches the sim.
+// Frame events (footsteps) are returned for audio. Milestone: M7.
+
+import { createAnimator, drawFrame, lerpPos, blit } from '../engine.js';
+import { drawCarried } from './draw-world.js';
+
+const LUMBER = new Set(['beam', 'plank']);
+
+/**
+ * Which clip fits the player right now.
+ * @param {object} p player (entities/player.js)
+ * @param {{landT: number, hurtT: number}} s view state
+ * @returns {string}
+ */
+export function lukeClip(p, s) {
+  const st = p.fsm.state, moving = Math.abs(p.body.vx) > 12;
+  if (p.quarters <= 0) return 'ko';
+  if (s.hurtT > 0) return 'hurt';
+  if (p.riding) return 'balance';
+  if (st === 'climb') return 'climb';
+  const lumber = p.carry && LUMBER.has(p.carry.kind);
+  if (lumber && (st === 'air' || st === 'fall' || s.landT > 0)) return 'carry_idle'; // keep the beam on his shoulder
+  if (st === 'air') return 'jump';
+  if (st === 'fall') return 'fall';
+  if (p.action?.type === 'build' || p.repairing) return 'hammer';
+  if (p.action) return 'interact';
+  if ((p.swingT ?? 0) > 0) return 'hammer';
+  if (s.landT > 0) return 'land';
+  if (lumber) return moving ? 'carry_run' : 'carry_idle'; // the sheet draws the beam
+  return moving ? 'run' : 'idle';
+}
+
+/**
+ * @param {ReturnType<import('../engine.js').createAtlas>} atlas
+ */
+export function createLukeView(atlas) {
+  const anim = createAnimator(atlas, 'idle');
+  const s = { landT: 0, hurtT: 0, prevState: 'ground', prevIFrames: 0 };
+  return {
+    anim,
+    /** Advance one rendered step. @returns {string[]} frame events, for example 'step' */
+    update(p, dt, T) {
+      const st = p.fsm.state;
+      if ((s.prevState === 'fall' || s.prevState === 'air') && (st === 'ground' || st === 'ramp')) s.landT = 0.16;
+      if (p.iFrames > s.prevIFrames + 0.01) s.hurtT = 0.25;
+      s.prevState = st; s.prevIFrames = p.iFrames;
+      s.landT = Math.max(0, s.landT - dt); s.hurtT = Math.max(0, s.hurtT - dt);
+      const clip = lukeClip(p, s);
+      anim.play(clip, clip === 'hurt' && s.hurtT > 0.24);
+      const run = T?.runSpeed ?? 200;
+      if (clip === 'run' || clip === 'carry_run') anim.speed = Math.max(0.5, Math.min(1.6, Math.abs(p.body.vx) / run));
+      else if (clip === 'climb') anim.speed = Math.abs(p.body.vy) > 5 ? 1 : 0;
+      else anim.speed = 1;
+      return anim.update(dt);
+    },
+    /** Draw at the interpolated feet position. */
+    draw(ctx, p, view, alpha, kit) {
+      const [x, y] = lerpPos(p.body, alpha);
+      if (p.iFrames > 0 && Math.floor(p.iFrames * 12) % 2 === 0) return; // hurt flicker
+      const fx = x + p.body.w / 2 - view.x, fy = y + p.body.h - view.y;
+      if (p.riding) blit(ctx, kit.sprites.board, fx - kit.sprites.board.width / 2, fy - 2);
+      drawFrame(ctx, atlas, anim.frame(), fx, fy - (p.riding ? 6 : 0) + 1, p.facing < 0);
+      const head = fy - (p.riding ? 6 : 0) - 62; // top of the hair
+      if (p.armor?.hat) blit(ctx, kit.sprites.hat, fx - 10 + 3 * p.facing, head - 4);
+      if (p.carry && !LUMBER.has(p.carry.kind)) drawCarried(ctx, kit, p.carry.kind, fx, head - (p.armor?.hat ? 5 : 1));
+    },
+  };
+}

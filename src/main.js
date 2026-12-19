@@ -2,7 +2,8 @@
 // No globals except window.debug when ?debug is set.
 
 import { Loop, createTime, cycleSlowMo, createEvents, createRng, createInput, createLoader,
-  createScreen, createRenderer, createOverlay, createProfiler, createTunablesPanel, createDebugToolbar, createScenes } from './game/engine.js';
+  createScreen, createRenderer, createOverlay, createProfiler, createTunablesPanel, createDebugToolbar, createScenes,
+  createMixer, createSfx } from './game/engine.js';
 import { tunables, tunableRanges, VIEW } from './game/tunables.js';
 import { createBootScene } from './game/scenes/boot.js';
 import { createPlayScene } from './game/scenes/play.js';
@@ -27,6 +28,11 @@ const game = {
   profiler: createProfiler(),
   camera: { x: 0, y: 0 },
 };
+// Sound: silent until the first key or click (browser rule); presets arrive asynchronously.
+const sfxPresets = {};
+game.mixer = createMixer({ volumes: { master: params.has('mute') ? 0 : 0.8 } });
+game.sfx = createSfx(game.mixer, sfxPresets);
+game.assets.json('sfx:presets', 'data/sfx/presets.json').then((p) => Object.assign(sfxPresets, p ?? {}));
 game.scenes = createScenes(game);
 game.scenes.register('boot', createBootScene(game));
 game.scenes.register('play', createPlayScene(game));
@@ -50,6 +56,7 @@ function update(dt) {
   if (input.pressed('slowMo')) cycleSlowMo(time);
   if (input.pressed('tunablesPanel')) game.tunablesPanel?.toggle();
   if (input.pressed('pause')) time.paused = !time.paused;
+  if (input.pressed('mute')) game.mixer.muted = !game.mixer.muted;
   game.scenes.update(dt);
   if (debug) toolbar.refresh();
 }

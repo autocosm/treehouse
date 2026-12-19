@@ -14,6 +14,7 @@ export const DEFAULT_BINDINGS = {
   tool: ['KeyJ', 'KeyC'],
   pause: ['Escape', 'KeyP'],
   confirm: ['Enter', 'NumpadEnter'],
+  mute: ['KeyM'],
   // debug: digits work on a Mac without fn; IntlBackslash is the key left of 1 on ISO keyboards
   debugOverlay: ['Backquote', 'IntlBackslash', 'F1', 'Digit1'],
   tunablesPanel: ['F2', 'Digit2'],

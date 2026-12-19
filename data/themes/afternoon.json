@@ -1,1 +1,1 @@
-{ "id": "afternoon", "plates": "assets/plates/afternoon/", "haze": "#c8dcec", "sky": [[0, "#5a9ad8"], [1, "#cfe6f4"]], "ambient": 0.0, "grade": "#fff4e0" }
+{"id": "afternoon", "plates": "assets/plates/afternoon/", "haze": "#c8dcec", "sky": [[0, "#5a9ad8"], [1, "#cfe6f4"]], "ambient": 0.0, "grade": "#fff4e0", "art": {"leaf": "#4a7a30", "trunk": "#5a3e28", "grass": "#6a9a3a", "dirt": "#5a4028", "rim": "#fff0c0", "fg": "#142014", "lit": "#f2e8b8", "wall": "#c8c0b0", "roof": "#5a4a4a", "trim": "#ffffff"}}

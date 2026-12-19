@@ -78,8 +78,9 @@ export function weakSpots(sim) {
   return out;
 }
 
-export function drawStructure(ctx, sim, view, t) {
-  for (const d of sim.debris) {
+/** Greybox debris (unless the art kit draws it), wear shading, weak-spot markers. */
+export function drawStructure(ctx, sim, view, t, artDebris = false) {
+  if (!artDebris) for (const d of sim.debris) {
     ctx.save();
     ctx.globalAlpha = Math.min(1, d.life);
     ctx.translate(Math.round(d.x + d.w / 2 - view.x), Math.round(d.y + d.h / 2 - view.y));

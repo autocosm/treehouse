@@ -3,7 +3,8 @@
 // darkness (greybox lighting until M6), prompts and HUD. Lives at 0 pushes the game-over scene.
 // Milestone: M2 (movement), M3 (carrying), M4 (health, raccoons, structure), M5 (bridge, pulley,
 // board, wind, inherited additions from the save, Enter for the next level), M6 (theme sky and
-// plates with parallax, lighting overlay, particles, foreground, pixel-font HUD and bubbles).
+// plates with parallax, lighting overlay, particles, foreground, pixel-font HUD and bubbles), M7 (baked
+// art kit for tiles, decor, props and creatures, Luke on his sprite sheet, procedural sound).
 
 import { LAYER, createCamera, gradientLayer, plateLayer, createTileRenderer, createPixelFont, createParticles, createLighting, createRng } from '../engine.js';
 import { loadLevel } from '../levels.js';
@@ -24,6 +25,10 @@ import { loadTheme, skyAt, plateAlpha, PLATE_ORDER, PLATE_PARALLAX } from '../ar
 import { additionsFor, inheritedFor, nextLevel } from '../progression.js';
 import { loadSave, writeSave, recordLevel } from '../save.js';
 import { createSim } from '../sim.js';
+import { createArtKit } from '../art/kit.js';
+import { createLukeView } from '../art/luke.js';
+import * as ART from '../art/draw-world.js';
+import { createSound } from '../systems/sound.js';
 import { createStrings } from '../ui/strings.js';
 import { createGameHud } from '../ui/hud-layout.js';
 import { debugValues } from '../values.js';
@@ -67,15 +72,26 @@ export function createPlayScene(game) {
       addLayer(gradientLayer(() => skyAt(theme.def.sky, night.def.sky, s.values.light), LAYER.SKY));
       if (theme.sky) { const l = addPlate(theme.sky.image, LAYER.SKY + 0.5, 0, theme.sky.y, viewY); plates.push(l); }
       PLATE_ORDER.forEach((k, i) => { const pl = theme.plates[k]; if (pl) plates.push(addPlate(pl.image, LAYER.DISTANT + i, PLATE_PARALLAX[k], pl.y, viewY)); });
-      addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => { drawStations(c, s.world, v, 'back'); drawNeighbor(c, s.neighbor, v); } });
-      addLayer(createTileRenderer(level.map, { colors: TILE_COLOURS, order: LAYER.TILES }));
-      addLayer({ order: LAYER.ADDITIONS, parallax: 1, draw: (c, v) => { drawRamps(c, level.ramps, v); drawBridge(c, s, v); drawPulley(c, s, v, ITEM_COLOURS); drawStructure(c, s, v, s.t); drawSockets(c, s.world, v, s.t, s.player.carry); } });
-      addLayer({ order: LAYER.ENTITIES, parallax: 1, draw: (c, v, a) => { drawStations(c, s.world, v, 'front'); drawPickups(c, s.world, v, s.t); drawItems(c, s.world, v); drawRaccoons(c, s.world, v); drawPlayer(c, s.player, v, a); } });
+      // M7: baked art (greybox if baking fails), Luke's sheet, sound
+      const kit = await bakeKit(game, level, theme.def);
+      const lukeView = kit?.luke ? createLukeView(kit.luke) : null;
+      const sound = game.sfx ? createSound(s, game.sfx) : null;
+      if (kit) {
+        addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => ART.drawDecorArt(c, kit, s.world, v) });
+        addLayer({ order: LAYER.NEIGHBORHOOD + 0.5, parallax: 1, draw: (c, v) => ART.drawNeighborArt(c, kit, s.neighbor, v, s.values.anger) });
+      } else addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => { drawStations(c, s.world, v, 'back'); drawNeighbor(c, s.neighbor, v); } });
+      addLayer(createTileRenderer(level.map, { colors: TILE_COLOURS, order: LAYER.TILES, paint: kit?.paint ?? null }));
+      addLayer({ order: LAYER.ADDITIONS, parallax: 1, draw: kit
+        ? (c, v) => { ART.drawRampsArt(c, kit, level.ramps, v); ART.drawBridgeArt(c, kit, s, v); ART.drawPulleyArt(c, kit, s, v); ART.drawDebrisArt(c, kit, s, v); drawStructure(c, s, v, s.t, true); drawSockets(c, s.world, v, s.t, s.player.carry); }
+        : (c, v) => { drawRamps(c, level.ramps, v); drawBridge(c, s, v); drawPulley(c, s, v, ITEM_COLOURS); drawStructure(c, s, v, s.t); drawSockets(c, s.world, v, s.t, s.player.carry); } });
+      addLayer({ order: LAYER.ENTITIES, parallax: 1, draw: kit
+        ? (c, v, a) => { ART.drawStationsArt(c, kit, s.world, v); ART.drawPickupsArt(c, kit, s.world, v, s.t); ART.drawItemsArt(c, kit, s.world, v, ITEM_COLOURS); ART.drawRaccoonsArt(c, kit, s.world, v, s.t); if (lukeView) lukeView.draw(c, s.player, v, a, kit); else drawPlayer(c, s.player, v, a); }
+        : (c, v, a) => { drawStations(c, s.world, v, 'front'); drawPickups(c, s.world, v, s.t); drawItems(c, s.world, v); drawRaccoons(c, s.world, v); drawPlayer(c, s.player, v, a); } });
       addLayer(particles);
-      addLayer({ order: LAYER.FOREGROUND, parallax: 1, draw: (c, v) => drawForeground(c, s, v, VIEW) });
+      addLayer({ order: LAYER.FOREGROUND, parallax: 1, draw: (c, v) => drawForeground(c, s, v, VIEW, kit?.bushes) });
       addLayer(lighting);
       addLayer({ order: LAYER.HUD, parallax: 0, draw: (c, v) => { s.prompts.draw(c, v); hud.draw(c, v); } });
-      fx = { effects, hud, particles, lighting };
+      fx = { effects, hud, particles, lighting, lukeView, sound, kit };
       sim = s;
     },
     exit() { for (const l of layers) game.renderer.removeLayer(l); layers = []; },
@@ -85,9 +101,11 @@ export function createPlayScene(game) {
       if (fx) {
         const v = game.camera.viewAt(1);
         fx.effects.update(dt, v); fx.hud.update(dt);
+        const steps = fx.lukeView ? fx.lukeView.update(sim.player, dt, sim.T) : [];
+        fx.sound?.update(dt, steps);
         for (const pl of plates) pl.alpha = plateAlpha(sim.values.light);
       }
-      if (game.overlay.visible) { debugSim(sim, game.overlay); if (fx) { game.overlay.value('particles', fx.particles.live()); game.overlay.value('lights', `${fx.lighting.count} ambient ${fx.lighting.ambient.toFixed(2)}`); } }
+      if (game.overlay.visible) { debugSim(sim, game.overlay); if (fx) { game.overlay.value('anim', fx.lukeView ? `${fx.lukeView.anim.name} ${fx.lukeView.anim.index}` : 'greybox'); game.overlay.value('sound', `${fx.sound?.last ?? 'off'} voices ${game.sfx?.voices ?? 0}${game.mixer?.unlocked ? '' : ' (locked)'}`); if (fx.kit) game.overlay.value('baked', `${fx.kit.stats().count} in ${Math.round(fx.kit.stats().ms)} ms`); game.overlay.value('particles', fx.particles.live()); game.overlay.value('lights', `${fx.lighting.count} ambient ${fx.lighting.ambient.toFixed(2)}`); } }
       // after the level-complete banner: Enter goes on to the next level (applied work carries over)
       const next = nextLevel(levelId);
       if (sim.complete && next && (sim.completeT ?? 0) > 1.5 && game.input.pressed('confirm')) {
@@ -98,6 +116,18 @@ export function createPlayScene(game) {
     get sim() { return sim; },
     get player() { return sim?.player; },
   };
+}
+
+/** Bake the art kit and load Luke's sheet; null (greybox) when anything fails. */
+async function bakeKit(game, level, themeDef) {
+  try {
+    const json = await game.assets.json('atlas:luke', 'assets/sprites/luke.json');
+    const image = json ? await game.assets.image('sprite:luke', 'assets/sprites/luke.png') : null;
+    return createArtKit(level, themeDef, json && image?.width > 1 ? { image, json } : null);
+  } catch (e) {
+    console.warn('[art] bake failed, drawing greybox', e);
+    return null;
+  }
 }
 
 function debugSim(sim, overlay) {

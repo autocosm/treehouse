@@ -15,4 +15,6 @@ Zero-dependency tests that run in Node (`node tests/run.js`, also part of `tools
 | [`game/m5.test.js`](game/m5.test.js) | Level 2 inherits Level 1, rope sockets, bridge walk, sway stumble and brace, rope burn and gloves, wind exposure and shelter, gnawing and collapse, pulley, board ride / bail / carry / outlet, precarity, save, Level 2 completion |
 | [`engine/m6-render.test.js`](engine/m6-render.test.js) | particle pool, wind, determinism; pixel font measure; HUD slot easing; bubbles; sky blending |
 | [`game/m6.test.js`](game/m6.test.js) | effects: sawdust, the sim is untouched by effects, night lights and ambient, build puff, landing dust |
+| [`engine/m7-assets-audio.test.js`](engine/m7-assets-audio.test.js) | atlas parsing and fallbacks, animator loop / hold / events / speed, luke.json clips on the grid, sfx presets resolve, audio is a silent no-op without Web Audio |
+| [`game/m7.test.js`](game/m7.test.js) | palette ramps, packing, wrapping noise, dither; pixel buffer drawing without a DOM; Luke's clip choice; sound plays on jumps, landings and events and never changes the sim |
 | [`game/level01.test.js`](game/level01.test.js) | take, ladder weight limit, build, interrupt, saw, respawn, Level 1 completion, carrying a beam up all three flights |

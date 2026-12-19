@@ -1,0 +1,46 @@
+// Render-side sound: plays procedural presets (data/sfx/presets.json) for what the simulation did.
+// Listens to sim events (hurt, socket filled, swing, collapse, level complete, stumble) and watches
+// the player for jumps, landings, pickups and the saw. Never changes the simulation. Footsteps come
+// from Luke's animation frame events. Milestone: M7.
+
+/**
+ * @param {object} sim
+ * @param {{play(name: string, opts?: object): boolean}} sfx
+ * @returns {{update(dt: number, events?: string[]): void, readonly last: string}}
+ */
+export function createSound(sim, sfx) {
+  let prev = { state: 'ground', vy: 0, carry: null, tokens: 0, action: null, quarters: 0 }, sawT = 0, creakT = 2, last = '-';
+  const play = (name, opts) => { if (sfx.play(name, opts)) last = name; };
+  const ev = sim.events;
+  ev.on('hurt', () => play('hurt'));
+  ev.on('socketFilled', () => { play('hammer'); play('hammer', { pitch: 1.2, volume: 0.7 }); });
+  ev.on('swing', ({ big }) => play('swing', { pitch: big ? 0.8 : 1.1 }));
+  ev.on('collapsed', () => play('collapse'));
+  ev.on('stumble', () => play('land', { pitch: 0.7 }));
+  ev.on('levelComplete', () => play('complete'));
+  ev.on('lifeLost', () => play('hurt', { pitch: 0.6 }));
+  ev.on('neighbor:appear', () => play('grumble'));
+
+  return {
+    get last() { return last; },
+    /** Once per rendered step, after sim.step. `events` are Luke's animation frame events. */
+    update(dt, events = []) {
+      const p = sim.player, st = p.fsm.state;
+      if (st === 'air' && prev.state !== 'air' && p.body.vy < 0) play('jump');
+      if ((prev.state === 'fall' || prev.state === 'air') && st !== 'fall' && st !== 'air' && st !== 'climb') play('land', { volume: Math.min(1, Math.max(0.3, prev.vy / 600)) });
+      if (p.carry && !prev.carry) play('pickup');
+      if (!p.carry && prev.carry && !p.action) play('drop');
+      if ((p.tokens ?? 0) > prev.tokens || p.quarters > prev.quarters) play('pickup', { pitch: 1.5 });
+      if (p.action?.type === 'saw') { sawT -= dt; if (sawT <= 0) { play('saw'); sawT = 0.38; } } else sawT = 0;
+      if (p.action?.type === 'build' && prev.action?.type !== 'build') play('hammer', { volume: 0.6 });
+      for (const e of events) if (e === 'step' && (st === 'ground' || st === 'ramp')) play('step', { volume: p.running ? 0.9 : 0.6 });
+      creakT -= dt; // weak additions creak now and then
+      if (creakT <= 0) {
+        creakT = 3;
+        const weak = sim.structure?.nodes?.().some((n) => n.integrity < 0.35);
+        if (weak) play('creak');
+      }
+      prev = { state: st, vy: p.body.vy, carry: p.carry, tokens: p.tokens ?? 0, action: p.action, quarters: p.quarters };
+    },
+  };
+}
