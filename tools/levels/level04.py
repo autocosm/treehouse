@@ -63,7 +63,7 @@ objects = [
   {"type": "raccoonSpawn", "x": 2300, "y": GY, "patrol": [2080, 2500], "gnaws": "l3-bridge-anchor"},
   {"type": "squirrelSpawn", "x": 2520, "y": MAIN_Y, "patrol": [2412, 2684], "home": 2670},
   {"type": "neighborFence", "x": 3140, "y": GY},
-  {"type": "pickup", "kind": "hat", **at(HOUSE["x"] + 176)},
+  {"type": "pickup", "kind": "hat", **at(HOUSE["x"] + 26)},
   {"type": "pickup", "kind": "gloves", "x": 2120, "y": GY},
   {"type": "pickup", "kind": "rubber", "x": 2975, "y": GY},
   {"type": "pickup", "kind": "token", "x": 1880, "y": LOFT_Y},

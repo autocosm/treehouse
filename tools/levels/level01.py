@@ -65,7 +65,7 @@ objects += [
     {"type": "socket", "id": "l1-lights", "x": 1600, "y": 384, "w": 96, "accepts": "lights", "addition": "l1-string-lights", "requires": ["l1-top-deck"],
      "required": False, "ghost": {"type": "lights", "y": 330}, "note": "a cup hook on the stair tree, strung down to the house gutter"},
     {"type": "neighborFence", "x": 2180, "y": GY},
-    {"type": "pickup", "kind": "hat", **at(HOUSE["x"] + 176)},
+    {"type": "pickup", "kind": "hat", **at(HOUSE["x"] + 26)},  # by the house wall, a few steps from the door: walk into it to wear it (Mike, 2026-12-22)
     {"type": "pickup", "kind": "token", "x": 1080, "y": 624},  # on the slope down from the house
     {"type": "pickup", "kind": "token", "x": 1480, "y": GY},
 ]

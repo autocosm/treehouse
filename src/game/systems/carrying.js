@@ -171,11 +171,12 @@ export const carryingSystem = {
       }
       return;
     }
+    const atPile = [...world.query('pile')].some((id) => { const pl = world.get(id, 'pile'); return pl.count > 0 && near(fx, fy, pl.x, pl.x + pl.w, pl.y, 8); });
     for (const id of world.query('item', 'body')) {
       const b = world.get(id, 'body');
       if (!near(fx, fy, b.x, b.x + b.w, b.y + b.h, T.carry.reach)) continue;
       const it = world.get(id, 'item');
-      if (it.kind === 'board') { boardInteract(sim, id, head); return; }
+      if (it.kind === 'board') { if (atPile) continue; boardInteract(sim, id, head); return; } // a board parked at a pile doesn't hide the pile
       sim.prompts.show('L', 'Take', head);
       if (I.pressed('interact')) { p.carry = { kind: it.kind, weight: T.materials[it.kind] ?? 0.5, home: it.home, from: it.from, nails: it.nails }; world.despawn(id); sim.prompts.used('Take'); }
       return;

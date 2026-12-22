@@ -36,7 +36,7 @@ All keys can be remapped in Settings. Sound starts after your first key press.
 | A / D | Move. Shift or a double tap runs |
 | K or Space | Jump (hold for higher). S + jump drops through a one-way deck |
 | W / S | Climb ladders. Hold W at the foot of a stair to take it up, S at the top to come down |
-| L | Take, drop, build (hold), wear a pickup, restock at a toolbox, reset the breaker |
+| L | Take, drop, build (hold), restock at a toolbox, reset the breaker (wearables go on when you walk into them) |
 | J | Tool: tap to swing, hold and release for a big swing, hold at a weak spot to repair, hold at the saw to cut a beam, hold at a live fray to tape it. With a plank in hand, J swings the plank |
 | Esc or P | Pause menu: Resume, Settings (volume, mute, key remapping), Restart level, Quit |
 | M | Mute |
@@ -51,7 +51,7 @@ Each level starts on top of what you built in the levels before it.
 | 2. Ground Work | Carry 3 beams down the house's hill, up the stairs you built, and extend the platform toward the oak | Carrying, sockets, stamina, haste, the saw, the raccoon, weak spots and collapse. Extras: a Keep Out sign, a board lane on flight A |
 | 3. Expansion Phase | Bridge to the second oak and frame a deck there | Rope, the verlet rope bridge with sway and bracing, wind gusts, the crate pulley for beams, a raccoon gnawing the anchor stake, the board. Extras: a hammock, a board lane on flight B, a lumber rack, a workbench for the toolbox |
 | 4. Electrification | Build a loft above the main platform, then power the treehouse: fuel and pull-start the generator, lay 3 cable runs, mount the breaker, hang the work lamp, switch on | Fuel, load and fray values, breaker trips, live-wire shocks, rubber gloves, electrical tape, the squirrel, the plank thwack. Extras: a mini fridge, a tool bucket rope |
-| 5. Going Up | Build a spiral stair of 4 flights round the stair tree, rig a block and tackle, prune the dead limb in the way, brace two of the oak's upper limbs and deck a second storey on them | A world 10 rows taller (everything you built sits lower, with more sky above), the block and tackle (6 load, half speed, hauled alone from above), crows that steal nails and tape, falling leaves that keep the decks slick. Autumn. Extra: a staging rack by the tackle |
+| 5. Going Up | Build a spiral stair of 4 flights round the stair tree, rig a block and tackle, prune the dead limb in the way, brace two of the oak's upper limbs and deck a second storey on them | A world 10 rows taller (everything you built sits lower, with more sky above), the block and tackle (3 beams or 9 planks, half speed, hauled alone from above), crows that steal nails and tape, falling leaves that keep the decks slick. Autumn. Extra: a staging rack by the tackle |
 
 When a level is done, the level-complete screen lists what you built and what you earned. Continue plays a short intermission, then the next level.
 

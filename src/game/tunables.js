@@ -75,7 +75,7 @@ export const tunables = {
   crow: { speed: 150, fleeSpeed: 260, firstDelay: 14, every: 26, range: 700, minNails: 3, steal: 2, grabReach: 14, giveUp: 9, sulk: 30, dayLight: 0.35,
     shooPad: 24, shooHeight: 60, dropHeight: 30 },
   // M14 block and tackle: load capacity, rope speed and stamina as shares of the crate pulley's
-  tackle: { capacity: 6, speed: 0.5, stamina: 0.5 },
+  tackle: { capacity: 9, speed: 0.5, stamina: 0.5 },
   pulley: { hoistSpeed: 60, strengthBonus: 0.25, staminaDrain: 0.12, rope: 2, reach: 36, lowerSpeed: 160 },
   board: { maxSpeed: 440, accel: 520, brake: 900, coast: 220, hop: 0.55, balanceRecover: 0.45,
     landImpact: 520, roughness: 0.5, chargeDrain: 0.035, idleDrain: 0.004, chargeRate: 0.12,
@@ -105,7 +105,8 @@ export const tunables = {
   // demo mode autopilot (src/game/demo/): title idle s before the demo starts (0 = off), s on the
   // level-complete card, walk / link tolerances, give-up times, the crate pulley's
   // route cost in px of walking, rest at a ladder foot below climbRest stamina, brace above this sway, set a load down when a raccoon is this close
-  demo: { attractAfter: 30, completeHold: 5, arriveTol: 4, settleSpeed: 60, linkTimeout: 30, stepTimeout: 150, pulleyCost: 300, climbRest: 0.75, braceSway: 0.45, guardRange: 110, repair: 1, seed: 1 },
+  demo: { attractAfter: 30, completeHold: 5, arriveTol: 4, settleSpeed: 60, linkTimeout: 30, stepTimeout: 150, pulleyCost: 300, climbRest: 0.75, braceSway: 0.45, guardRange: 110, repair: 1, seed: 1,
+    hopMin: 220, hopNear: 90, hopTol: 20, hopShort: 56 }, // Mike (2026-12-22, demos with boardHops): ride the board for runs over hopMin px when it is within hopNear; step off hopShort px early
 
   // M13: look up while climbing, down while holding S / descending (px); the sky deepens as the view climbs skyRange px above the ground view
   camera: { deadzoneX: 48, deadzoneY: 32, lookAhead: 40, lerp: 8, lookUp: 88, lookDown: 96, lookLerp: 3, skyRange: 640, skyStretch: 1.2 },
@@ -115,8 +116,7 @@ export const tunables = {
     creakAt: 0.5, pruneTime: 1.6, pruneReach: 24, branchGravity: 0.6, branchMaxFall: 700, branchLinger: 4 },
   // M13 grip: litter 1 -> grip 1 - litterLoss; stopping rate lost at grip 0; a beam slips (per s, scaled by how far under slipBelow) above slipSpeed x run; a swing sweeps
   grip: { litterLoss: 0.8, stopLoss: 0.75, slipBelow: 0.5, slipSpeed: 0.5, slipRate: 2.5, sweep: 0.35, bigSweep: 2, leafWind: 1.5 }, // M14: leaf fall x (1 + leafWind x wind)
-  // pickup thought bubbles (Mike, 2026-12-22): shown within bubbleRange px, hidden inside bubbleHide (the L prompt takes over), lift px above the item, bob px and rate
-  ui: { promptFadeAfter: 3, promptHideAfter: 6, ringBelow: 0.4, sweatBelow: 0.6, bubbleRange: 280, bubbleHide: 34, bubbleLift: 10, bubbleBob: 2, bubbleBobRate: 2.5 },
+  ui: { promptFadeAfter: 3, promptHideAfter: 6, ringBelow: 0.4, sweatBelow: 0.6 },
 };
 
 /** Slider ranges for the tunables panel: path -> [min, max, step]. Values not listed get a range around their start. */

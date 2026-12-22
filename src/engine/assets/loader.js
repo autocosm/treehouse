@@ -28,7 +28,8 @@ export function createLoader({ base = '' } = {}) {
     },
     /** @returns {Promise<any>} resolves to null if the file is missing or invalid */
     json(key, url) {
-      return track(key, fetch(base + url).then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      // revalidate: data must match the code just deployed (a stale cached level JSON can't mix with new code)
+      return track(key, fetch(base + url, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
         .catch((e) => { console.warn(`[assets] could not load ${url} (${e})`); return null; }));
     },
     get: (key) => store.get(key),

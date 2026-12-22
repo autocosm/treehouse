@@ -1,12 +1,14 @@
 // The HUD in the concept-art layout, on the pixel font and engine/ui widgets. Panels live in HUD
-// slots that fade in only when relevant: objectives + clock (top left), integrity of the weakest
-// piece (top right), the bottom HUD (ui/hud-bottom.js: portrait, lives, hearts, worn items, the carried item),
-// supplies near a toolbox / socket / weak spot, thought bubbles over pickups (ui/pickup-bubbles.js), wind above breezy, board charge and balance while riding, the level-complete
-// banner (the level-complete screen takes over after it, M8), the day + clock (amber near lights out) and
+// slots that fade in only when relevant: objectives (top left), the day and clock at the top right in a
+// 2x font (amber near lights out), the bottom HUD (ui/hud-bottom.js: portrait, lives, hearts, worn items,
+// the carried item), supplies near a toolbox / socket / weak spot, wind above breezy, board charge and
+// balance while riding, the level-complete
+// banner (the level-complete screen takes over after it, M8) and
 // the lights-out card while Luke sleeps. World-anchored: stamina ring under ui.ringBelow, "!!" at critical
 // haste, build / cut progress, weak-spot and carry-target arrows at the screen edge, and one-liners
 // as speech bubbles. Precarity is never shown. Level 4: the power panel (state, fuel, load against
 // capacity) once the generator has started. Milestone: M3, M4, M6 (pixel font, slots, bubbles), Level 4.
+// Mike (2026-12-22): no integrity meter (weak spots keep their markers and edge arrows), no pickup bubbles.
 
 import { createHud, createBubbles, widgets } from '../engine.js';
 import { targetsFor, goalSockets } from '../entities/socket.js';
@@ -14,9 +16,7 @@ import { objectiveLines } from '../systems/objectives.js';
 import { weakSpots } from '../systems/structure.js';
 import { clockLabel } from '../systems/clock.js';
 import { workdayOn, hoursLeft } from '../systems/workday.js';
-import { bandOf } from '../values.js';
 import { drawBottomHud } from './hud-bottom.js';
-import { drawPickupBubbles } from './pickup-bubbles.js';
 import { ITEM_COLOURS } from '../entities/player.js';
 
 const { panel, meter, ring } = widgets;
@@ -24,9 +24,9 @@ const INK = '#e8e0d0', DIM = '#b8b0c8', GOOD = '#8fe08a', WARN = '#ffb45a', HEAR
 
 /**
  * @param {object} sim @param {ReturnType<import('../engine.js').createPixelFont>} font
- * @param {{w: number, h: number}} VIEW
+ * @param {{w: number, h: number}} VIEW @param {object} [big] a 2x pixel font for the clock (default: font)
  */
-export function createGameHud(sim, font, VIEW) {
+export function createGameHud(sim, font, VIEW, big = font) {
   const hud = createHud({ rate: 5 });
   const bubbles = createBubbles(font, { w: VIEW.w, h: VIEW.h });
   const seen = new WeakSet();
@@ -40,17 +40,12 @@ export function createGameHud(sim, font, VIEW) {
     objW = Math.max(...lines.map((l) => font.measure(l.s))) + 10;
     panel(ctx, 6, 6, objW, 6 + lines.length * LH);
     lines.forEach((l, i) => font.draw(ctx, l.s, 11, 9 + i * LH, l.done ? GOOD : l.extra ? DIM : '#ffffff'));
-    const wd = workdayOn(sim), cl = `${wd ? `day ${sim.day}  ` : ''}${clockLabel(sim.clock.t)}`, cw = font.measure(cl) + 10;
-    panel(ctx, objW + 10, 6, cw, LH + 4);
-    font.draw(ctx, cl, objW + 15, 9, wd && hoursLeft(sim) <= T.workday.quitHour - T.workday.warnHour ? WARN : INK);
   });
-  hud.slot('integrity', (ctx) => {
-    const worst = weakest(sim);
-    if (!worst) return;
-    panel(ctx, VIEW.w - 120, 6, 114, LH + 10);
-    font.draw(ctx, `integrity ${bandOf('integrity', worst.integrity)}`, VIEW.w - 115, 9, INK);
-    meter(ctx, VIEW.w - 115, 9 + LH, 104, 4, worst.integrity, { fill: GOOD, warn: WARN, warnBelow: T.structure.weakAt });
-  }, false);
+  hud.slot('clock', (ctx) => { // far right, 2x
+    const wd = workdayOn(sim), cl = `${wd ? `day ${sim.day}  ` : ''}${clockLabel(sim.clock.t)}`, cw = big.measure(cl) + 14;
+    panel(ctx, VIEW.w - 6 - cw, 6, cw, big.height + 8);
+    big.draw(ctx, cl, VIEW.w - 6 - cw + 7, 10, wd && hoursLeft(sim) <= T.workday.quitHour - T.workday.warnHour ? WARN : INK);
+  });
   hud.slot('hearts', (ctx) => drawBottomHud(ctx, sim, font, VIEW, kit, ITEM_COLOURS)); // prototype layout: portrait, lives, hearts, worn, carrying
   hud.slot('supplies', (ctx) => {
     const rope = sim.level.def.supplies?.rope, tape = sim.level.def.supplies?.tape;
@@ -65,7 +60,7 @@ export function createGameHud(sim, font, VIEW) {
     for (let i = 0; i < 5; i++) { ctx.fillStyle = i < n ? (sim.wind.gust > 0.4 ? WARN : '#cfe6f4') : 'rgba(255,255,255,0.2)'; ctx.fillRect(40 + i * 7, y + 3, 5, 8); }
   }, false);
   hud.slot('power', (ctx) => {
-    const P = sim.power, W = T.power, y = 12 + LH * 2;
+    const P = sim.power, W = T.power, y = 16 + LH * 3; // under the 2x clock
     const state = P.tripped ? 'TRIPPED' : P.live ? 'ON' : P.energized ? 'ready' : 'off';
     panel(ctx, VIEW.w - 120, y, 114, LH * 3 + 8);
     font.draw(ctx, `power ${state}`, VIEW.w - 115, y + 3, P.tripped ? '#ff6a4a' : P.live ? GOOD : INK);
@@ -106,7 +101,6 @@ export function createGameHud(sim, font, VIEW) {
       const spots = weakSpots(sim);
       const near = spots.some((w) => Math.abs(w.x - (p.body.x + p.body.w / 2)) < 120 && Math.abs(w.y - p.body.y) < 120);
       if (sim.complete) completeT += dt; else completeT = 0;
-      hud.show('integrity', !!weakest(sim));
       hud.show('supplies', p.nearSupplies || near);
       hud.show('wind', sim.wind.value >= 0.25);
       hud.show('board', !!p.riding);
@@ -120,17 +114,10 @@ export function createGameHud(sim, font, VIEW) {
     draw(ctx, v) {
       view = v;
       hud.draw(ctx);
-      drawPickupBubbles(ctx, sim, view, kit, ITEM_COLOURS);
       drawWorldAnchored(ctx, sim, view, font);
       bubbles.draw(ctx, view);
     },
   };
-}
-
-function weakest(sim) {
-  let worst = null;
-  for (const n of sim.structure.nodes()) if (!worst || n.integrity < worst.integrity) worst = n;
-  return worst;
 }
 
 function edgeArrow(ctx, sx, sy, color, mark) {

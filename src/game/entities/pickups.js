@@ -1,4 +1,4 @@
-// Pickups: wearables (hard hat, gloves, rubber gloves for live wires (Level 4): L to wear), strength tokens (walk over; 3 make a strength
+// Pickups: wearables (hard hat, gloves, rubber gloves for live wires (Level 4): walk into one to wear it, Mike 2026-12-22), strength tokens (walk over; 3 make a strength
 // step), heart containers (walk over; +1 max heart, full refill). Milestone: M4.
 // M14: loot a crow dropped (walk over: the nails or tape come back; entities/crow.js).
 
@@ -15,9 +15,8 @@ export const pickupsSystem = {
     for (const id of sim.world.query('pickup')) {
       const q = sim.world.get(id, 'pickup');
       if (q.taken || Math.abs(fx - q.x) > 18 || Math.abs(fy - q.y) > 30) continue;
-      if (q.kind === 'hat' || q.kind === 'gloves' || q.kind === 'rubber') {
-        sim.prompts.show('L', 'Wear', { x: fx, y: p.body.y - 18 });
-        if (sim.input.pressed('interact') && !p.carry) { q.taken = true; p.armor[q.kind] = true; sim.prompts.used('Wear'); sim.say(p, WORN[q.kind]); }
+      if (q.kind === 'hat' || q.kind === 'gloves' || q.kind === 'rubber') { // Mike (2026-12-22): on by touch, no key
+        if (!p.armor[q.kind]) { q.taken = true; p.armor[q.kind] = true; sim.say(p, WORN[q.kind]); }
       } else if (q.kind === 'token') {
         q.taken = true; p.tokens++;
         if (p.tokens % sim.T.strength.tokensPerStep === 0 && p.strength < sim.T.strength.steps) { p.strength++; sim.say(p, `Strength ${p.strength}`); }
