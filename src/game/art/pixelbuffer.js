@@ -3,6 +3,9 @@
 
 import { pack, clamp01, lerp } from './palette.js';
 
+// Keys must name everything the result depends on, position included: the cache outlives a level, and
+// a taller level draws the same house or tree lower (Mike, 2026-12-22: a house baked in Level 1 drew
+// 320 px too high in Level 5).
 const cache = new Map();
 let bakeMs = 0;
 /** Bake once per key; later calls return the same canvas. */
