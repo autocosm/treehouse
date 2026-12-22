@@ -15,7 +15,7 @@ const clampI = (v, a, b) => Math.max(a, Math.min(b, v));
  * @returns {{trunk: HTMLCanvasElement, canopy: HTMLCanvasElement, x: number, y: number}}
  */
 export function bakeOak(d, A) {
-  return baked(`oak:${A.leaf}:${d.x}:${d.canopyY}:${d.canopyW}:${d.canopyH}:${d.trunkW}`, () => {
+  return baked(`oak:${A.leaf}:${d.x}:${d.y}:${d.canopyY}:${d.canopyW}:${d.canopyH}:${d.trunkW}`, () => {
     const B = d.canopyW / 310, BY = d.canopyH / 170, G = d.y, otop = d.canopyY - 20 * BY;
     const ow = Math.ceil(360 * B), top = Math.floor(otop - 70 * BY), oh = G + 6 - top, cx = ow / 2;
     const trunk = createPixelBuffer(ow, oh), canopy = createPixelBuffer(ow, oh);
@@ -91,7 +91,7 @@ export function bakeOak(d, A) {
  * @returns {{img: HTMLCanvasElement, x: number, y: number}}
  */
 export function bakeHouse(d, A) {
-  return baked(`house:${A.wall}:${d.x}:${d.w}:${d.h}`, () => {
+  return baked(`house:${A.wall}:${d.x}:${d.y}:${d.w}:${d.h}`, () => {
     const rh = 70, pad = 14, w = d.w + pad * 2, h = d.h + rh + 12, pb = createPixelBuffer(w, h);
     const wall = ramp(A.wall, 5, 0.06), roof = ramp(A.roof, 5, 0.08), trim = A.trim, base = h, x0 = pad, top = base - d.h;
     pb.fill(x0, top, x0 + d.w, base, (x, y) => { const r = (y - top) % 8; return wall[r === 7 ? 1 : r === 0 ? 3 : x < x0 + 8 ? 3 : x > x0 + d.w - 10 ? 1 : 2]; });

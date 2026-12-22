@@ -22,7 +22,7 @@ const barkRamp = (A) => ramp(mix(A.trunk, '#8a8478', 0.45), 5, 0.08);
  *   sx: strip left in world x; (bx, by) root flare top-left; (cx, cy) canopy top-left
  */
 export function bakePoplar(d, A) {
-  return baked(`poplar:${A.trunk}:${A.leaf}:${d.x}:${d.trunkW}:${d.canopyY}`, () => {
+  return baked(`poplar:${A.trunk}:${A.leaf}:${d.x}:${d.y}:${d.trunkW}:${d.canopyY}`, () => {
     const TR = barkRamp(A), w = d.trunkW, strip = createPixelBuffer(w, STRIP_H);
     // interlacing vertical furrows (tulip poplar bark), periodic in y so the strip tiles
     for (let y = 0; y < STRIP_H; y++) for (let x = 0; x < w; x++) {
