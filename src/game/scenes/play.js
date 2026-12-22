@@ -93,6 +93,7 @@ export function createPlayScene(game) {
       PLATE_ORDER.forEach((k, i) => { const pl = theme.plates[k]; if (pl) plates.push(addPlate(pl.image, LAYER.DISTANT + i, PLATE_PARALLAX[k], pl.y, viewY)); });
       // M7: baked art (greybox if baking fails), Luke's sheet, sound
       const kit = await bakeKit(game, level, theme.def);
+      hud.setKit(kit);
       const lukeView = kit?.luke ? createLukeView(kit.luke) : null;
       const sound = game.sfx ? createSound(s, game.sfx) : null;
       if (kit) {

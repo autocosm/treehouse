@@ -37,7 +37,12 @@ export function spareOf(sim, kind) {
 
 function materialShortfall(sim) {
   const { need, have } = materialCounts(sim);
-  for (const [k, n] of Object.entries(need)) if ((have[k] ?? 0) < n) return [k, n - (have[k] ?? 0)];
+  const saw = [...sim.world.query('station')].some((id) => sim.world.get(id, 'station').type === 'saw');
+  const sawable = saw ? 2 * Math.max(0, (have.beam ?? 0) - (need.beam ?? 0)) : 0; // a spare beam is 2 planks at the saw
+  for (const [k, n] of Object.entries(need)) {
+    const got = (have[k] ?? 0) + (k === 'plank' ? sawable : 0);
+    if (got < n) return [k, n - got];
+  }
   return null;
 }
 

@@ -26,7 +26,10 @@ export function dropCarried(sim, toss = 0) {
   if (!p.carry) return;
   const at = p.carry.from;
   if (p.carry.kind === 'toolbox' && at && Math.abs(p.body.x + p.body.w / 2 - at.x) <= sim.T.load.homeReach && Math.abs(p.body.y + p.body.h - at.y) < 40) {
-    spawnStation(sim.world, { type: 'toolbox', x: at.x - 15, y: at.y }); p.carry = null; return; // back where it started: a restock point again
+    spawnStation(sim.world, { type: 'toolbox', x: at.x - 15, y: at.y }); p.carry = null; return; // back where it started: on its old spot
+  }
+  if (p.carry.kind === 'toolbox' && p.onGround) { // Mike (2026-12-22): set down anywhere, it is a toolbox again: L restocks, S + L lifts it
+    spawnStation(sim.world, { type: 'toolbox', x: p.body.x + p.body.w / 2 + p.facing * 20 - 15, y: p.body.y + p.body.h }); p.carry = null; return;
   }
   const id = spawnItem(sim.world, p.carry.kind, p.body.x + p.body.w / 2 + p.facing * 20, p.body.y + p.body.h - 20, p.carry.home);
   const b = sim.world.get(id, 'body'); b.vx = toss; b.vy = -120;

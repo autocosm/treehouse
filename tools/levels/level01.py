@@ -41,7 +41,7 @@ objects = [
     {"type": "playhouse", "x": 1860, "y": GY},
     beam_pile(6), plank_pile(1),
     {"type": "item", "kind": "lights", **at(HOUSE["x"] + 16)},
-    *house_front(66, 102),  # M11: the board, from the start
+    house_front(66, 102)[0],  # the outlet only: the board arrives in Level 2 (Mike, 2026-12-22)
     *stations(),
     {"type": "socket", "id": "l1-landing-1", "x": 1632, "y": GY, "w": 128, "accepts": "beam", "cost": {"nails": 2}, "addition": "l1-landing-1",
      "ghost": {"type": "deck", "y": 544, "h": 10}, "required": True, "verb": "Frame overhead", "note": "ledger and posts, framed from the ground"},

@@ -90,3 +90,8 @@ test('Level 1 demo: landings, stringers, treads, the deck from the ladder and bo
   for (const id of ['l1-handrail', 'l1-string-lights']) ok(sim.applied.includes(id), id);
   ok(ladder && stair, 'used the ladder and the stairs'); eq(bot.skipped, 0); ok(!sim.over);
 });
+
+test('no false "Lost a plank" at the start: the spare beam counts as 2 planks at the saw', () => {
+  const sim = makeSim(L1); let failed = 0; sim.events.on('objectiveFailed', () => failed++);
+  sim.run(30); eq(failed, 0, 'no objective failure'); ok(sim.player.body.x > 700, 'still where he started');
+});
