@@ -122,6 +122,17 @@ test('a toolbox set back down where it was is a restock point again', () => {
   ok(!p.carry && restockPoints(sim).some((q) => Math.abs(q.x - 2175) < 30), 'back on its spot');
 });
 
+test('a toolbox set down anywhere restocks with L, and only S + L lifts it again (Mike, 2026-12-22)', () => {
+  const sim = setup(), p = sim.player;
+  sim.put(2175, GY); sim.run(5); sim.tap({ interact: true, down: true }); eq(p.carry?.kind, 'toolbox');
+  sim.put(2280, GY); sim.run(5); sim.tap({ interact: true }); eq(p.carry, null, 'set down');
+  ok(restockPoints(sim).some((q) => Math.abs(q.x - 2300) < 40), 'a restock point where it stands');
+  p.inv.nails = 0; sim.put(2300, GY); sim.run(5); sim.tap({ interact: true });
+  eq(p.carry, null, 'L does not lift it'); eq(p.inv.nails, tunables.supplies.nailsMax, 'L restocks');
+  for (let i = 0; i < 3; i++) { p.inv.nails = 0; sim.tap({ interact: true }); eq(p.inv.nails, tunables.supplies.nailsMax, 'again and again: nails never run out'); }
+  sim.tap({ interact: true, down: true }); eq(p.carry?.kind, 'toolbox', 'S + L lifts it');
+});
+
 test('the tool bucket: fill at the toolbox, hang it, haul it up, restock up top until empty', () => {
   const sim = makeSim(L4, calm), p = sim.player;
   p.inv.rope = 4; sim.applyAddition('l4-bucket-rope');

@@ -1,7 +1,7 @@
 // The HUD in the concept-art layout, on the pixel font and engine/ui widgets. Panels live in HUD
 // slots that fade in only when relevant: objectives + clock (top left), integrity of the weakest
-// piece (top right), hearts and lives (bottom left), supplies near a toolbox / socket / weak spot,
-// the carry panel, wind above breezy, board charge and balance while riding, the level-complete
+// piece (top right), the bottom HUD (ui/hud-bottom.js: portrait, lives, hearts, worn items, the carried item),
+// supplies near a toolbox / socket / weak spot, thought bubbles over pickups (ui/pickup-bubbles.js), wind above breezy, board charge and balance while riding, the level-complete
 // banner (the level-complete screen takes over after it, M8), the day + clock (amber near lights out) and
 // the lights-out card while Luke sleeps. World-anchored: stamina ring under ui.ringBelow, "!!" at critical
 // haste, build / cut progress, weak-spot and carry-target arrows at the screen edge, and one-liners
@@ -15,6 +15,9 @@ import { weakSpots } from '../systems/structure.js';
 import { clockLabel } from '../systems/clock.js';
 import { workdayOn, hoursLeft } from '../systems/workday.js';
 import { bandOf } from '../values.js';
+import { drawBottomHud } from './hud-bottom.js';
+import { drawPickupBubbles } from './pickup-bubbles.js';
+import { ITEM_COLOURS } from '../entities/player.js';
 
 const { panel, meter, ring } = widgets;
 const INK = '#e8e0d0', DIM = '#b8b0c8', GOOD = '#8fe08a', WARN = '#ffb45a', HEART = '#e05a6a';
@@ -28,7 +31,7 @@ export function createGameHud(sim, font, VIEW) {
   const bubbles = createBubbles(font, { w: VIEW.w, h: VIEW.h });
   const seen = new WeakSet();
   const p = sim.player, T = sim.T, LH = font.height + 2;
-  let view = { x: 0, y: 0 }, completeT = 0, objW = 0;
+  let view = { x: 0, y: 0 }, completeT = 0, objW = 0, kit = null;
 
   hud.slot('objectives', (ctx) => {
     const lines = objectiveLines(sim).map((l) => ({
@@ -48,27 +51,12 @@ export function createGameHud(sim, font, VIEW) {
     font.draw(ctx, `integrity ${bandOf('integrity', worst.integrity)}`, VIEW.w - 115, 9, INK);
     meter(ctx, VIEW.w - 115, 9 + LH, 104, 4, worst.integrity, { fill: GOOD, warn: WARN, warnBelow: T.structure.weakAt });
   }, false);
-  hud.slot('hearts', (ctx) => {
-    const n = p.maxQuarters / 4;
-    panel(ctx, 6, VIEW.h - 38, 10 + n * 14, 32);
-    for (let i = 0; i < n; i++) {
-      const q = Math.max(0, Math.min(4, p.quarters - i * 4));
-      ctx.fillStyle = '#3a2a36'; ctx.fillRect(11 + i * 14, VIEW.h - 33, 11, 10);
-      ctx.fillStyle = HEART; ctx.fillRect(11 + i * 14, VIEW.h - 33 + Math.round(10 * (1 - q / 4)), 11, Math.round(10 * q / 4));
-    }
-    font.draw(ctx, `x${p.lives}${p.armor.hat ? '  hat' : ''}${p.armor.gloves ? '  gloves' : ''}${p.armor.rubber ? '  rubber' : ''}`, 11, VIEW.h - 20, INK);
-  });
+  hud.slot('hearts', (ctx) => drawBottomHud(ctx, sim, font, VIEW, kit, ITEM_COLOURS)); // prototype layout: portrait, lives, hearts, worn, carrying
   hud.slot('supplies', (ctx) => {
     const rope = sim.level.def.supplies?.rope, tape = sim.level.def.supplies?.tape;
     const s = `nails ${p.inv.nails}/${T.supplies.nailsMax}${rope ? `  rope ${p.inv.rope}/${T.supplies.ropeMax}` : ''}${tape ? `  tape ${p.inv.tape}/${T.supplies.tapeMax}` : ''}`;
     panel(ctx, 6, VIEW.h - 58, font.measure(s) + 10, LH + 4);
     font.draw(ctx, s, 11, VIEW.h - 55, INK);
-  }, false);
-  hud.slot('carry', (ctx) => {
-    if (!p.carry) return;
-    const s = `carrying ${p.carry.kind} · weight ${p.carry.weight}`, w = font.measure(s) + 12;
-    panel(ctx, VIEW.w / 2 - w / 2, VIEW.h - 22, w, LH + 4);
-    font.draw(ctx, s, VIEW.w / 2, VIEW.h - 19, INK, 'center');
   }, false);
   hud.slot('wind', (ctx) => {
     const v = sim.wind.value, n = Math.ceil(v * 5), y = 12 + LH * 4;
@@ -112,13 +100,14 @@ export function createGameHud(sim, font, VIEW) {
 
   return {
     hud, bubbles,
+    /** The baked art kit, once it has loaded (icons, portrait). */
+    setKit(k) { kit = k; },
     update(dt) {
       const spots = weakSpots(sim);
       const near = spots.some((w) => Math.abs(w.x - (p.body.x + p.body.w / 2)) < 120 && Math.abs(w.y - p.body.y) < 120);
       if (sim.complete) completeT += dt; else completeT = 0;
       hud.show('integrity', !!weakest(sim));
       hud.show('supplies', p.nearSupplies || near);
-      hud.show('carry', !!p.carry);
       hud.show('wind', sim.wind.value >= 0.25);
       hud.show('board', !!p.riding);
       hud.show('power', !!sim.power?.gen?.started);
@@ -131,6 +120,7 @@ export function createGameHud(sim, font, VIEW) {
     draw(ctx, v) {
       view = v;
       hud.draw(ctx);
+      drawPickupBubbles(ctx, sim, view, kit, ITEM_COLOURS);
       drawWorldAnchored(ctx, sim, view, font);
       bubbles.draw(ctx, view);
     },

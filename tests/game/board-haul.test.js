@@ -20,8 +20,9 @@ function mount(sim, x, kind) {
   sim.tap({ interact: true });
 }
 
-test('Breaking Ground and Ground Work have the board and its outlet', () => {
-  for (const L of [L1, L2]) ok(L.def.objects.some((o) => o.type === 'board') && L.def.objects.some((o) => o.type === 'outlet'), L.def.id);
+test('the board and its outlet arrive in Ground Work, not Breaking Ground', () => {
+  ok(!L1.def.objects.some((o) => o.type === 'board'), 'no board in Level 1 (Mike, 2026-12-22): it arrives in Level 2');
+  ok(L2.def.objects.some((o) => o.type === 'board') && L2.def.objects.some((o) => o.type === 'outlet'), L2.def.id);
 });
 
 test('a plank rides along with no carry slowdown; a beam is too heavy for the board', () => {

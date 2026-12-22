@@ -33,7 +33,7 @@ export const tunables = {
     reach: 30, dropToss: 60 },
   // weight per material, in "units" that scale the carry penalties (multiplier ^ weight)
   materials: { beam: 1.0, plank: 0.4, lights: 0.2, sign: 0.3, hammock: 0.5, gascan: 0.5, cable: 0.6, breaker: 0.3, lamp: 0.3, fridge: 1.2, toolbox: 1.2, bucket: 0.3 }, // M12: the toolbox is too heavy for ladders and the board // L4: the fridge is too heavy for ladders
-  supplies: { toolboxReach: 12, nailsStart: 4, nailsMax: 8, boltsStart: 0, boltsMax: 4, ropeStart: 0, ropeMax: 4, tapeStart: 0, tapeMax: 4 },
+  supplies: { toolboxReach: 12, nailsStart: 4, nailsMax: 10, boltsStart: 0, boltsMax: 4, ropeStart: 0, ropeMax: 4, tapeStart: 0, tapeMax: 4 },
   strength: { steps: 5, tokensPerStep: 3, mitigationPerStep: 0.12 },
   stamina: { carryDrain: 0.04, uphillDrain: 0.06, // 0.10 / 0.40 before 15° switchbacks (longer climbs)
      climbDrain: 0.12, regen: 0.30, restDelay: 0.4,
@@ -109,7 +109,8 @@ export const tunables = {
     creakAt: 0.5, pruneTime: 1.6, pruneReach: 24, branchGravity: 0.6, branchMaxFall: 700, branchLinger: 4 },
   // M13 grip: litter 1 -> grip 1 - litterLoss; stopping rate lost at grip 0; a beam slips (per s, scaled by how far under slipBelow) above slipSpeed x run; a swing sweeps
   grip: { litterLoss: 0.8, stopLoss: 0.75, slipBelow: 0.5, slipSpeed: 0.5, slipRate: 2.5, sweep: 0.35, bigSweep: 2 },
-  ui: { promptFadeAfter: 3, promptHideAfter: 6, ringBelow: 0.4, sweatBelow: 0.6 },
+  // pickup thought bubbles (Mike, 2026-12-22): shown within bubbleRange px, hidden inside bubbleHide (the L prompt takes over), lift px above the item, bob px and rate
+  ui: { promptFadeAfter: 3, promptHideAfter: 6, ringBelow: 0.4, sweatBelow: 0.6, bubbleRange: 280, bubbleHide: 34, bubbleLift: 10, bubbleBob: 2, bubbleBobRate: 2.5 },
 };
 
 /** Slider ranges for the tunables panel: path -> [min, max, step]. Values not listed get a range around their start. */
