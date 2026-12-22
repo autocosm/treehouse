@@ -1,0 +1,40 @@
+{
+  "level": 5,
+  "tiles": [
+    {
+      "layer": "geometry",
+      "x": 54,
+      "y": 14,
+      "w": 8,
+      "h": 1,
+      "type": "oneway"
+    }
+  ],
+  "id": "l5-storey",
+  "name": "second storey",
+  "load": 5,
+  "capacity": 30,
+  "requires": [
+    "l5-flight-4"
+  ],
+  "spawns": [
+    {
+      "type": "support",
+      "kind": "ledger",
+      "x0": 1960,
+      "y0": 460,
+      "x1": 2000,
+      "y1": 460,
+      "owner": "l5-storey"
+    },
+    {
+      "type": "support",
+      "kind": "ledger",
+      "x0": 1734,
+      "y0": 460,
+      "x1": 1700,
+      "y1": 460,
+      "owner": "l5-storey"
+    }
+  ]
+}

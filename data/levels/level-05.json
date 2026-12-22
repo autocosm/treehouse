@@ -1,0 +1,691 @@
+{
+  "id": "level-05",
+  "name": "Going Up",
+  "theme": "autumn",
+  "clock": {
+    "start": 0.34,
+    "rate": 0.4,
+    "cloud": 0.2
+  },
+  "wind": {
+    "seed": 5,
+    "base": 0.3,
+    "gusts": [
+      {
+        "at": 70,
+        "strength": 0.6,
+        "duration": 3
+      },
+      {
+        "at": 220,
+        "strength": 0.7,
+        "duration": 3
+      }
+    ]
+  },
+  "supplies": {
+    "rope": true,
+    "tape": true
+  },
+  "delivery": {
+    "plank": 2,
+    "beam": 1
+  },
+  "tileSize": 32,
+  "width": 100,
+  "height": 32,
+  "left": 576,
+  "spawn": {
+    "x": 750,
+    "y": 928
+  },
+  "raise": {
+    "5": 320
+  },
+  "inherits": [
+    "level-01",
+    "level-02",
+    "level-03",
+    "level-04"
+  ],
+  "defaultInherited": {
+    "level-01": [
+      "l1-landing-1",
+      "l1-landing-2",
+      "l1-flight-a",
+      "l1-treads-a",
+      "l1-flight-b",
+      "l1-treads-b",
+      "l1-flight-c",
+      "l1-treads-c",
+      "l1-top-deck",
+      "l1-handrail",
+      "l1-string-lights"
+    ],
+    "level-02": [
+      "l2-platform-1",
+      "l2-platform-2",
+      "l2-platform-3"
+    ],
+    "level-03": [
+      "l3-bridge-anchor",
+      "l3-bridge-planks",
+      "l3-bridge-railing",
+      "l3-pulley",
+      "l3-second-platform"
+    ],
+    "level-04": [
+      "l4-loft",
+      "l4-loft-ladder",
+      "l4-generator-fuel",
+      "l4-generator-start",
+      "l4-cable-ground",
+      "l4-cable-trunk",
+      "l4-cable-bridge",
+      "l4-breaker",
+      "l4-lamp",
+      "l4-power-on"
+    ]
+  },
+  "power": {
+    "route": [
+      "l4-cable-ground",
+      "l4-cable-trunk",
+      "l4-cable-bridge"
+    ]
+  },
+  "leaves": {
+    "rate": 0.004
+  },
+  "litter": [
+    {
+      "x0": 1568,
+      "x1": 1952,
+      "y": 704,
+      "amount": 0.2
+    },
+    {
+      "x0": 1216,
+      "x1": 1472,
+      "y": 640,
+      "amount": 0,
+      "max": 0.7
+    },
+    {
+      "x0": 1536,
+      "x1": 1728,
+      "y": 576,
+      "amount": 0,
+      "max": 0.7
+    },
+    {
+      "x0": 1280,
+      "x1": 1472,
+      "y": 512,
+      "amount": 0,
+      "max": 0.7
+    },
+    {
+      "x0": 1536,
+      "x1": 1984,
+      "y": 448,
+      "amount": 0,
+      "max": 0.8
+    },
+    {
+      "x0": 1150,
+      "x1": 2400,
+      "y": 960,
+      "amount": 0.3,
+      "max": 0.6
+    }
+  ],
+  "tileTypes": {
+    ".": "empty",
+    "#": "solid",
+    "=": "oneway",
+    "H": "ladder",
+    "^": "hazard",
+    "s": "shelter"
+  },
+  "ramps": [
+    {
+      "x0": 1143.4,
+      "y0": 960,
+      "x1": 1024,
+      "y1": 928,
+      "kind": "terrain",
+      "note": "hill down from the house"
+    }
+  ],
+  "layers": [
+    {
+      "name": "geometry",
+      "rows": [
+        "##################.................................................................................#",
+        "##################.................................................................................#",
+        "##################.................................................................................#",
+        "##################.................................................................................#",
+        "##################.................................................................................#",
+        "##################.................................................................................#",
+        "##################.................................................................................#",
+        "##################.................................................................................#",
+        "##################.................................................................................#",
+        "##################.................................................................................#",
+        "##################.................................................................................#",
+        "##################.................................................................................#",
+        "##################.................................................................................#",
+        "##################.................................................................................#",
+        "##################.................................................................................#",
+        "##################.................................................................................#",
+        "##################.................................................................................#",
+        "##################.................................................................................#",
+        "##################.................................................................................#",
+        "##################.................................................................................#",
+        "##################.................................................................................#",
+        "##################.................................................................................#",
+        "##################..............................H=........................H=====...................#",
+        "##################..............................H.........................H........................#",
+        "##################..............................H.........................H.........sss............#",
+        "##################..............................H.........................H.........sss............#",
+        "##################..............................H.........................H.........sss............#",
+        "##################..............................H.........................H.........sss............#",
+        "##################..............................H.........................H.........sss............#",
+        "################################................H.........................H.........sss............#",
+        "####################################################################################################",
+        "####################################################################################################"
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "type": "house",
+      "x": 584,
+      "y": 928,
+      "w": 224,
+      "h": 160
+    },
+    {
+      "type": "poplar",
+      "id": "stair-tree",
+      "species": "tulip poplar",
+      "x": 1508,
+      "y": 960,
+      "trunkW": 48,
+      "canopyY": 40,
+      "canopyW": 260,
+      "canopyH": 180,
+      "note": "M14: its canopy sits above the spiral stair"
+    },
+    {
+      "type": "support",
+      "kind": "ledger",
+      "x0": 1572,
+      "y0": 716,
+      "x1": 1526,
+      "y1": 716,
+      "note": "the old ladder's top step"
+    },
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 2406,
+      "y0": 713,
+      "x1": 2406,
+      "y1": 960,
+      "knees": "right"
+    },
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 2554,
+      "y0": 713,
+      "x1": 2554,
+      "y1": 960,
+      "knees": "left"
+    },
+    {
+      "type": "oak",
+      "x": 2010,
+      "y": 960,
+      "trunkW": 80,
+      "canopyY": 380,
+      "canopyW": 460,
+      "canopyH": 520
+    },
+    {
+      "type": "oak",
+      "x": 2690,
+      "y": 960,
+      "trunkW": 90,
+      "canopyY": 600,
+      "canopyW": 460,
+      "canopyH": 280
+    },
+    {
+      "type": "playhouse",
+      "x": 1860,
+      "y": 960
+    },
+    {
+      "type": "shed",
+      "x": 2920,
+      "y": 960,
+      "w": 150,
+      "h": 112
+    },
+    {
+      "type": "generator",
+      "x": 2830,
+      "y": 960
+    },
+    {
+      "type": "saw",
+      "x": 1150,
+      "y": 960
+    },
+    {
+      "type": "toolbox",
+      "x": 1220,
+      "y": 960
+    },
+    {
+      "type": "toolbox",
+      "x": 2160,
+      "y": 960
+    },
+    {
+      "type": "toolbox",
+      "x": 2884,
+      "y": 960
+    },
+    {
+      "type": "outlet",
+      "x": 650,
+      "y": 928
+    },
+    {
+      "type": "board",
+      "x": 700,
+      "y": 928
+    },
+    {
+      "type": "neighborFence",
+      "x": 3140,
+      "y": 960
+    },
+    {
+      "type": "limb",
+      "id": "l5-dead-limb",
+      "tree": "stair-tree",
+      "x0": 1532,
+      "y0": 563,
+      "x1": 1700,
+      "y1": 524.45,
+      "r": 7,
+      "state": "dead",
+      "prune": true,
+      "note": "hangs over E1 where flight 3 starts: prune it (hold J at its root)"
+    },
+    {
+      "type": "limb",
+      "id": "l5-oak-limb-1",
+      "tree": "oak",
+      "x0": 1972,
+      "y0": 462,
+      "x1": 1736,
+      "y1": 452.8,
+      "r": 8,
+      "state": "active",
+      "litter": 0.3
+    },
+    {
+      "type": "limb",
+      "id": "l5-oak-limb-2",
+      "tree": "oak",
+      "x0": 1972,
+      "y0": 476,
+      "x1": 1790,
+      "y1": 468.1,
+      "r": 6,
+      "state": "active"
+    },
+    {
+      "type": "lumberPile",
+      "x": 968,
+      "y": 928,
+      "material": "beam",
+      "count": 4,
+      "w": 56
+    },
+    {
+      "type": "lumberPile",
+      "x": 904,
+      "y": 928,
+      "material": "plank",
+      "count": 7,
+      "w": 40
+    },
+    {
+      "type": "pickup",
+      "kind": "hat",
+      "x": 760,
+      "y": 928
+    },
+    {
+      "type": "pickup",
+      "kind": "token",
+      "x": 1320,
+      "y": 512
+    },
+    {
+      "type": "pickup",
+      "kind": "heart",
+      "x": 1900,
+      "y": 448
+    },
+    {
+      "type": "crowSpawn",
+      "x": 2060,
+      "y": 420,
+      "yard": [
+        1180,
+        2300
+      ]
+    },
+    {
+      "type": "crowSpawn",
+      "x": 2720,
+      "y": 640,
+      "yard": [
+        1700,
+        3000
+      ]
+    },
+    {
+      "type": "raccoonSpawn",
+      "x": 2300,
+      "y": 960,
+      "patrol": [
+        2100,
+        2500
+      ]
+    },
+    {
+      "type": "socket",
+      "id": "l5-flight-1",
+      "x": 1601,
+      "y": 704,
+      "w": 48,
+      "accepts": "beam",
+      "cost": {
+        "nails": 1
+      },
+      "addition": "l5-flight-1",
+      "requires": [],
+      "required": true,
+      "verb": "Lay stringer",
+      "ghost": {
+        "type": "flight",
+        "x0": 1640.9,
+        "y0": 704,
+        "x1": 1402,
+        "y1": 640
+      }
+    },
+    {
+      "type": "socket",
+      "id": "l5-treads-1",
+      "x": 1601,
+      "y": 704,
+      "w": 48,
+      "accepts": null,
+      "cost": {
+        "nails": 2
+      },
+      "addition": "l5-treads-1",
+      "requires": [
+        "l5-flight-1"
+      ],
+      "required": true,
+      "verb": "Nail treads",
+      "time": 1.2
+    },
+    {
+      "type": "socket",
+      "id": "l5-flight-2",
+      "x": 1359,
+      "y": 640,
+      "w": 48,
+      "accepts": "beam",
+      "cost": {
+        "nails": 1
+      },
+      "addition": "l5-flight-2",
+      "requires": [
+        "l5-treads-1"
+      ],
+      "required": true,
+      "verb": "Lay stringer",
+      "ghost": {
+        "type": "flight",
+        "x0": 1367.1,
+        "y0": 640,
+        "x1": 1606,
+        "y1": 576
+      }
+    },
+    {
+      "type": "socket",
+      "id": "l5-treads-2",
+      "x": 1359,
+      "y": 640,
+      "w": 48,
+      "accepts": null,
+      "cost": {
+        "nails": 2
+      },
+      "addition": "l5-treads-2",
+      "requires": [
+        "l5-flight-2"
+      ],
+      "required": true,
+      "verb": "Nail treads",
+      "time": 1.2
+    },
+    {
+      "type": "socket",
+      "id": "l5-flight-3",
+      "x": 1601,
+      "y": 576,
+      "w": 48,
+      "accepts": "beam",
+      "cost": {
+        "nails": 1
+      },
+      "addition": "l5-flight-3",
+      "requires": [
+        "l5-treads-2",
+        "prune:l5-dead-limb"
+      ],
+      "required": true,
+      "verb": "Lay stringer",
+      "ghost": {
+        "type": "flight",
+        "x0": 1640.9,
+        "y0": 576,
+        "x1": 1402,
+        "y1": 512
+      }
+    },
+    {
+      "type": "socket",
+      "id": "l5-treads-3",
+      "x": 1601,
+      "y": 576,
+      "w": 48,
+      "accepts": null,
+      "cost": {
+        "nails": 2
+      },
+      "addition": "l5-treads-3",
+      "requires": [
+        "l5-flight-3"
+      ],
+      "required": true,
+      "verb": "Nail treads",
+      "time": 1.2
+    },
+    {
+      "type": "socket",
+      "id": "l5-flight-4",
+      "x": 1359,
+      "y": 512,
+      "w": 48,
+      "accepts": "beam",
+      "cost": {
+        "nails": 1
+      },
+      "addition": "l5-flight-4",
+      "requires": [
+        "l5-treads-3"
+      ],
+      "required": true,
+      "verb": "Lay stringer",
+      "ghost": {
+        "type": "flight",
+        "x0": 1367.1,
+        "y0": 512,
+        "x1": 1606,
+        "y1": 448
+      }
+    },
+    {
+      "type": "socket",
+      "id": "l5-treads-4",
+      "x": 1359,
+      "y": 512,
+      "w": 48,
+      "accepts": null,
+      "cost": {
+        "nails": 2
+      },
+      "addition": "l5-treads-4",
+      "requires": [
+        "l5-flight-4"
+      ],
+      "required": true,
+      "verb": "Nail treads",
+      "time": 1.2
+    },
+    {
+      "type": "socket",
+      "id": "l5-tackle",
+      "x": 1232,
+      "y": 640,
+      "w": 48,
+      "accepts": null,
+      "cost": {
+        "rope": 2
+      },
+      "addition": "l5-tackle",
+      "requires": [
+        "l5-flight-1"
+      ],
+      "required": true,
+      "verb": "Rig tackle",
+      "ghost": {
+        "type": "ladder",
+        "y": 600
+      },
+      "note": "a block and tackle off W1's west end: hoist beams from the ground alone"
+    },
+    {
+      "type": "socket",
+      "id": "l5-brace-1",
+      "x": 1712,
+      "y": 448,
+      "w": 40,
+      "accepts": "plank",
+      "cost": {
+        "nails": 2
+      },
+      "addition": "l5-brace-1",
+      "requires": [
+        "l5-treads-4"
+      ],
+      "required": true,
+      "verb": "Brace limb",
+      "note": "a knee brace under the oak's upper limb, from E2"
+    },
+    {
+      "type": "socket",
+      "id": "l5-brace-2",
+      "x": 1712,
+      "y": 448,
+      "w": 40,
+      "accepts": "plank",
+      "cost": {
+        "nails": 2
+      },
+      "addition": "l5-brace-2",
+      "requires": [
+        "l5-brace-1"
+      ],
+      "required": true,
+      "verb": "Brace limb",
+      "note": "and the one under the lower limb"
+    },
+    {
+      "type": "socket",
+      "id": "l5-storey",
+      "x": 1728,
+      "y": 448,
+      "w": 256,
+      "accepts": "plank",
+      "count": 4,
+      "cost": {
+        "nails": 2
+      },
+      "addition": "l5-storey",
+      "requires": [
+        "l5-brace-2"
+      ],
+      "required": true,
+      "verb": "Deck",
+      "ghost": {
+        "type": "deck",
+        "y": 448,
+        "h": 10
+      },
+      "note": "the second storey, decked on the two braced limbs out to the oak"
+    },
+    {
+      "type": "socket",
+      "id": "l5-rack",
+      "x": 1280,
+      "y": 640,
+      "w": 64,
+      "accepts": "plank",
+      "cost": {
+        "nails": 1
+      },
+      "addition": "l5-staging-rack",
+      "requires": [
+        "l5-tackle"
+      ],
+      "required": false,
+      "verb": "Build rack",
+      "note": "stage hoisted lumber on W1"
+    }
+  ],
+  "objectives": {
+    "main": "l5-main",
+    "extras": [
+      "l5-rack"
+    ]
+  },
+  "beat": "l5.beat.loft",
+  "teaser": "l6.teaser.crowsNest",
+  "notes": "M14. Level 4's yard, 320 px lower under 10 more rows of sky (raise). Autumn, breezy, morning into dusk. A spiral stair of 4 flights round the stair tree from the main platform (1 beam stringer + nails for treads each, each lays its landing), a dead limb pruned before flight 3, a block and tackle off W1 (2 rope) for hoisting lumber, 2 oak limbs braced (1 plank each) and the second storey decked on them (4 planks). Crows steal nails and tape; leaves keep falling on the decks (grip). Extra: a staging rack on W1."
+}

@@ -70,6 +70,12 @@ export const tunables = {
     crateCapacity: 3, hoistSlow: 0.25, hoistStamina: 0.25, ropeWear: 0.002, windSwing: 6, swingRate: 2.2, spillHaste: 0.5, spillChance: 0.6, homeReach: 40 },
   rack: { slots: 6, reach: 10, loadPerWeight: 0.3, nightLight: 0.35, raccoonReach: 40, knockEvery: 6, holds: { plank: 1, beam: 1, cable: 1, gascan: 1 } },
   bucket: { nails: 6, reach: 24, haulSpeed: 90, staminaDrain: 0.05, lowerSpeed: 160 },
+  // M14 crows: flight speeds px/s, first and repeat swoop delays s (jittered), range from the perch, nails Luke must have to tempt one, nails stolen,
+  // grab distance, give up after s, sulk s after a shoo, light below which they roost, shoo reach padding and height, drop height
+  crow: { speed: 150, fleeSpeed: 260, firstDelay: 14, every: 26, range: 700, minNails: 3, steal: 2, grabReach: 14, giveUp: 9, sulk: 30, dayLight: 0.35,
+    shooPad: 24, shooHeight: 60, dropHeight: 30 },
+  // M14 block and tackle: load capacity, rope speed and stamina as shares of the crate pulley's
+  tackle: { capacity: 6, speed: 0.5, stamina: 0.5 },
   pulley: { hoistSpeed: 60, strengthBonus: 0.25, staminaDrain: 0.12, rope: 2, reach: 36, lowerSpeed: 160 },
   board: { maxSpeed: 440, accel: 520, brake: 900, coast: 220, hop: 0.55, balanceRecover: 0.45,
     landImpact: 520, roughness: 0.5, chargeDrain: 0.035, idleDrain: 0.004, chargeRate: 0.12,
@@ -108,7 +114,7 @@ export const tunables = {
   limb: { capacity: 1.6, playerLoad: 1, give: 14, settle: 6, swayAmp: 5, swayRate: 1.7, wearRate: 0.6, braceMult: 4, braceStiff: 3, deadMult: 0.35, deadWear: 3,
     creakAt: 0.5, pruneTime: 1.6, pruneReach: 24, branchGravity: 0.6, branchMaxFall: 700, branchLinger: 4 },
   // M13 grip: litter 1 -> grip 1 - litterLoss; stopping rate lost at grip 0; a beam slips (per s, scaled by how far under slipBelow) above slipSpeed x run; a swing sweeps
-  grip: { litterLoss: 0.8, stopLoss: 0.75, slipBelow: 0.5, slipSpeed: 0.5, slipRate: 2.5, sweep: 0.35, bigSweep: 2 },
+  grip: { litterLoss: 0.8, stopLoss: 0.75, slipBelow: 0.5, slipSpeed: 0.5, slipRate: 2.5, sweep: 0.35, bigSweep: 2, leafWind: 1.5 }, // M14: leaf fall x (1 + leafWind x wind)
   // pickup thought bubbles (Mike, 2026-12-22): shown within bubbleRange px, hidden inside bubbleHide (the L prompt takes over), lift px above the item, bob px and rate
   ui: { promptFadeAfter: 3, promptHideAfter: 6, ringBelow: 0.4, sweatBelow: 0.6, bubbleRange: 280, bubbleHide: 34, bubbleLift: 10, bubbleBob: 2, bubbleBobRate: 2.5 },
 };

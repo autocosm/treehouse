@@ -21,6 +21,8 @@ import { drawPickups } from '../entities/pickups.js';
 import { drawStructure, debugStructure } from '../systems/structure.js';
 import { drawBridge, debugBridge } from '../entities/bridge.js';
 import { drawPulley, debugPulley } from '../entities/pulley.js';
+import { drawCrows, debugCrows } from '../entities/crow.js';
+import { drawCrowsArt, drawLootArt, drawTackleArt, drawLeaves } from '../art/draw-autumn.js';
 import { drawRacks } from '../entities/rack.js';
 import { drawBucket } from '../entities/bucket.js';
 import { debugLoads } from '../systems/loads.js';
@@ -102,13 +104,13 @@ export function createPlayScene(game) {
       } else addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => { drawStations(c, s.world, v, 'back', s); drawShed(c, null, s.world, v); drawNeighbor(c, s.neighbor, v); } });
       addLayer(createTileRenderer(level.map, { colors: TILE_COLOURS, order: LAYER.TILES, paint: kit?.paint ?? null }));
       addLayer({ order: LAYER.ADDITIONS, parallax: 1, draw: kit
-        ? (c, v) => { ART.drawRampsArt(c, kit, level.ramps, v); ART.drawBridgeArt(c, kit, s, v); ART.drawPulleyArt(c, kit, s, v); ART.drawRackArt(c, kit, s, v); drawBucket(c, s, v); ART.drawDebrisArt(c, kit, s, v); ART.drawBranchesArt(c, kit, s, v); drawPower(c, kit, s, v, s.t); drawStructure(c, s, v, s.t, true); drawSockets(c, s.world, v, s.t, s.player.carry); }
+        ? (c, v) => { ART.drawRampsArt(c, kit, level.ramps, v); ART.drawBridgeArt(c, kit, s, v); ART.drawPulleyArt(c, kit, s, v); drawTackleArt(c, kit, s, v); ART.drawRackArt(c, kit, s, v); drawBucket(c, s, v); ART.drawDebrisArt(c, kit, s, v); ART.drawBranchesArt(c, kit, s, v); drawPower(c, kit, s, v, s.t); drawStructure(c, s, v, s.t, true); drawSockets(c, s.world, v, s.t, s.player.carry); }
         : (c, v) => { drawRamps(c, level.ramps, v); drawBridge(c, s, v); drawPulley(c, s, v, ITEM_COLOURS); drawRacks(c, s, v, ITEM_COLOURS); drawBucket(c, s, v); drawBranches(c, s, v); drawPower(c, null, s, v, s.t); drawStructure(c, s, v, s.t); drawSockets(c, s.world, v, s.t, s.player.carry); } });
       addLayer({ order: LAYER.ENTITIES, parallax: 1, draw: kit
-        ? (c, v, a) => { ART.drawStationsArt(c, kit, s.world, v); ART.drawPickupsArt(c, kit, s.world, v, s.t); ART.drawItemsArt(c, kit, s.world, v, ITEM_COLOURS); ART.drawRaccoonsArt(c, kit, s.world, v, s.t); drawSquirrelsArt(c, kit, s, v, s.t); if (lukeView) lukeView.draw(c, s.player, v, a, kit); else drawPlayer(c, s.player, v, a); }
-        : (c, v, a) => { drawStations(c, s.world, v, 'front'); drawPickups(c, s.world, v, s.t); drawItems(c, s.world, v); drawRaccoons(c, s.world, v); drawSquirrels(c, s, v); drawPlayer(c, s.player, v, a); } });
+        ? (c, v, a) => { ART.drawStationsArt(c, kit, s.world, v); ART.drawPickupsArt(c, kit, s.world, v, s.t); ART.drawItemsArt(c, kit, s.world, v, ITEM_COLOURS); ART.drawRaccoonsArt(c, kit, s.world, v, s.t); drawSquirrelsArt(c, kit, s, v, s.t); drawLootArt(c, s, v, s.t); drawCrowsArt(c, s, v, s.t); if (lukeView) lukeView.draw(c, s.player, v, a, kit); else drawPlayer(c, s.player, v, a); }
+        : (c, v, a) => { drawStations(c, s.world, v, 'front'); drawPickups(c, s.world, v, s.t); drawItems(c, s.world, v); drawRaccoons(c, s.world, v); drawSquirrels(c, s, v); drawCrows(c, s, v); drawPlayer(c, s.player, v, a); } });
       addLayer(particles);
-      addLayer({ order: LAYER.FOREGROUND, parallax: 1, draw: (c, v) => drawForeground(c, s, v, VIEW, kit?.bushes) });
+      addLayer({ order: LAYER.FOREGROUND, parallax: 1, draw: (c, v) => { drawForeground(c, s, v, VIEW, kit?.bushes); drawLeaves(c, s, VIEW, v, s.t); } });
       addLayer(lighting);
       addLayer({ order: LAYER.HUD - 0.5, parallax: 1, draw: (c, v) => { if (game.showSupports) drawSupportsDebug(c, s, v); } }); // M9 debug: key 5
       addLayer({ order: LAYER.HUD, parallax: 0, draw: (c, v) => { s.prompts.draw(c, v); hud.draw(c, v); dm?.draw(c, font, VIEW); } });
@@ -162,6 +164,7 @@ function debugSim(sim, overlay) {
   debugBoard(sim, overlay);
   debugRaccoons(sim.world, overlay);
   debugSquirrels(sim, overlay);
+  debugCrows(sim, overlay);
   debugPower(sim, overlay);
   debugStructure(sim, overlay);
   debugSupports(sim, overlay);

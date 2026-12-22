@@ -1,0 +1,25 @@
+{
+  "level": 5,
+  "tiles": [],
+  "id": "l5-tackle",
+  "name": "block and tackle",
+  "load": 1,
+  "capacity": 12,
+  "requires": [
+    "l5-flight-1"
+  ],
+  "span": {
+    "x": 1216,
+    "y": 640,
+    "w": 48,
+    "h": 8
+  },
+  "spawns": [
+    {
+      "type": "tackle",
+      "x": 1240,
+      "y": 640,
+      "groundY": 960
+    }
+  ]
+}

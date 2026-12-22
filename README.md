@@ -51,6 +51,7 @@ Each level starts on top of what you built in the levels before it.
 | 2. Ground Work | Carry 3 beams down the house's hill, up the stairs you built, and extend the platform toward the oak | Carrying, sockets, stamina, haste, the saw, the raccoon, weak spots and collapse. Extras: a Keep Out sign, a board lane on flight A |
 | 3. Expansion Phase | Bridge to the second oak and frame a deck there | Rope, the verlet rope bridge with sway and bracing, wind gusts, the crate pulley for beams, a raccoon gnawing the anchor stake, the board. Extras: a hammock, a board lane on flight B, a lumber rack, a workbench for the toolbox |
 | 4. Electrification | Build a loft above the main platform, then power the treehouse: fuel and pull-start the generator, lay 3 cable runs, mount the breaker, hang the work lamp, switch on | Fuel, load and fray values, breaker trips, live-wire shocks, rubber gloves, electrical tape, the squirrel, the plank thwack. Extras: a mini fridge, a tool bucket rope |
+| 5. Going Up | Build a spiral stair of 4 flights round the stair tree, rig a block and tackle, prune the dead limb in the way, brace two of the oak's upper limbs and deck a second storey on them | A world 10 rows taller (everything you built sits lower, with more sky above), the block and tackle (6 load, half speed, hauled alone from above), crows that steal nails and tape, falling leaves that keep the decks slick. Autumn. Extra: a staging rack by the tackle |
 
 When a level is done, the level-complete screen lists what you built and what you earned. Continue plays a short intermission, then the next level.
 
@@ -58,10 +59,12 @@ When a level is done, the level-complete screen lists what you built and what yo
 
 - **Raccoons** knock items out of your hands and bite once it gets dark. A swing scares them off, and a swung plank knocks them flying.
 - **The squirrel** (Level 4) chews cable runs and drops acorns on you. The hard hat blocks acorns.
+- **Crows** (Level 5) swoop in by day for your nails or tape (or the tool bucket's nails) and drop them somewhere in the yard; walk over the shiny pile to get them back. A swing shoos a crow.
+- **Falling leaves** (Level 5) pile up on the decks again after you sweep them, faster in wind. Low grip makes stops long and can slip a beam out of your hands.
 - **Wear.** Pieces wear under load and collapse at 0 integrity. Repair weak spots with J.
 - **Live wires** (Level 4) shock you when they are frayed. Rubber gloves stop the shock, and tape fixes the fray. Too much load, or a dead short, trips the breaker.
 - **Lights out** at 11 PM. Luke sleeps and goes back to work the next morning, and lumber arrives at the curb at 11 AM.
-- **Loads.** The crate holds 3 planks or 1 beam (S + L unloads); load it in a rush and something may slip out. A lumber rack holds 6 items up high (raccoons raid it at night). S + L picks up the toolbox: it only restocks on a workbench or back on its spot. The tool bucket hauls nails up by rope.
+- **Loads.** The crate holds 3 planks or 1 beam (S + L unloads); load it in a rush and something may slip out. A lumber rack holds 6 items up high (raccoons raid it at night). S + L picks up the toolbox; set it down anywhere and L restocks from it again (nails never run out, 10 a restock). The tool bucket hauls nails up by rope. The block and tackle (Level 5) takes two beams at once, at half the crate's speed.
 - **The board** by the house: L rides it and S + L carries it. Lean with A/D to drive and lean back to brake. It charges at the outlet. With a plank in hand, L rides with it (beams are too heavy). Hold W at a flight's foot to ride up it, and S at its top to ride down; stall on the climb and you're on foot. Treads rattle; a board lane (1 plank) makes a flight smooth.
 
 ## Demo mode
@@ -104,6 +107,7 @@ The toolbar's Level button jumps straight to any level, any level on the default
 | 11 | The board hauls | Done: planks ride the board, board lanes, curb deliveries |
 | 12 | Loads and stations | Done: crate stacks, lumber rack, portable toolbox, tool bucket |
 | 13 | Taller world, live limbs | Done: flexing limbs (active, braced, dead), pruning and falling branches, grip and leaf litter, vertical camera look, the limb room (debug Level list) |
+| 14 | Level 5: Going Up | Done: the taller world, spiral stair, block and tackle, crows, falling leaves, second storey, demo |
 
 Details and checks are in [docs/MILESTONES.md](docs/MILESTONES.md). Per-engine status is in [src/engine/README.md](src/engine/README.md).
 

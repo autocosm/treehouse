@@ -3,6 +3,7 @@
 // holds the item's picture and trails two small puffs down to it; it bobs, fades in from
 // tunables.ui.bubbleRange px away, and hides once the L prompt takes over (in reach) or while his
 // hands are full (except wearables). World-anchored, drawn in screen space by ui/hud-layout.js.
+// M14: crow loot (dropped nails or tape) gets one too.
 
 import { itemIcon } from './hud-bottom.js';
 
@@ -19,6 +20,7 @@ export function bubbleTargets(sim) {
   for (const id of world.query('pickup')) {
     const q = world.get(id, 'pickup');
     if (!q.taken && WEARABLE.has(q.kind) && !sim.player.armor[q.kind]) out.push({ x: q.x, y: q.y - 14, kind: q.kind, wear: true });
+    if (!q.taken && q.kind === 'loot') out.push({ x: q.x, y: q.y - 8, kind: 'loot', wear: true }); // M14: what a crow dropped (shows with full hands too)
   }
   return out;
 }

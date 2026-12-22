@@ -25,7 +25,7 @@ function materialCounts(sim) {
   for (const id of world.query('pile')) { const pl = world.get(id, 'pile'); have[pl.kind] = (have[pl.kind] ?? 0) + pl.count; }
   for (const id of world.query('item')) { const it = world.get(id, 'item'); have[it.kind] = (have[it.kind] ?? 0) + 1; }
   if (p.carry) have[p.carry.kind] = (have[p.carry.kind] ?? 0) + 1;
-  for (const it of [...(sim.pulley?.stack ?? []), ...(sim.racks ?? []).flatMap((r) => r.items)]) have[it.kind] = (have[it.kind] ?? 0) + 1; // M12: crate stack and racks
+  for (const it of [...(sim.pulley?.stack ?? []), ...(sim.tackle?.stack ?? []), ...(sim.racks ?? []).flatMap((r) => r.items)]) have[it.kind] = (have[it.kind] ?? 0) + 1; // M12: crate stack and racks
   return { need, have };
 }
 

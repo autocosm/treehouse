@@ -1,0 +1,26 @@
+{
+  "level": 5,
+  "tiles": [],
+  "id": "l5-brace-1",
+  "name": "limb brace (upper)",
+  "load": 1,
+  "capacity": 8,
+  "requires": [
+    "l5-flight-4"
+  ],
+  "spawns": [
+    {
+      "type": "limbBrace",
+      "limb": "l5-oak-limb-1"
+    },
+    {
+      "type": "support",
+      "kind": "brace",
+      "x0": 1850,
+      "y0": 457.2,
+      "x1": 1972,
+      "y1": 560,
+      "owner": "l5-brace-1"
+    }
+  ]
+}

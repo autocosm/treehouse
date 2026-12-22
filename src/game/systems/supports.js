@@ -3,7 +3,7 @@
 // roots are the ground, tree trunks and the house; pieces are base landings (one-way tile runs),
 // built additions' tiles, stair flights, the rope bridge and the string lights; links are the
 // `support` decor (posts, ledgers, braces, hooks) plus the ends of flights, the bridge and the
-// lights. Posts are pieces as well (a brace can kick onto one), standing on whatever is at their foot. The debug view (key 5 or the Supports toolbar button) draws every link and flags any
+// lights. M14: live limbs are pieces rooted in their trunk. Posts are pieces as well (a brace can kick onto one), standing on whatever is at their foot. The debug view (key 5 or the Supports toolbar button) draws every link and flags any
 // piece with no path to a root as FLOATING. Art only: nothing here changes play. Milestone: M9.
 
 import { solveAnchors } from '../engine.js';
@@ -67,6 +67,13 @@ export function supportGraph(sim) {
     nodes.push({ id, seg: { x0: r.x0, y0: r.y0, x1: r.x1, y1: r.y1 } });
     end(`${id}:a`, id, r.x0, r.y0); end(`${id}:b`, id, r.x1, r.y1);
   });
+  // M14: live limbs are pieces too (a brace kicks onto one, a deck rests on them), grown from their root
+  for (const l of sim.limbs ?? []) {
+    if (l.flex.broken) continue;
+    const d = l.def, id = `limb:${l.id}`;
+    nodes.push({ id, seg: { x0: d.x0, y0: d.y0, x1: d.x1, y1: d.y1 } });
+    end(`${id}:root`, id, d.x0, d.y0);
+  }
   // the rope bridge hangs from its two anchors and the stake line
   const A = sim.bridgeAnchor;
   if (A) {

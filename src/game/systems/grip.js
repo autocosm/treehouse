@@ -3,6 +3,8 @@
 // lengthens stopping (player-states.js reads p.grip) and can slip a carried beam out of his hands
 // while he moves. Any swing with empty hands sweeps litter in its reach. Debug: every litter span
 // tinted by its grip. Feel values: tunables.grip. Milestone: M13.
+// M14: falling leaves. A level's `leaves` {rate} drops litter on every span all the time, faster in
+// wind (up to each span's `max`, default 1), so a swept deck gets slick again; sweeping is upkeep.
 
 /** Litter under the feet: a span on this walk line, or the live limb Luke is on. */
 function litterAt(sim, fx, fy) {
@@ -30,6 +32,8 @@ export function createGrip(sim) {
   return {
     name: 'grip',
     update(s, dt) {
+      const fall = s.level.def.leaves?.rate ?? 0;
+      if (fall) { const k = fall * (1 + s.T.grip.leafWind * (s.values.wind ?? 0)) * dt; for (const q of s.litter) q.amount = Math.min(q.max ?? 1, q.amount + k); s.leafFall = fall * (1 + s.T.grip.leafWind * (s.values.wind ?? 0)); }
       const p = s.player, G = s.T.grip, fx = p.body.x + p.body.w / 2, fy = p.body.y + p.body.h;
       const here = p.onGround ? litterAt(s, fx, fy) : null;
       p.grip = here ? gripFor(s.T, here.amount) : 1;
@@ -49,4 +53,5 @@ export function debugGrip(sim, overlay) {
     overlay.box(s.x0, s.y - 4, s.x1 - s.x0, 4, g > 0.7 ? '#6f6' : g > 0.4 ? '#fc4' : '#f44');
   }
   if (sim.values.grip != null) { overlay.section('GRIP'); overlay.meter('grip', sim.values.grip, { note: sim.values.grip < sim.T.grip.slipBelow ? 'SLICK' : '' }); }
+  if (sim.leafFall) overlay.value('leaf fall', `${sim.leafFall.toFixed(3)}/s per span`);
 }

@@ -35,7 +35,7 @@ function fit(ctx, img, cx, cy, w, h) {
 export function itemIcon(ctx, kit, kind, cx, cy, w, h, colours = {}) {
   const img = kit?.items?.[kind] ?? kit?.sprites?.[kind];
   if (img) { fit(ctx, img, cx, cy, w, h); return; }
-  ctx.fillStyle = colours[kind] ?? (kind === 'lights' ? '#ffe7a0' : kind === 'bucket' ? '#9aa4b0' : kind === 'hammock' ? '#e07a6a' : '#c8a070');
+  ctx.fillStyle = colours[kind] ?? (kind === 'lights' ? '#ffe7a0' : kind === 'bucket' ? '#9aa4b0' : kind === 'hammock' ? '#e07a6a' : kind === 'loot' ? '#d8dce8' : '#c8a070');
   ctx.fillRect(Math.round(cx - w / 3), Math.round(cy - h / 4), Math.round((w * 2) / 3), Math.round(h / 2));
 }
 
