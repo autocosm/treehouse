@@ -1,0 +1,25 @@
+{
+  "level": 6,
+  "tiles": [],
+  "id": "l6-winch",
+  "name": "electric winch",
+  "load": 1,
+  "capacity": 10,
+  "requires": [
+    "l6-cable"
+  ],
+  "span": {
+    "x": 1924,
+    "y": 1088,
+    "w": 32,
+    "h": 8
+  },
+  "spawns": [
+    {
+      "type": "winch",
+      "x": 1940,
+      "y": 832,
+      "groundY": 1088
+    }
+  ]
+}

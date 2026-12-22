@@ -5,7 +5,7 @@
 import { createBody, integrate, moveAndCollide, terrainUnder, rampHeightAt, approach } from '../engine.js';
 import { ITEM_COLOURS } from './player.js';
 
-const SIZE = { beam: [72, 8], plank: [40, 6], lights: [20, 10], sign: [24, 16], hammock: [28, 10], board: [44, 8], toolbox: [30, 20], bucket: [14, 14] };
+const SIZE = { beam: [72, 8], plank: [40, 6], lights: [20, 10], sign: [24, 16], hammock: [28, 10], board: [44, 8], toolbox: [30, 20], bucket: [14, 14], winch: [28, 18], cooler: [24, 16] };
 
 /** @returns {number} entity id */
 export function spawnItem(world, kind, x, feetY, home = null) {

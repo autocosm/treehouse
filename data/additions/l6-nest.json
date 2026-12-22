@@ -1,0 +1,40 @@
+{
+  "level": 6,
+  "tiles": [
+    {
+      "layer": "geometry",
+      "x": 44,
+      "y": 16,
+      "w": 4,
+      "h": 1,
+      "type": "oneway"
+    }
+  ],
+  "id": "l6-nest",
+  "name": "crow's nest",
+  "load": 2,
+  "capacity": 12,
+  "requires": [
+    "l6-tower-3"
+  ],
+  "spawns": [
+    {
+      "type": "support",
+      "kind": "ledger",
+      "x0": 1470,
+      "y0": 524,
+      "x1": 1490,
+      "y1": 524,
+      "owner": "l6-nest"
+    },
+    {
+      "type": "support",
+      "kind": "brace",
+      "x0": 1420,
+      "y0": 521,
+      "x1": 1484,
+      "y1": 600,
+      "owner": "l6-nest"
+    }
+  ]
+}

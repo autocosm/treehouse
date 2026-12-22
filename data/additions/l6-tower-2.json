@@ -1,0 +1,29 @@
+{
+  "level": 6,
+  "tiles": [],
+  "id": "l6-tower-2",
+  "name": "tower brace (W2)",
+  "load": 1,
+  "capacity": 10,
+  "requires": [
+    "l6-tower-1"
+  ],
+  "span": {
+    "x": 1344,
+    "y": 896,
+    "w": 64,
+    "h": 8
+  },
+  "spawns": [
+    {
+      "type": "support",
+      "kind": "brace",
+      "x0": 1376,
+      "y0": 905,
+      "x1": 1484,
+      "y1": 650,
+      "owner": "l6-tower-2",
+      "note": "W2 into the trunk"
+    }
+  ]
+}

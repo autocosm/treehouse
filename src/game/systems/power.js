@@ -6,7 +6,10 @@
 // the breaker box (or at the generator before the box is up) resets it. A run frayed past
 // power.frayAt sparks: it adds load and shocks Luke when he is near it, unless he wears rubber
 // gloves. Tape (J at the spark) patches a fray. Rushed cable runs start frayed; squirrels chew them.
-// Feel values: tunables.power. Milestone: Level 4.
+// M15 (Level 6): the electric winch draws power.loads.winch while it hauls, and the motion
+// floodlight (addition spawn {type: 'floodlight', x, y, x0, x1, groundY}) lights for flood.hold s after
+// motion in its cone at night (Luke, or the coyote, which it scares off), drawing loads.floodlight.
+// Feel values: tunables.power, tunables.flood. Milestone: Level 4, M15.
 
 import { hurt } from './damage.js';
 
@@ -22,6 +25,7 @@ export function createPower(sim) {
     switchOn: () => { P.on = true; P.tripped = false; },
     lamp: (sp) => { P.devices.push({ kind: 'lamp', x: sp.x, y: sp.y, wire: sp.wire ?? null }); },
     fridge: (sp) => { P.devices.push({ kind: 'fridge', x: sp.x, y: sp.y }); },
+    floodlight: (sp) => { P.devices.push({ kind: 'floodlight', x: sp.x, y: sp.y, x0: sp.x0, x1: sp.x1, groundY: sp.groundY, lit: 0 }); }, // M15
   });
   sim.events.on('additionApplied', ({ def, quality }) => {
     for (const sp of def.spawns ?? []) {
@@ -77,7 +81,8 @@ export function chewRun(sim, id, amount) {
 function deviceLoad(sim) {
   const L = sim.T.power.loads;
   let n = 0;
-  for (const d of sim.power.devices) n += L[d.kind] ?? 0;
+  for (const d of sim.power.devices) n += d.kind === 'floodlight' ? (d.lit > 0 ? L.floodlight : 0) : L[d.kind] ?? 0;
+  if (sim.winch?.hoisting) n += L.winch; // M15: the winch's motor while it hauls
   for (const id of sim.world.query('deco')) if (sim.world.get(id, 'deco').type === 'lights') n += L.lights;
   return n;
 }
@@ -130,6 +135,7 @@ export const powerSystem = {
     const fridge = P.live && P.devices.some((d) => d.kind === 'fridge');
     P.surgeT = fridge ? P.surgeT + dt : 0;
     if (fridge && P.surgeT >= W.surgeEvery) { P.surgeT = 0; P.surge = W.surgeTime; }
+    updateFloodlights(sim, dt);
     P.surge = Math.max(0, P.surge - dt);
     if (P.energized && Object.values(P.runs).some((r) => r.fray >= 1)) { trip(sim, 'Short circuit!'); P.energized = P.live = false; } // a run frayed through
     const sparks = P.energized ? fraySpots(sim) : [];
@@ -149,6 +155,19 @@ export const powerSystem = {
   },
 };
 
+/** M15: motion in a floodlight's cone at night (Luke, or a coyote out of its den) lights it for flood.hold s. */
+function updateFloodlights(sim, dt) {
+  const P = sim.power, F = sim.T.flood, night = (sim.values.light ?? 1) < F.nightBelow;
+  for (const d of P.devices) {
+    if (d.kind !== 'floodlight') continue;
+    if (!P.live || !night) { d.lit = 0; continue; }
+    const inCone = (b) => b.x + b.w / 2 >= d.x0 && b.x + b.w / 2 <= d.x1 && b.y + b.h > d.y && b.y + b.h <= d.groundY + 8 && Math.abs(b.vx) > 5;
+    let motion = inCone(sim.player.body);
+    for (const id of sim.world.query('coyote')) { const c = sim.world.get(id, 'coyote'); if (c.fsm.state !== 'den' && inCone(c.body)) motion = true; }
+    d.lit = motion ? F.hold : Math.max(0, d.lit - dt);
+  }
+}
+
 /** Debug view: generator, breaker, load against capacity, fray per run, boxes at the sparks. */
 export function debugPower(sim, overlay) {
   const P = sim.power, W = sim.T.power;
@@ -160,5 +179,6 @@ export function debugPower(sim, overlay) {
   for (const r of Object.values(P.runs)) overlay.meter(r.id.replace('l4-cable-', 'fray '), r.fray, { color: r.fray >= W.frayAt ? '#ff5a4a' : '#ffd24a' });
   overlay.value('breaker', P.breaker ? (P.on ? 'on' : 'off') : 'not mounted');
   if (P.lastTrip) overlay.value('last trip', P.lastTrip);
+  for (const d of P.devices) if (d.kind === 'floodlight') { overlay.box(d.x0, d.y, d.x1 - d.x0, d.groundY - d.y, d.lit > 0 ? '#ff0' : '#776'); overlay.label(d.x0, d.y - 10, `flood ${d.lit > 0 ? `lit ${d.lit.toFixed(1)}s` : 'dark'}`); }
   for (const s of fraySpots(sim)) { overlay.box(s.x - W.shockReach, s.y - 30, W.shockReach * 2, 30, '#ff0'); overlay.label(s.x - 10, s.y - 40, `fray ${s.fray.toFixed(2)}`); }
 }

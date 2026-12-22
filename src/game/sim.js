@@ -1,14 +1,15 @@
 // The simulation for one level: all state plus the systems, in a fixed order. No DOM and no fetch,
 // so tests drive exactly the code the game runs. Step order:
-//   player -> items -> raccoons -> squirrels -> crows -> clock -> workday -> wind -> values -> bridge -> stamina -> haste -> carrying ->
-//   precarity -> grip -> board -> limbs -> pulley -> loads -> rack -> bucket -> power -> repair -> pickups -> damage -> structure -> checkpoints ->
+//   player -> items -> raccoons -> squirrels -> crows -> coyotes -> clock -> workday -> wind -> values -> bridge -> stamina -> haste -> carrying ->
+//   precarity -> grip -> board -> limbs -> pulley -> loads -> rack -> bucket -> power -> repair -> pickups -> nest -> damage -> structure -> checkpoints ->
 //   objectives -> neighbor -> texts -> camera
 // Milestone: M3 (carrying), M4 (raccoons, health, structure, clock, neighbor), M5 (wind, bridge,
 // precarity, pulley, board, inherited additions), tuning (workday: lights out at 11 PM, sleep freezes
 // every other system, next-day lumber delivery), Level 4 (squirrels, power: generator, cable, breaker,
 // devices, frays and shocks), M12 (crate stacks, lumber racks, the tool bucket), M13 (live limbs, grip,
 // the camera looking up and down a tall level), M14 (crows, the block and tackle, falling leaves,
-// taller levels: inherited additions lowered by the level's `raise`).
+// taller levels: inherited additions lowered by the level's `raise`), M15 (the coyote, stair gates, the
+// electric winch, the floodlight, the crow's nest's telescope and vane, the lunch cooler).
 
 import { createWorld, createSystems, createPrompts, createEvents } from './engine.js';
 import { createPlayer, updatePlayer, centre } from './entities/player.js';
@@ -30,7 +31,7 @@ import { createClock, clockSystem } from './systems/clock.js';
 import { createWorkday } from './systems/workday.js';
 import { createNoise, neighborAngerSystem } from './systems/neighborAnger.js';
 import { spawnAnchor, spawnBridge, spawnRailing, removeBridge, bridgeSystem } from './entities/bridge.js';
-import { spawnPulley, spawnTackle, updatePulley } from './entities/pulley.js';
+import { spawnPulley, spawnTackle, spawnWinch, updatePulley } from './entities/pulley.js';
 import { spawnRack, rackSystem } from './entities/rack.js';
 import { spawnBucketRope, updateBucket } from './entities/bucket.js';
 import { loadsSystem } from './systems/loads.js';
@@ -46,6 +47,8 @@ import { createGrip } from './systems/grip.js';
 import { lookBias } from './systems/look.js';
 import { spawnCrow, crowSystem } from './entities/crow.js';
 import { raiseAdditions } from './raise.js';
+import { spawnCoyote, coyoteSpawners, coyoteSystem } from './entities/coyote.js';
+import { nestSpawners, nestSystem } from './entities/nest.js';
 
 /**
  * @param {{level: object, T: object, input: object, rng: object, strings: object, additions: Record<string, object>, events?: object, camera?: object, inherited?: string[]}} o
@@ -65,7 +68,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
     applyAddition(id, quality = 1) { const def = additions[id]; if (def) applyAddition(def, sim, quality); else console.warn(`[sim] missing addition ${id}`); },
     dropCarried: (toss) => dropCarried(sim, toss),
     wind: createLevelWind(level.def.wind),
-    outlets: [], bridge: null, bridgeAnchor: null, pulley: null, tackle: null, racks: [], bucket: null,
+    outlets: [], bridge: null, bridgeAnchor: null, pulley: null, tackle: null, winch: null, racks: [], bucket: null,
   };
   sim.prompts = createPrompts(sim.promptOpts);
   sim.player.sim = sim;
@@ -78,7 +81,9 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
     rack: (sp, add) => spawnRack(sim, sp, add),           // M12
     bucketRope: (sp, add) => spawnBucketRope(sim, sp, add),
     limbBrace: (sp) => braceLimb(sim, sp),                // M13
+    winch: (sp, add) => spawnWinch(sim, sp, add),         // M15
   };
+  Object.assign(sim.spawners, coyoteSpawners(sim), nestSpawners(sim)); // M15: stair gates, telescope, vane
   spawnLimbs(sim);
   createPower(sim);
   sim.noise = createNoise(sim);
@@ -89,6 +94,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
     else if (o.type === 'raccoonSpawn') spawnRaccoon(sim, o);
     else if (o.type === 'squirrelSpawn') spawnSquirrel(sim, o);
     else if (o.type === 'crowSpawn') spawnCrow(sim, o);
+    else if (o.type === 'coyoteSpawn') spawnCoyote(sim, o); // M15
     else if (o.type === 'generator') spawnGenerator(sim, o);
     else if (o.type === 'neighborFence') spawnNeighbor(sim, o);
     else if (o.type === 'pickup') spawnPickup(world, o);
@@ -101,7 +107,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
     if (id === sim.bridge?.node) removeBridge(sim);
     if (id === 'l3-bridge-railing' && sim.bridge) sim.bridge.railing = false;
     if (id === 'l3-bridge-anchor' || (sim.bridgeAnchor && !sim.structure.has('l3-bridge-anchor'))) sim.bridgeAnchor = null;
-    for (const k of ['pulley', 'tackle']) { const c = sim[k]; if (c && !sim.structure.has(c.node)) { for (const it of c.stack) spawnItem(world, it.kind, c.x, c.ground); sim[k] = null; } }
+    for (const k of ['pulley', 'tackle', 'winch']) { const c = sim[k]; if (c && !sim.structure.has(c.node)) { for (const it of c.stack) spawnItem(world, it.kind, c.x, c.ground); sim[k] = null; } }
     if (sim.bucket && !sim.structure.has(sim.bucket.id)) { if (sim.bucket.hung) spawnItem(world, 'bucket', sim.bucket.x, sim.bucket.ground); sim.bucket = null; }
   });
   events.on('levelComplete', () => { sim.beatLine = strings.all(level.def.beat ?? '').join(' '); });
@@ -112,6 +118,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
   systems.add(raccoonSystem);
   systems.add(squirrelSystem);
   systems.add(crowSystem);    // M14
+  systems.add(coyoteSystem);  // M15
   systems.add(clockSystem);
   const workday = createWorkday(sim);
   systems.add(workday);
@@ -132,6 +139,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
   systems.add(powerSystem);
   systems.add(repairSystem);
   systems.add(pickupsSystem);
+  systems.add(nestSystem);    // M15: telescope lines, the vane, lunch
   systems.add(damageSystem);
   systems.add(structure);
   systems.add(createCheckpoints(sim));

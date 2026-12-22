@@ -53,6 +53,7 @@ export function createEffects(sim, { particles, lighting, presets, rand }) {
 function addLights(sim, L, view = null) {
   const seen = (x) => !view || (x > view.x - 40 && x < view.x + 680);
   if (sim.power?.live) for (const d of sim.power.devices) if (d.kind === 'lamp') { L.addLight(d.x, d.y - 26, 70, 1, '#fff4d0'); L.addLight(d.x, d.y + 10, 170, 0.9, '#ffe0a0'); } // first: the light cap must not crowd it out
+  for (const d of sim.power?.devices ?? []) if (d.kind === 'floodlight' && d.lit > 0) { L.addLight(d.x, d.y, 60, 1, '#fffbe8'); L.addLight((d.x0 + d.x1) / 2, d.groundY - 30, 230, 0.95, '#fff4d0'); } // M15: the motion floodlight
   for (const id of sim.world.query('deco')) {
     const d = sim.world.get(id, 'deco');
     if (d.type === 'lights' && sim.power?.gen && !sim.power.live) continue; // Level 4: they run off the generator now

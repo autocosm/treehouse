@@ -1,0 +1,23 @@
+{
+  "level": 6,
+  "tiles": [],
+  "id": "l6-telescope",
+  "name": "telescope",
+  "load": 0,
+  "requires": [
+    "l6-nest"
+  ],
+  "span": {
+    "x": 1416,
+    "y": 512,
+    "w": 24,
+    "h": 8
+  },
+  "spawns": [
+    {
+      "type": "telescope",
+      "x": 1428,
+      "y": 512
+    }
+  ]
+}

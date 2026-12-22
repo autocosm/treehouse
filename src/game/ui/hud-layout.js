@@ -10,6 +10,7 @@
 // capacity) once the generator has started. Milestone: M3, M4, M6 (pixel font, slots, bubbles), Level 4.
 // Mike (2026-12-22): no integrity meter (weak spots keep their markers and edge arrows), no pickup bubbles.
 
+import { gustWarning } from '../entities/nest.js';
 import { createHud, createBubbles, widgets } from '../engine.js';
 import { targetsFor, goalSockets } from '../entities/socket.js';
 import { objectiveLines } from '../systems/objectives.js';
@@ -58,6 +59,8 @@ export function createGameHud(sim, font, VIEW, big = font) {
     panel(ctx, 6, y, 72, LH + 4);
     font.draw(ctx, 'wind', 10, y + 3, INK);
     for (let i = 0; i < 5; i++) { ctx.fillStyle = i < n ? (sim.wind.gust > 0.4 ? WARN : '#cfe6f4') : 'rgba(255,255,255,0.2)'; ctx.fillRect(40 + i * 7, y + 3, 5, 8); }
+    const g = gustWarning(sim); // M15: the weather vane warns of the next gust
+    if (g != null) { const w = `gust in ${Math.ceil(g)}`; panel(ctx, 80, y, font.measure(w) + 10, LH + 4); font.draw(ctx, w, 85, y + 3, WARN); }
   }, false);
   hud.slot('power', (ctx) => {
     const P = sim.power, W = T.power, y = 16 + LH * 3; // under the 2x clock
@@ -102,7 +105,7 @@ export function createGameHud(sim, font, VIEW, big = font) {
       const near = spots.some((w) => Math.abs(w.x - (p.body.x + p.body.w / 2)) < 120 && Math.abs(w.y - p.body.y) < 120);
       if (sim.complete) completeT += dt; else completeT = 0;
       hud.show('supplies', p.nearSupplies || near);
-      hud.show('wind', sim.wind.value >= 0.25);
+      hud.show('wind', sim.wind.value >= 0.25 || !!sim.nest?.vane);
       hud.show('board', !!p.riding);
       hud.show('power', !!sim.power?.gen?.started);
       hud.show('sleep', !!sim.sleep);
