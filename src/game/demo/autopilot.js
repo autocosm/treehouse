@@ -9,7 +9,10 @@
 // step resets a tripped breaker first.
 // The pulley is used when a load can't go up a ladder. M11: {ride} hauls on the board (demo/ride.js).
 // M14: any hoist (the crate pulley or the block and tackle) is used when it is the shorter way up;
-// {prune: limb id, at: [x, y]} saws off a marked limb; a crow swooping in gets a swing. Feel values: tunables.demo. Milestone: demo.
+// {prune: limb id, at: [x, y]} saws off a marked limb; a crow swooping in gets a swing.
+// M15: the electric winch is hauled from the motor end when Luke is down there (a tripped breaker
+// gets reset first); a coyote after Luke gets the air horn if he has one, else it is shooed like a
+// raccoon. Feel values: tunables.demo. Milestone: demo.
 
 import { createNav, navigate, floorAt, planRoute, floorOf } from './navigate.js';
 import { onBridge } from '../entities/bridge.js';
@@ -17,7 +20,7 @@ import { weakSpots } from '../systems/structure.js';
 import { spareOf } from '../systems/objectives.js';
 import { fraySpots, powerReady } from '../systems/power.js';
 import { rideStep } from './ride.js';
-import { hoists } from '../entities/pulley.js';
+import { hoists, winchPowered } from '../entities/pulley.js';
 import { fits } from '../systems/loads.js';
 
 const centre = (b) => b.x + b.w / 2;
@@ -77,6 +80,16 @@ function fetch(bot, sim, kind, keys, dt, want = 1) {
   const p = sim.player, fx = centre(p.body), c = hoists(sim).find((h) => h.load?.kind === kind);
   if (p.carry) { bot.goal = `put down the ${p.carry.kind}`; if (p.onGround) tap(bot, keys, 'interact'); return 'moving'; }
   const more = c && c.y >= c.ground - 0.5 && c.stack.filter((it) => it.kind === kind).length < want && fits(sim.T, c.stack, c.capacity, kind);
+  if (c?.winch && !more && c.y > c.top + 0.5 && !winchPowered(sim) && sim.power?.tripped) { // M15: the winch needs the power back
+    const at = sim.power.breaker ?? sim.power.gen; bot.goal = 'reset the breaker for the winch';
+    if (goTo(bot, sim, at.x, at.y, keys, dt) === 'arrived') tap(bot, keys, 'interact');
+    return 'moving';
+  }
+  if (c?.winch && !more && c.y > c.top + 0.5 && floorOf(bot.def.floors, fx, p.body.y + p.body.h) === floorAt(bot.def.floors, c.x, c.ground)) { // M15: haul from the motor end
+    bot.goal = `winch the ${kind} up`;
+    if (goTo(bot, sim, c.x, c.ground, keys, dt) === 'arrived') pressHold(bot, keys, 'interact', c.hoisting);
+    return 'moving';
+  }
   if (c && !more) { // it's in the crate (or on the hook): hoist it from the top, take it out
     bot.goal = c.y <= c.top + 0.5 ? `take the ${kind} out of the crate` : `hoist the ${kind}`;
     if (goTo(bot, sim, c.x, c.top, keys, dt) === 'arrived') pressHold(bot, keys, 'interact', c.hoisting);
@@ -106,14 +119,14 @@ function deliver(bot, sim, x, y, keys, dt) {
   for (const h of from && p.carry && !bot.nav.link ? hoists(sim) : []) { // the cheapest empty hoist from this floor
     if ((h.load && !(h.y >= h.ground - 0.5 && fits(sim.T, h.stack, h.capacity, p.carry.kind))) || from !== floorAt(F, h.x, h.ground)) continue;
     const after = planRoute(bot.nav, sim, floorAt(F, h.x, h.top), h.x, to);
-    const cost = after ? Math.abs(fx - h.x) + sim.T.demo.pulleyCost + after.cost + Math.abs(x - h.x) : Infinity;
+    const cost = after ? Math.abs(fx - h.x) + (bot.def.hoistCost ?? sim.T.demo.pulleyCost) + after.cost + Math.abs(x - h.x) : Infinity;
     if (cost < crate) { c = h; crate = cost; }
     if (cost < Infinity && h.stack.some((it) => it.kind === p.carry.kind)) { c = h; crate = -Infinity; break; } // batching: it goes with the rest
   }
   if (c) {
     const walk = planRoute(bot.nav, sim, from, fx, to);
     if (!walk || crate < walk.cost + Math.abs(x - (walk.at(-1)?.exit ?? fx))) {
-      bot.goal = `load the ${p.carry.kind} ${c.tackle ? 'on the hook' : 'in the crate'}`;
+      bot.goal = `load the ${p.carry.kind} ${c.tackle || c.winch ? 'on the hook' : 'in the crate'}`;
       if (goTo(bot, sim, c.x, c.ground, keys, dt) === 'arrived') tap(bot, keys, 'interact');
       return 'moving';
     }
@@ -223,6 +236,8 @@ function reflex(bot, sim, keys, dt) {
     return 'thwack it with the plank';
   }
   if (pest && p.carry) { tap(bot, keys, 'interact'); return `set the ${p.carry.kind} down: raccoon`; } // can't swing with full hands
+  const coyote = pest?.kind === 'coyote' && p.inv.horn > 0 && (!p.carry || p.carry.kind === 'plank');
+  if (coyote && Math.abs(centre(pest.body) - fx) <= sim.T.coyote.hornRange - 20) { if ((p.swingT ?? 0) <= 0) tap(bot, keys, 'tool'); return 'air horn at the coyote'; } // M15
   const crow = crowNear(sim, fx, fy);
   if (crow && (!p.carry || p.carry.kind === 'plank')) { // M14: swing at a crow swooping in
     const dx = crow.x - fx;
@@ -246,11 +261,12 @@ function reflex(bot, sim, keys, dt) {
   return `big swing at the ${pest.kind}`;
 }
 
-/** A raccoon or squirrel after Luke (or close and on his level), not hiding, fleeing or knocked silly. */
+/** A raccoon, squirrel (or M15 coyote) after Luke (or close and on his level), not hiding, fleeing or knocked silly. */
 function raccoonNear(sim, fx, fy, range) {
-  for (const kind of ['raccoon', 'squirrel']) for (const e of sim.world.query(kind)) {
+  for (const kind of ['raccoon', 'squirrel', 'coyote']) for (const e of sim.world.query(kind)) {
     const c = sim.world.get(e, kind), st = c.fsm.state;
-    if (st === 'hidden' || st === 'flee' || st === 'retreat' || st === 'thwacked' || st === 'zapped') continue;
+    if (st === 'hidden' || st === 'flee' || st === 'retreat' || st === 'thwacked' || st === 'zapped' || st === 'den' || st === 'home' || st === 'dodge') continue;
+    if (kind === 'coyote' && st !== 'stalk' && st !== 'lunge') continue; // M15: only one coming for Luke
     if (Math.abs(centre(c.body) - fx) <= range && Math.abs(c.body.y + c.body.h - fy) <= 40) return c;
   }
   return null;

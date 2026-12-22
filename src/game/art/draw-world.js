@@ -4,6 +4,7 @@
 // Milestone: M7. M9: the stair tree, limbs, supports and hung lights (draw-trees.js); stair posts
 // reach down to the flight, deck or ground below.
 
+import { drawNightItem } from './draw-night.js';
 import { blit } from '../engine.js';
 import { drawPoplarArt, drawPoplarCanopy, drawLimbArt, drawSupportArt, drawLightsArt } from './draw-trees.js';
 export { drawBranchesArt } from './draw-trees.js';
@@ -84,6 +85,7 @@ export function drawCarried(ctx, kit, kind, x, y, colours = {}) {
     return;
   }
   if (kind === 'bucket') { drawBucketShape(ctx, Math.round(x), Math.round(y), false); return; } // M12
+  if (drawNightItem(ctx, kind, x, y)) return; // M15: the winch crate, the lunch cooler
   if (kind === 'hammock') {
     ctx.fillStyle = '#e07a6a'; ctx.fillRect(Math.round(x - 14), Math.round(y - 9), 28, 8);
     ctx.fillStyle = '#f0d070'; ctx.fillRect(Math.round(x - 14), Math.round(y - 6), 28, 2);
@@ -96,7 +98,7 @@ export function drawCarried(ctx, kit, kind, x, y, colours = {}) {
 export function drawPickupsArt(ctx, kit, world, view, t) {
   for (const id of world.query('pickup')) {
     const q = world.get(id, 'pickup');
-    if (q.taken || q.kind === 'loot') continue; // M14: crow loot is drawn in draw-autumn.js
+    if (q.taken || q.kind === 'loot' || q.kind === 'horn') continue; // M14: crow loot is drawn in draw-autumn.js, M15: the horn in draw-night.js
     const img = kit.sprites[q.kind] ?? kit.sprites.token, bob = Math.round(Math.sin(t * 3 + q.x) * 2);
     blit(ctx, img, X(q.x - img.width / 2, view), Y(q.y - img.height - 4, view) + bob);
   }

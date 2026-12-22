@@ -1,0 +1,16 @@
+{
+  "level": 6,
+  "tiles": [],
+  "id": "l6-gate",
+  "name": "stair gate",
+  "load": 0,
+  "requires": [],
+  "spawns": [
+    {
+      "type": "stairGate",
+      "ramp": "l1-flight-a",
+      "x": 1296,
+      "y": 1344
+    }
+  ]
+}

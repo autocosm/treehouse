@@ -1,0 +1,18 @@
+{
+  "level": 6,
+  "tiles": [],
+  "id": "l6-floodlight",
+  "name": "motion floodlight",
+  "load": 0,
+  "requires": [],
+  "spawns": [
+    {
+      "type": "floodlight",
+      "x": 1534,
+      "y": 1058,
+      "x0": 1100,
+      "x1": 1560,
+      "groundY": 1344
+    }
+  ]
+}

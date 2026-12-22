@@ -1,0 +1,28 @@
+{
+  "level": 6,
+  "tiles": [],
+  "id": "l6-cable",
+  "name": "cable: breaker to the winch",
+  "load": 0,
+  "requires": [],
+  "spawns": [
+    {
+      "type": "cable",
+      "run": "l6-cable",
+      "points": [
+        [
+          1904,
+          1076
+        ],
+        [
+          1924,
+          1082
+        ],
+        [
+          1940,
+          1082
+        ]
+      ]
+    }
+  ]
+}

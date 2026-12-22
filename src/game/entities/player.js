@@ -26,7 +26,7 @@ export function createPlayer(spawn, T) {
     mods: { speed: 1, jump: 1, accel: 1, climb: 1 },
     // M3: carrying, supplies, stamina, haste, timed actions (set by game/systems/*)
     carry: null,        // { kind, weight, home } while holding an item
-    inv: { nails: T.supplies.nailsStart, bolts: T.supplies.boltsStart, rope: T.supplies.ropeStart, tape: T.supplies.tapeStart },
+    inv: { nails: T.supplies.nailsStart, bolts: T.supplies.boltsStart, rope: T.supplies.ropeStart, tape: T.supplies.tapeStart, horn: 0 },
     stamina: 1, exhausted: false, restT: 0,
     haste: 0,
     action: null,       // { type: 'build' | 'saw', t, dur, target }
@@ -89,7 +89,7 @@ export function drawPlayer(ctx, p, view, alpha) {
   }
 }
 export const ITEM_COLOURS = { beam: '#c89a5a', plank: '#e0b880', lights: '#f0e060', sign: '#d8c8a0', hammock: '#e07a6a', board: '#3a3a44',
-  gascan: '#d03a2a', cable: '#e08a2a', breaker: '#9aa0a8', lamp: '#f0d040', fridge: '#e8ecf0' };
+  gascan: '#d03a2a', cable: '#e08a2a', breaker: '#9aa0a8', lamp: '#f0d040', fridge: '#e8ecf0', winch: '#5a6a7a', cooler: '#3a8ad0' };
 const STATE_COLOURS = { ground: '#e8c070', air: '#f0d890', fall: '#f0d890', climb: '#90c8e8', ramp: '#e8a070', ride: '#a0e0a0' };
 
 /** Debug view: collision box, feet, state, speeds. */

@@ -1,0 +1,46 @@
+{
+  "level": 6,
+  "tiles": [
+    {
+      "layer": "geometry",
+      "x": 48,
+      "y": 16,
+      "w": 1,
+      "h": 1,
+      "type": "oneway"
+    }
+  ],
+  "id": "l6-tower-3",
+  "name": "tower post, ladder and top step",
+  "load": 1,
+  "capacity": 10,
+  "requires": [
+    "l6-tower-2"
+  ],
+  "spawns": [
+    {
+      "type": "ladder",
+      "x": 49,
+      "y": 16,
+      "h": 10
+    },
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 1562,
+      "y0": 521,
+      "x1": 1562,
+      "y1": 832,
+      "owner": "l6-tower-3"
+    },
+    {
+      "type": "support",
+      "kind": "ledger",
+      "x0": 1540,
+      "y0": 524,
+      "x1": 1520,
+      "y1": 524,
+      "owner": "l6-tower-3"
+    }
+  ]
+}

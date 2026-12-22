@@ -9,6 +9,10 @@
 // M14 (Level 5): the block and tackle, a second hoist of the same kind (sim.tackle, addition spawn
 // {type: 'tackle'}): a hook and sling instead of a crate, twice the capacity (tunables.tackle), half
 // the rope speed, less stamina. Every hoist goes through the same interaction; hoists(sim) lists them.
+// M15 (Level 6): the electric winch (sim.winch, addition spawn {type: 'winch'}): its motor sits at the
+// bottom and its sheave up top, capacity tunables.winch, twice the crate's speed and no stamina, but it
+// only runs with the power live (it adds power.loads.winch while it hauls, which can trip the breaker).
+// Hold L at either end to haul.
 
 import { loadWeight, stackWeight, fits } from '../systems/loads.js';
 
@@ -31,8 +35,20 @@ export function spawnTackle(sim, s, addition) {
   return c;
 }
 
-/** Every hoist in the level: the crate pulley and the block and tackle. */
-export const hoists = (sim) => [sim.pulley, sim.tackle].filter(Boolean);
+/** M15: the electric winch, hung from an addition spawn {x, y (top), groundY}. */
+export function spawnWinch(sim, s, addition) {
+  const c = { node: addition?.id ?? 'winch', winch: true, x: s.x, top: s.y, ground: s.groundY, y: s.groundY, stack: [], w: 30, h: 16, hoisting: false, sway: 0 };
+  Object.defineProperty(c, 'load', { get: () => c.stack.at(-1) ?? null });
+  Object.defineProperty(c, 'capacity', { get: () => sim.T.winch.capacity });
+  sim.winch = c;
+  return c;
+}
+
+/** Can the winch run now? (The power is live: generator, cable, breaker on and not tripped.) */
+export const winchPowered = (sim) => !!sim.power?.live;
+
+/** Every hoist in the level: the crate pulley, the block and tackle, the electric winch. */
+export const hoists = (sim) => [sim.pulley, sim.tackle, sim.winch].filter(Boolean);
 
 /** The hoists' part of the interaction pass (systems/carrying.js). @returns {boolean} handled */
 export function pulleyInteract(sim, head, fx, fy, grounded, dt) {
@@ -45,11 +61,14 @@ export function pulleyInteract(sim, head, fx, fy, grounded, dt) {
  * @returns {boolean} true if the pulley took this step's interaction
  */
 function hoistInteract(sim, c, head, fx, fy, grounded, dt) {
-  const p = sim.player, T = sim.T, I = sim.input, K = c.tackle ? T.tackle : { speed: 1, stamina: 1 };
-  const LOAD = c.tackle ? 'Hook on' : 'Load';
+  const p = sim.player, T = sim.T, I = sim.input, K = c.tackle ? T.tackle : c.winch ? { speed: T.winch.speed, stamina: 0 } : { speed: 1, stamina: 1 };
+  const LOAD = c.tackle ? 'Hook on' : c.winch ? 'Hook on' : 'Load';
   c.hoisting = false;
   const R = T.pulley.reach;
   const atBottom = c.y >= c.ground - 0.5, atTop = c.y <= c.top + 0.5;
+  if (c.winch && grounded && near(fx, fy, c.x, c.ground, R) && !p.carry && c.stack.length && !atTop && !(atBottom && I.held('down'))) {
+    return haul(sim, c, K, head, dt, atBottom ? 'Haul up (S+L unload)' : 'Haul up'); // M15: the motor end, the whole way up
+  }
   if (grounded && near(fx, fy, c.x, c.ground, R) && atBottom) {
     if (p.carry && fits(T, c.stack, c.capacity, p.carry.kind)) {
       sim.prompts.show('L', LOAD, head);
@@ -68,21 +87,7 @@ function hoistInteract(sim, c, head, fx, fy, grounded, dt) {
     }
   }
   if (grounded && near(fx, fy, c.x, c.top, R)) {
-    if (c.load && !atTop) {
-      if (p.exhausted) { sim.prompts.show('L', 'Too tired', head, true); return true; }
-      sim.prompts.show('L', 'Hoist', head);
-      if (I.held('interact')) {
-        const heavy = stackWeight(T, c.stack) / T.load.weight.beam - 1; // M12: relative to one beam (the M5 feel): lighter hoists faster, heavier slower
-        const speed = K.speed * T.pulley.hoistSpeed * (1 + T.pulley.strengthBonus * (p.strength - 1)) / (1 + T.load.hoistSlow * heavy);
-        c.y = Math.max(c.top, c.y - speed * dt);
-        c.hoisting = true;
-        p.locked = true; p.body.vx = 0;
-        p.stamina = Math.max(0, p.stamina - K.stamina * T.pulley.staminaDrain * (1 + T.load.hoistStamina * heavy) * dt);
-        p.restT = 0;
-        if (c.y <= c.top) sim.prompts.used('Hoist');
-      }
-      return true;
-    }
+    if (c.load && !atTop) return haul(sim, c, K, head, dt, 'Hoist');
     if (c.load && atTop && !p.carry) {
       sim.prompts.show('L', c.stack.length > 1 ? `Take (${c.stack.length})` : 'Take', head);
       if (I.pressed('interact')) { p.carry = strip(c.stack.pop()); sim.prompts.used('Take'); }
@@ -90,6 +95,26 @@ function hoistInteract(sim, c, head, fx, fy, grounded, dt) {
     }
   }
   return false;
+}
+
+/** Hold L to haul a loaded hoist up: speed from strength and the load's weight, stamina (not for the winch, which needs the power). */
+function haul(sim, c, K, head, dt, verb) {
+  const p = sim.player, T = sim.T, I = sim.input;
+  if (c.y <= c.top + 0.5) return false;
+  if (c.winch && !winchPowered(sim)) { sim.prompts.show('L', sim.power?.tripped ? 'Tripped: reset the breaker' : 'No power', head, true); return true; }
+  if (!c.winch && p.exhausted) { sim.prompts.show('L', 'Too tired', head, true); return true; }
+  sim.prompts.show('L', verb, head);
+  if (I.held('interact')) {
+    const heavy = stackWeight(T, c.stack) / T.load.weight.beam - 1; // M12: relative to one beam (the M5 feel): lighter hoists faster, heavier slower
+    const speed = K.speed * T.pulley.hoistSpeed * (c.winch ? 1 : 1 + T.pulley.strengthBonus * (p.strength - 1)) / (1 + T.load.hoistSlow * heavy);
+    c.y = Math.max(c.top, c.y - speed * dt);
+    c.hoisting = true;
+    p.locked = true; p.body.vx = 0;
+    p.stamina = Math.max(0, p.stamina - K.stamina * T.pulley.staminaDrain * (1 + T.load.hoistStamina * heavy) * dt);
+    if (K.stamina) p.restT = 0;
+    if (c.y <= c.top) sim.prompts.used(verb);
+  }
+  return true;
 }
 
 const strip = (it) => { const { loose, ...carry } = it; void loose; return carry; };
@@ -124,7 +149,7 @@ export function debugPulley(sim, overlay) {
   overlay.section('PULLEY');
   for (const c of hoists(sim)) {
     overlay.box(c.x - c.w / 2, c.y - c.h, c.w, c.h, '#0f8');
-    overlay.value(c.tackle ? 'tackle' : 'crate', `${c.stack.map((it) => it.kind).join(',') || 'empty'} (${stackWeight(sim.T, c.stack)}/${c.capacity}) y${Math.round(c.y)}${c.hoisting ? ' hoisting' : ''}`);
+    overlay.value(c.winch ? `winch${winchPowered(sim) ? '' : ' (no power)'}` : c.tackle ? 'tackle' : 'crate', `${c.stack.map((it) => it.kind).join(',') || 'empty'} (${stackWeight(sim.T, c.stack)}/${c.capacity}) y${Math.round(c.y)}${c.hoisting ? ' hoisting' : ''}`);
   }
   void loadWeight;
 }

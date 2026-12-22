@@ -174,5 +174,41 @@
   "demo.l5.brace": "The oak's upper limbs bend. A plank brace under each.",
   "demo.l5.storey": "Deck the second storey on the braced limbs: 2 planks.",
   "demo.l5.crows": "Crows steal shiny things. A swing shoos them.",
-  "demo.l5.done": "Second storey done. Somebody is moving in."
+  "demo.l5.done": "Second storey done. Somebody is moving in.",
+  "l6.title": "Level 6: Crow's Nest",
+  "l6-main": "Build the crow's nest: cable, electric winch, tower frame, nest deck, telescope",
+  "l6-vane": "Mount a weather vane on the mast",
+  "l6-gate": "Hang a stair gate at the foot of the stairs",
+  "l6-flood": "Mount a motion floodlight over the stairs",
+  "l6.beat.nest": [
+    "A lookout? Luke, the HOA can SEE you up there."
+  ],
+  "l6.scope": [
+    "I can see the HOA office from here.",
+    "Is that... our mail carrier napping?",
+    "The neighbor is measuring the fence again.",
+    "I can see the coyote's den. It has my cooler.",
+    "Whole neighborhood. Every gutter needs cleaning."
+  ],
+  "l7.teaser.express": "Next: Express Lane",
+  "level-06.complete": "The crow's nest is up!",
+  "level-06.name": "Level 6: Crow's Nest",
+  "intermission.level-06": [
+    "She's fourteen. She calls the crow's nest her office.",
+    "There's a telescope up there now. It mostly points at the stars.",
+    "The coyote has a name. She won't say what it is."
+  ],
+  "demo.l6.intro": "Level 6: the crow's nest. Late autumn, windy, and the sun is going down.",
+  "demo.l6.supplies": "Restock: tape for the cable, nails for the frame.",
+  "demo.l6.hat": "Hard hat on.",
+  "demo.l6.gate": "A stair gate at the foot of the stairs: coyotes take stairs, not ladders.",
+  "demo.l6.horn": "An air horn. J blasts it when the coyote comes close.",
+  "demo.l6.cable": "Run a cable from the breaker to where the winch goes.",
+  "demo.l6.winch": "Mount the electric winch. It runs off the breaker: watch the load.",
+  "demo.l6.tower1": "The tower frame, 3 beams. The winch takes two at a time.",
+  "demo.l6.tower2": "Brace 2, from the landing below.",
+  "demo.l6.tower3": "Beam 3: a post that carries a ladder and a top step.",
+  "demo.l6.nest": "Up the ladder with the planks: deck the crow's nest round the trunk.",
+  "demo.l6.scope": "And a telescope. Just to look.",
+  "demo.l6.done": "The highest point so far. Somebody keep an eye on that coyote."
 }

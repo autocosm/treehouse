@@ -1,0 +1,27 @@
+{
+  "level": 6,
+  "tiles": [],
+  "id": "l6-tower-1",
+  "name": "tower brace (E2)",
+  "load": 1,
+  "capacity": 10,
+  "requires": [],
+  "span": {
+    "x": 1600,
+    "y": 832,
+    "w": 64,
+    "h": 8
+  },
+  "spawns": [
+    {
+      "type": "support",
+      "kind": "brace",
+      "x0": 1650,
+      "y0": 841,
+      "x1": 1532,
+      "y1": 640,
+      "owner": "l6-tower-1",
+      "note": "E2 into the stair tree"
+    }
+  ]
+}

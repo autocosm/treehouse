@@ -32,7 +32,7 @@ export const tunables = {
   carry: { speedMult: 0.7, jumpMult: 0.75, climbMult: 0.7, accelMult: 0.75, ladderMaxWeight: 0.8,
     reach: 30, dropToss: 60 },
   // weight per material, in "units" that scale the carry penalties (multiplier ^ weight)
-  materials: { beam: 1.0, plank: 0.4, lights: 0.2, sign: 0.3, hammock: 0.5, gascan: 0.5, cable: 0.6, breaker: 0.3, lamp: 0.3, fridge: 1.2, toolbox: 1.2, bucket: 0.3 }, // M12: the toolbox is too heavy for ladders and the board // L4: the fridge is too heavy for ladders
+  materials: { beam: 1.0, plank: 0.4, lights: 0.2, sign: 0.3, hammock: 0.5, gascan: 0.5, cable: 0.6, breaker: 0.3, lamp: 0.3, fridge: 1.2, toolbox: 1.2, bucket: 0.3, winch: 1.2, cooler: 0.5 }, // M12: the toolbox is too heavy for ladders and the board // L4: the fridge is too heavy for ladders
   supplies: { toolboxReach: 12, nailsStart: 4, nailsMax: 10, boltsStart: 0, boltsMax: 4, ropeStart: 0, ropeMax: 4, tapeStart: 0, tapeMax: 4 },
   strength: { steps: 5, tokensPerStep: 3, mitigationPerStep: 0.12 },
   stamina: { carryDrain: 0.04, uphillDrain: 0.06, // 0.10 / 0.40 before 15° switchbacks (longer climbs)
@@ -66,7 +66,7 @@ export const tunables = {
   // hoist slowdown and stamina per beam's worth of weight over one beam (a single beam hoists as in M5), rope wear per unit while hoisting, wind swing (px at full wind and a
   // full crate), a rushed load (haste over spillHaste) is loose with chance haste * spillChance and slips out halfway up,
   // and how close to its old spot a set-down toolbox becomes a restock point again
-  load: { weight: { plank: 1, beam: 3, toolbox: 3, gascan: 2, fridge: 3, cable: 1, lights: 1, sign: 1, hammock: 1, breaker: 1, lamp: 1, bucket: 1 },
+  load: { weight: { plank: 1, beam: 3, toolbox: 3, gascan: 2, fridge: 3, cable: 1, lights: 1, sign: 1, hammock: 1, breaker: 1, lamp: 1, bucket: 1, winch: 3, cooler: 1 },
     crateCapacity: 3, hoistSlow: 0.25, hoistStamina: 0.25, ropeWear: 0.002, windSwing: 6, swingRate: 2.2, spillHaste: 0.5, spillChance: 0.6, homeReach: 40 },
   rack: { slots: 6, reach: 10, loadPerWeight: 0.3, nightLight: 0.35, raccoonReach: 40, knockEvery: 6, holds: { plank: 1, beam: 1, cable: 1, gascan: 1 } },
   bucket: { nails: 6, reach: 24, haulSpeed: 90, staminaDrain: 0.05, lowerSpeed: 160 },
@@ -76,6 +76,23 @@ export const tunables = {
     shooPad: 24, shooHeight: 60, dropHeight: 30 },
   // M14 block and tackle: load capacity, rope speed and stamina as shares of the crate pulley's
   tackle: { capacity: 9, speed: 0.5, stamina: 0.5 },
+  // M15 electric winch: load capacity, rope speed as a share of the crate's; no stamina, it runs off the breaker (power.loads.winch while it hauls)
+  winch: { capacity: 8, speed: 2 },
+  // M15 coyote: body px; speeds px/s (roam, stalk, lunge, flee, dragging loot); boldness 0..1 rises per s with dark x darkRise and Luke on
+  // the ground nearby x groundRise, falls per s with light x fall, drops scareDrop when scared; it stalks, steals, lunges at these;
+  // lunge reach px and time s, quarters a bite, lunge cooldown s, boldness a bite spends; a swing misses it with chance dodge (it hops back dodgeHop px/s);
+  // it gives up past giveUp px, notices Luke within aggroRange px; out of the den at dusk below arriveLight; howls every s (neighbor
+  // noise); raccoons within raccoonScare px bolt; flees fleeTime s, then hides denTime s; air horn blasts per pickup, range px, noise;
+  // a lit floodlight takes floodScare boldness per s; items within stealFar px of Luke are safe
+  coyote: { w: 34, h: 20, roam: 70, stalk: 150, lunge: 340, flee: 260, drag: 90, darkRise: 0.03, groundRise: 0.02, fall: 0.05, scareDrop: 0.5,
+    stalkAt: 0.25, stealAt: 0.35, lungeAt: 0.5, lungeReach: 46, lungeTime: 0.35, bite: 3, lungeCooldown: 5, biteCalm: 0.25, dodge: 0.5, dodgeHop: 220,
+    giveUp: 420, aggroRange: 380, arriveLight: 0.45, howlEvery: 40, howlNoise: 0.2, raccoonScare: 140, fleeTime: 5, denTime: 12,
+    hornBlasts: 3, hornRange: 200, hornNoise: 0.35, floodScare: 0.8, stealFar: 260 },
+  // M15 motion floodlight: stays lit hold s after motion in its cone at night (light below nightBelow); lunch cooler: quarters and stamina a
+  // lunch break gives (once a day, walk into the cooler); crow's nest: the weather vane warns of a gust this many s ahead, telescope reach px, s between its lines
+  flood: { hold: 6, nightBelow: 0.4 },
+  cooler: { quarters: 4, stamina: 1, reach: 20 },
+  nest: { vaneWarn: 5, scopeReach: 28, scopeEvery: 12 },
   pulley: { hoistSpeed: 60, strengthBonus: 0.25, staminaDrain: 0.12, rope: 2, reach: 36, lowerSpeed: 160 },
   board: { maxSpeed: 440, accel: 520, brake: 900, coast: 220, hop: 0.55, balanceRecover: 0.45,
     landImpact: 520, roughness: 0.5, chargeDrain: 0.035, idleDrain: 0.004, chargeRate: 0.12,
@@ -95,7 +112,7 @@ export const tunables = {
   // Level 4 power: capacity in load units; fuel 0..1 drains at fuelDrain x (idleFuel + load) per s;
   // over capacity for tripAfter s trips; frays past frayAt spark (sparkLoad each, shock within shockReach px)
   power: { capacity: 1, fuelDrain: 0.0025, idleFuel: 0.2, tripAfter: 0.8, sparkLoad: 0.15, frayAt: 0.6, shockReach: 26,
-    rushedFray: 1.5, loads: { lamp: 0.3, lights: 0.15, fridge: 0.25 }, surgeEvery: 18, surgeLoad: 0.25, surgeTime: 1.5,
+    rushedFray: 1.5, loads: { lamp: 0.3, lights: 0.15, fridge: 0.25, winch: 0.3, floodlight: 0.2 }, surgeEvery: 18, surgeLoad: 0.25, surgeTime: 1.5,
     reach: 36, refuelBelow: 0.9, pullTime: 1.2, pullStamina: 0.15, genNoise: 0.01, tapeTime: 1.0, tape: 1 },
   // squirrel (Level 4): runs its deck, chews cable (fray per s), drops acorns on Luke below (every s, x reach), hides up the trunk
   squirrel: { speed: 170, fleeSpeed: 280, w: 18, h: 14, chewRate: 0.02, aggroRange: 150, acornEvery: 3.5, acornRange: 64,
