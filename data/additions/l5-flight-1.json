@@ -1,0 +1,50 @@
+{
+  "level": 5,
+  "tiles": [
+    {
+      "layer": "geometry",
+      "x": 38,
+      "y": 20,
+      "w": 8,
+      "h": 1,
+      "type": "oneway"
+    }
+  ],
+  "id": "l5-flight-1",
+  "name": "spiral flight 1",
+  "load": 2,
+  "capacity": 16,
+  "requires": [],
+  "spawns": [
+    {
+      "type": "ramp",
+      "id": "l5-flight-1",
+      "kind": "stair",
+      "surface": "rough",
+      "x0": 1640.9,
+      "y0": 704,
+      "x1": 1402,
+      "y1": 640,
+      "note": "flight 1: up and left from the main platform to W1"
+    },
+    {
+      "type": "support",
+      "kind": "ledger",
+      "x0": 1468,
+      "y0": 652,
+      "x1": 1500,
+      "y1": 652,
+      "owner": "l5-flight-1"
+    },
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 1222,
+      "y0": 649,
+      "x1": 1222,
+      "y1": 960,
+      "knees": "right",
+      "owner": "l5-flight-1"
+    }
+  ]
+}

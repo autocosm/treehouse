@@ -3,6 +3,7 @@
 // interruptible hold, faster but weaker when rushed). When full, it applies its addition and sets a
 // checkpoint. Level 4: a socket can name its prompt `verb` ("Lay cable", "Pull start"), its own hold
 // `time` in s, and `needsPower` (the switch: only once power reaches it). Milestone: M3, Level 4.
+// M14: a `requires` entry "prune:<limb id>" holds the socket shut until that limb is down (limb.js clears it).
 
 /** @returns {number} entity id */
 export function spawnSocket(world, def) {
@@ -20,6 +21,7 @@ export function spawnSocket(world, def) {
 export function socketOpen(world, s) {
   if (s.filled) return false;
   return s.requires.every((rid) => {
+    if (rid.startsWith('prune:')) return false; // M14: that limb is still in the way
     for (const id of world.query('socket')) { const o = world.get(id, 'socket'); if (o.id === rid) return o.filled; }
     return true;
   });

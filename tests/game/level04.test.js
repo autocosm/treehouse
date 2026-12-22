@@ -15,7 +15,7 @@ const first = (sim, tag) => { for (const id of sim.world.query(tag)) return sim.
 const squirrel = (sim) => first(sim, 'squirrel');
 
 test('Level 4 follows Level 3 and starts on top of both earlier levels', () => {
-  eq(LEVEL_ORDER.at(-1), 'level-04'); eq(nextLevel('level-03'), 'level-04');
+  eq(LEVEL_ORDER[3], 'level-04'); eq(nextLevel('level-03'), 'level-04'); eq(nextLevel('level-04'), 'level-05');
   const sim = makeSim(L4, calm);
   ok(sim.bridge && sim.pulley, 'bridge and pulley inherited');
   ok(sim.applied.includes('l2-platform-3') && sim.applied.includes('l3-second-platform'), 'both decks inherited');

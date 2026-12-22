@@ -1,0 +1,26 @@
+{
+  "level": 5,
+  "tiles": [],
+  "id": "l5-staging-rack",
+  "name": "staging rack",
+  "load": 1,
+  "capacity": 10,
+  "requires": [
+    "l5-flight-1"
+  ],
+  "span": {
+    "x": 1280,
+    "y": 640,
+    "w": 64,
+    "h": 8
+  },
+  "spawns": [
+    {
+      "type": "rack",
+      "x": 1292,
+      "y": 640,
+      "w": 40,
+      "node": "l5-flight-1"
+    }
+  ]
+}

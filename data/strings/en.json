@@ -76,7 +76,11 @@
   "workday.late": "Getting late. Lights out at 11.",
   "workday.wake": "Day {day}. Back at it.",
   "workday.delivery": "Lumber delivery! It's at the curb.",
-  "board.stall": ["Not enough juice.", "Uphill is hard.", "Okay, walking."],
+  "board.stall": [
+    "Not enough juice.",
+    "Uphill is hard.",
+    "Okay, walking."
+  ],
   "l2-board-lane": "Lay a board lane on flight A (a plank from the curb)",
   "l3-board-lane": "Lay a board lane on flight B",
   "workday.sleep": "11:00 PM. Lights out.",
@@ -138,5 +142,37 @@
   "demo.l4.lamp": "Hang the work lamp up in the loft.",
   "demo.l4.switch": "Switch on. Too much load trips the breaker: L resets it.",
   "demo.l4.done": "Power on. The treehouse has lights.",
-  "demo.l4.loft2": "Second plank: the loft frame is done. Each piece is a checkpoint."
+  "demo.l4.loft2": "Second plank: the loft frame is done. Each piece is a checkpoint.",
+  "l5.title": "Level 5: Going Up",
+  "l5-main": "Go up: spiral stair, block and tackle, braced limbs, second storey",
+  "l5-rack": "Build a staging rack by the tackle",
+  "l5.beat.loft": [
+    "Second storey? Luke, the HOA has a height limit."
+  ],
+  "l6.teaser.crowsNest": "Next: Crow's Nest",
+  "level-05.complete": "The treehouse has a second storey!",
+  "level-05.name": "Level 5: Going Up",
+  "intermission.level-04": [
+    "The lamp in the loft stays on late now.",
+    "Homework goes up the ladder. Dinner comes up in the bucket."
+  ],
+  "intermission.level-05": [
+    "She was twelve when the lamp went in.",
+    "She is thirteen. She moved her beanbag into the loft.",
+    "There is a sign on the ladder: KNOCK FIRST, DAD."
+  ],
+  "demo.l5.intro": "Level 5: go up. Autumn, breezy, and the world is taller now.",
+  "demo.l5.supplies": "Restock: rope for the block and tackle.",
+  "demo.l5.hat": "Hard hat on: pruned limbs fall.",
+  "demo.l5.flight1": "A spiral stair round the stair tree. Flight 1: a beam stringer from the main platform.",
+  "demo.l5.treads": "Nail the treads. Each flight lays its own landing.",
+  "demo.l5.tackle": "Rig the block and tackle off the west landing: 2 rope.",
+  "demo.l5.flight2": "Hook a beam on below, haul it up from the landing. Half speed, but alone.",
+  "demo.l5.prune": "A dead limb hangs where flight 3 starts. Hold J at its root to prune it.",
+  "demo.l5.flight3": "Flight 3, back over the trunk.",
+  "demo.l5.flight4": "Flight 4 reaches the top.",
+  "demo.l5.brace": "The oak's upper limbs bend. A plank brace under each.",
+  "demo.l5.storey": "Deck the second storey on the braced limbs: 4 planks.",
+  "demo.l5.crows": "Crows steal shiny things. A swing shoos them.",
+  "demo.l5.done": "Second storey done. Somebody is moving in."
 }

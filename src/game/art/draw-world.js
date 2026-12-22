@@ -96,7 +96,7 @@ export function drawCarried(ctx, kit, kind, x, y, colours = {}) {
 export function drawPickupsArt(ctx, kit, world, view, t) {
   for (const id of world.query('pickup')) {
     const q = world.get(id, 'pickup');
-    if (q.taken) continue;
+    if (q.taken || q.kind === 'loot') continue; // M14: crow loot is drawn in draw-autumn.js
     const img = kit.sprites[q.kind] ?? kit.sprites.token, bob = Math.round(Math.sin(t * 3 + q.x) * 2);
     blit(ctx, img, X(q.x - img.width / 2, view), Y(q.y - img.height - 4, view) + bob);
   }

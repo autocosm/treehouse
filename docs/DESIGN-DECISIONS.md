@@ -64,6 +64,7 @@ Quirky, escalating in absurdity. One-liners only. Cinematic intermissions (the d
 ## Loads and stations (M12, 2026-12-19)
 
 - Q5.1: one portable toolbox (the default). Mike (2026-12-22): set down anywhere it is a toolbox again (L restocks, only S + L lifts it); nails from it never run out, and a restock fills to 10 (was 8).
+- M14 (2026-12-22): taller levels keep the earlier yard and add sky above (level `raise`); crows are a nuisance, not a damage enemy (they take 2 nails or 1 tape and drop them in the yard); the block and tackle is a second hoist, not a replacement for the crate. The daughter is thirteen when she moves into the loft, to match the ages the earlier intermissions give.
 - Mike (2026-12-22): the board arrives in Level 2 (none in Breaking Ground). Things to pick up get a thought bubble with their picture; the bottom HUD follows the HTML prototype (portrait, lives, pixel hearts, worn items, the carried item).
 - Load weights for crates and racks are separate from carry weights, so carrying feels the same. The fridge counts 3 (not 5) so it still fits the 3-capacity crate in Electrification.
 - Crate hoisting is scaled to one beam, so the M5 beam hoist is unchanged.

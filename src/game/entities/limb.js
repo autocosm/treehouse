@@ -56,8 +56,10 @@ export function dropLimb(sim, limb, why) {
   if (p.ramp === limb.flex) { p.ramp = null; p.fsm.go('fall'); }
   if (p.riding?.surface === limb.flex) p.riding.surface = null;
   const d = limb.def;
-  sim.branches.push({ def: d, x0: d.x0, y0: d.y0, x1: d.x1, y1: d.y1, r: d.r ?? 6, vy: 0, a: 0, spin: (d.x1 > d.x0 ? 1 : -1) * 1.6, landed: false, hurtDone: false, t: 0 });
+  const sawyer = why === 'cut' && Math.abs(p.body.x + p.body.w / 2 - d.x0) <= sim.T.limb.pruneReach + 8; // M14: a cut limb falls away from the one sawing at its root
+  sim.branches.push({ def: d, x0: d.x0, y0: d.y0, x1: d.x1, y1: d.y1, r: d.r ?? 6, vy: 0, a: 0, spin: (d.x1 > d.x0 ? 1 : -1) * 1.6, landed: false, hurtDone: sawyer, t: 0 });
   sim.say(p, why === 'cut' ? 'Timber!' : 'CRACK!');
+  for (const e of sim.world.query('socket')) { const s = sim.world.get(e, 'socket'); s.requires = s.requires.filter((r) => r !== `prune:${limb.id}`); } // M14: out of the way
   sim.events.emit('limbDown', { id: limb.id, why });
 }
 
