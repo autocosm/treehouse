@@ -43,7 +43,24 @@ function toolboxes(sim) {
   for (const e of sim.world.query('station')) { const s = sim.world.get(e, 'station'); if (s.type === 'toolbox') out.push({ x: s.x + s.w / 2, y: s.y }); }
   return out;
 }
-const goTo = (bot, sim, x, y, keys, dt, tol) => navigate(bot.nav, sim, { x, floor: floorAt(bot.def.floors, x, y), tol }, keys, dt);
+const goTo = (bot, sim, x, y, keys, dt, tol) => hop(bot, sim, x, y, keys, dt) ?? navigate(bot.nav, sim, { x, floor: floorAt(bot.def.floors, x, y), tol }, keys, dt);
+
+/** Mike (2026-12-22): in a demo with `boardHops`, a long run along the same floor, hands empty or holding a plank, with the board
+ *  close by, rides the board (demo/ride.js) instead of walking. Returns null when walking is the way. */
+function hop(bot, sim, x, y, keys, dt) {
+  const p = sim.player, D = sim.T.demo, F = bot.def.floors, fx = centre(p.body);
+  if (!bot.hop) {
+    const floor = floorOf(F, fx, p.body.y + p.body.h);
+    if (!bot.def.boardHops || bot.nav.link || !p.onGround || (p.carry && p.carry.kind !== 'plank') || !floor || floor !== floorAt(F, x, y) || Math.abs(x - fx) < D.hopMin) return null;
+    let board = null;
+    for (const e of sim.world.query('item', 'board')) { const b = sim.world.get(e, 'body'); if (Math.abs(centre(b) - fx) <= D.hopNear && floorOf(F, centre(b), b.y + b.h) === floor) board = b; }
+    if (!board) return null;
+    bot.hop = { ride: { x: x - Math.sign(x - fx) * D.hopShort, floor, tol: D.hopTol } }; // park it short of the target, so L there takes the pile, not the board
+  }
+  const r = rideStep(bot, sim, keys, dt, bot.hop, (bx, by) => navigate(bot.nav, sim, { x: bx, floor: floorAt(F, bx, by) }, keys, dt));
+  if (r !== 'moving') bot.hop = null;
+  return 'moving';
+}
 
 /** Restock at the nearest toolbox (drop what's in hand there first: restocking needs empty hands). */
 function restock(bot, sim, keys, dt) {
@@ -91,6 +108,7 @@ function deliver(bot, sim, x, y, keys, dt) {
     const after = planRoute(bot.nav, sim, floorAt(F, h.x, h.top), h.x, to);
     const cost = after ? Math.abs(fx - h.x) + sim.T.demo.pulleyCost + after.cost + Math.abs(x - h.x) : Infinity;
     if (cost < crate) { c = h; crate = cost; }
+    if (cost < Infinity && h.stack.some((it) => it.kind === p.carry.kind)) { c = h; crate = -Infinity; break; } // batching: it goes with the rest
   }
   if (c) {
     const walk = planRoute(bot.nav, sim, from, fx, to);
@@ -118,9 +136,8 @@ const STEPS = {
     let q = null;
     for (const e of sim.world.query('pickup')) { const k = sim.world.get(e, 'pickup'); if (k.kind === s.wear && !k.taken) q = k; }
     if (!q) return 'done';
-    if (p.carry) return fetch(bot, sim, null, keys, dt); // hands free first
     bot.goal = `put on the ${s.wear}`;
-    if (goTo(bot, sim, q.x, q.y, keys, dt) === 'arrived') tap(bot, keys, 'interact');
+    goTo(bot, sim, q.x, q.y, keys, dt); // on by touch (Mike, 2026-12-22)
     return 'moving';
   },
   thwack(bot, sim, keys, dt, s) { // show off the plank: take one, walk up to the pest, the reflex swings it
@@ -175,7 +192,7 @@ const STEPS = {
       return 'moving';
     }
     const sx = s.at ?? sock.x - sim.T.build.socketReach / 2; // build from the near edge: the socket itself is thin air until built
-    if (sock.accepts && p.carry?.kind !== sock.accepts) return fetch(bot, sim, sock.accepts, keys, dt, sock.need - sock.have);
+    if (sock.accepts && p.carry?.kind !== sock.accepts) return fetch(bot, sim, sock.accepts, keys, dt, s.haul ?? sock.need - sock.have); // `haul`: fill a hoist with more for the steps after
     if (!sock.accepts && p.carry) { bot.goal = `put down the ${p.carry.kind}`; if (p.onGround) tap(bot, keys, 'interact'); return 'moving'; }
     bot.goal = sock.accepts ? `build ${s.build} with the ${sock.accepts}` : `build ${s.build} (rope)`;
     if (deliver(bot, sim, sx, sock.y, keys, dt) === 'arrived') tap(bot, keys, 'interact');
@@ -189,7 +206,7 @@ function countItems(sim, kind) { let n = 0; for (const e of sim.world.query('ite
 function reflex(bot, sim, keys, dt) {
   const p = sim.player, D = sim.T.demo, R = sim.T.raccoon;
   if (sim.sleep) { bot.nav.link = null; return 'asleep (lights out)'; }
-  if (p.fsm.state === 'ride' && !bot.st?.ride) { keys.up = true; tap(bot, keys, 'jump'); return 'hop off the board'; } // W + K: off the board
+  if (p.fsm.state === 'ride' && !bot.st?.ride && !bot.hop) { keys.up = true; tap(bot, keys, 'jump'); return 'hop off the board'; } // W + K: off the board
   const br = sim.bridge;
   if (br && onBridge(sim) && br.railing && p.carry && br.sway > (bot.bracing ? D.braceSway * 0.7 : D.braceSway)) {
     bot.bracing = true; keys.down = true; return 'brace on the railing';
@@ -256,7 +273,7 @@ function tick(bot, sim, dt) {
   if (!bot.st) {
     bot.i++;
     if (bot.i >= bot.def.steps.length) { bot.done = true; return (bot.last = keys); }
-    bot.st = structuredClone(bot.def.steps[bot.i]); bot.t = 0; bot.nav.link = null;
+    bot.st = structuredClone(bot.def.steps[bot.i]); bot.t = 0; bot.nav.link = null; bot.hop = null;
     if (bot.st.caption) bot.caption = sim.strings.get(bot.st.caption);
   }
   const s = bot.st, kind = kindOf(s);

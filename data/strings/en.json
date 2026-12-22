@@ -103,7 +103,7 @@
   "demo.l3.pulley": "Rig the crate pulley on the second oak (2 rope).",
   "demo.l3.frame": "Beams ride the crate: load below, hoist from the top.",
   "demo.l3.done": "Bridge and second platform done.",
-  "demo.hat": "The hard hat is free armor: walk up to it and press L.",
+  "demo.hat": "The hard hat is free armor: walk into it to put it on.",
   "demo.l2.gloves": "Gloves by the toolbox, for rope burn later.",
   "demo.l3.gloves": "Gloves first: bracing on the railing burns bare hands.",
   "demo.l3.rope2": "The far toolbox tops up rope and nails.",
@@ -167,12 +167,12 @@
   "demo.l5.flight1": "A spiral stair round the stair tree. Flight 1: a beam stringer from the main platform.",
   "demo.l5.treads": "Nail the treads. Each flight lays its own landing.",
   "demo.l5.tackle": "Rig the block and tackle off the west landing: 2 rope.",
-  "demo.l5.flight2": "Hook a beam on below, haul it up from the landing. Half speed, but alone.",
+  "demo.l5.flight2": "Hook three beams on below, haul them up from the landing. Half speed, but alone.",
   "demo.l5.prune": "A dead limb hangs where flight 3 starts. Hold J at its root to prune it.",
   "demo.l5.flight3": "Flight 3, back over the trunk.",
   "demo.l5.flight4": "Flight 4 reaches the top.",
   "demo.l5.brace": "The oak's upper limbs bend. A plank brace under each.",
-  "demo.l5.storey": "Deck the second storey on the braced limbs: 4 planks.",
+  "demo.l5.storey": "Deck the second storey on the braced limbs: 2 planks.",
   "demo.l5.crows": "Crows steal shiny things. A swing shoos them.",
   "demo.l5.done": "Second storey done. Somebody is moving in."
 }

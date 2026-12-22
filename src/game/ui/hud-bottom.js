@@ -31,7 +31,7 @@ function fit(ctx, img, cx, cy, w, h) {
   ctx.drawImage(img, Math.round(cx - dw / 2), Math.round(cy - dh / 2), dw, dh);
 }
 
-/** Item picture for HUD icons and pickup bubbles: the kit's art, else a coloured chip. */
+/** Item picture for HUD icons: the kit's art, else a coloured chip. */
 export function itemIcon(ctx, kit, kind, cx, cy, w, h, colours = {}) {
   const img = kit?.items?.[kind] ?? kit?.sprites?.[kind];
   if (img) { fit(ctx, img, cx, cy, w, h); return; }

@@ -363,13 +363,13 @@
       "x": 904,
       "y": 928,
       "material": "plank",
-      "count": 7,
+      "count": 5,
       "w": 40
     },
     {
       "type": "pickup",
       "kind": "hat",
-      "x": 760,
+      "x": 610,
       "y": 928
     },
     {
@@ -383,6 +383,12 @@
       "kind": "heart",
       "x": 1900,
       "y": 448
+    },
+    {
+      "type": "toolbox",
+      "x": 1880,
+      "y": 704,
+      "note": "Mike (2026-12-22, a shorter Level 5): nails up on the main platform, no trip down for every restock"
     },
     {
       "type": "crowSpawn",
@@ -643,7 +649,7 @@
       "y": 448,
       "w": 256,
       "accepts": "plank",
-      "count": 4,
+      "count": 2,
       "cost": {
         "nails": 2
       },
@@ -687,5 +693,5 @@
   },
   "beat": "l5.beat.loft",
   "teaser": "l6.teaser.crowsNest",
-  "notes": "M14. Level 4's yard, 320 px lower under 10 more rows of sky (raise). Autumn, breezy, morning into dusk. A spiral stair of 4 flights round the stair tree from the main platform (1 beam stringer + nails for treads each, each lays its landing), a dead limb pruned before flight 3, a block and tackle off W1 (2 rope) for hoisting lumber, 2 oak limbs braced (1 plank each) and the second storey decked on them (4 planks). Crows steal nails and tape; leaves keep falling on the decks (grip). Extra: a staging rack on W1."
+  "notes": "M14. Level 4's yard, 320 px lower under 10 more rows of sky (raise). Autumn, breezy, morning into dusk. A spiral stair of 4 flights round the stair tree from the main platform (1 beam stringer + nails for treads each, each lays its landing), a dead limb pruned before flight 3, a block and tackle off W1 (2 rope) for hoisting lumber, 2 oak limbs braced (1 plank each) and the second storey decked on them (2 planks). Crows steal nails and tape; leaves keep falling on the decks (grip). Extra: a staging rack on W1."
 }

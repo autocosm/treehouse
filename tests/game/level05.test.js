@@ -43,17 +43,17 @@ test('the dead limb holds flight 3 shut until it is pruned (hold J at its root)'
   eq(sock(sim, 'l5-flight-3').requires.join(), 'l5-treads-2', 'open once the limb is down');
 });
 
-test('block and tackle: two beams on the hook, hauled from W1 at half the crate speed', () => {
+test('block and tackle: three beams on the hook, hauled from W1 at half the crate speed', () => {
   const sim = makeSim(L5, calm);
   build(sim, 'l5-flight-1'); build(sim, 'l5-tackle');
   const k = sim.tackle; ok(k && k.top === 640 && k.ground === 960, 'hung off W1 over the yard');
-  for (let i = 0; i < 2; i++) { sim.put(k.x, 960); sim.run(5); sim.player.carry = { kind: 'beam', weight: 1 }; sim.tap({ interact: true }); }
-  eq(k.stack.length, 2, 'two beams on (capacity 6)');
+  for (let i = 0; i < 3; i++) { sim.put(k.x, 960); sim.run(5); sim.player.carry = { kind: 'beam', weight: 1 }; sim.tap({ interact: true }); }
+  eq(k.stack.length, 3, 'three beams on (capacity 9)');
   sim.put(k.x, 960); sim.run(5); sim.player.carry = { kind: 'beam', weight: 1 }; sim.tap({ interact: true });
-  eq(k.stack.length, 2, 'a third does not fit'); sim.player.carry = null;
+  eq(k.stack.length, 3, 'a fourth does not fit'); sim.player.carry = null;
   sim.put(k.x - 10, 640); sim.run(10);
   const y0 = k.y; sim.player.stamina = 1; sim.run(60, { interact: true });
-  const tackleRate = y0 - k.y, base = sim.T.pulley.hoistSpeed / (1 + sim.T.load.hoistSlow * 1); // 6 load = two beams: heavy 1
+  const tackleRate = y0 - k.y, base = sim.T.pulley.hoistSpeed / (1 + sim.T.load.hoistSlow * 2); // 9 load = three beams: heavy 2
   ok(Math.abs(tackleRate - base * 0.5) < 2, `half speed (${tackleRate.toFixed(1)} vs ${(base * 0.5).toFixed(1)} px/s)`);
   ok(sim.until(() => k.y <= k.top + 0.5, 60 * 30, { interact: true }) || (sim.player.stamina = 1, sim.until(() => k.y <= k.top + 0.5, 60 * 30, { interact: true })), 'hauled up');
   sim.run(2); sim.tap({ interact: true }); eq(sim.player.carry?.kind, 'beam', 'take one off the hook');
@@ -97,14 +97,16 @@ test('falling leaves slick a swept deck again, faster in wind', () => {
 
 test('Level 5 demo: spiral stair, tackle, prune, braces, second storey, no step skipped', () => {
   const sim = makeSim(L5), bot = createAutopilot(D5, sim);
-  let tackle = false, stair = false, pruned = false;
+  let tackle = false, stair = false, pruned = false, rode = false;
   sim.events.on('limbDown', ({ why }) => { if (why === 'cut') pruned = true; });
   for (let f = 0; f < 900 * 60 && !bot.done && !sim.over; f++) {
     sim.input.setScript(bot.tick(DT)); sim.input.sample(DT); sim.step(DT);
     if (sim.tackle?.hoisting) tackle = true;
+    if (sim.player.fsm.state === 'ride') rode = true;
     if (sim.player.ramp?.id?.startsWith?.('l5-flight')) stair = true;
   }
   ok(sim.complete, `complete (${sim.progress.filled}/${sim.progress.required})`);
   ok(tackle && stair && pruned, `hauled on the tackle ${tackle}, took the spiral ${stair}, pruned ${pruned}`);
   eq(bot.skipped, 0); ok(!sim.over, 'no game over');
+  ok(rode, 'rode the board on the yard'); ok(sim.t < 240, `done in ${Math.round(sim.t)} s (Mike, 2026-12-22: it ran 339 s)`);
 });

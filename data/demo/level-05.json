@@ -1,6 +1,7 @@
 {
  "level": "level-05",
- "notes": "Happy path for Level 5 on top of Levels 1-4 (everything 320 px lower: the level is 10 rows taller). Restock (rope), hard hat, flight 1's beam up the old stairs to the main platform and its treads, rig the block and tackle off W1, then every beam and plank after goes up on the hook: flight 2, prune the dead limb from E1, flights 3 and 4, brace both oak limbs, deck the second storey. A swing shoos a crow that swoops in.",
+ "notes": "Happy path for Level 5 on top of Levels 1-4 (everything 320 px lower: the level is 10 rows taller). Restock (rope), hard hat, flight 1's beam up the old stairs to the main platform and its treads, rig the block and tackle off W1, then every beam and plank after goes up on the hook: flight 2, prune the dead limb from E1, flights 3 and 4, brace both oak limbs, deck the second storey. Three beams go up on one lift, then all four planks on the next; long runs on the yard ride the board. A swing shoos a crow that swoops in.",
+ "boardHops": true,
  "floors": {
   "ground": {
    "y": [
@@ -68,8 +69,8 @@
     648
    ],
    "x": [
-    1210,
-    1476
+    1204,
+    1484
    ]
   },
   "e1": {
@@ -78,8 +79,8 @@
     584
    ],
    "x": [
-    1540,
-    1728
+    1526,
+    1740
    ]
   },
   "w2": {
@@ -88,8 +89,8 @@
     520
    ],
    "x": [
-    1274,
-    1476
+    1268,
+    1484
    ]
   },
   "storey": {
@@ -98,8 +99,8 @@
     462
    ],
    "x": [
-    1540,
-    1992
+    1526,
+    1996
    ]
   }
  },
@@ -364,7 +365,8 @@
   },
   {
    "caption": "demo.l5.flight2",
-   "build": "l5-flight-2"
+   "build": "l5-flight-2",
+   "haul": 3
   },
   {
    "caption": "demo.l5.treads",
@@ -396,7 +398,8 @@
   },
   {
    "caption": "demo.l5.brace",
-   "build": "l5-brace-1"
+   "build": "l5-brace-1",
+   "haul": 4
   },
   {
    "caption": "demo.l5.brace",
@@ -404,8 +407,7 @@
   },
   {
    "caption": "demo.l5.storey",
-   "build": "l5-storey",
-   "max": 420
+   "build": "l5-storey"
   },
   {
    "caption": "demo.l5.done",

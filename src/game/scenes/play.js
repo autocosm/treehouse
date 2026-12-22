@@ -80,13 +80,13 @@ export function createPlayScene(game) {
       // M6 rendering: theme sky + plates, lighting, particles, foreground, pixel-font HUD
       const theme = await loadTheme(level.def.theme ?? 'afternoon', game.assets);
       const night = await loadTheme('night', game.assets);
-      const font = createPixelFont(await game.assets.json('font:5x7', 'assets/fonts/pixel-5x7.json'));
+      const fontDef = await game.assets.json('font:5x7', 'assets/fonts/pixel-5x7.json'), font = createPixelFont(fontDef);
       const presets = (await game.assets.json('fx:particles', 'data/fx/particles.json')) ?? {};
       const fxRng = createRng(0x7ee);
       const particles = createParticles({ capacity: 400, rand: fxRng.next, order: LAYER.PARTICLES });
       const lighting = createLighting({ width: VIEW.w, height: VIEW.h, order: LAYER.LIGHTING, maxLights: 48 });
       const effects = createEffects(s, { particles, lighting, presets, rand: fxRng.next });
-      const hud = createGameHud(s, font, VIEW);
+      const hud = createGameHud(s, font, VIEW, createPixelFont(fontDef, { scale: 2 })); // Mike (2026-12-22): a bigger clock
       s.promptOpts.font = font;
       const viewY = level.bounds.h - VIEW.h;
       const altitude = () => { const C = s.T.camera; return Math.max(0, Math.min(1, (viewY - game.camera.y) / C.skyRange)); }; // M13: how far up the view is

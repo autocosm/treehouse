@@ -48,7 +48,7 @@ objects = [
    "note": "the toolbox goes up in the crate (too heavy for ladders) and becomes the restock point up here"},
   {"type": "raccoonSpawn", "x": 2300, "y": GY, "patrol": [2080, 2500], "gnaws": "l3-bridge-anchor"},
   {"type": "neighborFence", "x": 3100, "y": GY},
-  {"type": "pickup", "kind": "hat", **at(HOUSE["x"] + 176)},
+  {"type": "pickup", "kind": "hat", **at(HOUSE["x"] + 26)},
   {"type": "pickup", "kind": "gloves", "x": 2120, "y": GY},
   {"type": "pickup", "kind": "token", "x": 2470, "y": 384},
 ]

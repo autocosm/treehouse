@@ -31,7 +31,7 @@ objects += [
     {"type": "socket", "id": "l2-sign", "x": 1780, "y": GY, "w": 48, "accepts": "plank", "addition": "l2-keep-out-sign", "cost": {"nails": 1}, "required": False},
     {"type": "raccoonSpawn", "x": 1500, "y": GY, "patrol": [1150, 1750]},
     {"type": "neighborFence", "x": 2180, "y": GY},
-    {"type": "pickup", "kind": "hat", **at(HOUSE["x"] + 176)},
+    {"type": "pickup", "kind": "hat", **at(HOUSE["x"] + 26)},
     {"type": "pickup", "kind": "gloves", "x": 1255, "y": GY},
     {"type": "pickup", "kind": "token", "x": 1080, "y": 624},
     {"type": "pickup", "kind": "token", "x": 1392, "y": 448},

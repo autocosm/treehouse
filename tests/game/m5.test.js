@@ -98,6 +98,7 @@ test('pulley: load a beam at the ground, hoist it at the top, take it out', () =
 });
 test('board: ride builds momentum and drains charge; a hard landing bails', () => {
   const sim = makeSim(L3, calm);
+  for (const e of sim.world.query('pickup')) sim.world.get(e, 'pickup').taken = true; // wearables go on by touch: keep the hard hat out of this ride
   sim.put(714, 608); sim.run(10); sim.tap({ interact: true });
   eq(sim.player.fsm.state, 'ride');
   sim.run(90, { right: true });
@@ -188,7 +189,7 @@ test('board: slopes pull it downhill, flat ground does not', () => {
   const sim = makeSim(L3, calm), p = sim.player;
   ride(sim, 1300, 640); sim.run(60); eq(Math.round(p.body.vx), 0, 'flat: stays put');
   const hill = makeSim(L3, calm);
-  ride(hill, 990, 608); // the house's hill; the slope at 1024..1143 falls to the right
+  ride(hill, 956, 608); // between the piles (a pile in reach outranks the board); the house's hill; the slope at 1024..1143 falls to the right
   hill.run(25, { right: true }); hill.run(50);
   ok(hill.player.body.vx > 60 && hill.player.body.x + hill.player.body.w / 2 > 1040, `rolled down: ${hill.player.body.vx.toFixed(0)}`);
 });

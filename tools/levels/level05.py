@@ -11,7 +11,7 @@ for the treads): W1 (y 640), E1 (576), W2 (512) and E2 (448). A dead limb hangs 
 flight 3 starts: prune it first (hold J at its root). W1 runs west past the stair's foot to a clear
 drop over the yard, where Luke rigs the block and tackle (2 rope) to hoist beams and planks from
 the ground alone. At the top, two of the oak's upper limbs reach west under E2's end: brace both
-(1 plank each), then deck the second storey on them (4 planks). Crows in the canopies steal nails
+(1 plank each), then deck the second storey on them (2 planks; Mike, 2026-12-22: Level 5 ran too long). Crows in the canopies steal nails
 and tape; falling leaves keep slicking the decks. Extra: a staging rack by the tackle (1 plank)."""
 import json, math, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
@@ -83,10 +83,11 @@ Y = lambda y: y + DY
 objects += [
     DEAD, *OAK_LIMBS,
     {"type": "lumberPile", "x": BEAM_PILE_X, "y": Y(608), "material": "beam", "count": 4, "w": 56},
-    {"type": "lumberPile", "x": 904, "y": Y(608), "material": "plank", "count": 7, "w": 40},
-    {"type": "pickup", "kind": "hat", **{**at(584 + 176), "y": Y(608)}},
+    {"type": "lumberPile", "x": 904, "y": Y(608), "material": "plank", "count": 5, "w": 40},
+    {"type": "pickup", "kind": "hat", **{**at(584 + 26), "y": Y(608)}},
     {"type": "pickup", "kind": "token", "x": 1320, "y": 512},
     {"type": "pickup", "kind": "heart", "x": 1900, "y": 448},
+    {"type": "toolbox", "x": 1880, "y": MAIN_Y, "note": "Mike (2026-12-22, a shorter Level 5): nails up on the main platform, no trip down for every restock"},
     {"type": "crowSpawn", "x": 2060, "y": 420, "yard": [1180, 2300]},
     {"type": "crowSpawn", "x": 2720, "y": 640, "yard": [1700, 3000]},
     {"type": "raccoonSpawn", "x": 2300, "y": GY, "patrol": [2100, 2500]},
@@ -109,7 +110,7 @@ objects += [
      "requires": ["l5-treads-4"], "required": True, "verb": "Brace limb", "note": "a knee brace under the oak's upper limb, from E2"},
     {"type": "socket", "id": "l5-brace-2", "x": 1712, "y": 448, "w": 40, "accepts": "plank", "cost": {"nails": 2}, "addition": "l5-brace-2",
      "requires": ["l5-brace-1"], "required": True, "verb": "Brace limb", "note": "and the one under the lower limb"},
-    {"type": "socket", "id": "l5-storey", "x": 1728, "y": 448, "w": 256, "accepts": "plank", "count": 4, "cost": {"nails": 2}, "addition": "l5-storey",
+    {"type": "socket", "id": "l5-storey", "x": 1728, "y": 448, "w": 256, "accepts": "plank", "count": 2, "cost": {"nails": 2}, "addition": "l5-storey",
      "requires": ["l5-brace-2"], "required": True, "verb": "Deck", "ghost": {"type": "deck", "y": 448, "h": 10},
      "note": "the second storey, decked on the two braced limbs out to the oak"},
     {"type": "socket", "id": "l5-rack", "x": 1280, "y": 640, "w": 64, "accepts": "plank", "cost": {"nails": 1}, "addition": "l5-staging-rack",
@@ -136,7 +137,7 @@ lvl = {"id": "level-05", "name": "Going Up", "theme": "autumn",
   "layers": [{"name": "geometry", "rows": [''.join(r) for r in g]}],
   "objects": objects, "objectives": {"main": "l5-main", "extras": ["l5-rack"]},
   "beat": "l5.beat.loft", "teaser": "l6.teaser.crowsNest",
-  "notes": "M14. Level 4's yard, 320 px lower under 10 more rows of sky (raise). Autumn, breezy, morning into dusk. A spiral stair of 4 flights round the stair tree from the main platform (1 beam stringer + nails for treads each, each lays its landing), a dead limb pruned before flight 3, a block and tackle off W1 (2 rope) for hoisting lumber, 2 oak limbs braced (1 plank each) and the second storey decked on them (4 planks). Crows steal nails and tape; leaves keep falling on the decks (grip). Extra: a staging rack on W1."}
+  "notes": "M14. Level 4's yard, 320 px lower under 10 more rows of sky (raise). Autumn, breezy, morning into dusk. A spiral stair of 4 flights round the stair tree from the main platform (1 beam stringer + nails for treads each, each lays its landing), a dead limb pruned before flight 3, a block and tackle off W1 (2 rope) for hoisting lumber, 2 oak limbs braced (1 plank each) and the second storey decked on them (2 planks). Crows steal nails and tape; leaves keep falling on the decks (grip). Extra: a staging rack on W1."}
 open('data/levels/level-05.json', 'w').write(json.dumps(lvl, indent=2) + '\n')
 
 O1, O2 = OAK_LIMBS
