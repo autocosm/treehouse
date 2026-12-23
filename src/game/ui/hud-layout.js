@@ -1,6 +1,6 @@
 // The HUD in the concept-art layout, in the shared text font and engine/ui widgets. Panels live in HUD
-// slots that fade in only when relevant: objectives (top left), the day and clock at the top right in a
-// larger font (yellow from 8 PM, red from 10 PM, blinking as it changes), the bottom HUD (ui/hud-bottom.js: portrait, lives, hearts, worn items,
+// slots that fade in only when relevant: objectives (top left), the clock at the top right in a
+// larger font with the day small beside it (yellow from 8 PM, red from 10 PM, blinking as it changes), the bottom HUD (ui/hud-bottom.js: portrait, lives, hearts, worn items,
 // the carried item), supplies near a toolbox / socket / weak spot, wind above breezy, board charge and
 // balance while riding, the level-complete
 // banner (the level-complete screen takes over after it, M8) and
@@ -18,6 +18,7 @@ import { weakSpots } from '../systems/structure.js';
 import { clockLabel } from '../systems/clock.js';
 import { workdayOn, hourBand, bedOpen, houseDoor } from '../systems/workday.js';
 import { drawBottomHud } from './hud-bottom.js';
+import { createHeartMeter } from './heart-meter.js';
 import { breakerLimit } from '../systems/power.js';
 import { ITEM_COLOURS } from '../entities/player.js';
 
@@ -32,7 +33,7 @@ const CLOCK = { day: INK, evening: '#ffd84a', late: '#ff5a4a' }; // Mike (2026-1
 export function createGameHud(sim, font, VIEW, big = font) {
   const hud = createHud({ rate: 5 });
   const bubbles = createBubbles(font, { w: VIEW.w, h: VIEW.h });
-  const seen = new WeakSet();
+  const seen = new WeakSet(), hearts = createHeartMeter(sim);
   const p = sim.player, T = sim.T, LH = font.height + 3;
   let view = { x: 0, y: 0 }, completeT = 0, objRows = 0, band = hourBand(sim), flashT = 0, kit = null;
 
@@ -45,12 +46,13 @@ export function createGameHud(sim, font, VIEW, big = font) {
     panel(ctx, 6, 6, objW, 6 + lines.length * LH);
     lines.forEach((l, i) => font.draw(ctx, l.s, 11, 9 + i * LH, l.done ? GOOD : l.timer ? DIM : '#ffffff'));
   });
-  hud.slot('clock', (ctx) => { // far right, 2x
-    const wd = workdayOn(sim), cl = `${wd ? `day ${sim.day}  ` : ''}${clockLabel(sim.clock.t)}`, cw = big.measure(cl) + 14;
+  hud.slot('clock', (ctx) => { // far right: the time in the big font, the day small and dim on its baseline (Mike, 2026-12-23)
+    const day = workdayOn(sim) ? `day ${sim.day}` : '', dw = day ? font.measure(day) + 7 : 0, cl = clockLabel(sim.clock.t), cw = dw + big.measure(cl) + 14;
     panel(ctx, VIEW.w - 6 - cw, 6, cw, big.height + 8);
-    big.draw(ctx, cl, VIEW.w - 6 - cw + 7, 10, flashT > 0 && Math.floor(flashT * 4) % 2 ? INK : CLOCK[band]); // blinks as it changes
+    if (day) font.draw(ctx, day, VIEW.w - 6 - cw + 7, 10 + (big.height - font.height) * 0.8, DIM);
+    big.draw(ctx, cl, VIEW.w - 6 - cw + 7 + dw, 10, flashT > 0 && Math.floor(flashT * 4) % 2 ? INK : CLOCK[band]); // blinks as it changes
   });
-  hud.slot('hearts', (ctx) => drawBottomHud(ctx, sim, font, VIEW, kit, ITEM_COLOURS)); // prototype layout: portrait, lives, hearts, worn, carrying
+  hud.slot('hearts', (ctx) => drawBottomHud(ctx, sim, font, VIEW, kit, ITEM_COLOURS, hearts)); // prototype layout: portrait, lives, hearts, worn, carrying
   hud.slot('supplies', (ctx) => {
     const rope = sim.level.def.supplies?.rope, tape = sim.level.def.supplies?.tape;
     const s = `nails ${p.inv.nails}/${T.supplies.nailsMax}${rope ? `  rope ${p.inv.rope}/${T.supplies.ropeMax}` : ''}${tape ? `  tape ${p.inv.tape}/${T.supplies.tapeMax}` : ''}`;
@@ -105,7 +107,7 @@ export function createGameHud(sim, font, VIEW, big = font) {
   }, false);
 
   return {
-    hud, bubbles,
+    hud, bubbles, hearts,
     /** The baked art kit, once it has loaded (icons, portrait). */
     setKit(k) { kit = k; },
     update(dt) {
@@ -122,7 +124,7 @@ export function createGameHud(sim, font, VIEW, big = font) {
       hud.show('banner', sim.complete && completeT < 7 && !sim.completeScreen);
       sim.completeT = completeT;
       for (const t of sim.texts) if (!seen.has(t)) { seen.add(t); bubbles.say({ x: t.x, y: t.y }, t.text, t.t + 0.3); }
-      hud.update(dt); bubbles.update(dt);
+      hearts.update(dt); hud.update(dt); bubbles.update(dt);
     },
     draw(ctx, v) {
       view = v;

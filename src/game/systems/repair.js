@@ -18,6 +18,7 @@ export const repairSystem = {
   update(sim, dt) {
     const p = sim.player, T = sim.T, I = sim.input;
     p.swingT = Math.max(0, (p.swingT ?? 0) - dt);
+    if (p.clung) { p.repairing = null; p.toolHold = 0; sim.prompts.show('J', 'Shake it off', { x: p.body.x + p.body.w / 2, y: p.body.y - T.ui.labelRise }); return; } // J shakes the raccoon off first (entities/raccoon-attacks.js)
     if (p.repairing) {
       const r = p.repairing;
       if (!I.held('tool')) { p.repairing = null; p.locked = false; return; }

@@ -8,7 +8,7 @@ import { blitPart, imgW, imgH } from '../engine.js';
 import { FONTS } from '../ui/fonts.js';
 
 const SMALL = new Set(['shoo', 'scram', 'git', 'honk']); // a scare is a smaller word than a blow
-const HURT = { ropeBurn: 'ouch', shock: 'zap' };
+const HURT = { ropeBurn: 'ouch', shock: 'zap', chomp: 'chomp', scratch: 'ouch' };
 const ASIDE = 66; // px: his own OUCH! stands clear of his face and of the glove sign
 const MARGIN = 6, TOP = 46; // px kept from the screen's edges (the top is the HUD's)
 
@@ -25,7 +25,8 @@ export function createWordFx(sim, pics = null) {
   };
   sim.events.on('word', ({ word, x, y }) => { const b = sim.player.body; pop(word, x + (Math.sign(x - b.x - b.w / 2) || 1) * sim.T.words.aside, y); }); // clear of Luke's face
   sim.events.on('thwack', ({ x, y }) => stars.push({ x, y, t: 0 }));
-  sim.events.on('hurt', ({ kind }) => { const b = sim.player.body; if (HURT[kind]) pop(HURT[kind], b.x + b.w / 2 + sim.player.facing * ASIDE, b.y + 34); });
+  sim.events.on('splat', ({ x, y }) => pop('splat', x, y - 30));
+  sim.events.on('hurt', ({ kind }) => { const b = sim.player.body; if (HURT[kind]) pop(HURT[kind], b.x + b.w / 2 + sim.player.facing * ASIDE, b.y + (kind === 'scratch' ? -6 : 34)); }); // higher for a scratch: he runs on, or has a raccoon on him
   const age = (list, dt, life) => { for (let i = list.length - 1; i >= 0; i--) if ((list[i].t += dt) >= life) list.splice(i, 1); };
   return {
     words, stars,

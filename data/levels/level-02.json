@@ -311,6 +311,23 @@
       "required": false
     },
     {
+      "type": "limb",
+      "id": "acorn-bough-1",
+      "x0": 1990,
+      "y0": 238,
+      "x1": 1822,
+      "y1": 204,
+      "r": 5,
+      "state": "dormant"
+    },
+    {
+      "type": "acornSpot",
+      "x": 1870,
+      "y": 214,
+      "w": 90,
+      "note": "over the platform he builds"
+    },
+    {
       "type": "raccoonSpawn",
       "x": 1500,
       "y": 640,

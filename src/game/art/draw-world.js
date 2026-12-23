@@ -105,13 +105,28 @@ export function drawPickupsArt(ctx, kit, world, view, t) {
   }
 }
 
-/** Raccoons: a bounding run while moving, gnawing frames while busy, else sitting; hit and spooked in foe-alerts.js. */
-export function drawRaccoonsArt(ctx, kit, sim, view, t) {
+/** Which raccoon clip fits: its attacks (entities/raccoon-attacks.js), making off with nails, gnawing, running, sitting. */
+function raccoonFrame(c, R, t) {
+  const st = c.fsm.state, p = c.sim.player.body;
+  if (st === 'crouch') return frameAt(R, 'crouch', t);
+  if (st === 'leap') return frameAt(R, Math.abs(p.x + p.w / 2 - c.body.x - c.body.w / 2) < 34 ? 'swipe' : 'leap', 0);
+  if (st === 'cling') return frameAt(R, 'cling', t);
+  if (st === 'flee' && c.loot) return frameAt(R, 'loot', t);
+  if (c.gnawing && st === 'gnaw') return frameAt(R, 'busy', t);
+  return Math.abs(c.body.vx) > 5 ? frameAt(R, 'walk', t, st === 'flee' ? 1.5 : 0.9) : frameAt(R, 'idle', t);
+}
+
+/** Raccoons, or (clung) just the one on Luke's back, to draw over him; hit and spooked in foe-alerts.js. */
+export function drawRaccoonsArt(ctx, kit, sim, view, t, clung = false) {
   const R = kit.raccoon, { world } = sim;
   for (const id of world.query('raccoon')) {
     const c = world.get(id, 'raccoon'), st = c.fsm.state;
-    if (st === 'hidden') continue;
-    const f = c.gnawing && st === 'gnaw' ? frameAt(R, 'busy', t) : Math.abs(c.body.vx) > 5 ? frameAt(R, 'walk', t, st === 'flee' ? 1.5 : 0.9) : frameAt(R, 'idle', t);
+    if (st === 'hidden' || (st === 'cling') !== clung) continue;
+    const f = raccoonFrame(c, R, t);
+    if (st === 'cling') { // drawn from Luke's back, where its claws are
+      const b = sim.player.body, back = b.x + b.w / 2 - sim.player.facing * 7;
+      drawFoe(ctx, sim, R, f, c, back - view.x, b.y + b.h - view.y - 4, c.face > 0); continue;
+    }
     drawFoe(ctx, sim, R, f, c, c.body.x + c.body.w / 2 - view.x, c.body.y + c.body.h - view.y + 1, c.face > 0, st === 'thwacked');
   }
 }

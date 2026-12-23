@@ -1,7 +1,7 @@
 // The drawn sprite sheets (assets/sprites/, made by tools/art/sprites/): creature atlases, Luke's hands
 // (gloves and sore skin, laid over his frames), and sheets of named rects cut into their own canvases
-// at load: props, buildings and people; vehicles and storm gear; the comic words.
-// Every sheet holds 2 image pixels per game pixel. Milestone: art pass 2.
+// at load: props, buildings and people; vehicles and storm gear; the comic words; hearts and acorns.
+// Every sheet holds 2 image pixels per game pixel (hearts 4, for the HUD's display resolution). Milestone: art pass 2.
 
 import { createAtlas } from '../engine.js';
 import { loadTextures, ready } from './textures.js';
@@ -11,7 +11,7 @@ let art = null;
 
 /**
  * Load every sheet and texture once. @param {ReturnType<import('../engine.js').createLoader>} assets
- * @returns {Promise<{props: Record<string, HTMLCanvasElement>, words: Record<string, HTMLCanvasElement>, hands: HTMLImageElement, [atlas: string]: object}|null>} null when a file is missing
+ * @returns {Promise<{props: Record<string, HTMLCanvasElement>, words: Record<string, HTMLCanvasElement>, icons: Record<string, HTMLCanvasElement>, hands: HTMLImageElement, [atlas: string]: object}|null>} null when a file is missing
  */
 export async function loadArt(assets) {
   if (art) return art;
@@ -20,10 +20,11 @@ export async function loadArt(assets) {
     const image = json ? await assets.image(`sprite:${name}`, `assets/sprites/${name}.png`) : null;
     return image?.src ? { image, json } : null; // the loader's fallback box has no src
   };
-  const [props, gear, words, hands, ...atlases] = await Promise.all([sheet('props'), sheet('gear'), sheet('words'),
+  const [props, gear, words, hearts, hands, ...atlases] = await Promise.all([sheet('props'), sheet('gear'), sheet('words'), sheet('hearts'),
     assets.image('sprite:luke_hands', 'assets/sprites/luke_hands.png'), ...SHEETS.map(sheet), loadTextures(assets)]);
-  if (!props || !gear || !words || !hands?.src || !ready() || atlases.slice(0, SHEETS.length).some((a) => !a)) return null;
-  art = { props: { ...cutRects(props), ...cutRects(gear) }, words: cutRects(words), hands };
+  if (!props || !gear || !words || !hearts || !hands?.src || !ready() || atlases.slice(0, SHEETS.length).some((a) => !a)) return null;
+  const icons = cutRects(hearts);
+  art = { props: { ...cutRects(props), ...cutRects(gear), heart: icons.big }, words: cutRects(words), icons, hands };
   SHEETS.forEach((n, i) => { art[n] = createAtlas(atlases[i].image, atlases[i].json); });
   return art;
 }

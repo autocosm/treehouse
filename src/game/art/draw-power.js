@@ -8,8 +8,8 @@ import { frameAt } from './sprites.js';
 import { drawFoe } from './foe-alerts.js';
 import { box, cord } from './draw-lines.js';
 import { fraySpots } from '../systems/power.js';
-import { drawAcorns } from '../entities/squirrel.js';
 
+const THROW = 0.16; // s the throwing frame shows after an acorn leaves
 const X = (v, view) => Math.round(v - view.x), Y = (v, view) => Math.round(v - view.y);
 
 /** Back layer: the shed. */
@@ -109,8 +109,7 @@ export function drawSquirrelsArt(ctx, kit, sim, view, t) {
   for (const id of sim.world.query('squirrel')) {
     const c = sim.world.get(id, 'squirrel'), st = c.fsm.state;
     if (st === 'hidden') continue;
-    const S = kit.squirrel, f = frameAt(S, st === 'zapped' ? 'zapped' : c.chewing ? 'busy' : Math.abs(c.body.vx) > 5 ? 'walk' : 'idle', t);
+    const S = kit.squirrel, f = frameAt(S, st === 'zapped' ? 'zapped' : c.thrownAt != null && sim.t - c.thrownAt < THROW ? 'throw' : st === 'aim' ? 'aim' : c.chewing ? 'busy' : Math.abs(c.body.vx) > 5 ? 'walk' : 'idle', t);
     drawFoe(ctx, sim, S, f, c, c.body.x + c.body.w / 2 - view.x, c.body.y + c.body.h - view.y + 1, c.face > 0, st === 'thwacked');
   }
-  drawAcorns(ctx, sim, view);
 }

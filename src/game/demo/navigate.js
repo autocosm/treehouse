@@ -2,7 +2,9 @@
 // the links between them (stairs, ladders, the bridge), each entered at an x with keys to hold.
 // navigate() turns "be at x on floor F" into this step's held actions: walk to the next link's
 // entry, ride it until Luke stands on the far floor, repeat. The route is re-planned every step from
-// wherever Luke is, so a respawn, a stumble or a knock just changes the plan. Milestone: demo mode.
+// wherever Luke is, so a respawn, a stumble or a knock just changes the plan (knocked onto the bridge: off by the end that leads on). Milestone: demo mode.
+
+import { onBridge } from '../entities/bridge.js';
 
 /** Floor id under Luke's feet, or null while on a stair, a ladder, mid-air or mid-bridge. */
 export function floorOf(floors, x, feetY) {
@@ -64,6 +66,17 @@ export function createNav(def) {
   return { floors: def.floors, links: def.links, link: null, linkT: 0, route: [], floor: null, status: '' };
 }
 
+/** The bridge link (from wherever Luke is on it) that starts the shortest way to floor `to`, or null. */
+function wayOff(nav, sim, fx, to) {
+  let best = null, least = Infinity;
+  const spans = nav.links.filter((l) => l.kind === 'bridge' && linkOpen(l, sim));
+  for (const l of spans) {
+    const end = spans.find((k) => k.from === l.to)?.at ?? fx, route = planRoute(nav, sim, l.to, end, to), cost = route ? (route.cost ?? 0) + Math.abs(end - fx) : Infinity;
+    if (cost < least) { least = cost; best = l; }
+  }
+  return best;
+}
+
 /**
  * One step toward (x, floor). Writes held actions into `keys`.
  * @returns {'arrived'|'moving'|'blocked'}
@@ -78,6 +91,7 @@ export function navigate(nav, sim, target, keys, dt) {
     else if (nav.linkT > D.linkTimeout) { nav.status = `gave up on ${nav.link.kind}`; nav.link = null; }
     else { for (const k of nav.link.hold) keys[k] = true; nav.status = `${nav.link.kind} to ${nav.link.to}`; return 'moving'; }
   }
+  if (!floor && onBridge(sim) && (nav.link = wayOff(nav, sim, fx, target.floor))) { nav.linkT = 0; return 'moving'; } // stepped or knocked onto the bridge: off by the end that leads there
   if (!floor && p.fsm.state === 'ramp' && p.ramp?.walkable) { nav.status = 'along the bridge'; return walkTo(sim, target.x, keys, D.arriveTol) ? 'arrived' : 'moving'; } // on the bridge with no link (woke on it): walk to the target along it
   if (!floor) { nav.status = 'in transit'; return 'moving'; } // falling, climbing out, mid-bridge: wait
   const route = planRoute(nav, sim, floor, fx, target.floor);

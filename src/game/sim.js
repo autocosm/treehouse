@@ -1,6 +1,6 @@
 // The simulation for one level: all state plus the systems, in a fixed order. No DOM and no fetch,
 // so tests drive exactly the code the game runs. Step order:
-//   player -> items -> raccoons -> squirrels -> crows -> coyotes -> clock -> workday -> weather -> wind -> values -> bridge -> stamina -> haste -> carrying ->
+//   player -> items -> raccoons -> squirrels -> acorns -> crows -> coyotes -> clock -> workday -> weather -> wind -> values -> bridge -> stamina -> haste -> carrying ->
 //   precarity -> grip -> board -> cart -> zip -> limbs -> pulley -> loads -> rack -> bucket -> power -> repair -> pickups -> nest -> deliveries -> damage ->
 //   structure -> checkpoints ->
 //   objectives -> neighbor -> texts -> camera
@@ -48,6 +48,7 @@ import { spawnSquirrel, squirrelSystem } from './entities/squirrel.js';
 import { spawnLimbs, braceLimb, limbSystem } from './entities/limb.js';
 import { createGrip } from './systems/grip.js';
 import { lookBias } from './systems/look.js';
+import { createAcorns, spawnAcornSpot, acornSystem } from './entities/acorns.js';
 import { spawnCrow, crowSystem } from './entities/crow.js';
 import { raiseAdditions } from './raise.js';
 import { spawnCoyote, coyoteSpawners, coyoteSystem } from './entities/coyote.js';
@@ -59,15 +60,16 @@ import { spawnTruck, deliveriesSystem } from './systems/deliveries.js';
 import { createStorm, weatherSystem } from './systems/weather.js';
 
 /**
- * @param {{level: object, T: object, input: object, rng: object, strings: object, additions: Record<string, object>, events?: object, camera?: object, inherited?: string[]}} o
+ * @param {{level: object, T: object, input: object, rng: object, strings: object, additions: Record<string, object>, events?: object, camera?: object, inherited?: string[], hearts?: string[]}} o
+ *   hearts: ids of the levels whose heart container Luke already has (save.hearts)
  *   inherited: addition ids from earlier levels to re-apply first (progression.inheritedFor)
  */
-export function createSim({ level, T, input, rng, strings, additions, events = createEvents(), camera = null, inherited = [] }) {
+export function createSim({ level, T, input, rng, strings, additions, events = createEvents(), camera = null, inherited = [], hearts = [] }) {
   additions = raiseAdditions(additions, level.def, level.map.tileSize); // M14: a taller level lowers what earlier levels built
   const world = createWorld();
   const sim = {
     level, T, input, rng, events, strings, world, camera, additions,
-    player: createPlayer(level.spawn, T),
+    player: createPlayer(level.spawn, T, hearts.length), heartsHad: hearts,
     promptOpts: { get fadeAfter() { return T.ui.promptFadeAfter; }, get hideAfter() { return T.ui.promptHideAfter; }, font: null }, // scene sets font
     values: createValues(),
     clock: createClock(level.def.clock),
@@ -95,6 +97,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
   Object.assign(sim.spawners, trackSpawners(sim), ziplineSpawners(sim), { // M16: board track, zip line and brake, the shed outlet
     shedOutlet: (sp) => sim.outlets.push({ x: sp.x, y: sp.y, power: true }),
   });
+  createAcorns(sim);
   spawnLimbs(sim);
   createPower(sim);
   sim.noise = createNoise(sim);
@@ -105,6 +108,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
     else if (o.type === 'item') spawnItem(world, o.kind, o.x, o.y);
     else if (o.type === 'raccoonSpawn') spawnRaccoon(sim, o);
     else if (o.type === 'squirrelSpawn') spawnSquirrel(sim, o);
+    else if (o.type === 'acornSpot') spawnAcornSpot(sim, o);
     else if (o.type === 'crowSpawn') spawnCrow(sim, o);
     else if (o.type === 'coyoteSpawn') spawnCoyote(sim, o); // M15
     else if (o.type === 'cart') spawnCart(sim, o);           // M16
@@ -133,6 +137,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
   systems.add({ name: 'items', update: (s, dt) => updateItems(s.world, s.level, s.T, dt) });
   systems.add(raccoonSystem);
   systems.add(squirrelSystem);
+  systems.add(acornSystem);   // thrown and falling acorns
   systems.add(crowSystem);    // M14
   systems.add(coyoteSystem);  // M15
   systems.add(clockSystem);

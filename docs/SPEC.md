@@ -134,7 +134,7 @@ Every state is a number, usually 0 to 1, with named bands derived from it for HU
 | Value | Range | Driven by | Effects |
 | --- | --- | --- | --- |
 | Health | Hearts in quarter steps | Damage in ¼–1 heart steps; armor and defense subtract quarters | 0 hearts: −1 life, checkpoint, small cost |
-| Heart containers | Count | Functional rewards | Max hearts |
+| Heart containers | Count | Functional rewards | Max hearts, kept for every later level |
 | Stamina | 0–1 | Carrying, uphill, climbing, running, big swings, hoisting; rests on solid ground | At 0: no jump or climb, half speed until 0.35 |
 | Strength | Steps 1–5 | Strength tokens (3 make a step), gated by level | Softens the carry penalty, hoists faster |
 | Haste | 0–1 | Running, running with a load, racing the sunset | Stumbles drop the item where it falls; rushed builds are faster but start weaker and wear fast |
@@ -262,7 +262,7 @@ Level 3 (Electrification) is the first post-MVP level: generator, wiring and the
 - Main objective: frame the loft (2 planks, nailed overhead from the main platform) and its plank ladder; fuel the generator (gas can) and pull-start it; lay 3 cable runs (1 tape each): along the ground to the second oak, up its trunk, along the bridge; mount the breaker box on the main platform; hang the work lamp in the loft; switch on. Power on lights the lamp and the string lights.
 - Values: generator fuel (drains faster under load), load against capacity (over it for a moment trips the breaker; L at the box resets it), fray per cable run.
 - Hazards: frayed live cable sparks, adds load and shocks Luke (rubber gloves stop it; the hard hat does not); rushed cable runs start frayed; a run frayed through is a dead short that trips the breaker. The generator is loud at night (neighbor anger).
-- New enemy: the squirrel. It lives on the second oak's deck, chews cable runs, drops acorns on Luke below (the hard hat blocks them) and gets zapped when it chews through a live cable.
+- New enemy: the squirrel. It lives on the second oak's deck, chews cable runs, throws acorns at Luke (the hard hat takes half off those that land on his head) and gets zapped when it chews through a live cable.
 - New moves and gear: J with a plank in hand swings the plank (a thwack knocks a raccoon or squirrel flying; it hides longer); rubber gloves; electrical tape (toolbox) lays cable and patches frays.
 - Also on the list: a mini fridge on the second oak's deck. Too heavy for ladders (crate pulley), and its compressor surges add load.
 - Comedic beat: the neighbor asks if it's even grounded. Teaser: Next: Going Up.
@@ -274,8 +274,8 @@ A level is won when every objective on its list is done (all sockets filled, the
 | Event | Trigger | Result |
 | --- | --- | --- |
 | Level complete | Every listed objective done, integrity > 0 | Level-complete screen, additions saved, next level unlocks |
-| Lose a heart | Raccoon hit, hazard tile, fall over a set distance | Knockback, i-frames; at 0 hearts lose a life |
-| Lose a life | Hearts reach 0, or fall off the map | Respawn at last checkpoint with full hearts; carried item returns to its pile; −2 nails |
+| Lose health | A pest's attack (¼ heart for a scratch, ½ for an acorn or a peck, 1 for the coyote's bite), hazard tile, fall over a set distance | Knockback, i-frames; at 0 hearts lose a life |
+| Lose a life | Hearts reach 0, a fall of a whole screen's height (however many hearts), or off the map | Respawn at last checkpoint with full hearts; carried item returns to its pile; −2 nails |
 | Game over | Lives reach 0 | Restart the level from the start; previous levels’ additions are kept |
 | Addition collapses | An addition’s integrity hits 0 | The pieces fall with physics, its geometry is removed and its socket reopens; rebuild it. Costs no life |
 | Objective failed | A material is lost off-map with no spare, or an in-world timer runs out (e.g. bridge rope chewed through) | Restart from last checkpoint; costs no life |

@@ -3,7 +3,7 @@
 // the player for jumps, landings, pickups and the saw. Never changes the simulation. Footsteps come
 // from Luke's animation frame events. Level 4: thwack, a spooked pest's yelp, zap (shock, short), breaker trip, the
 // generator's engine thrum near it. Workday: the evening chime and the late bell. M17: rain,
-// thunder after a flash, drips, the shovel. Milestone: M7, Level 4.
+// thunder after a flash, drips, the shovel. Pests: growl, howl, chitter, caw, rustle; clonk off the hard hat. Milestone: M7, Level 4.
 
 import { outdoors } from './weather.js';
 
@@ -27,6 +27,18 @@ export function createSound(sim, sfx) {
   ev.on('thwack', ({ how }) => play('thwack', { pitch: how === 'hammer' ? 1.3 : 1 }));
   ev.on('spooked', ({ who }) => play('spook', { pitch: who === 'coyote' ? 0.6 : who === 'raccoon' ? 0.85 : 1.2 }));
   ev.on('hurt', ({ kind }) => { if (kind === 'shock') play('zap'); });
+  // tougher pests: the tells first, then the hits
+  ev.on('growl', () => play('growl'));
+  ev.on('howl', () => play('howl', { volume: 0.7 }));
+  ev.on('chitter', () => play('chitter'));
+  ev.on('caw', () => play('caw'));
+  ev.on('crowDive', () => play('swing', { pitch: 0.7 }));
+  ev.on('rustle', () => play('rustle'));
+  ev.on('acornThrow', () => play('swing', { pitch: 1.7, volume: 0.6 }));
+  ev.on('acornBat', () => play('hammer', { pitch: 1.5, volume: 0.7 }));
+  ev.on('acorn', ({ hat }) => play(hat ? 'clonk' : 'drop'));
+  ev.on('splat', () => { play('collapse', { volume: 0.6 }); play('thwack', { pitch: 0.6 }); });
+  ev.on('heartContainer', () => play('complete', { pitch: 1.3 }));
   ev.on('power:short', () => play('zap', { pitch: 0.8 }));
   ev.on('power:trip', () => play('trip'));
   // Mike (2026-12-23): the hour strikes: two soft chimes when bed opens (8 PM), four harder bells at the warning hour (10 PM)

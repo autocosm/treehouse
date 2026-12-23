@@ -6,7 +6,7 @@ import { fraySpots } from '../../src/game/systems/power.js';
 
 const L4 = await loadDefs('level-04');
 const L2 = await loadDefs('level-02');
-const calm = (T) => { T.raccoon.aggroRange = 0; T.raccoon.gnawRate = 0; T.wind.pushScale = 0; T.squirrel.chewRate = 0; T.squirrel.acornRange = 0; };
+const calm = (T) => { T.raccoon.aggroRange = 0; T.raccoon.gnawRate = 0; T.wind.pushScale = 0; T.squirrel.chewRate = 0; T.squirrel.throwRange = 0; };
 const hold = (sim, keys, s) => sim.run(Math.ceil(s / DT) + 5, keys);
 const sock = (sim, id) => { for (const e of sim.world.query('socket')) { const s = sim.world.get(e, 'socket'); if (s.id === id) return s; } return null; };
 const fill = (sim, id) => { const s = sock(sim, id); s.filled = true; s.have = s.need; sim.applyAddition(s.addition); };
@@ -110,16 +110,16 @@ test('the squirrel chews a live cable through: short circuit, breaker trips, squ
   ok(sim.power.runs['l4-cable-trunk'].fray >= 1 || sim.power.runs['l4-cable-bridge'].fray >= 1, 'a run chewed through');
 });
 
-test('acorns from the squirrel hurt a bare head; the hard hat blocks them', () => {
+test('the squirrel throws a volley of acorns at Luke: half a heart each, a quarter off the hard hat', () => {
   for (const hat of [false, true]) {
-    const sim = makeSim(L4, (T) => { calm(T); T.squirrel.acornRange = 64; });
+    const sim = makeSim(L4, (T) => { calm(T); T.squirrel.throwRange = 230; });
     const c = squirrel(sim); c.chewCool = 99; c.acornCool = 0;
     sim.player.armor.hat = hat;
     sim.put(c.body.x + c.body.w / 2, 640); sim.run(5);
-    ok(sim.until(() => (sim.acorns?.length ?? 0) > 0, 120), 'dropped one');
-    const q = sim.player.quarters;
+    let first = null, thrown = 0; sim.events.on('hurt', (h) => { first ??= h; }); sim.events.on('acornThrow', () => thrown++);
+    ok(sim.until(() => thrown === sim.T.squirrel.volley, 60 * 4), 'a whole volley');
     sim.run(90);
-    if (hat) eq(sim.player.quarters, q, 'hat blocks'); else ok(sim.player.quarters < q, 'ouch');
+    ok(first, 'one of them hit'); eq(first.quarters, hat && first.kind === 'acorn' ? 1 : 2, `${first.kind}, hat ${hat}`);
   }
 });
 

@@ -49,6 +49,10 @@ def luke(P, out):
     add('zip1', 'luke_saw', (476, 524, 710, 926), 0.95, mode=0.5)
     add('sore0', 'luke_saw', (832, 558, 1062, 1000), 1.0, mode='feet')
     add('sore1', 'luke_saw', (1230, 542, 1440, 1000), 0.97, mode='feet')
+    # hit, floored and falling (Mike, 2026-12-23): a long fall, face down, fending off, a raccoon on his back, ducking, getting up
+    for n, b, m in [('plunge0', (12, 88, 372, 408), 0.45), ('plunge1', (396, 66, 734, 392), 0.45), ('splat', (762, 240, 1172, 414), 0.5), ('guard', (1170, 176, 1518, 420), 0.5),
+                    ('shake0', (48, 472, 300, 944), 'feet'), ('shake1', (416, 472, 700, 948), 'feet'), ('duck', (800, 568, 1036, 938), 'feet'), ('getup', (1162, 608, 1500, 938), 0.4)]:
+        add(n, 'luke_hit', b, 0.96, mode=m)
     # a small bob: the same pose a pixel or two lower
     for n in ('hold', 'balance', 'reach'):
         im, px, lift, ex = poses[n]
@@ -73,6 +77,12 @@ def luke(P, out):
         'saw': (True, [('saw0', 100), ('saw1', 90), ('saw2', 110), ('saw1', 90)]),
         'zip': (True, [('zip0', 400), ('zip1', 400)]),
         'sore': (True, [('sore1', 130), ('sore0', 420), ('sore1', 130), ('sore0', 420)]),
+        'plunge': (True, [('plunge0', 110), ('plunge1', 110)]),
+        'splat': (False, [('splat', 600)]),
+        'floored': (False, [('guard', 600)]),
+        'getup': (False, [('getup', 300)]),
+        'shake': (True, [('shake0', 130), ('shake1', 130)]),
+        'duck': (False, [('duck', 300)]),
         'ko': (False, [('hurt', 160), ('kneel', 260), ('sit', 600)]),
     }
     P.sheet(poses, clips, (172, 168), (74, 165), 7, {'name': 'luke', 'facing': 'right'}, out + '/sprites/luke', 220, hands)
@@ -89,25 +99,34 @@ def creatures(P, out):
         P.sheet(poses, clips, cell, pivot, cols, {'name': name, 'facing': facing}, out + '/sprites/' + name, colours)
 
     R = 0.30
-    pack('raccoon', 'left', (144, 96), (62, 93), 4, [
+    pack('raccoon', 'left', (144, 136), (62, 133), 4, [
         ('run0', 'raccoon_run', (32, 122, 756, 346), R * 0.62, 10, 0.42), ('run1', 'raccoon_run', (854, 122, 1502, 410), R * 0.62, 0, 0.36),
         ('run2', 'raccoon_run', (70, 596, 742, 920), R * 0.62, 6, 0.36), ('run3', 'raccoon_run', (874, 554, 1498, 958), R * 0.56, 4, 0.42),
         ('idle', 'raccoon', (44, 570, 346, 856), R, 0, 0.42), ('gnaw0', 'raccoon', (422, 636, 726, 856), R, 0, 0.42),
         ('gnaw1', 'raccoon', (796, 628, 1110, 856), R, 0, 0.42), ('startled', 'raccoon', (1164, 610, 1510, 856), R, 0, 0.42),
         ('scared', 'scared', (12, 108, 420, 400), 0.27, 8, 0.45), ('hit', 'scared', (32, 592, 388, 936), 0.27, 0, 0.5),
+        ('crouch', 'raccoon_attack', (20, 70, 456, 440), 0.27, 0, 0.42), ('leap', 'raccoon_attack', (490, 56, 1024, 392), 0.255, 0, 0.42),
+        ('swipe', 'raccoon_attack', (1072, 24, 1528, 486), 0.25, 0, 0.42), ('cling0', 'raccoon_attack', (120, 482, 344, 1000), 0.25, 0, 0.0),
+        ('cling1', 'raccoon_attack', (624, 474, 832, 1000), 0.25, 0, 0.0), ('loot', 'raccoon_attack', (970, 610, 1504, 920), 0.255, 0, 0.42),
     ], {'walk': (True, [('run0', 110), ('run1', 110), ('run2', 110), ('run3', 110)]), 'busy': (True, [('gnaw0', 170), ('gnaw1', 170)]),
         'idle': (True, [('idle', 400)]), 'startled': (False, [('startled', 300)]),
-        'scared': (True, [('scared', 110), ('run3', 90)]), 'hit': (True, [('hit', 300)])})
+        'scared': (True, [('scared', 110), ('run3', 90)]), 'hit': (True, [('hit', 300)]), 'crouch': (True, [('crouch', 300)]),
+        'leap': (False, [('leap', 300)]), 'swipe': (False, [('swipe', 250)]), 'cling': (True, [('cling0', 160), ('cling1', 160)]), 'loot': (True, [('loot', 120), ('run1', 100)])})
     C = 0.28
-    pack('coyote', 'right', (148, 96), (70, 93), 3, [
+    pack('coyote', 'right', (152, 144), (70, 141), 3, [
         ('trot0', 'coyote', (32, 138, 496, 418), C, 0, 0.52), ('trot1', 'coyote', (572, 138, 942, 422), C, 0, 0.5),
         ('trot2', 'coyote', (1040, 112, 1496, 408), C, 3, 0.52), ('stand', 'coyote', (48, 604, 446, 902), C, 0, 0.55),
         ('stalk', 'coyote', (512, 682, 936, 898), C, 0, 0.55), ('lunge', 'coyote', (1022, 620, 1504, 884), C, 6, 0.52),
         ('scared', 'scared', (444, 112, 784, 412), 0.29, 6, 0.5), ('hit', 'scared', (440, 552, 772, 940), 0.25, 0, 0.45),
+        ('crouch', 'coyote_attack', (8, 176, 520, 488), 0.265, 0, 0.5), ('pounce', 'coyote_attack', (552, 40, 1112, 520), 0.25, 0, 0.5),
+        ('snap', 'coyote_attack', (1144, 8, 1448, 566), 0.25, 0, 0.45), ('howl', 'coyote_attack', (560, 520, 976, 982), 0.255, 0, 0.5),
+        ('skid', 'coyote_attack', (1008, 656, 1528, 982), 0.265, 0, 0.5),
     ], {'trot': (True, [('trot0', 100), ('trot1', 100), ('trot2', 100), ('trot1', 100)]), 'stand': (True, [('stand', 400)]),
         'stalk': (True, [('stalk', 400)]), 'lunge': (False, [('lunge', 300)]),
-        'scared': (True, [('scared', 120), ('trot0', 90)]), 'hit': (True, [('hit', 300)])},
-        eyes={'trot0': (22, -29), 'trot1': (19, -30), 'trot2': (23.5, -33), 'stand': (18, -32), 'stalk': (20, -14), 'lunge': (24, -30), 'scared': (18, -32), 'hit': (0, -30)})
+        'scared': (True, [('scared', 120), ('trot0', 90)]), 'hit': (True, [('hit', 300)]), 'crouch': (True, [('crouch', 300)]),
+        'pounce': (False, [('pounce', 300)]), 'snap': (False, [('snap', 300)]), 'howl': (False, [('howl', 900)]), 'skid': (False, [('skid', 400)])},
+        eyes={'trot0': (22, -29), 'trot1': (19, -30), 'trot2': (23.5, -33), 'stand': (18, -32), 'stalk': (20, -14), 'lunge': (24, -30), 'scared': (18, -32), 'hit': (0, -30),
+              'crouch': (22, -11), 'pounce': (20, -51), 'snap': (0, -55), 'howl': (13, -50), 'skid': (24, -17)})
     S = 0.25
     pack('squirrel', 'left', (100, 80), (48, 77), 4, [
         ('run0', 'squirrel_crow', (28, 104, 382, 266), S, 6, 0.42), ('run1', 'squirrel_crow', (462, 68, 726, 312), S, 0, 0.42),
@@ -115,16 +134,20 @@ def creatures(P, out):
         ('chew0', 'squirrel_crow', (38, 382, 322, 624), S, 0, 0.6), ('chew1', 'squirrel_crow', (446, 426, 710, 628), S * 1.08, 0, 0.6),
         ('zapped', 'squirrel_crow', (788, 384, 1096, 632), S, 0, 0.5),
         ('scared', 'scared', (816, 104, 1152, 420), 0.225, 6, 0.42), ('hit', 'scared', (828, 564, 1104, 944), 0.2, 0, 0.5),
+        ('aim', 'crow_attack', (32, 512, 376, 976), 0.165, 0, 0.45), ('throw', 'crow_attack', (400, 544, 784, 968), 0.165, 0, 0.55),
     ], {'walk': (True, [('run0', 80), ('run1', 80), ('run2', 80), ('run0', 80)]), 'busy': (True, [('chew0', 130), ('chew1', 130)]),
         'idle': (True, [('idle', 400)]), 'zapped': (True, [('zapped', 300)]),
-        'scared': (True, [('scared', 100), ('run1', 70)]), 'hit': (True, [('hit', 300)])})
+        'scared': (True, [('scared', 100), ('run1', 70)]), 'hit': (True, [('hit', 300)]),
+        'aim': (True, [('aim', 300)]), 'throw': (False, [('throw', 200)])})
     K = 0.2
-    pack('crow', 'right', (96, 72), (46, 60), 4, [
+    pack('crow', 'right', (96, 88), (46, 76), 4, [
         ('perch', 'squirrel_crow', (52, 726, 302, 958), K, 0, 0.55), ('up', 'squirrel_crow', (438, 680, 680, 968), K, -6, 0.5),
         ('level', 'squirrel_crow', (738, 766, 1118, 932), K, 4, 0.55), ('down', 'squirrel_crow', (1206, 766, 1478, 952), K, -6, 0.5),
         ('scared', 'scared', (1168, 32, 1520, 436), 0.17, -8, 0.55), ('hit', 'scared', (1184, 592, 1516, 972), 0.17, -8, 0.5),
+        ('hover', 'crow_attack', (8, 12, 376, 480), 0.17, -10, 0.55), ('dive', 'crow_attack', (424, 112, 768, 488), 0.18, -10, 0.55), ('strike', 'crow_attack', (1064, 144, 1528, 472), 0.18, -8, 0.55),
     ], {'perch': (True, [('perch', 400)]), 'fly': (True, [('up', 90), ('level', 70), ('down', 90), ('level', 70)]),
-        'scared': (True, [('scared', 90), ('down', 80)]), 'hit': (True, [('hit', 300)])}, 64)
+        'scared': (True, [('scared', 90), ('down', 80)]), 'hit': (True, [('hit', 300)]),
+        'hover': (True, [('hover', 110), ('level', 80)]), 'dive': (True, [('dive', 300)]), 'strike': (True, [('strike', 300)])}, 64)
 
 
 def build(P, out):

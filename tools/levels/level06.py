@@ -62,6 +62,11 @@ objects += [
     {"type": "item", "kind": "winch", "x": 1860, "y": MAIN_Y},
     {"type": "item", "kind": "cooler", "x": COOLER_X, "y": GY, "note": "Luke's lunch: walk into it for a lunch break (once a day); the coyote drags it off"},
     {"type": "coyoteSpawn", "x": DEN_X, "y": GY, "den": DEN_X, "range": [1100, 3120], "note": "the den by the back fence; out at dusk"},
+    {"type": "acornSpot", "x": 1884, "y": 884, "w": 80, "note": "over the loft, under the second storey"},
+    {"type": "limb", "id": "acorn-bough-1", "x0": 1970, "y0": 674, "x1": 1776, "y1": 636, "r": 5, "state": "dormant"},
+    {"type": "acornSpot", "x": 1830, "y": 646, "w": 100, "note": "over the second storey, on the way to the tower"},
+    {"type": "limb", "id": "acorn-bough-2", "x0": 2664, "y0": 1216, "x1": 2540, "y1": 1180, "r": 5, "state": "dormant"},
+    {"type": "acornSpot", "x": 2600, "y": 1190, "w": 110, "note": "the yard under the second oak, coyote country"},
     {"type": "crowSpawn", "x": 2060, "y": 420 + DY, "yard": [1180, 2300]},
     {"type": "raccoonSpawn", "x": 2300, "y": GY, "patrol": [2100, 2500]},
     # required: cable, winch, the tower frame (3 beams), the nest deck (2 planks), the telescope

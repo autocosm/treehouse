@@ -5,5 +5,7 @@
   "idle": {"loop": true, "frames": [{"x": 300, "y": 0, "ms": 400}]},
   "zapped": {"loop": true, "frames": [{"x": 200, "y": 80, "ms": 300}]},
   "scared": {"loop": true, "frames": [{"x": 300, "y": 80, "ms": 100}, {"x": 100, "y": 0, "ms": 70}]},
-  "hit": {"loop": true, "frames": [{"x": 0, "y": 160, "ms": 300}]}
+  "hit": {"loop": true, "frames": [{"x": 0, "y": 160, "ms": 300}]},
+  "aim": {"loop": true, "frames": [{"x": 100, "y": 160, "ms": 300}]},
+  "throw": {"loop": false, "frames": [{"x": 200, "y": 160, "ms": 200}]}
 } }

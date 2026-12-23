@@ -59,6 +59,10 @@ objects = [
   # extra: a mini fridge on the second oak's deck (crate pulley only; its compressor surges)
   {"type": "socket", "id": "l4-fridge", "x": 2640, "y": MAIN_Y, "w": 48, "accepts": "fridge", "addition": "l4-fridge", "requires": ["l4-cable-2"],
    "required": False, "verb": "Plug in"},
+  {"type": "limb", "id": "acorn-bough-1", "x0": 2726, "y0": 450, "x1": 2846, "y1": 408, "r": 5, "state": "dormant"},
+  {"type": "acornSpot", "x": 2790, "y": 420, "w": 100, "note": "by the generator he feeds and starts"},
+  {"type": "limb", "id": "acorn-bough-2", "x0": 2670, "y0": 236, "x1": 2544, "y1": 204, "r": 5, "state": "dormant"},
+  {"type": "acornSpot", "x": 2590, "y": 214, "w": 80, "note": "over the second platform's cable"},
   {"type": "raccoonSpawn", "x": 1300, "y": GY, "patrol": [1150, 1500]},
   {"type": "raccoonSpawn", "x": 2300, "y": GY, "patrol": [2080, 2500], "gnaws": "l3-bridge-anchor"},
   {"type": "squirrelSpawn", "x": 2520, "y": MAIN_Y, "patrol": [2412, 2684], "home": 2670},

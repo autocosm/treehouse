@@ -1,9 +1,14 @@
-{ "meta": {"image": "coyote.png", "density": 2, "frameSize": [148, 96], "pivot": [70, 93], "name": "coyote", "facing": "right"},
+{ "meta": {"image": "coyote.png", "density": 2, "frameSize": [152, 144], "pivot": [70, 141], "name": "coyote", "facing": "right"},
 "animations": {
-  "trot": {"loop": true, "frames": [{"x": 0, "y": 0, "eye": [22.0, -29.0], "ms": 100}, {"x": 148, "y": 0, "eye": [19.0, -30.0], "ms": 100}, {"x": 296, "y": 0, "eye": [23.5, -33.0], "ms": 100}, {"x": 148, "y": 0, "eye": [19.0, -30.0], "ms": 100}]},
-  "stand": {"loop": true, "frames": [{"x": 0, "y": 96, "eye": [18.0, -32.0], "ms": 400}]},
-  "stalk": {"loop": true, "frames": [{"x": 148, "y": 96, "eye": [20.0, -14.0], "ms": 400}]},
-  "lunge": {"loop": false, "frames": [{"x": 296, "y": 96, "eye": [24.0, -30.0], "ms": 300}]},
-  "scared": {"loop": true, "frames": [{"x": 0, "y": 192, "eye": [18.0, -32.0], "ms": 120}, {"x": 0, "y": 0, "eye": [22.0, -29.0], "ms": 90}]},
-  "hit": {"loop": true, "frames": [{"x": 148, "y": 192, "eye": [0.0, -30.0], "ms": 300}]}
+  "trot": {"loop": true, "frames": [{"x": 0, "y": 0, "eye": [22.0, -29.0], "ms": 100}, {"x": 152, "y": 0, "eye": [19.0, -30.0], "ms": 100}, {"x": 304, "y": 0, "eye": [23.5, -33.0], "ms": 100}, {"x": 152, "y": 0, "eye": [19.0, -30.0], "ms": 100}]},
+  "stand": {"loop": true, "frames": [{"x": 0, "y": 144, "eye": [18.0, -32.0], "ms": 400}]},
+  "stalk": {"loop": true, "frames": [{"x": 152, "y": 144, "eye": [20.0, -14.0], "ms": 400}]},
+  "lunge": {"loop": false, "frames": [{"x": 304, "y": 144, "eye": [24.0, -30.0], "ms": 300}]},
+  "scared": {"loop": true, "frames": [{"x": 0, "y": 288, "eye": [18.0, -32.0], "ms": 120}, {"x": 0, "y": 0, "eye": [22.0, -29.0], "ms": 90}]},
+  "hit": {"loop": true, "frames": [{"x": 152, "y": 288, "eye": [0.0, -30.0], "ms": 300}]},
+  "crouch": {"loop": true, "frames": [{"x": 304, "y": 288, "eye": [22.0, -11.0], "ms": 300}]},
+  "pounce": {"loop": false, "frames": [{"x": 0, "y": 432, "eye": [20.0, -51.0], "ms": 300}]},
+  "snap": {"loop": false, "frames": [{"x": 152, "y": 432, "eye": [0.0, -55.0], "ms": 300}]},
+  "howl": {"loop": false, "frames": [{"x": 304, "y": 432, "eye": [13.0, -50.0], "ms": 900}]},
+  "skid": {"loop": false, "frames": [{"x": 0, "y": 576, "eye": [24.0, -17.0], "ms": 400}]}
 } }

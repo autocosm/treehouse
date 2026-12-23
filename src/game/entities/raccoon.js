@@ -1,14 +1,14 @@
-// Raccoon: patrol -> approach -> (knock the item out of Luke's hands | steal a nail | bite) -> flee,
-// hide for a while, then come back. Boldness (1 - light) decides: timid raccoons only go after a
-// carried item and keep their distance otherwise; bold ones bite. A swing in reach scares them off.
+// Raccoon: patrol -> approach -> crouch -> leap (raccoon-attacks.js) -> flee, hide for a while, then come
+// back. Boldness (1 - light) decides: timid raccoons keep their distance between leaps and run off with
+// nails or the load in his hands; bold ones cling to his back. A swing in reach scares them off.
 // A raccoon with `gnaws` (an addition id) goes to that piece's ground stake and chews it (wear, faster
 // when bold) until scared off. A swung plank thwacks it: knocked back, dazed, then it flees and hides
 // longer. Feel values: tunables.raccoon. Milestone: M4, M5 (gnawing), Level 4 (thwack). M17: one spawned
 // with `arrives: 'storm'` stays away until the rain, then paws at the cabin door (`gnaws`, `gnawAt`) to get in.
 
 import { createBody, integrate, moveAndCollide, terrainUnder, rampHeightAt, approach, createFSM } from '../engine.js';
-import { hurt } from '../systems/damage.js';
-import { blowOf, struck, spook, shoo, calm, held } from '../systems/foes.js';
+import { blowOf, struck, spook, shoo, calm, held, runOver } from '../systems/foes.js';
+import { RACCOON_ATTACKS, hangOn } from './raccoon-attacks.js';
 
 export function spawnRaccoon(sim, def) {
   const R = sim.T.raccoon;
@@ -17,9 +17,9 @@ export function spawnRaccoon(sim, def) {
   c.fsm = createFSM(STATES, def.arrives ? 'hidden' : 'patrol', c); // M17: one that only comes in the rain
   sim.world.spawn({ raccoon: c }, ['raccoon']);
   sim.events.on('swing', (s) => {
-    if (c.fsm.state === 'hidden' || c.fsm.state === 'flee') return;
+    if (c.fsm.state === 'hidden' || (c.fsm.state === 'flee' && !c.loot)) return; // a thief can still be caught
     const dx = c.body.x + R.w / 2 - s.x;
-    if (c.fsm.state === 'thwacked') return;
+    if (c.fsm.state === 'thwacked' || c.fsm.state === 'cling') return; // on his back it is shaken off instead
     if (Math.sign(dx) !== s.facing || Math.abs(dx) > s.reach || Math.abs(c.body.y + R.h - s.y) >= 40) return;
     const how = blowOf(sim, s, dx), at = { x: c.body.x + R.w / 2, y: c.body.y };
     if (how) { c.knock = s.facing; c.blow = how; c.fsm.go('thwacked'); struck(sim, c, 'raccoon', how, at); return; }
@@ -71,18 +71,15 @@ const STATES = {
       c.face = Math.sign(dx) || c.face;
       if (!sameLevel(c) || Math.abs(dx) > R.aggroRange * 1.4) return 'patrol';
       const bold = v.boldness >= R.boldAt;
-      if (!p.carry && !bold && Math.abs(dx) < 80) { c.tv = -c.face * R.speed * 0.4; } // timid: keep a distance unless stealing
+      if (!p.carry && !bold && Math.abs(dx) < R.leapReach - 8) { c.tv = -c.face * R.speed * 0.4; } // timid: keep a distance between leaps
       else c.tv = c.face * R.speed * (0.6 + 0.8 * v.boldness);
-      if (Math.abs(dx) > R.biteRange || c.cool > 0) return;
-      c.cool = R.biteCooldown;
-      if (p.carry) { c.sim.dropCarried(c.face * R.knockToss); c.sim.say(p, 'Hey! My beam!'); return 'flee'; }
-      if (bold) { hurt(c.sim, T.damage.bite, 'bite', c.body.x + c.body.w / 2); return 'retreat'; }
-      if (p.inv.nails > 0) { p.inv.nails--; c.sim.say(p, 'It took a nail!'); return 'flee'; }
+      if (Math.abs(dx) <= R.leapReach && c.cool <= 0 && c.grounded && p.iFrames <= 0 && p.koT <= 0 && !c.sim.sleep) return 'crouch';
     },
   },
+  ...RACCOON_ATTACKS,
   retreat: { update(c, dt, f) { c.tv = -c.face * c.sim.T.raccoon.speed; if (f.time > 0.6) return 'approach'; } },
   thwacked: { // hit: held for a beat, knocked flying, dazed, then it runs; a plank hits harder than the hammer and it hides for longer
-    enter(c) { c.face = c.knock; c.launched = false; if (c.blow !== 'hammer') c.hideMult = c.sim.T.raccoon.thwackHide; },
+    enter(c) { c.face = c.knock; c.launched = false; if (c.blow !== 'hammer') c.hideMult = c.sim.T.raccoon.thwackHide; if (c.loot) { c.sim.player.inv.nails = Math.min(c.sim.T.supplies.nailsMax, c.sim.player.inv.nails + c.loot); c.sim.say(c.sim.player, 'Got my nails back.'); c.loot = 0; } },
     update(c, dt, f) {
       if (held(c, f.time)) return;
       const R = c.sim.T.raccoon, F = c.sim.T.foes, k = c.blow === 'hammer' ? F.hammerKnock : 1, daze = c.blow === 'hammer' ? F.hammerDaze : R.thwackDaze, t = f.time - F.hitPause;
@@ -96,7 +93,7 @@ const STATES = {
     update(c, dt, f) { c.tv = c.face * c.sim.T.raccoon.fleeSpeed; if (f.time > 2.5) return 'hidden'; },
   },
   hidden: {
-    enter(c) { calm(c); c.body.x = c.home.x; c.body.y = c.home.y - c.body.h; c.body.vx = c.body.vy = 0; },
+    enter(c) { calm(c); c.loot = 0; c.body.x = c.home.x; c.body.y = c.home.y - c.body.h; c.body.vx = c.body.vy = 0; },
     update(c, dt, f) { c.tv = 0; if (away(c)) return; if (f.time > c.sim.T.raccoon.hideTime * (c.hideMult ?? 1)) { c.hideMult = 1; return 'patrol'; } },
   },
 };
@@ -112,12 +109,15 @@ export const raccoonSystem = {
       c.fsm.update(dt);
       if (c.gnaws) (sim.wear[c.gnaws] ??= {}).gnaw = c.gnawing ? T.raccoon.gnawRate * (0.3 + sim.values.boldness) : 0;
       if (c.fsm.state === 'hidden') continue;
+      if (c.fsm.state === 'cling') { hangOn(c); continue; }
+      if (c.fsm.state !== 'thwacked' && runOver(sim, c, 'raccoon')) c.fsm.go('thwacked');
       const b = c.body, prev = b.y + b.h;
       b.vx = approach(b.vx, c.tv ?? 0, 1400 * dt);
       integrate(b, { gravity: T.gravity, maxFall: T.maxFallSpeed, maxStep: T.maxStep }, dt);
       const hit = moveAndCollide(b, sim.level.map, dt);
       const r = terrainUnder(sim.level.ramps, b.x + b.w / 2, b.y + b.h, prev, 6);
       if (r && b.vy >= 0) { b.y = rampHeightAt(r, b.x + b.w / 2) - b.h; b.vy = 0; }
+      c.grounded = !!(hit.onGround || r);
       if (hit.hitWall) c.face = -c.face;
       if (b.y > sim.level.bounds.h) c.fsm.go('hidden');
     }

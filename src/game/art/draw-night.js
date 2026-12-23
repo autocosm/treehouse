@@ -1,4 +1,4 @@
-// Level 6 art (M15): the coyote on its sheet (trot, stand, stalk, lunge, eyes that catch the light at
+// Level 6 art (M15): the coyote on its sheet (trot, stand, stalk, coil, pounce, snap, skid, howl, eyes that catch the light at
 // night), the electric winch (motor and drum on the main
 // platform, a sheave arm on the second storey's edge, the hook and its load), stair gates, the
 // motion floodlight (its cone when lit), the crow's nest's telescope and weather vane.
@@ -15,14 +15,15 @@ import { FONTS } from '../ui/fonts.js';
 const X = (x, v) => Math.round(x - v.x), Y = (y, v) => Math.round(y - v.y);
 const px = (ctx, c, x, y, w = 1, h = 1) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
 
-/** The coyote: a trot, a stand, a crouched stalk, the lunge; its eyes glint after dark. */
+const COYOTE = { crouch: 'crouch', lunge: 'pounce', snap: 'snap', skid: 'skid', stalk: 'stalk', howl: 'howl' };
+/** The coyote: a trot, a stand, a crouched stalk, its attacks; its eyes glint after dark. */
 export function drawCoyotesArt(ctx, kit, sim, view, t) {
   const dark = 1 - (sim.values.light ?? 1), K = kit.coyote;
   for (const id of sim.world.query('coyote')) {
     const c = sim.world.get(id, 'coyote'), st = c.fsm.state;
     if (st === 'den') continue;
     const b = c.body, x = b.x + b.w / 2 - view.x, y = b.y + b.h - view.y, moving = Math.abs(b.vx) > 8;
-    const clip = st === 'lunge' ? 'lunge' : st === 'stalk' ? 'stalk' : moving ? 'trot' : 'stand';
+    const clip = COYOTE[st] ?? (moving ? 'trot' : 'stand');
     const f = frameAt(K, clip, t, st === 'flee' ? 1.5 : 1);
     const shown = drawFoe(ctx, sim, K, f, c, x, y + 1, c.face < 0, st === 'thwacked');
     if (dark > 0.5 && shown === f && f.eye) px(ctx, '#ffe870', Math.round((x + f.eye[0] * (c.face < 0 ? -1 : 1)) * 2) / 2 - 1, Math.round((y + 1 + f.eye[1]) * 2) / 2 - 0.5, 2, 1.5);

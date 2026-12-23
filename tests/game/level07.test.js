@@ -10,7 +10,7 @@ import { createLine, lineY, stepAlong } from '../../src/engine/world/ride.js';
 import { cartLoad } from '../../src/game/entities/cart.js';
 
 const L7 = await loadDefs('level-07'), D7 = await readJson('data/demo/level-07.json');
-const calm = (T) => { T.raccoon.aggroRange = 0; T.crow.firstDelay = 1e6; T.wind.pushScale = 0; T.squirrel.aggroRange = 0; T.squirrel.acornRange = 0; };
+const calm = (T) => { T.raccoon.aggroRange = 0; T.crow.firstDelay = 1e6; T.wind.pushScale = 0; T.squirrel.aggroRange = 0; T.squirrel.throwRange = 0; };
 const mid = (b) => b.x + b.w / 2, feet = (b) => b.y + b.h;
 const fill = (sim, id) => { for (const e of sim.world.query('socket')) { const s = sim.world.get(e, 'socket'); if (s.addition === id) s.filled = true; } sim.applyAddition(id); };
 

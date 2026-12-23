@@ -70,12 +70,12 @@ test('a crow steals 2 nails, drops them in the yard, and walking over the loot g
   eq(sim.player.inv.nails, 8, 'got them back');
 });
 
-test('a swing shoos a crow swooping in; it sulks and Luke keeps his nails', () => {
+test('a swing shoos a crow diving in; it sulks and Luke keeps his nails', () => {
   const sim = makeSim(L5, (T) => { calm(T); T.crow.firstDelay = 0.5; });
   sim.clock.t = 0.5; sim.player.inv.nails = 8; sim.put(1700, 704); sim.run(10);
   let shooed = 0; sim.events.on('crowShooed', () => shooed++);
   const c = crows(sim)[0];
-  ok(sim.until(() => c.state === 'swoop' && Math.abs(c.x - (sim.player.body.x + 12)) < 70 && Math.abs(c.y - sim.player.body.y) < 60, 60 * 20), 'swooping in');
+  ok(sim.until(() => (c.state === 'hover' || c.state === 'dive') && Math.abs(c.x - (sim.player.body.x + 12)) < 70 && Math.abs(c.y - (sim.player.body.y + sim.player.body.h - 34)) < 50, 60 * 20), 'diving in');
   sim.player.facing = Math.sign(c.x - sim.player.body.x - 12) || 1; sim.tap({ tool: true });
   eq(shooed, 1); eq(c.state, 'shooed'); eq(sim.player.inv.nails, 8);
 });

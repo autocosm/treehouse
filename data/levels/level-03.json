@@ -446,6 +446,57 @@
       "note": "the toolbox goes up in the crate (too heavy for ladders) and becomes the restock point up here"
     },
     {
+      "type": "limb",
+      "id": "acorn-bough-1",
+      "x0": 1990,
+      "y0": 238,
+      "x1": 1840,
+      "y1": 204,
+      "r": 5,
+      "state": "dormant"
+    },
+    {
+      "type": "acornSpot",
+      "x": 1884,
+      "y": 214,
+      "w": 80,
+      "note": "over the bridge anchor"
+    },
+    {
+      "type": "limb",
+      "id": "acorn-bough-2",
+      "x0": 2660,
+      "y0": 242,
+      "x1": 2466,
+      "y1": 204,
+      "r": 5,
+      "state": "dormant"
+    },
+    {
+      "type": "acornSpot",
+      "x": 2512,
+      "y": 214,
+      "w": 80,
+      "note": "where the bridge lands, by the pulley"
+    },
+    {
+      "type": "limb",
+      "id": "acorn-bough-3",
+      "x0": 2726,
+      "y0": 450,
+      "x1": 2842,
+      "y1": 408,
+      "r": 5,
+      "state": "dormant"
+    },
+    {
+      "type": "acornSpot",
+      "x": 2790,
+      "y": 420,
+      "w": 90,
+      "note": "the yard behind the second oak"
+    },
+    {
       "type": "raccoonSpawn",
       "x": 2300,
       "y": 640,

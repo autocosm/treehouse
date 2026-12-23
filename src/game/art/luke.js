@@ -11,17 +11,22 @@ import { drawCarried } from './draw-world.js';
 import { createHands } from './luke-hands.js';
 import { crankTurn, standAt, drawPropsBehind, drawPropsFront } from './luke-props.js';
 
+const GET_UP = 0.3; // s of the time on his back that he spends getting up (clip length)
 const LUMBER = new Set(['beam', 'plank']);
 
 /**
  * Which clip fits the player right now.
  * @param {object} p player (entities/player.js)
- * @param {{landT: number, hurtT: number, soreT?: number}} s view state
+ * @param {{landT: number, hurtT: number, soreT?: number, duckT?: number}} s view state
  * @returns {string}
  */
 export function lukeClip(p, s) {
   const st = p.fsm.state, moving = Math.abs(p.body.vx) > 12;
+  if (p.koT > 0) return 'splat'; // down a whole screen
   if (p.quarters <= 0) return 'ko';
+  if (p.floorT > 0 && (st === 'ground' || st === 'ramp')) return p.floorT > GET_UP ? 'floored' : 'getup'; // knocked on his back
+  if (p.clung && !p.riding && st !== 'climb') return 'shake'; // a raccoon on his back
+  if (s.duckT > 0 && !p.carry && !p.riding && st !== 'climb') return 'duck'; // an acorn off the hard hat
   if (s.hurtT > 0) return 'hurt';
   const lumber = p.carry && LUMBER.has(p.carry.kind);
   if (p.riding) return lumber ? 'carry_idle' : 'balance'; // M11 hauling: the plank stays on his shoulder (Mike)
@@ -29,7 +34,7 @@ export function lukeClip(p, s) {
   if (st === 'zip') return 'zip'; // M16: hanging from the zip trolley
   if (lumber && (st === 'air' || st === 'fall' || s.landT > 0)) return 'carry_idle'; // keep the beam on his shoulder
   if (st === 'air') return 'jump';
-  if (st === 'fall') return 'fall';
+  if (st === 'fall') return p.airTop != null && p.body.y + p.body.h - p.airTop > p.T.fall.safeDrop ? 'plunge' : 'fall'; // arms and legs going: this will hurt
   if (p.cranking) return 'crank';
   if (p.action?.type === 'pull') return 'pull';
   if (p.action?.type === 'saw' || p.repairing?.prune) return 'saw';
@@ -49,7 +54,8 @@ const TUCK = 150, SLIDE = 14; // px/s on the zip line below which he tucks his k
  */
 export function createLukeView(atlas, sim = null) {
   const anim = createAnimator(atlas, 'idle'), hands = createHands(sim);
-  const s = { landT: 0, hurtT: 0, soreT: 0, prevState: 'ground', prevIFrames: 0, slide: 0 };
+  const s = { landT: 0, hurtT: 0, duckT: 0, soreT: 0, prevState: 'ground', prevIFrames: 0, slide: 0 };
+  sim?.events?.on('acorn', ({ hat }) => { if (hat) s.duckT = 0.35; });
   /** The frame to show: the crank follows the rope and the zip pose his speed, the rest play by the clock. */
   const pose = (p) => {
     if (anim.name === 'crank' && p.cranking) return atlas.anim('crank').frames[crankTurn(p.cranking, p.T)] ?? anim.frame();
@@ -64,7 +70,7 @@ export function createLukeView(atlas, sim = null) {
       if ((s.prevState === 'fall' || s.prevState === 'air') && (st === 'ground' || st === 'ramp')) s.landT = 0.16;
       if (p.iFrames > s.prevIFrames + 0.01) s.hurtT = 0.25;
       s.prevState = st; s.prevIFrames = p.iFrames;
-      s.landT = Math.max(0, s.landT - dt); s.hurtT = Math.max(0, s.hurtT - dt);
+      s.landT = Math.max(0, s.landT - dt); s.duckT = Math.max(0, s.duckT - dt); s.hurtT = Math.max(0, s.hurtT - dt);
       hands.update(dt); s.soreT = hands.sore;
       const clip = lukeClip(p, s);
       anim.play(clip, clip === 'hurt' && s.hurtT > 0.24);
@@ -81,7 +87,8 @@ export function createLukeView(atlas, sim = null) {
     /** Draw at the interpolated feet position. */
     draw(ctx, p, view, alpha, kit) {
       const [x, y] = lerpPos(p.body, alpha);
-      if (p.iFrames > 0 && Math.floor(p.iFrames * 12) % 2 === 0) return; // hurt flicker
+      const down = p.koT > 0 || p.floorT > 0;
+      if (p.iFrames > 0 && !down && !p.clung && Math.floor(p.iFrames * 12) % 2 === 0) return; // hurt flicker
       const lift = p.riding ? DECK_Y : 0, f = pose(p), dir = p.facing < 0 ? -1 : 1, wx = x + p.body.w / 2, wy = y + p.body.h;
       const [mx, my] = p.zip ? standAt(p, f, wx, wy) : [s.slide, 0], fx = wx + mx - view.x, fy = wy + my - view.y;
       const at = (q, dflt) => { const [ax, ay] = f[q] ?? dflt; return [fx + ax * dir, fy - lift + 1 + ay]; };
@@ -96,7 +103,8 @@ export function createLukeView(atlas, sim = null) {
       hands.draw(ctx, atlas, kit.hands, p, f, fx, fy - lift + 1, p.facing < 0);
       drawPropsFront(ctx, p, f, fx, fy + 1, view);
       const [hx, hy] = at('head', [0, -73]);
-      if (p.armor?.hat) stand(ctx, kit.sprites.hat, hx + 2 * dir, hy + 8, p.facing < 0);
+      if (p.armor?.hat && anim.name === 'splat') stand(ctx, kit.sprites.hat, fx + 44 * dir, fy + 1, p.facing < 0); // knocked off, beside him
+      else if (p.armor?.hat) stand(ctx, kit.sprites.hat, hx + 2 * dir, hy + 8, p.facing < 0);
       if (p.carry && !LUMBER.has(p.carry.kind)) drawCarried(ctx, kit, p.carry.kind, hx, hy - (p.armor?.hat ? 7 : 1));
       if (p.swingPlank && (p.swingT ?? 0) > 0 && kit.items.plank) drawPlankSwing(ctx, p, kit.items.plank, fx, fy);
     },
