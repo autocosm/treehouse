@@ -38,23 +38,29 @@ export function targetsFor(world, carry) {
   return out;
 }
 
-/** Open required sockets: where the main objective is built next (marked even with empty hands). */
+/** Where to build next, marked even with empty hands: the main goal's open sockets, then, once the main goal is done, whatever else is left on the list. */
 export function goalSockets(world) {
-  const out = [];
-  for (const id of world.query('socket')) { const s = world.get(id, 'socket'); if (s.required && socketOpen(world, s)) out.push(s); }
-  return out;
+  const open = { main: [], rest: [] };
+  let mainLeft = false;
+  for (const id of world.query('socket')) {
+    const s = world.get(id, 'socket');
+    if (s.required && !s.filled) mainLeft = true;
+    if (socketOpen(world, s)) (s.required ? open.main : open.rest).push(s);
+  }
+  return mainLeft ? open.main : open.rest;
 }
 
 /**
- * Open sockets: dashed slot. Open required sockets (the goal) get a white "build here" arrow. When Luke carries what one takes, a bobbing arrow marks it and its
+ * Open sockets: dashed slot. The next goals (goalSockets) get a white "build here" arrow. When Luke carries what one takes, a bobbing arrow marks it and its
  * `ghost` (a preview of the finished piece, e.g. the string lights' hooks and line) shows.
  * Locked sockets for the carried item show faintly with a lock. Milestone: M3, M6 (targets).
  */
 export function drawSockets(ctx, world, view, t, carry = null) {
+  const goals = goalSockets(world);
   for (const id of world.query('socket')) {
     const s = world.get(id, 'socket');
     if (s.filled) continue;
-    const open = socketOpen(world, s), wanted = carry && s.accepts === carry.kind, goal = open && s.required;
+    const open = socketOpen(world, s), wanted = carry && s.accepts === carry.kind, goal = goals.includes(s);
     if (!open && !wanted) continue;
     const x = Math.round(s.x - view.x), y = Math.round(s.y - view.y);
     const on = Math.floor(t * 3) % 2 === 0;

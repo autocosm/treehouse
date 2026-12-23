@@ -11,7 +11,8 @@ export function createCheckpoints(sim) {
   return { name: 'checkpoints', update() {} };
 }
 
-export function respawn(sim, { costNails = true } = {}) {
+/** @param {{costNails?: boolean, at?: {x: number, y: number}}} [o] `at`: somewhere other than the checkpoint (the house door, after a night in bed) */
+export function respawn(sim, { costNails = true, at = sim.checkpoint } = {}) {
   const p = sim.player, T = sim.T;
   if (p.carry) {
     const home = p.carry.home != null && sim.world.alive(p.carry.home) ? sim.world.get(p.carry.home, 'pile') : null;
@@ -21,10 +22,10 @@ export function respawn(sim, { costNails = true } = {}) {
   }
   if (costNails) p.inv.nails = Math.max(0, p.inv.nails - T.lives.nailCost);
   p.action = null; p.repairing = null; p.locked = false; p.airTop = null;
-  p.body.x = sim.checkpoint.x - p.body.w / 2; p.body.y = sim.checkpoint.y - p.body.h;
+  p.body.x = at.x - p.body.w / 2; p.body.y = at.y - p.body.h;
   p.body.px = p.body.x; p.body.py = p.body.y;
   p.body.vx = p.body.vy = 0;
   p.fsm.go('fall');
-  sim.camera?.snapTo(sim.checkpoint.x, sim.checkpoint.y - 60);
+  sim.camera?.snapTo(at.x, at.y - 60);
   sim.events.emit('respawn', {});
 }

@@ -137,7 +137,7 @@ test('the crow\'s nest: the tower frame raises a ladder and a top step, the tele
   sim.wind.t = 55; eq(Math.round(gustWarning(sim)), 5, 'a gust 5 s out'); sim.wind.t = 40; eq(gustWarning(sim), null);
 });
 
-test('Level 6 demo: gate, horn, cable, winch, tower, nest and telescope, no step skipped', () => {
+test('Level 6 demo: gate, horn, cable, winch, tower and nest, home to bed, then telescope and vane on day 2, no step skipped', () => {
   const sim = makeSim(L6), bot = createAutopilot(D6, sim);
   let winched = false, ladder = false;
   for (let f = 0; f < 600 * 60 && !bot.done && !sim.over; f++) {
@@ -147,6 +147,7 @@ test('Level 6 demo: gate, horn, cable, winch, tower, nest and telescope, no step
   }
   ok(sim.complete, `complete (${sim.progress.filled}/${sim.progress.required})`);
   ok(winched && ladder, `hauled on the winch ${winched}, climbed the tower ${ladder}`);
-  ok(sim.applied.includes('l6-gate'), 'the stair gate'); ok(sim.player.inv.horn > 0, 'picked up the horn');
+  for (const id of ['l6-gate', 'l6-floodlight', 'l6-vane']) ok(sim.applied.includes(id), id);
+  eq(sim.day, 2, 'took two days'); ok(sim.lastNight.home, 'slept in his own bed'); ok(sim.player.inv.horn > 0, 'picked up the horn');
   eq(bot.skipped, 0); ok(!sim.over, 'no game over'); ok(sim.t < 200, `done in ${Math.round(sim.t)} s`);
 });

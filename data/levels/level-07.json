@@ -68,16 +68,23 @@
     "level-02": [
       "l2-platform-1",
       "l2-platform-2",
-      "l2-platform-3"
+      "l2-platform-3",
+      "l2-board-lane",
+      "l2-keep-out-sign"
     ],
     "level-03": [
+      "l3-board-lane",
       "l3-bridge-anchor",
       "l3-bridge-planks",
       "l3-bridge-railing",
       "l3-pulley",
-      "l3-second-platform"
+      "l3-second-platform",
+      "l3-hammock",
+      "l3-lumber-rack",
+      "l3-workbench"
     ],
     "level-04": [
+      "l4-bucket-rope",
       "l4-loft",
       "l4-loft-ladder",
       "l4-generator-fuel",
@@ -87,21 +94,23 @@
       "l4-cable-bridge",
       "l4-breaker",
       "l4-lamp",
-      "l4-power-on"
+      "l4-power-on",
+      "l4-fridge"
     ],
     "level-05": [
       "l5-flight-1",
-      "l5-flight-2",
-      "l5-flight-3",
-      "l5-flight-4",
       "l5-treads-1",
+      "l5-flight-2",
       "l5-treads-2",
+      "l5-flight-3",
       "l5-treads-3",
+      "l5-flight-4",
       "l5-treads-4",
       "l5-tackle",
       "l5-brace-1",
       "l5-brace-2",
-      "l5-storey"
+      "l5-storey",
+      "l5-staging-rack"
     ],
     "level-06": [
       "l6-cable",
@@ -110,7 +119,10 @@
       "l6-tower-2",
       "l6-tower-3",
       "l6-nest",
-      "l6-telescope"
+      "l6-telescope",
+      "l6-vane",
+      "l6-gate",
+      "l6-floodlight"
     ]
   },
   "power": {

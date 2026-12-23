@@ -43,7 +43,7 @@ test('falling off the map returns the beam to its pile and costs 2 nails', () =>
   sim.player.body.y = 2000; sim.run(2);
   eq(pile.count, before + 1); eq(sim.player.inv.nails, tunables.supplies.nailsStart - 2); eq(sim.player.carry, null);
 });
-test('Level 2 completes when all 3 beam sockets are filled', () => {
+test('3 beams fill Level 2\'s main goal; it completes once the board lane and the sign are done too', () => {
   const sim = makeSim();
   for (let i = 0; i < 3; i++) {
     if (sim.player.inv.nails < 2) { sim.put(1235, 640); sim.run(10); tap(sim, { interact: true }); }
@@ -51,7 +51,10 @@ test('Level 2 completes when all 3 beam sockets are filled', () => {
     sim.put(1745 + 64 * i, 384); sim.run(10);
     sim.run(Math.ceil(tunables.build.placeTime / DT) + 5, { interact: true });
   }
-  ok(sim.complete, 'level complete'); eq(sim.applied.filter((id) => id.startsWith('l2-')), ['l2-platform-1', 'l2-platform-2', 'l2-platform-3']);
+  sim.run(2); eq(sim.progress.filled, 3); ok(!sim.complete, 'the list is not done');
+  eq(sim.applied.filter((id) => id.startsWith('l2-')), ['l2-platform-1', 'l2-platform-2', 'l2-platform-3']);
+  for (const id of ['l2-board-lane', 'l2-sign']) for (const e of sim.world.query('socket')) { const s = sim.world.get(e, 'socket'); if (s.id === id) { s.filled = true; sim.applyAddition(s.addition); } }
+  sim.run(2); ok(sim.complete, 'level complete');
 });
 test('walk a beam from the pile up all three switchback flights', () => {
   const sim = makeSim(); sim.put(996, 608); sim.run(10); tap(sim, { interact: true });

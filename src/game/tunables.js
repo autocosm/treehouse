@@ -105,8 +105,12 @@ export const tunables = {
   // the backdrop: light levels where the day, the low sun and night take over; how far each land plate sinks as the camera climbs; windows light up
   backdrop: { dayAt: 0.7, lowAt: 0.42, nightAt: 0.16, farY: 0.02, townY: 0.12, nearY: 0.5, windowsAt: 0.55, windowsFade: 0.25, moonGlow: 150, dawnLift: 0.7 },
   clock: { dayLengthSec: 480, sunrise: 0.25, sunset: 0.8, nightLight: 0.06 },
-  // lights out at quitHour (hard stop, Luke sleeps), wake at wakeHour, lumber from day 2 at deliveryHour (Mike 2026-12-19)
-  workday: { quitHour: 23, warnHour: 22.5, wakeHour: 7, deliveryHour: 11, sleepTime: 3, delivery: { plank: 2, beam: 1 } },
+  // lights out at quitHour (hard stop), lumber from day 2 at deliveryHour (Mike 2026-12-19). Mike 2026-12-23: from bedHour L at the house
+  // door (within doorReach px) ends the day: up at wakeHour, full stamina, and restQuarters of health back if the neighbor never had to
+  // complain. Still out at quitHour: he nods off where he is, up at lateWakeHour with lateStamina, and the neighbor has a word.
+  // warnHour 22.5 -> 22: the walk home from the far oak takes most of an hour on the fastest clock
+  workday: { bedHour: 20, warnHour: 22, quitHour: 23, wakeHour: 7, lateWakeHour: 9, lateStamina: 0.5, restQuarters: 4, doorReach: 14,
+    deliveryHour: 11, sleepTime: 3, delivery: { plank: 2, beam: 1 } },
   neighbor: { quietBelowLight: 0.35, hammerNoise: 0.12, buildNoise: 0.15, sawNoise: 0.45, decay: 0.02, appearAt: 0.6 },
   raccoon: { speed: 130, fleeSpeed: 230, scareReach: 52, bigReach: 96, biteRange: 22, biteCooldown: 1.4,
     gnawRate: 0.004, pullDamage: 0.35, boldAt: 0.45, aggroRange: 220, hideTime: 8, knockToss: 140, w: 28, h: 20,
@@ -121,9 +125,6 @@ export const tunables = {
     acornGravity: 900, dropTime: 0.5, hideTime: 10, zapTime: 1.2, scareReach: 52, chewCooldown: 8 },
   objective: { lostBelow: 64 },
 
-  // demo mode autopilot (src/game/demo/): title idle s before the demo starts (0 = off), s on the
-  // level-complete card, walk / link tolerances, give-up times, the crate pulley's
-  // route cost in px of walking, rest at a ladder foot below climbRest stamina, brace above this sway, set a load down when a raccoon is this close
   // M16 Express Lane. Mud (level `mud` spans, covered by the board track): foot speed and board top speed multipliers, board balance
   // cost per s at full speed in it; a kicker ramp's lip throws the board up at speed x slope x kick; bare joists (tile type frame) x frame on foot
   mud: { foot: 0.55, board: 0.35, balance: 0.3, kick: 4.5, frame: 0.45 },
@@ -138,8 +139,11 @@ export const tunables = {
   // zip line: gravity share along the rope, rolling friction px/s², air drag per px, top speed, grab reach px, hands px below the rope,
   // what rides along (1 yes), the brake board's stop decel, a stop without it: damage above slamSpeed; the trolley reels back in returnTime s
   zip: { gain: 1, friction: 20, drag: 0.0011, maxSpeed: 520, reach: 28, hang: 6, carry: { plank: 1, trolley: 1 }, brakeDecel: 1400, slamSpeed: 160, returnTime: 4 },
+  // demo mode autopilot (src/game/demo/): title idle s before the demo starts (0 = off), s on the
+  // level-complete card, walk / link tolerances, give-up times, the crate pulley's
+  // route cost in px of walking (pulleyCost), bedMargin: s to spare when it heads home to bed, bedPace: trip time over a flat run; rest at a ladder foot below climbRest stamina, brace above this sway, set a load down when a raccoon is this close
   demo: { attractAfter: 30, completeHold: 5, arriveTol: 4, settleSpeed: 60, linkTimeout: 30, stepTimeout: 150, pulleyCost: 300, climbRest: 0.75, braceSway: 0.45, guardRange: 110, repair: 1, seed: 1,
-    hopMin: 220, hopNear: 90, hopTol: 20, hopShort: 56 }, // Mike (2026-12-22, demos with boardHops): ride the board for runs over hopMin px when it is within hopNear; step off hopShort px early
+    bedMargin: 12, bedPace: 1.5, hopMin: 220, hopNear: 90, hopTol: 20, hopShort: 56 }, // Mike (2026-12-22, demos with boardHops): ride the board for runs over hopMin px when it is within hopNear; step off hopShort px early
 
   // M13: look up while climbing, down while holding S / descending (px); the sky deepens as the view climbs skyRange px above the ground view
   camera: { deadzoneX: 48, deadzoneY: 32, lookAhead: 40, lerp: 8, lookUp: 88, lookDown: 96, lookLerp: 3, skyRange: 640, skyStretch: 1.2 },
@@ -149,7 +153,7 @@ export const tunables = {
     creakAt: 0.5, pruneTime: 1.6, pruneReach: 24, branchGravity: 0.6, branchMaxFall: 700, branchLinger: 4 },
   // M13 grip: litter 1 -> grip 1 - litterLoss; stopping rate lost at grip 0; a beam slips (per s, scaled by how far under slipBelow) above slipSpeed x run; a swing sweeps
   grip: { litterLoss: 0.8, stopLoss: 0.75, slipBelow: 0.5, slipSpeed: 0.5, slipRate: 2.5, sweep: 0.35, bigSweep: 2, leafWind: 1.5 }, // M14: leaf fall x (1 + leafWind x wind)
-  ui: { promptFadeAfter: 3, promptHideAfter: 6, ringBelow: 0.4, sweatBelow: 0.6, labelRise: 31, bubbleRise: 40, meterRise: 47 }, // *Rise: px above Luke's body box
+  ui: { clockFlash: 3, promptFadeAfter: 3, promptHideAfter: 6, ringBelow: 0.4, sweatBelow: 0.6, labelRise: 31, bubbleRise: 40, meterRise: 47 }, // *Rise: px above Luke's body box
 };
 
 /** Slider ranges for the tunables panel: path -> [min, max, step]. Values not listed get a range around their start. */

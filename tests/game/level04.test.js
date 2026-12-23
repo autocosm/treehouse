@@ -50,7 +50,7 @@ test('Luke builds up: 2 planks frame the loft overhead, 1 plank makes its ladder
   ok(sim.until(() => sim.player.fsm.state === 'ground' && sim.player.body.y + sim.player.body.h < 300, 400, { up: true, right: true }), 'on the loft');
 });
 
-test('the switch needs power; power on lights the lamp and finishes the level', () => {
+test('the switch needs power; power on lights the lamp; the rest of the list finishes the level', () => {
   const sim = makeSim(L4, calm);
   for (const id of ['l4-loft', 'l4-ladder', 'l4-cable-1', 'l4-cable-2', 'l4-cable-3', 'l4-breaker', 'l4-lamp', 'l4-fuel']) fill(sim, id);
   sock(sim, 'l4-start').filled = true; sim.applyAddition('l4-generator-start');
@@ -61,7 +61,8 @@ test('the switch needs power; power on lights the lamp and finishes the level', 
   sim.put(1900, 384); sim.run(10); hold(sim, { interact: true }, 1);
   ok(sock(sim, 'l4-switch').filled && sim.power.live, 'switched on, power live');
   ok(sim.power.load > 0.3, 'lamp and string lights draw load');
-  ok(sim.complete, 'level complete');
+  sim.run(2); ok(!sim.complete, 'the fridge and the bucket rope are still on the list');
+  fill(sim, 'l4-fridge'); fill(sim, 'l4-bucket-rope'); sim.run(2); ok(sim.complete, 'level complete');
 });
 
 test('overload trips the breaker; L at the box resets it', () => {

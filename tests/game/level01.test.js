@@ -5,6 +5,7 @@ import { loadDefs, makeSim, readJson, DT } from './helpers.js';
 import { createAutopilot } from '../../src/game/demo/autopilot.js';
 import { LEVEL_ORDER, nextLevel } from '../../src/game/progression.js';
 import { tunables } from '../../src/game/tunables.js';
+import { objectiveLines } from '../../src/game/systems/objectives.js';
 
 const L1 = await loadDefs('level-01');
 const sock = (sim, id) => { for (const e of sim.world.query('socket')) { const s = sim.world.get(e, 'socket'); if (s.id === id) return s; } return null; };
@@ -69,12 +70,13 @@ test('a collapsed flight takes its stair out and reopens its stringer and treads
   fill(sim, 'l1-flight-a'); eq(flight(sim, 'l1-flight-a').surface, 'rough', 'rebuilt rough');
 });
 
-test('Level 1 completes with every required socket; the handrail rails flight C', () => {
+test('Level 1 completes only when the whole list is done, the handrail and the lights too', () => {
   const sim = makeSim(L1);
   for (const id of ['l1-landing-1', 'l1-flight-a', 'l1-treads-a', 'l1-landing-2', 'l1-flight-b', 'l1-treads-b', 'l1-flight-c', 'l1-treads-c']) fill(sim, id);
   ok(!sim.complete); fill(sim, 'l1-top-deck'); sim.run(2);
-  ok(sim.complete, `complete (${sim.progress.filled}/${sim.progress.required})`);
-  fill(sim, 'l1-handrail'); ok(flight(sim, 'l1-flight-c').rail, 'railed');
+  ok(!sim.complete && objectiveLines(sim)[0].done, 'main goal ticked, two lines left'); eq(sim.progress.extras, 2);
+  fill(sim, 'l1-handrail'); sim.run(2); ok(flight(sim, 'l1-flight-c').rail, 'railed'); ok(!sim.complete, 'one left');
+  fill(sim, 'l1-lights'); sim.run(2); ok(sim.complete, 'complete'); ok(objectiveLines(sim).every((l) => l.done), 'every line ticked');
 });
 
 test('Level 1 demo: landings, stringers, treads, the deck from the ladder and both extras, no step skipped', async () => {

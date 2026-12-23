@@ -15,7 +15,7 @@ the ground alone. At the top, two of the oak's upper limbs reach west under E2's
 and tape; falling leaves keep slicking the decks. Extra: a staging rack by the tackle (1 plank)."""
 import json, math, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from yard import BEAM_PILE_X, at
+from yard import built, BEAM_PILE_X, at
 from trees import post, ledger, support
 L4 = json.load(open('data/levels/level-04.json'))
 DY, T = 320, 32
@@ -116,8 +116,6 @@ objects += [
     {"type": "socket", "id": "l5-rack", "x": 1280, "y": 640, "w": 64, "accepts": "plank", "cost": {"nails": 1}, "addition": "l5-staging-rack",
      "requires": ["l5-tackle"], "required": False, "verb": "Build rack", "note": "stage hoisted lumber on W1"},
 ]
-L4_DEFAULT = ["l4-loft", "l4-loft-ladder", "l4-generator-fuel", "l4-generator-start", "l4-cable-ground", "l4-cable-trunk", "l4-cable-bridge",
-              "l4-breaker", "l4-lamp", "l4-power-on"]
 ramps = lower(L4['ramps'])
 lvl = {"id": "level-05", "name": "Going Up", "theme": "autumn",
   "clock": {"start": 0.34, "rate": 0.4, "cloud": 0.2},
@@ -127,7 +125,7 @@ lvl = {"id": "level-05", "name": "Going Up", "theme": "autumn",
   "tileSize": T, "width": W, "height": H, "left": L4['left'], "spawn": lower(L4['spawn']),
   "raise": {"5": DY},
   "inherits": ["level-01", "level-02", "level-03", "level-04"],
-  "defaultInherited": {**L4['defaultInherited'], "level-04": L4_DEFAULT},
+  "defaultInherited": {**L4['defaultInherited'], "level-04": built(L4)},
   "power": L4['power'],
   "leaves": {"rate": 0.004},
   "litter": [{"x0": 1568, "x1": 1952, "y": MAIN_Y, "amount": 0.2}, {"x0": 1216, "x1": 1472, "y": 640, "amount": 0, "max": 0.7},

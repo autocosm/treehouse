@@ -6,7 +6,7 @@ so run level03.py first. Run from the repo root: python3 tools/levels/level04.py
 data/levels/level-04.json and the l4-* additions."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from yard import HOUSE, LEFT, SPAWN, at, beam_pile, plank_pile, house_front, stations
+from yard import built, HOUSE, LEFT, SPAWN, at, beam_pile, plank_pile, house_front, stations
 from trees import scaffold_decor, PERCH_SUPPORTS, post
 L3 = json.load(open('data/levels/level-03.json'))
 W, H, T, GY = L3['width'], L3['height'], 32, 640
@@ -76,8 +76,8 @@ lvl = {"id": "level-04", "name": "Electrification", "theme": "dusk",
   "delivery": {"gascan": 1, "cable": 1},  # 11 AM from day 2 (systems/workday.js)
   "tileSize": T, "width": W, "height": H, "left": LEFT, "spawn": SPAWN,
   "inherits": ["level-01", "level-02", "level-03"],
-  "defaultInherited": {"level-01": L3['defaultInherited']['level-01'], "level-02": ["l2-platform-1", "l2-platform-2", "l2-platform-3"],
-                       "level-03": ["l3-bridge-anchor", "l3-bridge-planks", "l3-bridge-railing", "l3-pulley", "l3-second-platform"]},
+  "defaultInherited": {"level-01": L3['defaultInherited']['level-01'], "level-02": L3['defaultInherited']['level-02'],
+                       "level-03": built(L3)},
   "power": {"route": ["l4-cable-ground", "l4-cable-trunk", "l4-cable-bridge"]},
   "tileTypes": L3['tileTypes'], "ramps": L3['ramps'],
   "layers": [{"name": "geometry", "rows": [''.join(r) for r in rows]}],

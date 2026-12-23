@@ -233,7 +233,7 @@ lukes-treehouse/
 
 ## Levels and objectives
 
-Objectives are loose for now; each level has one main goal, optional extras and one comedic beat.
+Objectives are loose for now; each level has one main goal, a few smaller objectives listed under it and one comedic beat. All of them must be done to finish the level (Mike, Dec 23, 2026).
 
 **Level 1: Ground Work** (late afternoon, calm)
 
@@ -241,7 +241,7 @@ Objectives are loose for now; each level has one main goal, optional extras and 
 - Main objective: deliver 3 beams from the lumber pile to the build sockets in the tree, building the first real platform.
 - Teaches: walk, run, jump, the 15° ramps between mezzanine landings, ladders, one-way platforms, an intermediate scaffold platform as an alternate way up, picking up and placing, carrying penalties, repair, the saw.
 - Threat: raccoons that knock items out of your hands or steal a bolt; a hammer swing scares them off.
-- Optional extras: string lights and a “Keep Out Raccoons” sign. Each adds score and a little load.
+- Also on the list: string lights and a “Keep Out Raccoons” sign. Each adds score and a little load.
 - Comedic beat: the moment the platform finishes, Luke looks at the next tree.
 
 **Level 2: Expansion Phase** (breezy, overcast)
@@ -251,7 +251,7 @@ Objectives are loose for now; each level has one main goal, optional extras and 
 - Teaches: verlet bridge, sway meter, wind gusts, carrying across a moving surface, height precarity.
 - Threat: more raccoons, one chewing a bridge rope (timer pressure); gusts that push you off the bridge.
 - Luke builds a crate pulley at the second platform’s edge (2 rope), then loads beams into the crate at ground level and hoists them: the way heavy items go up without a ramp.
-- Optional extras: a hammock. Adds load.
+- Also on the list: a hammock. Adds load.
 - Comedic beat: a neighbor appears over the fence and asks if he’s getting a permit.
 
 Level 3 (Electrification) is the first post-MVP level: generator, wiring and the power load meter. It is teased on the Level 2 complete screen (an extension cord snaking up the tree). The board’s ground outlet is the first hint of power.
@@ -264,16 +264,16 @@ Level 3 (Electrification) is the first post-MVP level: generator, wiring and the
 - Hazards: frayed live cable sparks, adds load and shocks Luke (rubber gloves stop it; the hard hat does not); rushed cable runs start frayed; a run frayed through is a dead short that trips the breaker. The generator is loud at night (neighbor anger).
 - New enemy: the squirrel. It lives on the second oak's deck, chews cable runs, drops acorns on Luke below (the hard hat blocks them) and gets zapped when it chews through a live cable.
 - New moves and gear: J with a plank in hand swings the plank (a thwack knocks a raccoon or squirrel flying; it hides longer); rubber gloves; electrical tape (toolbox) lays cable and patches frays.
-- Optional extra: a mini fridge on the second oak's deck. Too heavy for ladders (crate pulley), and its compressor surges add load.
+- Also on the list: a mini fridge on the second oak's deck. Too heavy for ladders (crate pulley), and its compressor surges add load.
 - Comedic beat: the neighbor asks if it's even grounded. Teaser: Next: Going Up.
 
 ## Success, failure and progression
 
-A level is won when every required socket is filled and integrity is above zero. Losing health and failing an objective are separate failures with separate costs.
+A level is won when every objective on its list is done (all sockets filled, the ones outside the main goal too) and integrity is above zero. Losing health and failing an objective are separate failures with separate costs.
 
 | Event | Trigger | Result |
 | --- | --- | --- |
-| Level complete | All required sockets filled, integrity > 0 | Level-complete screen, additions saved, next level unlocks |
+| Level complete | Every listed objective done, integrity > 0 | Level-complete screen, additions saved, next level unlocks |
 | Lose a heart | Raccoon hit, hazard tile, fall over a set distance | Knockback, i-frames; at 0 hearts lose a life |
 | Lose a life | Hearts reach 0, or fall off the map | Respawn at last checkpoint with full hearts; carried item returns to its pile; −2 nails |
 | Game over | Lives reach 0 | Restart the level from the start; previous levels’ additions are kept |

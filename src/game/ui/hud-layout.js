@@ -1,6 +1,6 @@
 // The HUD in the concept-art layout, on the pixel font and engine/ui widgets. Panels live in HUD
 // slots that fade in only when relevant: objectives (top left), the day and clock at the top right in a
-// 2x font (amber near lights out), the bottom HUD (ui/hud-bottom.js: portrait, lives, hearts, worn items,
+// 2x font (yellow from 8 PM, red from 10 PM, blinking as it changes), the bottom HUD (ui/hud-bottom.js: portrait, lives, hearts, worn items,
 // the carried item), supplies near a toolbox / socket / weak spot, wind above breezy, board charge and
 // balance while riding, the level-complete
 // banner (the level-complete screen takes over after it, M8) and
@@ -16,12 +16,13 @@ import { targetsFor, goalSockets } from '../entities/socket.js';
 import { objectiveLines } from '../systems/objectives.js';
 import { weakSpots } from '../systems/structure.js';
 import { clockLabel } from '../systems/clock.js';
-import { workdayOn, hoursLeft } from '../systems/workday.js';
+import { workdayOn, hourBand, bedOpen, houseDoor } from '../systems/workday.js';
 import { drawBottomHud } from './hud-bottom.js';
 import { ITEM_COLOURS } from '../entities/player.js';
 
 const { panel, meter, ring } = widgets;
 const INK = '#e8e0d0', DIM = '#b8b0c8', GOOD = '#8fe08a', WARN = '#ffb45a', HEART = '#e05a6a';
+const CLOCK = { day: INK, evening: '#ffd84a', late: '#ff5a4a' }; // Mike (2026-12-23): yellow from 8 PM (bed is open), red from 10 PM
 
 /**
  * @param {object} sim @param {ReturnType<import('../engine.js').createPixelFont>} font
@@ -32,20 +33,20 @@ export function createGameHud(sim, font, VIEW, big = font) {
   const bubbles = createBubbles(font, { w: VIEW.w, h: VIEW.h });
   const seen = new WeakSet();
   const p = sim.player, T = sim.T, LH = font.height + 2;
-  let view = { x: 0, y: 0 }, completeT = 0, objW = 0, kit = null;
+  let view = { x: 0, y: 0 }, completeT = 0, objW = 0, band = hourBand(sim), flashT = 0, kit = null;
 
   hud.slot('objectives', (ctx) => {
     const lines = objectiveLines(sim).map((l) => ({
-      ...l, s: `${l.done ? '✓' : l.extra ? '·' : '→'} ${l.text}${l.progress && !l.done ? ` (${l.progress.filled}/${l.progress.required})` : ''}`,
+      ...l, s: `${l.done ? '✓' : l.timer ? '·' : '→'} ${l.text}${l.progress && !l.done ? ` (${l.progress.filled}/${l.progress.required})` : ''}`,
     }));
     objW = Math.max(...lines.map((l) => font.measure(l.s))) + 10;
     panel(ctx, 6, 6, objW, 6 + lines.length * LH);
-    lines.forEach((l, i) => font.draw(ctx, l.s, 11, 9 + i * LH, l.done ? GOOD : l.extra ? DIM : '#ffffff'));
+    lines.forEach((l, i) => font.draw(ctx, l.s, 11, 9 + i * LH, l.done ? GOOD : l.timer ? DIM : '#ffffff'));
   });
   hud.slot('clock', (ctx) => { // far right, 2x
     const wd = workdayOn(sim), cl = `${wd ? `day ${sim.day}  ` : ''}${clockLabel(sim.clock.t)}`, cw = big.measure(cl) + 14;
     panel(ctx, VIEW.w - 6 - cw, 6, cw, big.height + 8);
-    big.draw(ctx, cl, VIEW.w - 6 - cw + 7, 10, wd && hoursLeft(sim) <= T.workday.quitHour - T.workday.warnHour ? WARN : INK);
+    big.draw(ctx, cl, VIEW.w - 6 - cw + 7, 10, flashT > 0 && Math.floor(flashT * 4) % 2 ? INK : CLOCK[band]); // blinks as it changes
   });
   hud.slot('hearts', (ctx) => drawBottomHud(ctx, sim, font, VIEW, kit, ITEM_COLOURS)); // prototype layout: portrait, lives, hearts, worn, carrying
   hud.slot('supplies', (ctx) => {
@@ -92,8 +93,9 @@ export function createGameHud(sim, font, VIEW, big = font) {
   hud.slot('sleep', (ctx) => { // lights out: the yard goes dark, then the next morning
     ctx.fillStyle = 'rgba(8,6,14,0.92)'; ctx.fillRect(0, 0, VIEW.w, VIEW.h);
     const day = sim.sleep?.day ?? sim.day - 1;
-    font.draw(ctx, sim.strings.get('workday.sleep'), VIEW.w / 2, 150, INK, 'center');
-    font.draw(ctx, sim.strings.get('workday.sleepSub').replace('{day}', day), VIEW.w / 2, 170, DIM, 'center');
+    const how = sim.lastNight?.home ? 'workday.bed' : 'workday.sleep'; // his own bed, or wherever 11 PM found him
+    font.draw(ctx, sim.strings.get(how).replace('{time}', clockLabel(sim.lastNight?.at ?? 0)), VIEW.w / 2, 150, INK, 'center');
+    font.draw(ctx, sim.strings.get(sim.lastNight?.home && !sim.lastNight.quiet ? 'workday.bedNoisySub' : `${how}Sub`).replace('{day}', day), VIEW.w / 2, 170, DIM, 'center');
   }, false);
 
   return {
@@ -104,6 +106,8 @@ export function createGameHud(sim, font, VIEW, big = font) {
       const spots = weakSpots(sim);
       const near = spots.some((w) => Math.abs(w.x - (p.body.x + p.body.w / 2)) < 120 && Math.abs(w.y - p.body.y) < 120);
       if (sim.complete) completeT += dt; else completeT = 0;
+      flashT = Math.max(0, flashT - dt);
+      if (hourBand(sim) !== band) { band = hourBand(sim); flashT = band === 'day' ? 0 : T.ui.clockFlash; }
       hud.show('supplies', p.nearSupplies || near);
       hud.show('wind', sim.wind.value >= 0.25 || !!sim.nest?.vane);
       hud.show('board', !!p.riding);
@@ -132,11 +136,19 @@ function edgeArrow(ctx, sx, sy, color, mark) {
   if (mark) mark(ax, ay);
 }
 
+/** Evenings: a "z" bobs over the house door until Luke gets there; from the warning hour a red edge arrow points home. */
+function bedMarker(ctx, sim, view, font) {
+  const d = houseDoor(sim), x = d.x - view.x, y = d.y - 84 - view.y, late = hourBand(sim) === 'late';
+  if (Math.abs(sim.player.body.x + sim.player.body.w / 2 - d.x) > 40) font.draw(ctx, 'z Z', Math.round(x), Math.round(y - Math.sin(sim.t * 2.5) * 3), CLOCK[hourBand(sim)], 'center');
+  if (late) edgeArrow(ctx, x, y + 50, CLOCK.late, (ax, ay) => font.draw(ctx, 'bed', ax, ay + 10, CLOCK.late, 'center'));
+}
+
 function drawWorldAnchored(ctx, sim, view, font) {
   const p = sim.player, T = sim.T;
   for (const w of weakSpots(sim)) edgeArrow(ctx, w.x - view.x, w.y - view.y, WARN, (x, y) => font.draw(ctx, '!', x - 1, y - 4, '#2a2236'));
   if (p.carry) for (const s of targetsFor(sim.world, p.carry)) edgeArrow(ctx, s.x + s.w / 2 - view.x, s.y - view.y, '#ffd24a');
   if (!p.carry || !targetsFor(sim.world, p.carry).length) for (const s of goalSockets(sim.world)) edgeArrow(ctx, s.x + s.w / 2 - view.x, s.y - view.y, '#ffffff'); // where the objective is built
+  if (bedOpen(sim)) bedMarker(ctx, sim, view, font);
   const px = Math.round(p.body.x + p.body.w / 2 - view.x), py = Math.round(p.body.y - view.y);
   if (p.stamina < T.ui.ringBelow || p.exhausted) ring(ctx, px + 22, py + 6, 6, p.stamina, p.exhausted ? '#e05a4a' : GOOD, 3);
   if (p.haste >= T.haste.criticalAt) font.draw(ctx, '!!', px - 22, py - 2, WARN);

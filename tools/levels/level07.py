@@ -16,6 +16,7 @@ board. Extra: a kicker ramp that jumps the mud. All four pests are out: raccoon,
 coyote."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
+from yard import built
 from trees import post
 L6 = json.load(open('data/levels/level-06.json'))
 T, MORE = 32, 16
@@ -78,7 +79,6 @@ objects += [
     {"type": "socket", "id": "l7-kicker", "x": 3064, "y": GY, "w": 56, "accepts": "beam", "cost": {"nails": 1}, "addition": "l7-kicker",
      "requires": [], "required": False, "verb": "Build kicker", "note": "a kicker ramp: the board jumps the mud"},
 ]
-L6_DEFAULT = ["l6-cable", "l6-winch", "l6-tower-1", "l6-tower-2", "l6-tower-3", "l6-nest", "l6-telescope"]
 lvl = {"id": "level-07", "name": "Express Lane", "theme": "frost",
   "clock": {"start": 7 / 24, "rate": 0.4, "cloud": 0.1},
   "wind": {"seed": 7, "base": 0.2, "gusts": [{"at": 120, "strength": 0.6, "duration": 3}, {"at": 260, "strength": 0.6, "duration": 3}]},
@@ -87,7 +87,7 @@ lvl = {"id": "level-07", "name": "Express Lane", "theme": "frost",
   "tileSize": T, "width": W, "height": H, "left": L6['left'], "spawn": L6['spawn'],
   "raise": L6['raise'],
   "inherits": ["level-01", "level-02", "level-03", "level-04", "level-05", "level-06"],
-  "defaultInherited": {**L6['defaultInherited'], "level-06": L6_DEFAULT},
+  "defaultInherited": {**L6['defaultInherited'], "level-06": built(L6)},
   "power": L6['power'],
   "mud": [{"x0": MUD[0], "x1": MUD[1], "y": GY}],
   "leaves": {"rate": 0.002},

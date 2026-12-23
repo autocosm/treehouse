@@ -1,10 +1,12 @@
-// Objectives: the main goal is "every required socket filled"; extras are optional sockets. The
-// saw asks spareOf() first, so cutting can never cause a shortfall (only losing an item can). Emits
-// levelComplete once. Objective failure (a required material lost with no spare left, or an
+// Objectives: everything in the top-left list must be done before the level ends (Mike, 2026-12-23).
+// `required` sockets make up the main goal; the rest (level `objectives.extras`) are listed on their own
+// lines and count just the same. The saw asks spareOf() first, so cutting can never cause a shortfall
+// (only losing an item can). Emits levelComplete once. Objective failure (a required material lost with no spare left, or an
 // in-world timer such as a gnawed rope in M5) sends Luke back to the checkpoint without costing a
 // life, and restocks what was lost. Milestone: M3 (goals), M4 (failure).
 
 import { respawn } from './checkpoints.js';
+import { spawnItem } from '../entities/material.js';
 import { truckLine } from './deliveries.js';
 
 /** Fail the objective: back to the checkpoint, no life lost. */
@@ -15,22 +17,26 @@ export function failObjective(sim, reason) {
   sim.say(sim.player, reason);
 }
 
-/** Material still needed by open required sockets, and what is left (piles, loose, carried, crate). */
+/** Does this socket hold the level open? Main-goal sockets always; the others in any level that lists objectives (not the test rooms). */
+export const counts = (sim, s) => s.required || !!sim.level.def.objectives;
+
+/** Material still needed by the open objectives, and what is left (piles, loose, carried, crate). */
 function materialCounts(sim) {
   const need = {}, have = {};
   const { world, player: p } = sim;
   for (const id of world.query('socket')) {
     const s = world.get(id, 'socket');
-    if (s.required && !s.filled && s.accepts) need[s.accepts] = (need[s.accepts] ?? 0) + s.need - s.have;
+    if (counts(sim, s) && !s.filled && s.accepts) need[s.accepts] = (need[s.accepts] ?? 0) + s.need - s.have;
   }
   for (const id of world.query('pile')) { const pl = world.get(id, 'pile'); have[pl.kind] = (have[pl.kind] ?? 0) + pl.count; }
   for (const id of world.query('item')) { const it = world.get(id, 'item'); have[it.kind] = (have[it.kind] ?? 0) + 1; }
+  for (const id of world.query('station')) if (world.get(id, 'station').type === 'toolbox') have.toolbox = (have.toolbox ?? 0) + 1; // the workbench takes one
   if (p.carry) have[p.carry.kind] = (have[p.carry.kind] ?? 0) + 1;
   for (const it of [...(sim.pulley?.stack ?? []), ...(sim.tackle?.stack ?? []), ...(sim.winch?.stack ?? []), ...(sim.racks ?? []).flatMap((r) => r.items), ...(sim.carts ?? []).flatMap((c) => c.stack), ...(sim.truck?.stack ?? [])]) have[it.kind] = (have[it.kind] ?? 0) + 1; // M12: crate stack and racks; M14 tackle, M15 winch
   return { need, have };
 }
 
-/** How many of `kind` are left over after the required sockets are served (negative = short). */
+/** How many of `kind` are left over after every open objective is served (negative = short). */
 export function spareOf(sim, kind) {
   const { need, have } = materialCounts(sim);
   return (have[kind] ?? 0) - (need[kind] ?? 0);
@@ -51,28 +57,41 @@ export const objectivesSystem = {
   name: 'objectives',
   update(sim) {
     if (sim.complete) return;
-    let required = 0, filled = 0;
+    let required = 0, filled = 0, extras = 0, extrasFilled = 0;
     for (const id of sim.world.query('socket')) {
       const s = sim.world.get(id, 'socket');
-      if (!s.required) continue;
-      required++; if (s.filled) filled++;
+      if (s.required) { required++; if (s.filled) filled++; } else if (counts(sim, s)) { extras++; if (s.filled) extrasFilled++; }
     }
-    sim.progress = { required, filled };
+    sim.progress = { required, filled, extras, extrasFilled };
     const short = materialShortfall(sim);
     if (short) {
       const [kind, n] = short;
-      for (const id of sim.world.query('pile')) { const pl = sim.world.get(id, 'pile'); if (pl.kind === kind) { pl.count += n; break; } }
+      let pile = null;
+      for (const id of sim.world.query('pile')) { const pl = sim.world.get(id, 'pile'); if (pl.kind === kind) { pile = pl; break; } }
+      if (pile) pile.count += n;
+      else for (let i = 0; i < n; i++) spawnItem(sim.world, kind, sim.checkpoint.x + 30, sim.checkpoint.y); // one of a kind (the hammock, the fridge): back at the checkpoint
       failObjective(sim, `Lost a ${kind}. Back to the checkpoint.`);
     }
-    if (required > 0 && filled === required) { sim.complete = true; sim.events.emit('levelComplete', { applied: [...sim.applied] }); }
+    if (required > 0 && filled === required && extrasFilled === extras) { sim.complete = true; sim.events.emit('levelComplete', { applied: [...sim.applied] }); }
   },
 };
 
-/** Objective lines for the HUD: [{text, done, extra}] */
+/** Debug view: what still holds the level open. */
+export function debugObjectives(sim, overlay) {
+  const open = [];
+  for (const id of sim.world.query('socket')) { const s = sim.world.get(id, 'socket'); if (counts(sim, s) && !s.filled) open.push(s.id); }
+  const P = sim.progress;
+  overlay.section('OBJECTIVES');
+  overlay.value('main goal', `${P.filled}/${P.required}`);
+  overlay.value('also listed', `${P.extrasFilled ?? 0}/${P.extras ?? 0}`);
+  overlay.value('open', open.length > 3 ? `${open.slice(0, 3).join(' ')} +${open.length - 3}` : open.join(' ') || 'none');
+}
+
+/** Objective lines for the HUD: [{text, done, extra}] (extra: listed on its own line, still needed to finish) */
 export function objectiveLines(sim) {
   const lines = [];
   const main = sim.level.def.objectives?.main;
-  if (main) lines.push({ text: sim.strings.get(main), done: sim.complete, progress: sim.progress });
+  if (main) lines.push({ text: sim.strings.get(main), done: sim.complete || (sim.progress.required > 0 && sim.progress.filled === sim.progress.required), progress: sim.progress });
   const truck = truckLine(sim); // M16: the timed delivery
   if (truck) lines.push({ text: truck, done: false, extra: true, timer: true });
   for (const id of sim.world.query('socket')) {

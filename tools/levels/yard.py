@@ -25,6 +25,11 @@ def at(x, **k):
     return {"x": x, "y": HILL_Y, **k}
 
 
+def built(level):
+    """Everything a finished level hands on: every socket's build (the whole list has to be done, Mike 2026-12-23)."""
+    return [o["addition"] for o in level["objects"] if o["type"] == "socket"]
+
+
 def carve(g):
     """Wall off the yard left of LEFT and raise the hill in a geometry grid (list of row lists)."""
     for y in range(0, 20):
