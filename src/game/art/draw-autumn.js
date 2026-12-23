@@ -14,11 +14,18 @@ import { rope, wheel } from './draw-lines.js';
 const X = (x, v) => Math.round(x - v.x), Y = (y, v) => Math.round(y - v.y);
 const px = (ctx, c, x, y, w = 1, h = 1) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
 
-/** Crows: perched, or beating their wings in flight; a glint under the beak when carrying loot. */
+const DIVE_DRAWN = Math.PI / 4; // the slant the dive frame is drawn at
+/** Crows: perched, beating their wings, hovering, or folded in a dive along its slant; a glint under the beak when carrying loot. */
 export function drawCrowsArt(ctx, kit, sim, view, t) {
   for (const e of sim.world.query('crow')) {
-    const c = sim.world.get(e, 'crow'), fly = c.state !== 'perch', x = c.x - view.x, y = c.y - view.y;
-    drawFoe(ctx, sim, kit.crow, frameAt(kit.crow, fly ? 'fly' : 'perch', t + c.x * 0.01), c, x, y + (fly ? 6 : 4), c.face <= 0, c.tumble > 0);
+    const c = sim.world.get(e, 'crow'), st = c.state, fly = st !== 'perch', x = c.x - view.x, y = c.y - view.y;
+    if (st === 'dive' && !(c.tumble > 0)) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate((c.angle - DIVE_DRAWN) * (c.face > 0 ? 1 : -1));
+      drawFoe(ctx, sim, kit.crow, frameAt(kit.crow, 'dive', t), c, 0, 14, c.face <= 0); ctx.restore();
+      continue;
+    }
+    const clip = st === 'hover' ? 'hover' : st === 'pull' && c.t < 0.18 ? 'strike' : fly ? 'fly' : 'perch';
+    drawFoe(ctx, sim, kit.crow, frameAt(kit.crow, clip, t + c.x * 0.01), c, x, y + (fly ? 6 : 4), c.face <= 0, c.tumble > 0);
     if (fly && c.loot) { const f = c.face > 0 ? 1 : -1; px(ctx, '#d8dce8', Math.round(x + f * 15), Math.round(y) - 2, 3, 2); if (Math.floor(t * 6) % 2) px(ctx, '#ffffff', Math.round(x + f * 16), Math.round(y) - 4); }
   }
 }

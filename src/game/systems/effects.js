@@ -28,6 +28,11 @@ export function createEffects(sim, { particles, lighting, presets, rand }) {
   sim.events.on('socketFilled', ({ x, y }) => P('buildPuff', x, y));
   sim.events.on('hurt', () => { const p = sim.player; P('hurtSpark', p.body.x + p.body.w / 2, p.body.y + 20); });
   sim.events.on('thwack', ({ x, y }) => P('buildPuff', x, y + 6));
+  sim.events.on('rustle', ({ x, y }) => P('acornLeaf', x, y));
+  sim.events.on('acorn', ({ x, y }) => P('acornBits', x, y));
+  sim.events.on('acornBat', ({ x, y }) => P('acornBits', x, y));
+  sim.events.on('splat', ({ x, y }) => P('splatDust', x, y));
+  sim.events.on('heartContainer', ({ x, y }) => P('heartPop', x, y - 16));
   sim.events.on('power:short', ({ x, y }) => P('hurtSpark', x, y - 6, 12));
 
   return {

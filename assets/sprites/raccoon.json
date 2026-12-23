@@ -1,9 +1,14 @@
-{ "meta": {"image": "raccoon.png", "density": 2, "frameSize": [144, 96], "pivot": [62, 93], "name": "raccoon", "facing": "left"},
+{ "meta": {"image": "raccoon.png", "density": 2, "frameSize": [144, 136], "pivot": [62, 133], "name": "raccoon", "facing": "left"},
 "animations": {
   "walk": {"loop": true, "frames": [{"x": 0, "y": 0, "ms": 110}, {"x": 144, "y": 0, "ms": 110}, {"x": 288, "y": 0, "ms": 110}, {"x": 432, "y": 0, "ms": 110}]},
-  "busy": {"loop": true, "frames": [{"x": 144, "y": 96, "ms": 170}, {"x": 288, "y": 96, "ms": 170}]},
-  "idle": {"loop": true, "frames": [{"x": 0, "y": 96, "ms": 400}]},
-  "startled": {"loop": false, "frames": [{"x": 432, "y": 96, "ms": 300}]},
-  "scared": {"loop": true, "frames": [{"x": 0, "y": 192, "ms": 110}, {"x": 432, "y": 0, "ms": 90}]},
-  "hit": {"loop": true, "frames": [{"x": 144, "y": 192, "ms": 300}]}
+  "busy": {"loop": true, "frames": [{"x": 144, "y": 136, "ms": 170}, {"x": 288, "y": 136, "ms": 170}]},
+  "idle": {"loop": true, "frames": [{"x": 0, "y": 136, "ms": 400}]},
+  "startled": {"loop": false, "frames": [{"x": 432, "y": 136, "ms": 300}]},
+  "scared": {"loop": true, "frames": [{"x": 0, "y": 272, "ms": 110}, {"x": 432, "y": 0, "ms": 90}]},
+  "hit": {"loop": true, "frames": [{"x": 144, "y": 272, "ms": 300}]},
+  "crouch": {"loop": true, "frames": [{"x": 288, "y": 272, "ms": 300}]},
+  "leap": {"loop": false, "frames": [{"x": 432, "y": 272, "ms": 300}]},
+  "swipe": {"loop": false, "frames": [{"x": 0, "y": 408, "ms": 250}]},
+  "cling": {"loop": true, "frames": [{"x": 144, "y": 408, "ms": 160}, {"x": 288, "y": 408, "ms": 160}]},
+  "loot": {"loop": true, "frames": [{"x": 432, "y": 408, "ms": 120}, {"x": 144, "y": 0, "ms": 100}]}
 } }

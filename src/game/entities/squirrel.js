@@ -1,12 +1,12 @@
 // Squirrel (Level 4), the second pest. It lives on a deck in a tree: patrols it, chews the cable
 // runs laid across its patrol (fray; a live run frayed through is a dead short, which trips the
-// breaker and zaps the squirrel), and drops acorns on Luke when he walks below (the hard hat blocks
-// them). A swing in reach shoos it up the trunk; a swung plank thwacks it off the deck. It hides
+// breaker and zaps the squirrel), and pelts Luke with volleys of aimed acorns when he comes in range
+// (acorns.js; the hard hat only helps against the ones that land on his head). A swing in reach shoos it up the trunk; a swung plank thwacks it off the deck. It hides
 // in the canopy for a while, then comes back down. M17: one with a `nest` lives in the cabin's walls while it
 // storms, and chews the wiring from inside. Feel values: tunables.squirrel. Milestone: Level 4.
 
-import { createBody, integrate, moveAndCollide, approach, createFSM, FLAG } from '../engine.js';
-import { hurt } from '../systems/damage.js';
+import { createBody, integrate, moveAndCollide, approach, createFSM } from '../engine.js';
+import { throwAcorn } from './acorns.js';
 import { chewRun } from '../systems/power.js';
 import { blowOf, struck, spook, shoo, calm, held } from '../systems/foes.js';
 
@@ -18,7 +18,6 @@ export function spawnSquirrel(sim, def) {
   c.nest = def.nest ?? null; // M17: moves in once this addition stands and the rain drives it inside
   c.fsm = createFSM(STATES, c.nest ? 'hidden' : 'patrol', c);
   sim.world.spawn({ squirrel: c }, ['squirrel']);
-  sim.acorns ??= [];
   sim.events.on('swing', (s) => {
     const st = c.fsm.state;
     if (st === 'hidden' || st === 'flee' || st === 'thwacked') return;
@@ -42,10 +41,10 @@ function chewTarget(c) {
   }
   return best;
 }
-/** Luke walking below, in acorn range. */
-function lukeBelow(c) {
-  const p = c.sim.player, dx = p.body.x + p.body.w / 2 - cx(c);
-  return p.onGround && p.body.y + p.body.h > c.body.y + c.body.h + 64 && Math.abs(dx) < c.sim.T.squirrel.acornRange;
+/** Is Luke somewhere it can throw at: within reach to the side, level with its deck or below? */
+function inRange(c) {
+  const Q = c.sim.T.squirrel, p = c.sim.player, dx = p.body.x + p.body.w / 2 - cx(c), dy = p.body.y + p.body.h - c.body.y - c.body.h;
+  return Math.abs(dx) < Q.throwRange && dy > -48 && dy < Q.throwDrop && !c.sim.sleep && !(p.koT > 0);
 }
 
 const STATES = {
@@ -54,7 +53,7 @@ const STATES = {
       const Q = c.sim.T.squirrel, x = cx(c);
       if (x <= c.patrol[0]) c.face = 1; else if (x >= c.patrol[1]) c.face = -1;
       c.tv = c.face * Q.speed * 0.4;
-      if (lukeBelow(c) && c.acornCool <= 0) return 'drop';
+      if (inRange(c) && c.acornCool <= 0) return 'aim';
       if (c.chewCool <= 0 && (c.target = chewTarget(c))) return 'chew';
     },
   },
@@ -62,7 +61,7 @@ const STATES = {
     update(c, dt) {
       const Q = c.sim.T.squirrel, r = c.target;
       if (!r || r.fray >= 1) { c.chewCool = Q.chewCooldown; return 'patrol'; }
-      if (lukeBelow(c) && c.acornCool <= 0) return 'drop';
+      if (inRange(c) && c.acornCool <= 0) return 'aim';
       const dx = r.x - cx(c);
       c.face = Math.sign(dx) || c.face;
       c.tv = Math.abs(dx) > 4 ? c.face * Q.speed * 0.7 : 0;
@@ -70,14 +69,17 @@ const STATES = {
       if (c.chewing && chewRun(c.sim, r.id, Q.chewRate * dt)) return 'zapped';
     },
   },
-  drop: {
+  aim: { // winds up with an acorn over its head, then throws a volley
+    enter(c) { c.left = c.sim.T.squirrel.volley; c.thrownAt = null; },
     update(c, dt, f) {
-      const Q = c.sim.T.squirrel;
-      c.tv = 0;
-      if (f.time < Q.dropTime) return;
-      c.sim.acorns.push({ x: cx(c), y: c.body.y + c.body.h + 10, vy: 0 });
-      c.acornCool = Q.acornEvery * (0.7 + 0.6 * c.sim.rng.next());
-      return 'patrol';
+      const Q = c.sim.T.squirrel, b = c.sim.player.body, n = Q.volley - c.left;
+      c.tv = 0; c.face = Math.sign(b.x + b.w / 2 - cx(c)) || c.face;
+      if (f.time < Q.dropTime + n * Q.volleyGap) return;
+      const off = (c.sim.rng.next() - 0.5) * 2 * Q.spread;
+      throwAcorn(c.sim, cx(c) + c.face * 6, c.body.y - 8, b.x + b.w / 2 + b.vx * Q.lead + off, b.y + b.h * 0.3);
+      c.thrownAt = c.sim.t; c.left--;
+      c.sim.events.emit('acornThrow', { x: cx(c), y: c.body.y });
+      if (c.left <= 0) { c.acornCool = Q.acornEvery * (0.7 + 0.6 * c.sim.rng.next()); return 'patrol'; }
     },
   },
   zapped: { // frazzled by a live wire: stands there smoking, then bolts
@@ -125,18 +127,10 @@ export const squirrelSystem = {
       if (hit.hitWall) c.face = -c.face;
       if (b.y > sim.level.bounds.h || (c.fsm.state !== 'thwacked' && b.y + b.h > c.home.y + 40)) c.fsm.go('hidden'); // knocked off the deck: back up the tree
     }
-    // acorns fall until they hit Luke or the ground
-    const p = sim.player, map = sim.level.map, ts = map.tileSize;
-    sim.acorns = (sim.acorns ?? []).filter((a) => {
-      a.vy = Math.min(T.maxFallSpeed, a.vy + Q.acornGravity * dt); a.y += a.vy * dt;
-      const b = p.body;
-      if (a.x >= b.x - 3 && a.x <= b.x + b.w + 3 && a.y >= b.y && a.y <= b.y + 16) { hurt(sim, T.damage.acorn, 'acorn', a.x); sim.events.emit('acorn', { x: a.x, y: a.y }); return false; }
-      return !(map.flagsAt(Math.floor(a.x / ts), Math.floor(a.y / ts)) & FLAG.SOLID) && a.y < sim.level.bounds.h;
-    });
   },
 };
 
-/** Greybox: a rust box with a tall tail; acorns as dots. */
+/** Greybox: a rust box with a tall tail. */
 export function drawSquirrels(ctx, sim, view) {
   for (const id of sim.world.query('squirrel')) {
     const c = sim.world.get(id, 'squirrel');
@@ -144,15 +138,6 @@ export function drawSquirrels(ctx, sim, view) {
     const x = Math.round(c.body.x - view.x), y = Math.round(c.body.y - view.y);
     ctx.fillStyle = c.fsm.state === 'zapped' ? '#3a3030' : '#b0602a'; ctx.fillRect(x, y + 4, c.body.w, c.body.h - 4);
     ctx.fillStyle = '#d0803a'; ctx.fillRect(c.face > 0 ? x - 6 : x + c.body.w, y - 6, 6, 14);
-  }
-  drawAcorns(ctx, sim, view);
-}
-
-/** Falling acorns (shared by the art path). */
-export function drawAcorns(ctx, sim, view) {
-  for (const a of sim.acorns ?? []) {
-    const x = Math.round(a.x - view.x), y = Math.round(a.y - view.y);
-    ctx.fillStyle = '#8a5a2a'; ctx.fillRect(x - 2, y - 2, 5, 5); ctx.fillStyle = '#5a3a1a'; ctx.fillRect(x - 2, y - 3, 5, 2);
   }
 }
 

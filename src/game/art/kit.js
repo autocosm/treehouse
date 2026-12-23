@@ -24,8 +24,10 @@ export function createArtKit(level, themeDef, art) {
   const A = { ...DEFAULT_ART, ...(themeDef?.art ?? {}) }, T = level.def.tileSize ?? 32, decor = level.def.objects ?? [];
   const tex = bakeGroundTex(A), tiles = bakeTileArt(T), sprites = art.props;
   const light = (name) => baked(`tint:${name}:${A.wall}`, () => tinted(sprites[name], A.wall === DEFAULT_ART.wall ? '#ffffff' : A.wall, 0.55)); // big buildings take the theme's light
+  const [red, green] = [1, 3].map((i) => parseInt(A.leaf.slice(i, i + 2), 16)); // acorn twigs turn with the leaves
+  const icons = red > green ? { ...art.icons, acorns: baked('acorns:turned', () => tinted(art.icons.acorns, '#ff9a58', 0.75)) } : art.icons;
   const kit = {
-    A, tex, tiles, sprites, words: art.words, hands: art.hands, outlet: P.outletImg(),
+    A, tex, tiles, sprites, words: art.words, icons, hands: art.hands, outlet: P.outletImg(),
     items: { beam: P.beamImg(...BEAM), plank: P.beamImg(...PLANK_SIZE), ...sprites, ...(level.def.weather ? stormItems() : {}) }, // M17: the storm's loads
     luke: art.luke, raccoon: art.raccoon, coyote: art.coyote, squirrel: art.squirrel, crow: art.crow,
     paint: createTilePainter(tex, tiles, level.ramps ?? [], T, decor.filter((d) => d.type === 'limb')),

@@ -6,7 +6,7 @@ import { inheritedFor } from '../../src/game/progression.js';
 import { spawnBoard } from '../../src/game/entities/board.js';
 
 const L3 = await loadDefs('level-03');
-const calm = (T) => { T.raccoon.aggroRange = 0; T.raccoon.gnawRate = 0; T.wind.pushScale = 0; };
+const calm = (T) => { T.raccoon.aggroRange = 0; T.raccoon.gnawRate = 0; T.wind.pushScale = 0; T.acorn.margin = -1e6; };
 const hold = (sim, keys, s) => sim.run(Math.ceil(s / DT) + 5, keys);
 const buildHere = (sim) => hold(sim, { interact: true }, tunables.build.placeTime);
 const bridge = (sim) => { for (const id of ['l3-bridge-anchor', 'l3-bridge-planks']) sim.applyAddition(id); };

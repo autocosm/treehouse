@@ -6,7 +6,7 @@ Nothing is generated at runtime. Everything under `assets/` is a static file; pr
 | --- | --- | --- |
 | `assets/plates/<season>/` | `far.png`, `town.png`, `near.png`, `town_lit.png`, `near_lit.png` (and `*_morning.png` in `dusk` and `lateautumn`) and `plates.json` (density, and each plate's y, w, h, mirror, lit) for 8 seasons | Figma AI images, processed by `tools/art/plates/process.py` |
 | `assets/plates/skies/` | 15 skies, 1280x720 | the same script |
-| `assets/sprites/` | A sheet + atlas each for Luke, raccoon, coyote, squirrel, crow; `luke_hands.png`; `props`, `gear` and `words` sheets with named rects | Figma AI images, processed by `tools/art/sprites/process.py` |
+| `assets/sprites/` | A sheet + atlas each for Luke, raccoon, coyote, squirrel, crow; `luke_hands.png`; `props`, `gear`, `words` and `hearts` sheets with named rects | Figma AI images, processed by `tools/art/sprites/process.py` |
 | `assets/textures/` | `wood.png`, `bark.png`, `leaves.png`, `textures.json` | the same script |
 | `assets/fonts/` | `cabin-500.woff2`, `cabin-700.woff2` (Latin letters), `OFL.txt` | Cabin by Impallari Type, SIL Open Font License, from the `@fontsource/cabin` package. Loaded from the repo, never from a font service |
 
@@ -35,7 +35,7 @@ The valley and the town sink more slowly than the street, so climbing opens a vi
 To regenerate, put the raw Figma PNGs in a folder and run `PLATES_RAW=/path tools/build.sh --art`. The raw images are kept in the project files, not in the repo, to keep it small. To add a season: `far_`, `town_`, `near_` and `sky_<name>.png` raws, a row in `THEMES` (process.py), window boxes in `windows.py`, and a theme JSON.
 
 ## Sprites and textures
-Sheets hold 2 image pixels per game pixel (`meta.density`), which matches the 1280x720 frame buffer. Game code keeps drawing in 640x360 game pixels. Lumber, decks, stairs, ground and trees are not sprites: they are painted at level load from the textures in the theme's colours, so any length or slope works. To regenerate, run `SPRITES_RAW=/path tools/build.sh --art`; the raw images are kept in the project files.
+Sheets hold 2 image pixels per game pixel (`meta.density`), which matches the 1280x720 frame buffer; `hearts` (the heart meter, the heart container, acorns) holds 4, because the HUD draws at the display's own resolution. Game code keeps drawing in 640x360 game pixels. Lumber, decks, stairs, ground and trees are not sprites: they are painted at level load from the textures in the theme's colours, so any length or slope works. To regenerate, run `SPRITES_RAW=/path tools/build.sh --art`; the raw images are kept in the project files.
 
 ## Atlas JSON
 ```json

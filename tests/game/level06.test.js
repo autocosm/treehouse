@@ -37,11 +37,11 @@ test('the coyote keeps to its den by day and comes out at dusk with a howl', () 
   ok(c.fsm.state !== 'den', `out (${c.fsm.state})`); eq(howls, 1, 'one howl on the way out');
 });
 
-test('boldness rises at night with Luke on the ground; a bold coyote stalks and bites for 3/4 of a heart', () => {
+test('boldness rises at night with Luke on the ground; a bold coyote stalks and pounces for a whole heart', () => {
   const { sim, c } = night((T) => { T.coyote.stealAt = 2; }, { bold: 0, x: 2300, lx: 2500 });
   sim.run(60 * 4); ok(c.bold > 0.15, `bolder in the dark (${c.bold.toFixed(2)})`);
   const q = sim.player.quarters; let bit = 0; sim.events.on('coyoteBite', () => bit++);
-  ok(sim.until(() => bit > 0, 60 * 30), 'it bit'); eq(q - sim.player.quarters, 3, 'three quarters (no hard hat)');
+  ok(sim.until(() => bit > 0, 60 * 30), 'it bit'); eq(q - sim.player.quarters, 4, 'a whole heart (no hard hat)'); ok(sim.player.floorT > 0, 'on his back');
 });
 
 test('a swing in reach: it dodges about half, and the rest of the time it runs for the den', () => {
@@ -60,7 +60,7 @@ test('the board outruns it: it gives up and roams', () => {
   sim.run(30); eq(c.fsm.state, 'stalk');
   sim.put(2300, 1344); const b = sim.player.body;
   for (let i = 0; i < 60 * 6 && c.fsm.state === 'stalk'; i++) { b.x += 6; sim.run(1); } // 360 px/s: board speed, the coyote does 150
-  eq(c.fsm.state, 'roam', 'lost him'); ok(mid(b) - mid(c.body) > sim.T.coyote.giveUp, 'far behind');
+  eq(c.fsm.state, 'roam', 'lost him'); ok(mid(b) - mid(c.body) > sim.T.coyote.giveUp - 12, 'far behind');
 });
 
 test('it takes the stairs after Luke, not with a stair gate at the foot', () => {

@@ -35,6 +35,7 @@ const centre = (b) => b.x + b.w / 2;
 export function createAutopilot(def, sim) {
   const bot = { def, nav: createNav(def), i: -1, st: null, t: 0, last: {}, keys: {}, caption: '', goal: '', target: null, done: false, skipped: 0, reflex: '', thwacks: 0 };
   sim.events.on('thwack', () => bot.thwacks++);
+  sim.events.on('lifeLost', () => { bot.nav.link = null; bot.hop = null; }); // back at the checkpoint: plan afresh
   bot.tick = (dt) => tick(bot, sim, dt);
   return bot;
 }
@@ -243,6 +244,7 @@ function countItems(sim, kind) { let n = 0; for (const e of sim.world.query('ite
 function reflex(bot, sim, keys, dt) {
   const p = sim.player, D = sim.T.demo, R = sim.T.raccoon;
   if (sim.sleep) { bot.nav.link = null; return 'asleep (lights out)'; }
+  if (p.clung) { tap(bot, keys, 'tool'); return 'shake the raccoon off'; }
   if (p.fsm.state === 'ride' && !bot.st?.ride && !bot.hop) { keys.up = true; tap(bot, keys, 'jump'); return 'hop off the board'; } // W + K: off the board
   const br = sim.bridge;
   if (br && onBridge(sim) && br.railing && p.carry && br.sway > (bot.bracing ? D.braceSway * 0.7 : D.braceSway)) {
@@ -260,8 +262,8 @@ function reflex(bot, sim, keys, dt) {
     return 'thwack it with the plank';
   }
   if (pest && p.carry) { tap(bot, keys, 'interact'); return `set the ${p.carry.kind} down: raccoon`; } // can't swing with full hands
-  const coyote = pest?.kind === 'coyote' && p.inv.horn > 0 && (!p.carry || p.carry.kind === 'plank');
-  if (coyote && Math.abs(centre(pest.body) - fx) <= sim.T.coyote.hornRange - 20) { if ((p.swingT ?? 0) <= 0) tap(bot, keys, 'tool'); return 'air horn at the coyote'; } // M15
+  const coyote = p.inv.horn > 0 && (!p.carry || p.carry.kind === 'plank') && raccoonNear(sim, fx, fy, sim.T.coyote.hornRange - 20, ['coyote']);
+  if (coyote) { if ((p.swingT ?? 0) <= 0) tap(bot, keys, 'tool'); return 'air horn at the coyote'; } // M15
   const crow = crowNear(sim, fx, fy);
   if (crow && (!p.carry || p.carry.kind === 'plank')) { // M14: swing at a crow swooping in
     const dx = crow.x - fx;
@@ -285,23 +287,24 @@ function reflex(bot, sim, keys, dt) {
   return `big swing at the ${pest.kind}`;
 }
 
+const HUNTING = new Set(['stalk', 'crouch', 'lunge', 'snap', 'skid']);
 /** A raccoon, squirrel (or M15 coyote) after Luke (or close and on his level), not hiding, fleeing or knocked silly. */
-function raccoonNear(sim, fx, fy, range) {
-  for (const kind of ['raccoon', 'squirrel', 'coyote']) for (const e of sim.world.query(kind)) {
+function raccoonNear(sim, fx, fy, range, kinds = ['raccoon', 'squirrel', 'coyote']) {
+  for (const kind of kinds) for (const e of sim.world.query(kind)) {
     const c = sim.world.get(e, kind), st = c.fsm.state;
     if (st === 'hidden' || st === 'flee' || st === 'retreat' || st === 'thwacked' || st === 'zapped' || st === 'den' || st === 'home' || st === 'dodge') continue;
-    if (kind === 'coyote' && st !== 'stalk' && st !== 'lunge') continue; // M15: only one coming for Luke
+    if (kind === 'coyote' && !HUNTING.has(st)) continue; // M15: only one coming for Luke
     if (Math.abs(centre(c.body) - fx) <= range && Math.abs(c.body.y + c.body.h - fy) <= 40) return c;
   }
   return null;
 }
 
-/** A crow swooping at Luke and nearly in swing reach. */
+/** A crow after Luke and nearly in swing reach. */
 function crowNear(sim, fx, fy) {
   const C = sim.T.crow;
   for (const e of sim.world.query('crow')) {
     const c = sim.world.get(e, 'crow');
-    if (c.state === 'swoop' && c.mark?.what === 'luke' && Math.abs(c.x - fx) <= sim.T.raccoon.scareReach + C.shooPad - 6 && Math.abs(c.y - (fy - 34)) <= C.shooHeight) return c;
+    if ((c.state === 'hover' || c.state === 'dive') && Math.abs(c.x - fx) <= sim.T.raccoon.scareReach + C.shooPad - 6 && Math.abs(c.y - (fy - 34)) <= C.shooHeight) return c;
   }
   return null;
 }

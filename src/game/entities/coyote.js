@@ -2,16 +2,17 @@
 // the back fence (level object coyoteSpawn {x, y, den, range: [x0, x1]}) and comes out at dusk. Its
 // boldness (0..1) rises with the dark and with Luke on the ground nearby, falls in daylight, and drops
 // when it is scared. It roams; once bold enough it stalks Luke (it takes stairs, never ladders, and a
-// stair gate stops it), lunges for 3/4 of a heart, and steals what is left lying on the ground (the
+// stair gate stops it), attacks (coyote-attacks.js: a pounce that costs a whole heart, a snap at his boots), and steals what is left lying on the ground (the
 // lunch cooler too) and drags it to its den. Its howl carries to the neighbor; raccoons bolt from it.
-// Counters: a swing (it dodges half of them), the board (it can't keep up), the stair gate extra, the
+// Counters: a hammer swing (it dodges half of them), a swung plank (it never dodges that), the board (it can't keep up, and at
+// speed the board runs it over; both send it home for longer), the stair gate extra, the
 // motion floodlight extra (lit, it scares it off), the air horn pickup (J near it: it bolts, the
-// neighbor hears). Feel values: tunables.coyote. Debug view: state, boldness, den, stolen goods.
+// neighbor hears). A spawn with `brave` (0..1) comes out by day too and is never less bold than that. Feel values: tunables.coyote. Debug view: state, boldness, den, stolen goods.
 // Milestone: M15.
 
 import { createBody, integrate, moveAndCollide, terrainUnder, rampHeightAt, approach, createFSM } from '../engine.js';
-import { hurt } from '../systems/damage.js';
-import { blowOf, struck, spook, shoo, calm, held } from '../systems/foes.js';
+import { blowOf, struck, spook, shoo, calm, held, runOver } from '../systems/foes.js';
+import { COYOTE_ATTACKS, underLuke } from './coyote-attacks.js';
 const mid = (b) => b.x + b.w / 2, feet = (b) => b.y + b.h;
 const luke = (sim) => ({ x: mid(sim.player.body), y: feet(sim.player.body) });
 
@@ -20,7 +21,7 @@ export function spawnCoyote(sim, def) {
   const C = sim.T.coyote;
   const c = { kind: 'coyote', body: createBody(def.x - C.w / 2, def.y - C.h, C.w, C.h), face: -1, den: { x: def.den ?? def.x, y: def.y },
     range: def.range ?? [def.x - 1500, def.x], bold: 0, cool: 0, howlT: 0, ramp: null, rampDir: 0, loot: null, target: null, out: false,
-    hideFor: 0, floodT: 0, steals: 0, bites: 0, last: '', sim };
+    brave: def.brave ?? 0, sulk: 1, hideFor: 0, floodT: 0, steals: 0, bites: 0, last: '', sim };
   c.fsm = createFSM(STATES, 'den', c);
   sim.world.spawn({ coyote: c }, ['coyote']);
   sim.events.on('swing', (s) => onSwing(sim, c, s));
@@ -32,6 +33,8 @@ export function coyoteSpawners(sim) {
   sim.gates = new Map();
   return { stairGate: (sp) => { sim.gates.set(sp.ramp, { x: sp.x, y: sp.y }); } };
 }
+
+const OPEN = new Set(['lunge', 'snap', 'skid']); // committed: too late to dodge
 
 /** J near the coyote: the air horn if Luke has one (it bolts, the neighbor hears), else a swing it may dodge. */
 function onSwing(sim, c, s) {
@@ -45,14 +48,15 @@ function onSwing(sim, c, s) {
     return scare(sim, c, 'horn');
   }
   if (Math.sign(dx) !== s.facing || Math.abs(dx) > s.reach + C.w / 2 || dy >= 40) return;
-  if (sim.rng.next() < C.dodge) { c.fsm.go('dodge'); sim.events.emit('coyoteDodge', { x: mid(c.body), y: c.body.y }); return; }
+  if (!s.plank && !OPEN.has(st) && sim.rng.next() < C.dodge) { c.fsm.go('dodge'); sim.events.emit('coyoteDodge', { x: mid(c.body), y: c.body.y }); return; }
   const how = blowOf(sim, s, Math.max(0, Math.abs(dx) - C.w / 2)), at = { x: mid(c.body), y: c.body.y };
   if (how) { c.knock = s.facing; c.blow = how; struck(sim, c, 'coyote', how, at); } else shoo(sim, at);
   scare(sim, c, how ? (how === 'plank' ? 'thwack' : 'hammer') : 'swing', how ? 'thwacked' : 'flee');
 }
 
 function scare(sim, c, why, then = 'flee') {
-  c.bold = Math.max(0, c.bold - sim.T.coyote.scareDrop);
+  c.bold = Math.max(c.brave, c.bold - sim.T.coyote.scareDrop);
+  if (why === 'thwack' || why === 'board') c.sulk = sim.T.coyote.thwackHide;
   dropLoot(c);
   c.last = why; c.ramp = null;
   c.fsm.go(then);
@@ -134,7 +138,7 @@ function chase(sim, c, speed) {
 
 const goTo = (c, x, speed) => { const dx = x - mid(c.body); c.tv = Math.abs(dx) < 4 ? 0 : Math.sign(dx) * speed; if (c.tv) c.face = Math.sign(c.tv); return Math.abs(dx) < 8; };
 const C_ = (c) => c.sim.T.coyote;
-const dawn = (c) => (c.sim.values.light ?? 1) >= C_(c).arriveLight + 0.15;
+const dawn = (c) => !c.brave && (c.sim.values.light ?? 1) >= C_(c).arriveLight + 0.15;
 const wantsLuke = (c) => {
   const L = luke(c.sim), C = C_(c), b = c.body;
   return c.bold >= C.stalkAt && Math.abs(L.x - mid(b)) < C.aggroRange && !c.sim.sleep && Math.abs(L.y - feet(b)) < 400;
@@ -144,8 +148,9 @@ const STATES = {
   den: { // hidden in the den; out at dusk
     enter(c) { calm(c); c.ramp = null; c.tv = 0; const b = c.body; b.x = c.den.x - b.w / 2; b.y = c.den.y - b.h; b.vx = b.vy = 0; },
     update(c, dt, f) {
-      if ((c.sim.values.light ?? 1) < C_(c).arriveLight && f.time >= c.hideFor) {
-        if (!c.out) { c.out = true; howl(c.sim, c); }
+      if ((c.brave || (c.sim.values.light ?? 1) < C_(c).arriveLight) && f.time >= c.hideFor) {
+        c.sulk = 1;
+        if (!c.out) { c.out = true; howl(c.sim, c); return 'howl'; }
         return 'roam';
       }
     },
@@ -167,21 +172,12 @@ const STATES = {
       if (dawn(c)) return 'home';
       if (c.bold < C.stalkAt * 0.5 || Math.abs(dx) > C.giveUp || c.sim.sleep) return 'roam'; // outrun (the board) or calmed down
       chase(c.sim, c, C.stalk);
-      if (!c.ramp && Math.abs(dx) <= C.lungeReach && Math.abs(L.y - feet(b)) < 20 && c.bold >= C.lungeAt && c.cool <= 0) return 'lunge';
+      if (c.cool > 0 && !c.ramp && Math.abs(dx) < C.standOff) { c.tv = -Math.sign(dx) * C.stalk * 0.4; c.face = Math.sign(dx) || c.face; return; } // between attacks: keeps its distance, eyes on him
+      if (c.ramp || c.bold < C.lungeAt || c.cool > 0 || !c.grounded || c.sim.player.koT > 0) return;
+      if ((Math.abs(dx) <= C.lungeReach && Math.abs(L.y - feet(b)) < 20) || underLuke(c)) return 'crouch';
     },
   },
-  lunge: {
-    enter(c) { const C = C_(c); c.ramp = null; c.face = Math.sign(luke(c.sim).x - mid(c.body)) || c.face; c.body.vy = -180; c.tv = c.face * C.lunge; c.body.vx = c.tv; c.hit = false; },
-    update(c, dt, f) {
-      const C = C_(c), p = c.sim.player.body, b = c.body;
-      if (!c.hit && b.x < p.x + p.w && b.x + b.w > p.x && b.y < p.y + p.h && b.y + b.h > p.y) {
-        c.hit = true;
-        if (hurt(c.sim, C.bite, 'bite', mid(b))) { c.bites++; c.bold = Math.max(0, c.bold - C.biteCalm); c.sim.say(c.sim.player, 'Ow! Bad dog!'); c.sim.events.emit('coyoteBite', { x: mid(b), y: b.y }); }
-      }
-      if (f.time > C.lungeTime) { c.cool = C.lungeCooldown; return 'retreat'; }
-    },
-  },
-  retreat: { update(c, dt, f) { c.tv = -c.face * C_(c).stalk * 0.6; if (f.time > 0.8) return 'stalk'; } },
+  ...COYOTE_ATTACKS,
   dodge: { // a swing missed: it hops back out of reach
     enter(c) { c.ramp = null; const away = -Math.sign(luke(c.sim).x - mid(c.body)) || 1; c.tv = away * C_(c).dodgeHop; c.body.vx = c.tv; c.body.vy = -200; },
     update(c, dt, f) { if (f.time > 0.45) { c.face = -Math.sign(c.tv) || c.face; return 'stalk'; } },
@@ -220,8 +216,8 @@ const STATES = {
   flee: { // scared: run for the den; hide there a while if it gets home
     update(c, dt, f) {
       const C = C_(c);
-      if (goTo(c, c.den.x, C.flee)) { c.hideFor = C.denTime; return 'den'; }
-      if (f.time > C.fleeTime) { calm(c); return 'roam'; }
+      if (goTo(c, c.den.x, C.flee)) { c.hideFor = C.denTime * c.sulk * ((c.sim.values.light ?? 1) >= C.arriveLight ? C.dayShy : 1); return 'den'; }
+      if (f.time > C.fleeTime * c.sulk) { calm(c); return 'roam'; }
     },
   },
   home: { // daybreak: back to the den
@@ -256,9 +252,10 @@ export const coyoteSystem = {
       const c = sim.world.get(id, 'coyote');
       c.cool = Math.max(0, c.cool - dt); c.floodT = Math.max(0, c.floodT - dt);
       const near = Math.abs(L.x - mid(c.body)) < C.aggroRange && Math.abs(L.y - c.den.y) < 40;
-      c.bold = Math.min(1, Math.max(0, c.bold + dt * (C.darkRise * (1 - light) + (near ? C.groundRise : 0) - C.fall * light)));
+      c.bold = Math.min(1, Math.max(c.brave, c.bold + dt * (C.darkRise * (1 - light) + (near ? C.groundRise : 0) - C.fall * light)));
       c.fsm.update(dt);
       if (c.fsm.state === 'den') continue;
+      if (c.fsm.state !== 'thwacked' && runOver(sim, c, 'coyote')) scare(sim, c, 'board', 'thwacked');
       if (c.fsm.state !== 'flee' && c.fsm.state !== 'thwacked') for (const d of sim.power?.devices ?? []) { // a lit floodlight over it
         if (d.kind !== 'floodlight' || !(d.lit > 0) || mid(c.body) < d.x0 || mid(c.body) > d.x1 || Math.abs(feet(c.body) - d.groundY) > 48) continue;
         c.bold = Math.max(0, c.bold - C.floodScare * dt);

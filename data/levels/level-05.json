@@ -399,6 +399,47 @@
       "note": "Mike (2026-12-22, a shorter Level 5): nails up on the main platform, no trip down for every restock"
     },
     {
+      "type": "acornSpot",
+      "x": 1884,
+      "y": 500,
+      "w": 80,
+      "note": "over the loft, under the new storey"
+    },
+    {
+      "type": "limb",
+      "id": "acorn-bough-1",
+      "x0": 1970,
+      "y0": 290,
+      "x1": 1776,
+      "y1": 252,
+      "r": 5,
+      "state": "dormant"
+    },
+    {
+      "type": "acornSpot",
+      "x": 1830,
+      "y": 262,
+      "w": 100,
+      "note": "over the second storey he builds"
+    },
+    {
+      "type": "limb",
+      "id": "acorn-bough-2",
+      "x0": 2660,
+      "y0": 562,
+      "x1": 2466,
+      "y1": 524,
+      "r": 5,
+      "state": "dormant"
+    },
+    {
+      "type": "acornSpot",
+      "x": 2512,
+      "y": 534,
+      "w": 80,
+      "note": "where the bridge lands"
+    },
+    {
       "type": "crowSpawn",
       "x": 2060,
       "y": 420,

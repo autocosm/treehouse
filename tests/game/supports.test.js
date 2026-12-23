@@ -56,7 +56,7 @@ test('the stair tree runs above the top of the level and its limbs are dormant',
   const { def } = await loadDefs('level-02');
   const tree = def.objects.find((o) => o.type === 'poplar');
   ok(tree && tree.species === 'tulip poplar', 'tulip poplar (Q2.1 default)');
-  const limbs = def.objects.filter((o) => o.type === 'limb');
+  const limbs = def.objects.filter((o) => o.type === 'limb' && !o.id.startsWith('acorn-bough'));
   ok(limbs.length >= 3 && limbs.every((l) => l.state === 'dormant' && l.tree === tree.id), 'dormant limbs on the stair tree');
   ok(tree.canopyY < 120, 'canopy mostly out of frame');
 });

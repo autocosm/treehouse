@@ -411,6 +411,26 @@
       "note": "Mike (2026-12-22, a shorter Level 5): nails up on the main platform, no trip down for every restock"
     },
     {
+      "type": "limb",
+      "id": "acorn-bough-1",
+      "x0": 1970,
+      "y0": 674,
+      "x1": 1776,
+      "y1": 636,
+      "r": 5,
+      "state": "dormant"
+    },
+    {
+      "type": "limb",
+      "id": "acorn-bough-2",
+      "x0": 2664,
+      "y0": 1216,
+      "x1": 2540,
+      "y1": 1180,
+      "r": 5,
+      "state": "dormant"
+    },
+    {
       "type": "sycamore",
       "id": "sycamore",
       "species": "American sycamore",
@@ -518,7 +538,43 @@
       "range": [
         1100,
         3420
-      ]
+      ],
+      "brave": 0.5,
+      "note": "hungry enough to hunt by day"
+    },
+    {
+      "type": "limb",
+      "id": "acorn-bough-3",
+      "x0": 2664,
+      "y0": 944,
+      "x1": 2514,
+      "y1": 908,
+      "r": 5,
+      "state": "dormant"
+    },
+    {
+      "type": "acornSpot",
+      "x": 2560,
+      "y": 918,
+      "w": 80,
+      "note": "over the zip's landing"
+    },
+    {
+      "type": "limb",
+      "id": "acorn-bough-4",
+      "x0": 2726,
+      "y0": 1156,
+      "x1": 2850,
+      "y1": 1112,
+      "r": 5,
+      "state": "dormant"
+    },
+    {
+      "type": "acornSpot",
+      "x": 2790,
+      "y": 1124,
+      "w": 110,
+      "note": "the haul between the gate and the generator"
     },
     {
       "type": "crowSpawn",

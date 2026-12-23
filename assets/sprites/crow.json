@@ -1,7 +1,10 @@
-{ "meta": {"image": "crow.png", "density": 2, "frameSize": [96, 72], "pivot": [46, 60], "name": "crow", "facing": "right"},
+{ "meta": {"image": "crow.png", "density": 2, "frameSize": [96, 88], "pivot": [46, 76], "name": "crow", "facing": "right"},
 "animations": {
   "perch": {"loop": true, "frames": [{"x": 0, "y": 0, "ms": 400}]},
   "fly": {"loop": true, "frames": [{"x": 96, "y": 0, "ms": 90}, {"x": 192, "y": 0, "ms": 70}, {"x": 288, "y": 0, "ms": 90}, {"x": 192, "y": 0, "ms": 70}]},
-  "scared": {"loop": true, "frames": [{"x": 0, "y": 72, "ms": 90}, {"x": 288, "y": 0, "ms": 80}]},
-  "hit": {"loop": true, "frames": [{"x": 96, "y": 72, "ms": 300}]}
+  "scared": {"loop": true, "frames": [{"x": 0, "y": 88, "ms": 90}, {"x": 288, "y": 0, "ms": 80}]},
+  "hit": {"loop": true, "frames": [{"x": 96, "y": 88, "ms": 300}]},
+  "hover": {"loop": true, "frames": [{"x": 192, "y": 88, "ms": 110}, {"x": 192, "y": 0, "ms": 80}]},
+  "dive": {"loop": true, "frames": [{"x": 288, "y": 88, "ms": 300}]},
+  "strike": {"loop": true, "frames": [{"x": 0, "y": 176, "ms": 300}]}
 } }

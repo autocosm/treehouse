@@ -27,6 +27,7 @@ import { drawBridge, debugBridge } from '../entities/bridge.js';
 import { drawPulley, debugPulley } from '../entities/pulley.js';
 import { drawCrows, debugCrows } from '../entities/crow.js';
 import { drawCoyotes, debugCoyotes } from '../entities/coyote.js';
+import { drawAcorns, debugAcorns } from '../entities/acorns.js';
 import { debugNest } from '../entities/nest.js';
 import { drawExpressBack, drawExpressAdditions, drawCartsArt } from '../art/draw-express.js';
 import { debugTrack } from '../entities/track.js';
@@ -55,7 +56,7 @@ import { createEffects, drawForeground } from '../systems/effects.js';
 import { loadTheme, skyAt, skyHigh } from '../art/themes.js';
 import { createBackdrop } from '../art/backdrop.js';
 import { additionsFor, inheritedFor, nextLevel, LEVEL_ORDER } from '../progression.js';
-import { loadSave, writeSave, recordLevel } from '../save.js';
+import { loadSave, writeSave, recordLevel, recordHeart } from '../save.js';
 import { createSim } from '../sim.js';
 import { createArtKit } from '../art/kit.js';
 import { loadArt } from '../art/sprites.js';
@@ -94,10 +95,11 @@ export function createPlayScene(game) {
       const camera = createCamera(VIEW, level.bounds);
       camera.snapTo(level.spawn.x, level.spawn.y - 60);
       game.camera = camera;
-      const s = createSim({ level, T: game.tunables, input: dm?.input ?? game.input, rng: dm?.rng ?? game.rng, strings: createStrings(table, game.rng), additions, camera, inherited });
+      const s = createSim({ level, T: game.tunables, input: dm?.input ?? game.input, rng: dm?.rng ?? game.rng, strings: createStrings(table, game.rng), additions, camera, inherited, hearts: params.fresh ? [] : save.hearts });
       dm?.attach(s);
       s.events.on('gameOver', () => (dm ? game.scenes.go('title') : game.scenes.push('gameOver', { level: levelId })));
       if (!dm) s.events.on('levelComplete', ({ applied }) => writeSave(recordLevel(loadSave(), levelId, applied, nextLevel(levelId))));
+      if (!dm) s.events.on('heartContainer', ({ level: at }) => writeSave(recordHeart(loadSave(), at)));
       if (LEVEL_ORDER.includes(levelId) && !dm) { const sv = loadSave(); sv.current = levelId; writeSave(sv); } // Continue resumes here
       // M6 rendering: theme sky + plates, lighting, particles, foreground, HUD
       const theme = await loadTheme(game.themeId ?? level.def.theme ?? 'afternoon', game.assets);
@@ -130,8 +132,8 @@ export function createPlayScene(game) {
         ? (c, v) => { ART.drawRampsArt(c, kit, level.ramps, v); drawExpressAdditions(c, s, v, kit); drawCabin(c, kit, s, v); ART.drawBridgeArt(c, kit, s, v); ART.drawPulleyArt(c, kit, s, v); drawTackleArt(c, kit, s, v); drawWinchArt(c, kit, s, v, ITEM_COLOURS); drawGatesArt(c, s, v, kit); drawFloodlightArt(c, s, v, kit); drawNestArt(c, kit, s, v, s.t); ART.drawRackArt(c, kit, s, v); ART.drawBucketArt(c, kit, s, v); ART.drawDebrisArt(c, kit, s, v); ART.drawBranchesArt(c, kit, s, v); drawPower(c, kit, s, v, s.t); drawStormFittings(c, kit, s, v, s.t); drawLyingSnow(c, s, v); drawStructure(c, s, v, s.t, true); drawSockets(c, s.world, v, s.t, s.player.carry); }
         : (c, v) => { drawRamps(c, level.ramps, v); drawExpressAdditions(c, s, v); drawCabin(c, null, s, v); drawBridge(c, s, v); drawPulley(c, s, v, ITEM_COLOURS); drawWinchArt(c, null, s, v, ITEM_COLOURS); drawGatesArt(c, s, v); drawFloodlightArt(c, s, v); drawNestArt(c, null, s, v, s.t); drawRacks(c, s, v, ITEM_COLOURS); drawBucket(c, s, v); drawBranches(c, s, v); drawPower(c, null, s, v, s.t); drawStormFittings(c, null, s, v, s.t); drawLyingSnow(c, s, v); drawStructure(c, s, v, s.t); drawSockets(c, s.world, v, s.t, s.player.carry); } });
       addLayer({ order: LAYER.ENTITIES, parallax: 1, draw: kit
-        ? (c, v, a) => { ART.drawStationsArt(c, kit, s.world, v, s.player.action?.type === 'saw' ? s.player.action.target : null); ART.drawPickupsArt(c, kit, s.world, v, s.t); ART.drawItemsArt(c, kit, s.world, v, ITEM_COLOURS); drawCartsArt(c, s, v, kit); ART.drawRaccoonsArt(c, kit, s, v, s.t); drawSquirrelsArt(c, kit, s, v, s.t); drawLootArt(c, s, v, s.t); drawCrowsArt(c, kit, s, v, s.t); drawCoyotesArt(c, kit, s, v, s.t); if (lukeView) lukeView.draw(c, s.player, v, a, kit); else drawPlayer(c, s.player, v, a); }
-        : (c, v, a) => { drawStations(c, s.world, v, 'front'); drawPickups(c, s.world, v, s.t); drawItems(c, s.world, v); drawCartsArt(c, s, v); drawRaccoons(c, s.world, v); drawSquirrels(c, s, v); drawCrows(c, s, v); drawCoyotes(c, s, v); drawPlayer(c, s.player, v, a); } });
+        ? (c, v, a) => { ART.drawStationsArt(c, kit, s.world, v, s.player.action?.type === 'saw' ? s.player.action.target : null); ART.drawPickupsArt(c, kit, s.world, v, s.t); ART.drawItemsArt(c, kit, s.world, v, ITEM_COLOURS); drawCartsArt(c, s, v, kit); ART.drawRaccoonsArt(c, kit, s, v, s.t); drawSquirrelsArt(c, kit, s, v, s.t); drawAcorns(c, s, v, kit.icons); drawLootArt(c, s, v, s.t); drawCrowsArt(c, kit, s, v, s.t); drawCoyotesArt(c, kit, s, v, s.t); if (lukeView) lukeView.draw(c, s.player, v, a, kit); else drawPlayer(c, s.player, v, a); ART.drawRaccoonsArt(c, kit, s, v, s.t, true); }
+        : (c, v, a) => { drawStations(c, s.world, v, 'front'); drawPickups(c, s.world, v, s.t); drawItems(c, s.world, v); drawCartsArt(c, s, v); drawRaccoons(c, s.world, v); drawSquirrels(c, s, v); drawAcorns(c, s, v); drawCrows(c, s, v); drawCoyotes(c, s, v); drawPlayer(c, s.player, v, a); } });
       addLayer(particles);
       addLayer({ order: LAYER.FOREGROUND, parallax: 1, draw: (c, v) => { drawForeground(c, s, v, VIEW, kit?.bushes); drawLeaves(c, s, VIEW, v, s.t); } });
       if (s.weather) { // M17: the flash behind the land, the rain and snow in front of everything but the dark
@@ -193,6 +195,7 @@ function debugSim(sim, overlay) {
   debugBoard(sim, overlay);
   debugRaccoons(sim.world, overlay);
   debugSquirrels(sim, overlay);
+  debugAcorns(sim, overlay);
   debugCrows(sim, overlay);
   debugCoyotes(sim, overlay);
   debugFoes(sim, overlay);

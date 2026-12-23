@@ -9,10 +9,11 @@ import { ZIP_STATE } from './zipline.js';
 
 /**
  * @param {{x: number, y: number}} spawn feet position in px
- * @param {object} T tunables
+ * @param {object} T tunables @param {number} [containers] heart containers found so far
  */
-export function createPlayer(spawn, T) {
+export function createPlayer(spawn, T, containers = 0) {
   const body = createBody(spawn.x - T.player.w / 2, spawn.y - T.player.h, T.player.w, T.player.h);
+  const full = Math.min(T.hearts.max, T.hearts.start + containers) * 4;
   const p = {
     body,
     facing: 1,
@@ -34,8 +35,9 @@ export function createPlayer(spawn, T) {
     locked: false,      // true during a timed action: no move, jump or climb
     canJump: true, canClimb: true, ladderBlocked: false,
     // M4: health and upgrades
-    quarters: T.hearts.start * 4, maxQuarters: T.hearts.start * 4, lives: T.lives.start,
-    iFrames: 0, stun: 0, armor: { hat: false, gloves: false, rubber: false }, defense: 0, strength: 1, tokens: 0,
+    quarters: full, maxQuarters: full, lives: T.lives.start,
+    iFrames: 0, stun: 0, floorT: 0, koT: 0, clung: null, // s on his back, s lying there after a deadly fall, the raccoon on his back
+    armor: { hat: false, gloves: false, rubber: false }, defense: 0, strength: 1, tokens: 0,
     fsm: null,
     // set by the scene each step
     input: null, map: null, ramps: [], T,
@@ -109,5 +111,6 @@ export function debugPlayer(p, overlay) {
   overlay.value('wind push', `${Math.round(p.windPush ?? 0)} px/s`);
   overlay.value('carry', p.carry ? `${p.carry.kind} w${p.carry.weight}` : '—');
   overlay.value('supplies', `nails ${p.inv.nails} rope ${p.inv.rope} tape ${p.inv.tape}`);
+  overlay.value('hurt', `iframes ${p.iFrames.toFixed(1)} stun ${p.stun.toFixed(1)}${p.floorT > 0 ? ' FLOORED' : ''}${p.koT > 0 ? ' KO' : ''}${p.clung ? ' CLUNG' : ''} drop ${p.airTop == null ? 0 : Math.round(b.y + b.h - p.airTop)}/${p.T.fall.deadly}`);
   overlay.value('armor', `hat ${p.armor.hat ? '✓' : '–'} gloves ${p.armor.gloves ? '✓' : '–'} rubber ${p.armor.rubber ? '✓' : '–'}`);
 }

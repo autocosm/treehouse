@@ -9,8 +9,8 @@ const KEY = 'treehouse.save';
 
 /** @returns {{master: number, sfx: number, muted: boolean, bindings: Record<string, string[]>}} */
 export const freshSettings = () => ({ master: 0.8, sfx: 1, muted: false, bindings: {} });
-/** @returns {{version: number, unlocked: string[], additions: Record<string, string[]>, current: string|null, settings: ReturnType<typeof freshSettings>}} */
-export const freshSave = () => ({ version: SAVE_VERSION, unlocked: ['level-01'], additions: {}, current: null, settings: freshSettings() });
+/** @returns {{version: number, unlocked: string[], additions: Record<string, string[]>, hearts: string[], current: string|null, settings: ReturnType<typeof freshSettings>}} */
+export const freshSave = () => ({ version: SAVE_VERSION, unlocked: ['level-01'], additions: {}, hearts: [], current: null, settings: freshSettings() });
 
 /** Old saves are upgraded, never wiped. v1 had levels and additions only. */
 export function migrate(s) {
@@ -67,6 +67,12 @@ export function recordLevel(save, levelId, applied, next) {
   save.additions[levelId] = [...applied];
   if (next && !save.unlocked.includes(next)) save.unlocked.push(next);
   save.current = next ?? levelId;
+  return save;
+}
+
+/** Luke found this level's heart container: it is his from now on. */
+export function recordHeart(save, levelId) {
+  if (!save.hearts.includes(levelId)) save.hearts.push(levelId);
   return save;
 }
 

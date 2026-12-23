@@ -29,6 +29,8 @@ for i in range(3):
 objects += [
     LANE_SOCKET,
     {"type": "socket", "id": "l2-sign", "x": 1780, "y": GY, "w": 48, "accepts": "plank", "addition": "l2-keep-out-sign", "cost": {"nails": 1}, "required": False},
+    {"type": "limb", "id": "acorn-bough-1", "x0": 1990, "y0": 238, "x1": 1822, "y1": 204, "r": 5, "state": "dormant"},
+    {"type": "acornSpot", "x": 1870, "y": 214, "w": 90, "note": "over the platform he builds"},
     {"type": "raccoonSpawn", "x": 1500, "y": GY, "patrol": [1150, 1750]},
     {"type": "neighborFence", "x": 2180, "y": GY},
     {"type": "pickup", "kind": "hat", **at(HOUSE["x"] + 26)},

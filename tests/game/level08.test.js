@@ -12,7 +12,7 @@ import { lampLit } from '../../src/game/systems/power.js';
 
 const L8 = await loadDefs('level-08'), D8 = await readJson('data/demo/level-08.json'), L7 = await readJson('data/levels/level-07.json');
 const FLOOR = 832, ROOF = 704, SHELL = ['l8-posts', 'l8-beam', 'l8-rafters', 'l8-roofing', 'l8-walls', 'l8-door'];
-const calm = (T) => { T.raccoon.aggroRange = 0; T.raccoon.gnawRate = 0; T.crow.firstDelay = 1e6; T.squirrel.aggroRange = 0; T.squirrel.acornRange = 0; T.squirrel.chewRate = 0; T.coyote.aggroRange = 0; };
+const calm = (T) => { T.raccoon.aggroRange = 0; T.raccoon.gnawRate = 0; T.crow.firstDelay = 1e6; T.squirrel.aggroRange = 0; T.squirrel.throwRange = 0; T.squirrel.chewRate = 0; T.coyote.aggroRange = 0; };
 const socket = (sim, id) => [...sim.world.query('socket')].map((e) => sim.world.get(e, 'socket')).find((s) => s.id === id);
 const build = (sim, ids) => { for (const id of ids) { const s = socket(sim, id); s.filled = true; s.have = s.need; sim.applyAddition(id); } };
 const hours = (sim, h) => { sim.clock.t = h / 24; };

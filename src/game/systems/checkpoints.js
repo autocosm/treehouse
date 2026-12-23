@@ -21,7 +21,7 @@ export function respawn(sim, { costNails = true, at = sim.checkpoint } = {}) {
     p.carry = null;
   }
   if (costNails) p.inv.nails = Math.max(0, p.inv.nails - T.lives.nailCost);
-  p.action = null; p.repairing = null; p.locked = false; p.airTop = null;
+  p.action = null; p.repairing = null; p.locked = false; p.airTop = null; p.floorT = 0; p.koT = 0;
   p.body.x = at.x - p.body.w / 2; p.body.y = at.y - p.body.h;
   p.body.px = p.body.x; p.body.py = p.body.y;
   p.body.vx = p.body.vy = 0;

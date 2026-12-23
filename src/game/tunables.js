@@ -50,11 +50,13 @@ export const tunables = {
     windLift: 1400, loadPull: 2600, swayThreshold: 0.55, swayWear: 0.012, stumbleCooldown: 2.5, braceSway: 0.4 },
 
   hurt: { knockback: 10 * TILE, iFrames: 1.0, stun: 0.3 },
-  damage: { bite: 2, fallingObject: 2, ropeBurn: 1, fall: 4, fallMinPx: 6 * TILE, bail: 1, shock: 3, acorn: 1, branch: 3, zipSlam: 1 }, // quarters of a heart
-  lives: { start: 3, nailCost: 2 },
+  damage: { bite: 2, fallingObject: 2, ropeBurn: 1, fall: 4, fallMinPx: 6 * TILE, bail: 1, shock: 3, acorn: 2, scratch: 1, branch: 3, zipSlam: 1 }, // quarters of a heart
+  lives: { start: 3, nailCost: 2, koTime: 1.3 }, // koTime: s he lies there after a deadly fall
+  // the heart meter: s a lost quarter flashes, s a healed heart swells and by how much, s a new container bursts, quarters it beats from, beats per s
+  heartMeter: { loss: 0.6, gain: 0.35, swell: 0.22, burst: 0.9, lowAt: 4, beat: 1.6 },
   hearts: { start: 3, max: 8 },                 // heart containers; damage is in quarters
   armor: { hatDefense: 1, glovesBlockRopeBurn: 1 }, // quarters subtracted / 1 = gloves stop rope burn; rubber gloves stop shocks; the hat does nothing for a shock
-  fall: { safeDrop: 6 * TILE },                  // px of drop before fall damage (damage.fall quarters)
+  fall: { safeDrop: 6 * TILE, deadly: VIEW.h },  // px of drop before fall damage (damage.fall quarters), and the drop that takes a life outright (a whole screen, Mike 2026-12-23)
   hazardKnock: 420,
 
   build: { placeTime: 1.0, repairTime: 1.2, bigSwingHold: 0.3, repairRestore: 0.4, socketReach: 28 },
@@ -72,23 +74,29 @@ export const tunables = {
     crateCapacity: 3, hoistSlow: 0.25, hoistStamina: 0.25, ropeWear: 0.002, windSwing: 6, swingRate: 2.2, spillHaste: 0.5, spillChance: 0.6, homeReach: 40 },
   rack: { slots: 6, reach: 10, loadPerWeight: 0.3, nightLight: 0.35, raccoonReach: 40, knockEvery: 6, holds: { plank: 1, beam: 1, cable: 1, gascan: 1 } },
   bucket: { nails: 6, reach: 24, haulSpeed: 90, staminaDrain: 0.05, lowerSpeed: 160 },
-  // M14 crows: flight speeds px/s, first and repeat swoop delays s (jittered), range from the perch, nails Luke must have to tempt one, nails stolen,
+  // M14 crows: flight speeds px/s, first and repeat attack delays s (jittered), range from the perch, nails stolen,
   // grab distance, give up after s, sulk s after a shoo, light below which they roost, shoo reach padding and height, drop height
-  crow: { speed: 150, fleeSpeed: 260, firstDelay: 14, every: 26, range: 700, minNails: 3, steal: 2, grabReach: 14, giveUp: 9, sulk: 30, dayLight: 0.35,
-    shooPad: 24, shooHeight: 60, dropHeight: 30 },
+  crow: { speed: 150, fleeSpeed: 260, firstDelay: 9, every: 13, range: 700, steal: 2, grabReach: 12, giveUp: 6, sulk: 22, dayLight: 0.35,
+    shooPad: 24, shooHeight: 60, dropHeight: 30,
+    // the dive (Mike, 2026-12-23): how far up and out to the side it starts (px, least..most: 35 to 60 degrees), s it hovers first, speed px/s,
+    // s of Luke's run it leads by, s to pull out, passes before it goes home, quarters a peck, share of the usual knockback
+    diveUp: 170, diveOut: [100, 230], hover: 0.55, diveSpeed: 430, lead: 0.2, pullTime: 0.5, passes: 2, peck: 2, knock: 0.6 },
   // M14 block and tackle: load capacity, rope speed and stamina as shares of the crate pulley's
   tackle: { capacity: 9, speed: 0.5, stamina: 0.5 },
   // M15 electric winch: load capacity, rope speed as a share of the crate's; no stamina, it runs off the breaker (power.loads.winch while it hauls)
   winch: { capacity: 8, speed: 2 },
   // M15 coyote: body px; speeds px/s (roam, stalk, lunge, flee, dragging loot); boldness 0..1 rises per s with dark x darkRise and Luke on
   // the ground nearby x groundRise, falls per s with light x fall, drops scareDrop when scared; it stalks, steals, lunges at these;
-  // lunge reach px and time s, quarters a bite, lunge cooldown s, boldness a bite spends; a swing misses it with chance dodge (it hops back dodgeHop px/s);
+  // it coils windup s, pounces from lungeReach px (lungeUp px/s up, at most lungeTime s), quarters a bite and s it floors Luke, s it backs off, skids
+  // after a miss, s between attacks and after a bite that landed (it keeps standOff px away meanwhile), boldness a bite spends; snaps up at Luke within snapUp px above and snapReach px aside (jump px/s);
+  // the hammer misses it with chance dodge (it hops back dodgeHop px/s); a plank or the board never does and keeps it away thwackHide x longer;
   // it gives up past giveUp px, notices Luke within aggroRange px; out of the den at dusk below arriveLight; howls every s (neighbor
-  // noise); raccoons within raccoonScare px bolt; flees fleeTime s, then hides denTime s; air horn blasts per pickup, range px, noise;
+  // noise); raccoons within raccoonScare px bolt; flees fleeTime s, then hides denTime s (dayShy x longer by day); air horn blasts per pickup, range px, noise;
   // a lit floodlight takes floodScare boldness per s; items within stealFar px of Luke are safe
-  coyote: { w: 34, h: 20, roam: 70, stalk: 150, lunge: 340, flee: 260, drag: 90, darkRise: 0.03, groundRise: 0.02, fall: 0.05, scareDrop: 0.5,
-    stalkAt: 0.25, stealAt: 0.35, lungeAt: 0.5, lungeReach: 46, lungeTime: 0.35, bite: 3, lungeCooldown: 5, biteCalm: 0.25, dodge: 0.5, dodgeHop: 220,
-    giveUp: 420, aggroRange: 380, arriveLight: 0.45, howlEvery: 40, howlNoise: 0.2, raccoonScare: 140, fleeTime: 5, denTime: 12,
+  coyote: { w: 34, h: 20, roam: 70, stalk: 165, lunge: 340, flee: 260, drag: 90, darkRise: 0.06, groundRise: 0.02, fall: 0.05, scareDrop: 0.5,
+    stalkAt: 0.25, stealAt: 0.35, lungeAt: 0.45, windup: 0.4, lungeReach: 104, lungeUp: 460, lungeTime: 0.6, bite: 4, floorTime: 0.8, backOff: 0.7, skidTime: 0.5, lungeCooldown: 2, biteRest: 4.5, standOff: 80,
+    biteCalm: 0.1, howlTime: 0.9, snapUp: 110, snapReach: 26, snapJump: 720, thwackHide: 1.6, dodge: 0.5, dodgeHop: 220,
+    giveUp: 420, aggroRange: 380, arriveLight: 0.45, howlEvery: 40, howlNoise: 0.2, raccoonScare: 140, fleeTime: 5, denTime: 12, dayShy: 2.5,
     hornBlasts: 3, hornRange: 200, hornNoise: 0.35, floodScare: 0.8, stealFar: 260 },
   // M15 motion floodlight: stays lit hold s after motion in its cone at night (light below nightBelow); lunch cooler: quarters and stamina a
   // lunch break gives (once a day, walk into the cooler); crow's nest: the weather vane warns of a gust this many s ahead, telescope reach px, s between its lines
@@ -116,13 +124,16 @@ export const tunables = {
   workday: { bedHour: 20, warnHour: 22, quitHour: 23, wakeHour: 7, lateWakeHour: 9, lateStamina: 0.5, restQuarters: 4, doorReach: 14,
     deliveryHour: 11, sleepTime: 3, delivery: { plank: 2, beam: 1 } },
   neighbor: { quietBelowLight: 0.35, hammerNoise: 0.12, buildNoise: 0.15, sawNoise: 0.45, decay: 0.02, appearAt: 0.6 },
-  raccoon: { speed: 130, fleeSpeed: 230, scareReach: 52, bigReach: 96, biteRange: 22, biteCooldown: 1.4,
+  raccoon: { speed: 130, fleeSpeed: 230, scareReach: 52, bigReach: 96, biteCooldown: 2.2,
+    // the leap: s it crouches first, from how far px, px/s along and up, nails it takes; on Luke's back: s between scratches, s it holds on, his speed
+    windup: 0.4, leapReach: 88, leap: 270, leapUp: 480, nails: 2, clingEvery: 1.1, clingTime: 4, clingSlow: 0.6,
     gnawRate: 0.004, pullDamage: 0.35, boldAt: 0.45, aggroRange: 220, hideTime: 8, knockToss: 140, w: 28, h: 20,
     thwackKnock: 420, thwackLift: 300, thwackDaze: 0.7, thwackHide: 1.5 }, // plank thwack: px/s back and up, s dazed, hideTime multiplier
   // what pests share when Luke swings (systems/foes.js): a swing that lands within hitReach px is a hit, beyond it only a scare; a hit holds
   // still for hitPause s, then knocks back (the hammer and the coyote: share of raccoon.thwackKnock); camera shake; the crow's tumble s and px/s.
   // Drawing: flash s and times per s, its glow in the dark px, spin rad/s while knocked, the threat mark's rise px
-  foes: { hitReach: 44, hitPause: 0.08, hammerKnock: 0.6, hammerDaze: 0.4, coyoteKnock: 0.7, shake: 0.3, crowTumble: 0.55, crowKnock: 160, crowDrop: 70,
+  // the board bowls over a ground pest from boardHit px/s, keeps boardSlow of its speed and costs boardBalance
+  foes: { boardHit: 170, boardSlow: 0.7, boardBalance: 0.3, hitReach: 44, hitPause: 0.08, hammerKnock: 0.6, hammerDaze: 0.4, coyoteKnock: 0.7, shake: 0.3, crowTumble: 0.55, crowKnock: 160, crowDrop: 70,
     flashTime: 0.8, flashRate: 9, flashGlow: 48, spin: 9, markRise: 20 },
   // comic words (art/word-fx.js): s on screen, s to pop in, how far past full size, px above the spot and to the side away from Luke, px drift, tilt rad, shout size, the impact star's s and size
   words: { time: 0.95, pop: 0.08, over: 1.35, above: 40, aside: 24, rise: 12, tilt: 0.1, small: 0.8, starTime: 0.18, starSize: 0.85 },
@@ -133,9 +144,13 @@ export const tunables = {
   power: { capacity: 1, fuelDrain: 0.0025, idleFuel: 0.2, tripAfter: 0.8, sparkLoad: 0.15, frayAt: 0.6, shockReach: 26,
     rushedFray: 1.5, loads: { lamp: 0.3, lights: 0.15, fridge: 0.25, winch: 0.3, floodlight: 0.2, outlet: 0.2, heater: 0.25 }, surgeEvery: 18, surgeLoad: 0.25, surgeTime: 1.5,
     reach: 36, refuelBelow: 0.9, pullTime: 1.2, pullStamina: 0.15, genNoise: 0.01, tapeTime: 1.0, tape: 1 },
-  // squirrel (Level 4): runs its deck, chews cable (fray per s), drops acorns on Luke below (every s, x reach), hides up the trunk
-  squirrel: { speed: 170, fleeSpeed: 280, w: 18, h: 14, chewRate: 0.02, aggroRange: 150, acornEvery: 3.5, acornRange: 64,
-    acornGravity: 900, dropTime: 0.5, hideTime: 10, zapTime: 1.2, scareReach: 52, chewCooldown: 8 },
+  // squirrel (Level 4): runs its deck, chews cable (fray per s), hides up the trunk; throws volleys of acorns at Luke within throwRange px aside and
+  // throwDrop px below: every s, s it winds up, acorns a volley and s between them, px they scatter, s of his run it leads by
+  squirrel: { speed: 170, fleeSpeed: 280, w: 18, h: 14, chewRate: 0.02, aggroRange: 150, acornEvery: 7, throwRange: 230, throwDrop: 330, volley: 3, volleyGap: 0.28, spread: 34, lead: 0.15,
+    dropTime: 0.55, hideTime: 10, zapTime: 1.2, scareReach: 52, chewCooldown: 8 },
+  // acorns (entities/acorns.js): gravity px/s², a throw's speed px/s and least and most s in the air, knockback share; a laden twig shakes warn s when
+  // Luke is within margin px of its spread on the floor below, drops one every gap s, grows back after every s; a swing bats them away
+  acorn: { gravity: 900, speed: 300, minFlight: 0.45, maxFlight: 1.1, knock: 0.45, warn: 0.6, gap: 0.12, margin: 18, every: 20, batHeight: 46, batSpeed: 320 },
   objective: { lostBelow: 64 },
 
   // M16 Express Lane. Mud (level `mud` spans, covered by the board track): foot speed and board top speed multipliers, board balance
