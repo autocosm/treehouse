@@ -31,6 +31,7 @@ import { expressSteps, cartSource, byCart } from './express.js';
 import { fullhouseSteps } from './fullhouse.js';
 import { stormSteps, panelReflex } from './storm.js';
 import { movieSteps } from './movie.js';
+import { inspectionSteps } from './inspection.js';
 
 const centre = (b) => b.x + b.w / 2;
 
@@ -56,7 +57,7 @@ function toolboxes(sim) {
   for (const e of sim.world.query('station')) { const s = sim.world.get(e, 'station'); if (s.type === 'toolbox') out.push({ x: s.x + s.w / 2, y: s.y }); }
   return out;
 }
-const goTo = (bot, sim, x, y, keys, dt, tol) => hop(bot, sim, x, y, keys, dt) ?? navigate(bot.nav, sim, { x, floor: floorAt(bot.def.floors, x, y), tol }, keys, dt);
+const goTo = (bot, sim, x, y, keys, dt, tol) => (!floorAt(bot.def.floors, x, y) && onSpan(sim, x, y)) ? toSpan(bot.nav, sim, x, keys, dt) : hop(bot, sim, x, y, keys, dt) ?? navigate(bot.nav, sim, { x, floor: floorAt(bot.def.floors, x, y), tol }, keys, dt);
 
 /** Mike (2026-12-22): in a demo with `boardHops`, a long run along the same floor, hands empty or holding a plank, with the board
  *  close by, rides the board (demo/ride.js) instead of walking. Returns null when walking is the way. */
@@ -117,7 +118,8 @@ function fetch(bot, sim, kind, keys, dt, want = 1) {
     if (sim.world.get(e, 'item').kind !== kind) continue;
     const b = sim.world.get(e, 'body');
     const x = centre(b), y = b.y + b.h, span = onSpan(sim, x, y); // or knocked out of his hands on the bridge
-    if (span || floorAt(bot.def.floors, x, y)) loose.push({ x, y, span });
+    const at = span ? x : [x, x - sim.T.demo.edgeReach, x + sim.T.demo.edgeReach].find((q) => floorAt(bot.def.floors, q, y)); // M21: one hanging over a deck's edge is taken from the deck
+    if (at !== undefined) loose.push({ x: at, y, span });
   }
   const piles = [];
   for (const e of sim.world.query('pile')) { const pl = sim.world.get(e, 'pile'); if (pl.kind === kind && pl.count > 0) piles.push({ x: pl.x + pl.w / 2, y: pl.y }); }
@@ -218,7 +220,7 @@ const STEPS = {
     return 'moving';
   },
 };
-Object.assign(STEPS, expressSteps({ goTo, tap }), stormSteps({ goTo, tap, restock, fetch }), fullhouseSteps({ goTo, tap, restock }), workshopSteps({ goTo, tap, socketById }), movieSteps({ goTo, tap, restock, fetch })); // M16: hitch, unhitch, load (demo/express.js); M17: storm, shovel (demo/storm.js); M18: mend (demo/fullhouse.js); M19: play (demo/workshop.js); M20: pizza, movie (demo/movie.js)
+Object.assign(STEPS, expressSteps({ goTo, tap }), stormSteps({ goTo, tap, restock, fetch }), fullhouseSteps({ goTo, tap, restock }), workshopSteps({ goTo, tap, socketById }), movieSteps({ goTo, tap, restock, fetch }), inspectionSteps({ goTo, tap, restock, fetch })); // M16: hitch, unhitch, load (demo/express.js); M17: storm, shovel (demo/storm.js); M18: mend (demo/fullhouse.js); M19: play (demo/workshop.js); M20: pizza, movie (demo/movie.js); M21: rake, hook, water, refuel, inspection (demo/inspection.js)
 const kindOf = (s) => Object.keys(STEPS).find((k) => k in s) ?? 'caption';
 function countItems(sim, kind) { let n = 0; for (const e of sim.world.query('item')) if (sim.world.get(e, 'item').kind === kind) n++; return n; }
 

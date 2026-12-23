@@ -7,9 +7,10 @@
 // values: tunables.neighbor. Running or riding on a bare stair is a noise too; walking, the elevator and
 // the fire pole are quiet. M20 (Level 11): with a pizza and an invitation (spawn {type: 'invite'}) and a chair on
 // the platform ({type: 'guestChair', x, y, ladder: x}) they come over at neighbor.comeAt, climb up and watch: then no
-// noise makes them cross. Debug: debugNoise. Milestone: M19.
+// noise makes them cross. M21 (Level 12): a seat with a `route` (entities/walker.js) and an hour `at` is invitation enough. Debug: debugNoise. Milestone: M19.
 
 import { approach, createFSM, surfaceY } from '../engine.js';
+import { createWalker, stepWalker } from './walker.js';
 
 const SWITCH_REACH = 34; // px from the generator's middle to where they stand (art)
 const NAPPING = new Set(['nap', 'jolt']);
@@ -22,7 +23,7 @@ export function yardAsleep(sim) {
 
 /** @param {object} sim @param {{x: number, y: number}} def the chair */
 export function spawnYardNeighbor(sim, def) {
-  const n = { sim, chair: { x: def.x, y: def.y }, x: def.x, y: def.y, face: -1, up: false, lemonade: false, invited: false, seat: null, line: '', lineT: 0, trips: 0, stirred: false };
+  const n = { sim, chair: { x: def.x, y: def.y }, x: def.x, y: def.y, face: -1, up: false, lemonade: false, invited: false, seat: null, chairs: [], walker: null, line: '', lineT: 0, trips: 0, stirred: false };
   n.fsm = createFSM(STATES, 'sit', n);
   sim.neighbor ??= { x: def.x, y: def.y, up: 0, line: '' };
   sim.neighbor.yard = n;
@@ -35,13 +36,13 @@ export function spawnYardNeighbor(sim, def) {
 /** Addition spawner: a cold drink. */
 export const neighborSpawners = (sim) => ({
   invite: () => { const n = sim.neighbor?.yard; if (!n || !sim.inherited) return; n.invited = true; sim.values.anger = 0; say(n, sim.strings.get('neighbor.invited')); }, // M20
-  guestChair: (sp) => { const n = sim.neighbor?.yard; if (n) n.seat = { x: sp.x, y: sp.y, ladder: sp.ladder }; },
+  guestChair: (sp) => { const n = sim.neighbor?.yard; if (n) { n.chairs.push({ x: sp.x, y: sp.y }); n.seat = { x: sp.x, y: sp.y, ladder: sp.ladder, at: sp.at, route: sp.route }; } },
   lemonade: () => { const n = sim.neighbor?.yard; if (!n || !sim.inherited) return; n.lemonade = true; sim.values.anger = 0; say(n, sim.strings.get('neighbor.thanks')); if (!n.up) n.fsm.go('sip'); },
 });
 
 /** M20: on their way to the movie, or in the front row. */
 export const isGuest = (n) => n?.fsm.state === 'come' || n?.fsm.state === 'watch';
-const movieTime = (n) => n.invited && n.seat && n.sim.clock.t * 24 >= n.sim.T.neighbor.comeAt;
+const movieTime = (n) => n.seat && (n.seat.route || n.invited) && n.sim.clock.t * 24 >= (n.seat.at ?? n.sim.T.neighbor.comeAt);
 
 const say = (n, line) => { n.line = line; n.lineT = n.sim.T.neighbor.lineTime; };
 
@@ -89,8 +90,10 @@ const STATES = {
     },
   },
   come: { // M20: over the yard, up the ladder, into the front row
-    enter(n) { n.up = false; },
+    enter(n) { n.up = false; n.walker = n.seat.route ? createWalker([{ x: n.x, y: n.y }, ...n.seat.route]) : null; },
     update(n, dt) {
+      const w = n.walker, N = n.sim.T.neighbor;
+      if (w) { const at = stepWalker(n.sim, w, { speed: N.walk, climb: N.walk }, dt); Object.assign(n, { x: w.x, y: w.y, face: w.face }); return at && w.i === w.route.length - 1 ? 'watch' : undefined; } // M21: all the way up to the roof
       const s = n.seat, climbing = n.x === s.ladder && n.y > s.y;
       if (climbing) { n.y = approach(n.y, s.y, n.sim.T.neighbor.walk * dt); return; }
       if (n.y > s.y) { walkTo(n, s.ladder, dt); return; }

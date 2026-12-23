@@ -5,7 +5,7 @@
 // plank instead: longer reach, and a raccoon or squirrel it hits is thwacked (knocked flying, hides
 // longer). Luke keeps the plank. Milestone: M4, Level 4 (plank thwack). M13: at a limb marked for
 // pruning, hold J (empty hands) to saw it off; it falls as a branch. M17: under a leak, hold J to patch it
-// (not in the dark); with the snow shovel in hand, J shovels (and shoos).
+// (not in the dark); with the snow shovel in hand, J shovels (and shoos). M21: with the rake, it rakes.
 // S + J held on a built piece drives in a lag bolt (bolts.js).
 
 import { repair } from '../engine.js';
@@ -13,6 +13,7 @@ import { weakSpots } from './structure.js';
 import { fraySpots, tapeFray } from './power.js';
 import { prunableNear, dropLimb } from '../entities/limb.js';
 import { boltInteract, boltsInHand, finishBolt } from './bolts.js';
+import { rakeAt } from './leaves.js';
 import { leakNear, patchLeak, shovelAt, tooDark } from './cabin.js';
 
 export const repairSystem = {
@@ -57,7 +58,12 @@ export const repairSystem = {
     }
     if (p.carry?.kind === 'shovel' && !p.action && p.onGround) { // M17
       p.toolHold = 0;
-      if (I.pressed('tool') && p.swingT <= 0 && p.stamina > 0) shovelStroke(sim);
+      if (I.pressed('tool') && p.swingT <= 0 && p.stamina > 0) longStroke(sim, T.shovel, shovelAt);
+      return;
+    }
+    if (p.carry?.kind === 'rake' && !p.action && p.onGround) { // M21
+      p.toolHold = 0;
+      if (I.pressed('tool') && p.swingT <= 0 && p.stamina > 0) longStroke(sim, T.rake, rakeAt);
       return;
     }
     if (p.action || p.carry || !p.onGround) { p.toolHold = 0; return; }
@@ -123,10 +129,10 @@ function plankSwing(sim) {
   sim.events.emit('swing', { x: fx, y: fy, facing: p.facing, reach: T.swing.plankReach, big: true, plank: true });
 }
 
-/** M17: one stroke of the snow shovel; it scares a pest off like a big swing. */
-function shovelStroke(sim) {
+/** M17: one stroke of the snow shovel, M21: of the rake; with nothing to clear it scares a pest off like a big swing. */
+function longStroke(sim, tool, clearAt) {
   const p = sim.player, T = sim.T, fx = p.body.x + p.body.w / 2, fy = p.body.y + p.body.h;
-  p.swingT = T.shovel.time; p.swingBig = true; p.swingPlank = false;
-  p.stamina = Math.max(0, p.stamina - T.shovel.stamina);
-  if (!shovelAt(sim, fx, fy)) sim.events.emit('swing', { x: fx, y: fy, facing: p.facing, reach: T.raccoon.bigReach, big: true });
+  p.swingT = tool.time; p.swingBig = true; p.swingPlank = false;
+  p.stamina = Math.max(0, p.stamina - tool.stamina);
+  if (!clearAt(sim, fx, fy)) sim.events.emit('swing', { x: fx, y: fy, facing: p.facing, reach: T.raccoon.bigReach, big: true });
 }

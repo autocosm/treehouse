@@ -1,7 +1,8 @@
 // Level-complete screen (an overlay over the finished level): what was built, rewards earned, the
 // comedic beat, and Continue (intermission, then the next level) or Back to title. The save was
 // already written by the play scene when the level completed. The last level teases Level 4
-// (an extension cord up the tree) and Continue returns to the title. Milestone: M8. In the demo
+// (an extension cord up the tree) and Continue returns to the title. M21: after the last level Continue
+// plays the ending (scenes/ending.js). Milestone: M8. In the demo
 // (params.demo) it runs itself after tunables.demo.completeHold s, and any key returns to the title.
 
 import { LAYER, createMenu } from '../engine.js';
@@ -40,9 +41,9 @@ export function createLevelCompleteScene(game) {
       fonts = await loadFonts(game);
       const nextName = info.next ? params.sim.strings.get(`${info.next}.name`) : null;
       menu = createMenu([
-        { label: nextName ? `Continue to ${nextName.replace(/^Level \d+: /, '')}` : 'Back to title',
-          run: () => (info.next ? game.scenes.go('intermission', { from: params.sim.level.def.id, next: info.next }) : game.scenes.go('title')) },
-        ...(info.next ? [{ label: 'Back to title', run: () => game.scenes.go('title') }] : []),
+        { label: nextName ? `Continue to ${nextName.replace(/^Level \d+: /, '')}` : 'Continue',
+          run: () => (info.next ? game.scenes.go('intermission', { from: params.sim.level.def.id, next: info.next }) : game.scenes.go('ending')) },
+        { label: 'Back to title', run: () => game.scenes.go('title') },
       ], menuSounds(game));
       layer = game.renderer.addLayer({ order: LAYER.HUD + 0.6, parallax: 0, draw });
     },
@@ -51,7 +52,7 @@ export function createLevelCompleteScene(game) {
       t += dt;
       if (demo) { // the demo moves on by itself: intermission and the next level, or the title
         if (exitPressed(game.input)) return game.scenes.go('title');
-        if (t > game.tunables.demo.completeHold) game.scenes.go(info.next ? 'intermission' : 'title', info.next ? { from: info.from, next: info.next, demo: true } : {});
+        if (t > game.tunables.demo.completeHold) game.scenes.go(info.next ? 'intermission' : 'ending', { from: info.from, next: info.next, demo: true });
         return;
       }
       if (t > 0.4) menu?.update(game.input);

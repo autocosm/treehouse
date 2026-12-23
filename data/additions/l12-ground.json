@@ -1,0 +1,15 @@
+{
+  "level": 12,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "groundRod",
+      "x": 2796,
+      "y": 1344
+    }
+  ],
+  "id": "l12-ground",
+  "name": "ground rod",
+  "load": 0,
+  "requires": []
+}

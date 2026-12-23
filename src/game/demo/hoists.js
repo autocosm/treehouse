@@ -8,13 +8,21 @@ import { hoists, landings, winchPowered } from '../entities/pulley.js';
 import { fits } from '../systems/loads.js';
 
 const centre = (b) => b.x + b.w / 2;
+const BESIDE = 0.8; // of the hoist's reach
+
+/** Where to stand for hoist c at height y: right at it, or (M21) beside it when the deck stops short of its line. @returns {{x: number, floor: string|null}} */
+function standAt(bot, sim, c, y) {
+  const off = sim.T.pulley.reach * BESIDE;
+  for (const x of [c.x, c.x - off, c.x + off]) { const floor = floorAt(bot.def.floors, x, y); if (floor) return { x, floor }; }
+  return { x: c.x, floor: null };
+}
 
 /** The landing of hoist c with the shortest way on to (x, y): {top, cost}. */
 function landingFor(bot, sim, c, x, y) {
   const F = bot.def.floors, to = floorAt(F, x, y);
   let best = { top: c.top, cost: Infinity };
   for (const top of landings(c)) {
-    const from = floorAt(F, c.x, top), after = from && planRoute(bot.nav, sim, from, c.x, to), cost = after ? after.cost + Math.abs(x - c.x) : Infinity;
+    const { x: at, floor: from } = standAt(bot, sim, c, top), after = from && planRoute(bot.nav, sim, from, at, to), cost = after ? after.cost + Math.abs(x - at) : Infinity;
     if (cost < best.cost) best = { top, cost };
   }
   return best;
@@ -51,7 +59,7 @@ export function hoistHelpers(h) {
       return 'moving';
     }
     bot.goal = Math.abs(c.y - top) <= 0.5 ? `take the ${kind} out of the crate` : `hoist the ${kind}`; // from the landing: haul, then take it out
-    if (h.goTo(bot, sim, c.x, top, keys, dt) === 'arrived') h.pressHold(bot, keys, 'interact', c.hoisting);
+    if (h.goTo(bot, sim, standAt(bot, sim, c, top).x, top, keys, dt) === 'arrived') h.pressHold(bot, keys, 'interact', c.hoisting);
     return 'moving';
   }
 

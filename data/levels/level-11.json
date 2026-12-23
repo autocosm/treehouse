@@ -53,7 +53,11 @@
     },
     "calm": true
   },
-  "frame": {},
+  "frame": {
+    "tired": {
+      "l5-flight-4": 18
+    }
+  },
   "supplies": {
     "rope": true,
     "tape": true

@@ -12,6 +12,7 @@ import { stormLine } from './weather.js';
 import { neighborLine } from '../entities/neighbor-yard.js';
 import { boardsLeft, frameLine } from './frame.js';
 import { movieLine } from './movie.js';
+import { inspectionLine } from './inspection.js';
 
 /** Fail the objective: back to the checkpoint, no life lost. */
 export function failObjective(sim, reason) {
@@ -27,7 +28,7 @@ export const counts = (sim, s) => s.required || !!sim.level.def.objectives;
 /** M19: what a crow is flying off with is not lost. */
 function crowLoot(sim) { const out = []; for (const id of sim.world.query('crow')) { const kind = sim.world.get(id, 'crow').loot?.item; if (kind) out.push({ kind }); } return out; }
 
-const MADE = new Set(['pizza']); // M20: things the treehouse makes, never lost for good
+const MADE = new Set(['pizza', 'permit']); // M20: things the treehouse makes, never lost for good; M21: the inspector brings the permit
 
 /** Material still needed by the open objectives, and what is left (piles, loose, carried, crate). */
 function materialCounts(sim) {
@@ -113,6 +114,8 @@ export function objectiveLines(sim) {
   if (nap) lines.push({ ...nap, extra: true, timer: true });
   const movie = movieLine(sim); // M20
   if (movie) lines.push({ ...movie, extra: true, timer: true });
+  const visit = inspectionLine(sim); // M21
+  if (visit) lines.push({ ...visit, extra: true, timer: true });
   for (const id of sim.world.query('socket')) {
     const s = sim.world.get(id, 'socket');
     if (!s.required) lines.push({ text: sim.strings.get(s.id), done: s.filled, extra: true });

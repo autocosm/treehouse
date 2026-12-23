@@ -80,7 +80,7 @@ function antenna(ctx, kit, sim, view) {
 }
 
 function seats(ctx, kit, sim, view, t) {
-  const B = sim.bigBench, n = sim.neighbor?.yard, S = n?.seat, M = sim.movie;
+  const B = sim.bigBench, n = sim.neighbor?.yard, M = sim.movie;
   if (B && onScreen(B.x - 60, B.x + 60, view)) {
     const x = X(B.x, view), y = Y(B.y, view) + 1;
     if (kit) stand(ctx, kit.sprites.bench, x, y); else box(ctx, x - 48, y - 24, 96, 24, '#a8443a');
@@ -90,5 +90,5 @@ function seats(ctx, kit, sim, view, t) {
     }
     if (M?.served && M.phase === 'on') { if (kit) stand(ctx, kit.sprites.pizzaBox, x + 24, y - 18); else box(ctx, x + 12, y - 24, 24, 6, '#e8d8b8'); }
   }
-  if (S && !(isGuest(n) && n.x === S.x)) { if (kit) stand(ctx, kit.sprites.lawnchair, X(S.x, view), Y(S.y, view) + 1); else box(ctx, X(S.x, view) - 14, Y(S.y, view) - 18, 28, 18, '#3f8f62'); }
+  for (const S of n?.chairs ?? []) if (!(isGuest(n) && n.x === S.x && n.y === S.y)) { if (kit) stand(ctx, kit.sprites.lawnchair, X(S.x, view), Y(S.y, view) + 1); else box(ctx, X(S.x, view) - 14, Y(S.y, view) - 18, 28, 18, '#3f8f62'); }
 }

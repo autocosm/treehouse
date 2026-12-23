@@ -1,0 +1,15 @@
+{
+  "level": 12,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "plaque",
+      "x": 1508,
+      "y": 1220
+    }
+  ],
+  "id": "l12-number",
+  "name": "house number",
+  "load": 0,
+  "requires": []
+}

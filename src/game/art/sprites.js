@@ -1,12 +1,12 @@
 // The drawn sprite sheets (assets/sprites/, made by tools/art/sprites/): creature atlases, Luke's hands
 // (gloves and sore skin, laid over his frames), and sheets of named rects cut into their own canvases
-// at load: props, buildings and people; vehicles and storm gear; the drum loft and the workshop (M19); movie night (M20); the comic words; hearts and acorns.
+// at load: props, buildings and people; vehicles and storm gear; the drum loft and the workshop (M19); movie night (M20); the final inspection (M21); the comic words; hearts and acorns.
 // Every sheet holds 2 image pixels per game pixel (hearts 4, for the HUD's display resolution). Milestone: art pass 2.
 
 import { createAtlas } from '../engine.js';
 import { loadTextures, ready } from './textures.js';
 
-const SHEETS = ['luke', 'raccoon', 'coyote', 'squirrel', 'crow', 'hawk', 'neighbor', 'luke_show', 'family'];
+const SHEETS = ['luke', 'raccoon', 'coyote', 'squirrel', 'crow', 'hawk', 'neighbor', 'luke_show', 'family', 'inspector'];
 let art = null;
 
 /**
@@ -20,11 +20,11 @@ export async function loadArt(assets) {
     const image = json ? await assets.image(`sprite:${name}`, `assets/sprites/${name}.png`) : null;
     return image?.src ? { image, json } : null; // the loader's fallback box has no src
   };
-  const [props, gear, soundcheck, movienight, words, hearts, hands, showHands, ...atlases] = await Promise.all([sheet('props'), sheet('gear'), sheet('soundcheck'), sheet('movienight'), sheet('words'), sheet('hearts'),
+  const [props, gear, soundcheck, movienight, inspection, words, hearts, hands, showHands, ...atlases] = await Promise.all([sheet('props'), sheet('gear'), sheet('soundcheck'), sheet('movienight'), sheet('inspection'), sheet('words'), sheet('hearts'),
     assets.image('sprite:luke_hands', 'assets/sprites/luke_hands.png'), assets.image('sprite:luke_show_hands', 'assets/sprites/luke_show_hands.png'), ...SHEETS.map(sheet), loadTextures(assets)]);
-  if (!props || !gear || !soundcheck || !movienight || !showHands?.src || !words || !hearts || !hands?.src || !ready() || atlases.slice(0, SHEETS.length).some((a) => !a)) return null;
+  if (!props || !gear || !soundcheck || !movienight || !inspection || !showHands?.src || !words || !hearts || !hands?.src || !ready() || atlases.slice(0, SHEETS.length).some((a) => !a)) return null;
   const icons = cutRects(hearts);
-  art = { props: { ...cutRects(props), ...cutRects(gear), ...cutRects(soundcheck), ...cutRects(movienight), heart: icons.big }, words: cutRects(words), icons, hands, showHands };
+  art = { props: { ...cutRects(props), ...cutRects(gear), ...cutRects(soundcheck), ...cutRects(movienight), ...cutRects(inspection), heart: icons.big }, words: cutRects(words), icons, hands, showHands };
   SHEETS.forEach((n, i) => { art[n] = createAtlas(atlases[i].image, atlases[i].json); });
   return art;
 }

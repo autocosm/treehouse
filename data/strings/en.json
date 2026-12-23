@@ -443,10 +443,101 @@
     "Best seat in the county, Dad. Wake me before the car's packed."
   ],
   "l12.teaser.inspection": "Next: the final inspection",
+  "level-12.name": "Level 12: Final Inspection",
+  "level-12.complete": "Permit granted!",
+  "l12.title": "Level 12: Final Inspection",
+  "l12-main": "Get the treehouse signed off",
+  "l12-leaves": "Rake the leaves off the stairs",
+  "l12-seat": "Save the neighbor a seat by the tub",
+  "l12-number": "the house number",
+  "l12-ground": "the ground rod",
+  "l12-rail": "the platform rail",
+  "l12.line.boards": "Nail down the loose boards: {n}/{m}",
+  "l12.line.due": "Inspector due at {t}: {n} to fix",
+  "l12.line.ready": "All set. Inspector due at {t}",
+  "l12.line.tomorrow": "The inspector is back tomorrow at {t}",
+  "l12.line.next": "Inspector's next stop: {s}",
+  "l12.line.nextTags": "Next stop: {s}. Red tags: {n}",
+  "l12.line.lift": "No power: the inspector is stuck at the elevator",
+  "l12.line.look": "They're watching from up top. Red tags: {n}",
+  "l12.line.wait": "The inspector is waiting at the hot tub",
+  "l12.line.tub": "The inspector is in the hot tub",
+  "l12.line.signed": "Signed! Bolt the permit to the stair tree",
+  "l12.stop.stairs": "the stairs",
+  "l12.stop.platform": "the platform",
+  "l12.stop.second": "the TV platform",
+  "l12.stop.generator": "the generator",
+  "l12.stop.sycamore": "the pizza oven",
+  "l12.stop.cabin": "the cabin",
+  "l12.stop.nest": "the crow's nest",
+  "l12.stop.tub": "the hot tub",
+  "l12.arrives": [
+    "County. I'm here about a... playhouse?",
+    "Afternoon. The form says \"playhouse\"."
+  ],
+  "l12.back": [
+    "Me again. Let's see those tags.",
+    "Right. Where were we?"
+  ],
+  "l12.slip": [
+    "Whoa! Leaves!",
+    "Oof. Somebody own a rake?"
+  ],
+  "l12.pass": [
+    "Hm. That holds.",
+    "Well built.",
+    "Down to the ground. Good.",
+    "I'll allow it."
+  ],
+  "l12.nod": [
+    "Lag bolts. Now we're talking.",
+    "That one's going nowhere."
+  ],
+  "l12.fault.job": "That's on the notice, Luke.",
+  "l12.fault.weak": "This is loose. Red tag.",
+  "l12.fault.cable": "Is that cable CHEWED?",
+  "l12.fault.power": "No power up here.",
+  "l12.fault.tub": "A tub needs water.",
+  "l12.fault.load": "What's holding this up?",
+  "l12.soak": [
+    "Is that a... well. Don't mind if I do."
+  ],
+  "l12.eat": "Is that pizza?",
+  "l12.sign": "It holds. All of it.",
+  "l12.signed": "There. One lag bolt, on the county.",
+  "l12.leaves": [
+    "Five o'clock. Same time tomorrow."
+  ],
+  "l12.neighbor.quiet": [
+    "Best neighbor on the street. Quiet as a mouse."
+  ],
+  "l12.neighbor.loud": [
+    "He's loud. But it's a GOOD treehouse."
+  ],
+  "l12.creak": "Creak! The {piece} can't take it.",
+  "l12.creakStop": "Creak! Stop the water: the {piece} can't take it.",
+  "l12.fell": "It came down a storey! The winch caught it.",
+  "l12.trip": "The inspector plugged something in!",
+  "l12.trouble.cable": "Something's at the TV cable!",
+  "l12.trouble.boards": "Those boards came loose!",
+  "l12.mark.cable": "cable",
+  "l12.mark.power": "power",
+  "l12.mark.load": "overloaded",
+  "l12.mark.inspector": "inspector",
+  "l12.beat.next": [
+    "So. That oak next door. Is anybody using that?"
+  ],
   "intermission.level-11": [
     "She's eighteen. She left for college on a Sunday, with half a pizza.",
     "The neighbor kept the chair.",
     "A letter came from the county. It has a date on it."
+  ],
+  "intermission.level-12": [
+    "The permit is still on the stair tree. It says one (1) playhouse.",
+    "Years go by. The neighbor has their own mug up there now.",
+    "One autumn she comes home, and she isn't alone.",
+    "\"Can we go up?\"",
+    "It was supposed to be a playhouse."
   ],
   "demo.l11.intro": "Level 11: late summer, her last night before college. A movie, a pizza oven, and a television far too big for a treehouse.",
   "demo.l11.hitch": "The truck leaves at 8 AM, and it only loads the cart. The board tows it out.",
@@ -464,5 +555,53 @@
   "demo.l11.seats": "A bench, and a front-row chair for the neighbor.",
   "demo.l11.antenna": "The antenna goes as high as the treehouse does: the elevator to the crow's nest.",
   "demo.l11.movie": "8:30 PM. Keep the picture on, and the pizza coming.",
-  "demo.l11.done": "The end. Nobody moved until the credits."
+  "demo.l11.done": "The end. Nobody moved until the credits.",
+  "ending.credits": [
+    "LUKE'S TREEHOUSE",
+    "",
+    "It was supposed to be a playhouse.",
+    "",
+    "Built by",
+    "Luke",
+    "",
+    "For",
+    "his daughter",
+    "",
+    "And now for",
+    "her daughter, who has ideas",
+    "",
+    "Load-bearing neighbor",
+    "the neighbor",
+    "",
+    "Signed off by",
+    "the county, from the hot tub",
+    "",
+    "Pests",
+    "the raccoons, the squirrels, the crow,",
+    "the hawk, and one coyote",
+    "",
+    "Harmed in the making",
+    "two thumbs, one television",
+    "",
+    "Trees",
+    "one poplar, two oaks, one sycamore",
+    "All of them are fine.",
+    "",
+    "Every level is open.",
+    "Go build it again."
+  ],
+  "demo.l12.intro": "Level 12: autumn. The county inspector is due at 1 PM. This is the morning Luke puts a hot tub on the roof.",
+  "demo.l12.boards": "First, the loose boards from last season.",
+  "demo.l12.leaves": "The rake: nobody slips on these stairs today.",
+  "demo.l12.tow": "The hot tub rides in on the cart.",
+  "demo.l12.number": "The notice on the door wants a house number.",
+  "demo.l12.posts": "The tub gets heavy as it fills. Posts through the cabin and the bunk room carry it to the ground.",
+  "demo.l12.rig": "The winch, re-rigged from the ground to the roof.",
+  "demo.l12.hoist": "Four storeys up.",
+  "demo.l12.fill": "The hose, and the water.",
+  "demo.l12.jobs": "Two more jobs on the notice: a ground rod and a rail.",
+  "demo.l12.seat": "And a chair by the tub, for the neighbor.",
+  "demo.l12.visit": "1 PM. Things break ahead of the inspector, so Luke stays ahead of them.",
+  "demo.l12.permit": "Signed, from the hot tub. One last lag bolt.",
+  "demo.l12.done": "Permit granted. For one playhouse."
 }

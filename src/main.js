@@ -13,6 +13,7 @@ import { createPauseScene } from './game/scenes/pause.js';
 import { createSettingsScene } from './game/scenes/settings.js';
 import { createLevelCompleteScene } from './game/scenes/levelComplete.js';
 import { createIntermissionScene } from './game/scenes/intermission.js';
+import { createEndingScene } from './game/scenes/ending.js';
 import { applySettings, updateSettings } from './game/ui/screens.js';
 import { LEVEL_ORDER } from './game/progression.js';
 import { demoParams } from './game/demo/demo-mode.js';
@@ -53,6 +54,7 @@ game.scenes.register('pause', createPauseScene(game));
 game.scenes.register('settings', createSettingsScene(game));
 game.scenes.register('levelComplete', createLevelCompleteScene(game));
 game.scenes.register('intermission', createIntermissionScene(game));
+game.scenes.register('ending', createEndingScene(game));
 applySettings(game);
 if (params.has('mute')) game.mixer.muted = true;
 if (debug) {
@@ -87,11 +89,13 @@ const JUMPS = [
   { label: 'Intermission (after Level 8)', scene: 'intermission', from: 'level-08', next: 'level-09' },
   { label: 'Intermission (after Level 9)', scene: 'intermission', from: 'level-09', next: 'level-10' },
   { label: 'Intermission (after Level 10)', scene: 'intermission', from: 'level-10', next: 'level-11' },
-  { label: 'Intermission (after Level 11)', scene: 'intermission', from: 'level-11', next: null },
+  { label: 'Intermission (after Level 11)', scene: 'intermission', from: 'level-11', next: 'level-12' },
+  { label: 'Ending (after Level 12)', scene: 'ending' },
+  { label: 'Credits', scene: 'ending', credits: true },
   { label: 'Test room', scene: 'play', level: 'test-room' },
   { label: 'Limb room (M13)', scene: 'play', level: 'limb-room' },
 ];
-function jumpTo(j) { time.paused = false; game.scenes.go(j.scene, { level: j.level, fresh: j.fresh, from: j.from, next: j.next, demo: j.demo }); }
+function jumpTo(j) { time.paused = false; game.scenes.go(j.scene, { level: j.level, fresh: j.fresh, from: j.from, next: j.next, demo: j.demo, credits: j.credits }); }
 function levelChoices() {
   const cur = game.scenes.top()?.levelId;
   return JUMPS.map((j) => ({ label: j.label, current: !j.fresh && !j.demo && j.level && j.level === cur, run: () => jumpTo(j) }));

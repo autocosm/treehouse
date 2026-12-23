@@ -1,0 +1,28 @@
+{
+  "level": 12,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "hottub",
+      "x": 1824,
+      "y": 704,
+      "storey": 832
+    }
+  ],
+  "id": "l12-tub",
+  "name": "hot tub",
+  "load": 3,
+  "capacity": 90,
+  "requires": [
+    "l8-roofing",
+    "l5-storey",
+    "l4-loft",
+    "l2-platform-1"
+  ],
+  "span": {
+    "x": 1779,
+    "y": 704,
+    "w": 90,
+    "h": 8
+  }
+}

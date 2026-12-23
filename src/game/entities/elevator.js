@@ -45,6 +45,9 @@ function start(sim, e, to, luke) {
   sim.events.emit('elevatorStart', { up: e.stops[to] < e.y, luke });
 }
 
+/** M21: somebody other than Luke (entities/walker.js) sends the car to stop `to`. */
+export const callElevator = (sim, to) => start(sim, sim.elevator, to, false);
+
 /**
  * The elevator's part of the interaction pass (systems/carrying.js). @returns {boolean} handled
  */

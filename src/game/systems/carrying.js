@@ -5,7 +5,7 @@
 // pulley crate and the board (ride / carry). M11: a plank in hand rides the board (board.haul).
 // M12: the crate stacks (entities/pulley.js), lumber racks and the tool bucket hook in here; S + L
 // at a toolbox picks it up (heavy: no ladders, no board); it restocks again once set on a workbench
-// socket or back down where it started. M16: the lumber cart, the truck's tailgate and the zip line's top hook in too. M18: so do the elevator and the fire pole. M19: the drums and the bolt bench. M20: the pizza oven, the bench at the movie and the antenna.
+// socket or back down where it started. M16: the lumber cart, the truck's tailgate and the zip line's top hook in too. M18: so do the elevator and the fire pole. M19: the drums and the bolt bench. M20: the pizza oven, the bench at the movie and the antenna. M21: the hot tub's tap.
 
 import { socketOpen } from '../entities/socket.js';
 import { spawnItem } from '../entities/material.js';
@@ -28,6 +28,7 @@ import { benchInteract, finishBenchBolt } from './workshop.js';
 import { shortOf, payFor } from './bolts.js';
 import { serveInteract } from './movie.js';
 import { ovenInteract } from '../entities/oven.js';
+import { hottubInteract } from '../entities/hottub.js';
 import { antennaInteract, finishAntenna } from '../entities/antenna.js';
 
 const HANDS_BUSY = new Set(['ride', 'zip', 'lift', 'pole']); // player states with nothing to interact with
@@ -154,6 +155,7 @@ export const carryingSystem = {
     }
     if (benchInteract(sim, head, fx, fy, grounded)) return; // M19
     if (serveInteract(sim, head, fx, fy, grounded) || ovenInteract(sim, head, fx, fy, grounded) || antennaInteract(sim, head, fx, fy, grounded)) return; // M20
+    if (hottubInteract(sim, head, fx, fy, grounded)) return; // M21
     if (zipInteract(sim, head, fx, fy, grounded)) return; // M16
     if (elevatorInteract(sim, head, fx, fy, grounded)) return; // M18
     if (poleInteract(sim, head, fx, fy, grounded)) return;

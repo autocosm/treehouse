@@ -1,0 +1,52 @@
+{
+  "level": 12,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 1797,
+      "y0": 841,
+      "x1": 1797,
+      "y1": 960,
+      "owner": "l12-bunk"
+    },
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 1837,
+      "y0": 841,
+      "x1": 1837,
+      "y1": 960,
+      "owner": "l12-bunk"
+    },
+    {
+      "type": "crossBrace",
+      "x": 1817,
+      "y": 960,
+      "w": 40,
+      "h": 111
+    },
+    {
+      "type": "reinforce",
+      "pieces": {
+        "l5-storey": 20,
+        "l5-flight-4": 34,
+        "l4-loft": 26
+      }
+    }
+  ],
+  "id": "l12-bunk",
+  "name": "bunk room posts",
+  "load": 1,
+  "capacity": 40,
+  "requires": [
+    "l4-loft"
+  ],
+  "span": {
+    "x": 1782,
+    "y": 960,
+    "w": 80,
+    "h": 8
+  }
+}

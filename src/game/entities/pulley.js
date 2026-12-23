@@ -40,11 +40,12 @@ export function spawnTackle(sim, s, addition) {
   return c;
 }
 
-/** M15: the electric winch, hung from an addition spawn {x, y (top), groundY}. */
+/** M15: the electric winch, hung from an addition spawn {x, y (top), groundY}. M21: with `stops` it takes the old winch's place, longer, and stops at the floors on the way. */
 export function spawnWinch(sim, s, addition) {
-  const c = { node: addition?.id ?? 'winch', winch: true, x: s.x, top: s.y, ground: s.groundY, y: s.groundY, stack: [], w: 30, h: 16, hoisting: false, sway: 0 };
+  const old = s.stops ? sim.winch : null, c = { node: addition?.id ?? 'winch', winch: true, x: s.x, top: s.y, ground: s.groundY, y: s.groundY, stack: [], w: 30, h: 16, hoisting: false, sway: 0 };
   Object.defineProperty(c, 'load', { get: () => c.stack.at(-1) ?? null });
   Object.defineProperty(c, 'capacity', { get: () => sim.T.winch.capacity });
+  if (s.stops) { c.stops = s.stops; c.stack.push(...(old?.stack ?? [])); c.old = old ? { ...old, stack: [] } : null; }
   sim.winch = c;
   return c;
 }
@@ -64,7 +65,7 @@ export function hoistLost(sim, key) {
   const c = sim[key];
   for (const it of c.stack) spawnItem(sim.world, it.kind, c.x, c.ground);
   sim[key] = null;
-  if (c.old && sim.structure.has(c.old.node)) spawnPulley(sim, { x: c.old.x, y: c.old.top, groundY: c.old.ground }, { id: c.old.node });
+  if (c.old && sim.structure.has(c.old.node)) (c.winch ? spawnWinch : spawnPulley)(sim, { x: c.old.x, y: c.old.top, groundY: c.old.ground }, { id: c.old.node });
 }
 
 /** Every height a hoist can be unloaded at, the top first. */

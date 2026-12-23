@@ -3,7 +3,7 @@
 // the player for jumps, landings, pickups and the saw. Never changes the simulation. Footsteps come
 // from Luke's animation frame events. Level 4: thwack, a spooked pest's yelp, zap (shock, short), breaker trip, the
 // generator's engine thrum near it. Workday: the evening chime and the late bell. M17: rain,
-// thunder after a flash, drips, the shovel. M18: the elevator's hum and bell, the fire pole. Pests: growl, howl, chitter, caw, the hawk's scream, rustle; clonk off the hard hat. M19: the drums (a beat while he plays), crashing cymbals, the neighbor's snore. M20: the TV's knocks and its hiss, the oven's chime. Milestone: M7, Level 4.
+// thunder after a flash, drips, the shovel. M18: the elevator's hum and bell, the fire pole. Pests: growl, howl, chitter, caw, the hawk's scream, rustle; clonk off the hard hat. M19: the drums (a beat while he plays), crashing cymbals, the neighbor's snore. M20: the TV's knocks and its hiss, the oven's chime. M21: the hose, the creak of an overloaded deck, the rake, the inspector's knock, pulse, tag and stamp. Milestone: M7, Level 4.
 
 import { outdoors } from './weather.js';
 import { signal } from '../entities/antenna.js';
@@ -80,6 +80,19 @@ export function createSound(sim, sfx) {
   ev.on('movieLost', () => strike('bell', 2, 0.5, [0.8, 0.6]));
   ev.on('antennaOff', () => play('creak', { pitch: 1.4 }));
   ev.on('antennaOn', () => play('hammer', { pitch: 1.5 }));
+  // M21: the tub, the rake, the inspector's verdicts
+  ev.on('creak', () => play('creak', { pitch: 0.8 }));
+  ev.on('waterOff', () => play('drop', { pitch: 0.8 }));
+  ev.on('tubFell', () => { play('thunder', { volume: 0.5, pitch: 1.4 }); play('rain', { pitch: 1.3 }); });
+  ev.on('rake', () => play('rustle', { pitch: 1.2 }));
+  ev.on('inspectorArrives', () => { for (let i = 0; i < 3; i++) bells.push({ t: i * 0.22, name: 'hammer', opts: { pitch: 0.7, volume: 0.7 } }); });
+  ev.on('inspectorSlip', () => { play('rustle'); play('land', { pitch: 0.8 }); });
+  ev.on('pulse', () => play('hum', { pitch: 1.6, volume: 0.6 }));
+  ev.on('stopPassed', () => play('hammer', { pitch: 1.1 }));
+  ev.on('redTag', () => play('trip', { pitch: 1.2 }));
+  ev.on('allPassed', () => strike('chime', 4, 0.25, [1, 1.25, 1.5, 2]));
+  ev.on('signed', () => play('hammer', { pitch: 0.8 }));
+  let hoseT = 0;
   let snowT = 0;
   let beatAt = -1, snoreT = 0;
   let humT = 0;
@@ -109,6 +122,7 @@ export function createSound(sim, sfx) {
       if (kit?.playing) { const b = Math.floor(kit.t * BEATS); if (b !== beatAt) { beatAt = b; for (const n of SONG[b % SONG.length]) play(n); } } else beatAt = -1;
       const tv = sim.telly?.hung; // M20: it hisses without a signal
       if (tv?.on && sim.power.live && !signal(sim)) { snowT -= dt; if (snowT <= 0) { const d = Math.abs(tv.x - (p.body.x + p.body.w / 2)); if (d < 500) play('rain', { volume: 0.5 * (1 - d / 500), pitch: 1.8 }); snowT = 0.45; } } else snowT = 0;
+      if (sim.tub?.on) { hoseT -= dt; if (hoseT <= 0) { const d = Math.abs(sim.tub.x - (p.body.x + p.body.w / 2)); if (d < 500) play('rain', { volume: 0.6 * (1 - d / 500), pitch: 1.4 }); hoseT = 0.5; } } else hoseT = 0; // M21
       const yard = sim.neighbor?.yard;
       if (yard?.fsm.state === 'nap') { snoreT -= dt; const d = Math.abs(yard.x - (p.body.x + p.body.w / 2)); if (snoreT <= 0) { if (d < 420) play('snore', { volume: 1 - d / 420 }); snoreT = 2.4; } }
       const sky = sim.weather?.sky;

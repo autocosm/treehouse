@@ -14,6 +14,7 @@ Autoplay demo mode: Luke plays each level's happy path by himself, with a captio
 | [`hoists.js`](hoists.js) | Hoist steps split out of autopilot.js (M19): fetch a load off a hoist, send one up and take it out at the right landing (`hoistFetch`, `deliver`) | done (M19) |
 | [`workshop.js`](workshop.js) | M19: the `play` step: sit down at the drums and play the song through | done (M19) |
 | [`movie.js`](movie.js) | M20: the `pizza` step (bake one and take it out) and the `movie` step (deal with whatever is wrong, serve the pizza, else wait by the bench) | done (M20) |
+| [`inspection.js`](inspection.js) | M21: the steps `rake`, `hook` (send something along in the hoist), `water`, `refuel` and `inspection` (put right whatever the inspector would tag, the worst first, until the permit is signed) | done (M21) |
 | [`demo-mode.js`](demo-mode.js) | Scene glue: `loadDemo` (script, scripted input, seeded rng, `feed(dt)` before each sim step, the caption strip and DEMO tag), `exitPressed` (any gameplay key ends the demo; debug digits and M don't), `demoParams(level)` | done |
 
 Flow: title (Watch demo, or `tunables.demo.attractAfter` s idle; `?demo` in the URL; Demo entries in the debug Level list) -> Level 2 -> level-complete card for `completeHold` s -> intermission -> Level 3 on the default Level 2 build -> level-complete card -> intermission -> Level 4 on the default Level 2 and 2 builds -> level-complete card -> title. Any key at any point returns to the title.

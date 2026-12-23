@@ -30,7 +30,7 @@ export function createArtKit(level, themeDef, art) {
   const kit = {
     A, tex, tiles, sprites, words: art.words, icons, hands: art.hands, outlet: P.outletImg(),
     items: { beam: P.beamImg(...BEAM), plank: P.beamImg(...PLANK_SIZE), ...sprites, chair: sprites.lawnchair, ...(level.def.weather ? stormItems() : {}), ...(level.def.frame ? fullhouseItems() : {}) }, // M17: the storm's loads; M18: Level 9's
-    luke: art.luke, raccoon: art.raccoon, coyote: art.coyote, squirrel: art.squirrel, crow: art.crow, hawk: art.hawk, neighbor: art.neighbor, show: art.luke_show, family: art.family, showHands: art.showHands,
+    luke: art.luke, raccoon: art.raccoon, coyote: art.coyote, squirrel: art.squirrel, crow: art.crow, hawk: art.hawk, neighbor: art.neighbor, show: art.luke_show, family: art.family, inspector: art.inspector, showHands: art.showHands,
     paint: createTilePainter(tex, tiles, level.ramps ?? [], T, decor.filter((d) => d.type === 'limb')),
     bushes: bakeBushes(A),
     house: light('house'), playhouse: light('playhouse'), shed: light('shed'), fence: light('fence'),
