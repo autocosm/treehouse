@@ -15,7 +15,11 @@
     "harp": { "inst": "harp", "gain": 0.6, "room": 0.35 },
     "strings": { "inst": "strings", "gain": 1.21, "room": 0.4 },
     "choir": { "inst": "choir", "gain": 0.86, "room": 0.5 },
-    "voice": { "inst": "voice", "gain": 0.55, "room": 0.4 }
+    "voice": { "inst": "voice", "gain": 0.55, "room": 0.4 },
+    "swell": { "inst": "swell", "gain": 0.9, "room": 0.4 },
+    "riser": { "inst": "riser", "gain": 1.2, "room": 0.4 },
+    "washout": { "inst": "washout", "gain": 0.96, "room": 0.4 },
+    "boom": { "inst": "boom", "gain": 0.45, "room": 0.4 }
   },
   "chords": {
     "Em9": "G3+B3+E4+F#4", "CM7": "G3+B3+C4+E4", "Am9": "G3+B3+C4+E4", "Bsus": "F#3+B3+E4+F#4", "B": "F#3+B3+D#4+F#4",
@@ -35,8 +39,8 @@
     },
     "verse": {
       "steps": 112,
-      "voice": "-:4 B4:6 C5:2 B4:4 | E5:10 F#5:2 G5:4 | F#5:3 E5:3 C5:6 B4:4 | E4:8 -:4 G4:4 | A4:6 B4:4 C5:6 | F#5:12 E5:4 | B4:12 -:4",
-      "sub": "E2:14 E2:2 E2:12 B1:4 C2:14 C2:2 C2:16 A1:12 A1:4 B1:16 B1:12 B1:4",
+      "voice": "-:4 B4:6 C5:2 B4:4 | ~E5:10 F#5:2 G5:4 | F#5:3 E5:3 C5:6 B4:4 | E4:8 -:4 G4:4 | A4:6 B4:4 C5:6 | ~F#5:12 E5:4 | ~B4:12 -:4",
+      "sub": "E2:14 E2:2 E2:12 B1:4 ~C2:14 C2:2 C2:16 A1:12 A1:4 B1:16 B1:12 B1:4",
       "harp": "[E3 B3 E4 F#4 G4 B4 G4 F#4]*4 [C3 G3 B3 E4 G4 B4 G4 E4]*4 [A2 E3 B3 C4 E4 G4 E4 C4]*2 [B2 F#3 B3 E4 F#4 B4 F#4 E4]*2 [B2 F#3 A3 D#4 F#4 B4 F#4 D#4]*2",
       "strings": "Em9:32 CM7:32 Am9:16 Bsus:16 B:16",
       "beat": {
@@ -49,7 +53,7 @@
     },
     "machine": {
       "steps": 128,
-      "square": "E5:2 E5 F#5 G5:2 B5:3 C6:3 B5:4 | G5:2 F#5:2 E5:4 -:2 B4:2 C5:2 E5:2 | E5:2 E5 F#5 G5:2 B5:3 C6:3 E6:4 | C6:3 B5:3 G5:2 F#5:8 | A5:2 A5 B5 C6:2 E6:3 F#6:3 E6:4 | C6:2 B5:2 A5:4 -:2 E5:2 G5:2 A5:2 | B5:3 C6:3 B5:2 G5:3 F#5:3 E5:2 | F#5:12 -:4",
+      "square": "E5:2 E5 F#5 G5:2 B5:3 C6:3 B5:4 | G5:2 F#5:2 E5:4 -:2 B4:2 C5:2 E5:2 | E5:2 E5 F#5 G5:2 B5:3 C6:3 E6:4 | C6:3 B5:3 G5:2 F#5:8 | A5:2 A5 B5 C6:2 E6:3 ~F#6:3 E6:4 | C6:2 B5:2 A5:4 -:2 E5:2 G5:2 A5:2 | B5:3 C6:3 B5:2 G5:3 F#5:3 E5:2 | F#5_:12 -:4",
       "bass": "[E2:2 E3. E2]*8 [C2:2 C3. C2]*8 [A1:2 A2. A1]*8 [B1:2 B2. B1]*8",
       "stab": "[-:2 Emh:2 -:4 Emh:2 -:6]*2 [-:2 CMh:2 -:4 CMh:2 -:6]*2 [-:2 Amh:2 -:4 Amh:2 -:6]*2 [-:2 Bh:2 -:4 Bh:2 -:6]*2",
       "beat": {
@@ -62,7 +66,7 @@
     },
     "koto": {
       "steps": 128,
-      "koto": "E4:3 B4:3 E5:2 -:8 | -:8 C5:2 B4:2 G4:2 F#4:2 | E4:3 B4:3 G5:2 -:8 | -:16 | A4:3 E5:3 A5:2 -:8 | -:8 C5:2 B4:2 A4:2 E4:2 | B4:3 F#5:3 B5:2 -:8 | B4:1 C5:1 E5:1 F#5:1 B5:4 -:8"
+      "koto": "E4:3 B4:3 E5:2 -:8 | -:8 C5:2 B4:2 G4:2 F#4:2 | E4:3 B4:3 ^G5:2 -:8 | -:16 | A4:3 E5:3 A5:2 -:8 | -:8 C5:2 B4:2 A4:2 E4:2 | B4:3 F#5:3 B5:2 -:8 | B4:1 C5:1 E5:1 F#5:1 ^B5:4 -:8"
     },
     "glitch": {
       "steps": 64,
@@ -78,7 +82,7 @@
     },
     "bloom": {
       "steps": 128,
-      "voice": "G5:6 B5:4 A5:6 | F#5:4 A5:4 D6:8 | D6:3 B5:3 A5:4 F#5:6 | G5:12 E5:4 | A5:4 C6:4 E6:8 | E6:4 C6:4 A5:4 B5:4 | B5:16 | E5:8 D#5:8",
+      "voice": "G5:6 B5:4 A5:6 | F#5:4 A5:4 ~D6:8 | D6:3 B5:3 A5:4 F#5:6 | G5:12 E5:4 | A5:4 C6:4 ~E6:8 | E6:4 C6:4 A5:4 B5:4 | ^B5:16 | E5:8 ~D#5_:8",
       "strings": "CM7:16 D:16 Bm7:16 Em9:16 FM7:32 Bsus:16 B:16",
       "choir": "-:64 | E5:16 | F5:16 | F#5:16 | F#5:16",
       "sub": "C2:16 D2:16 B1:16 E2:16 F2:32 B1:32",
@@ -93,23 +97,32 @@
     },
     "still": {
       "steps": 80,
-      "voice": "-:4 E5:6 B4:6 C5:8 B4:6 G4:4 E4:6 | F#4:8 G4:4 B4:12 E5:8 F#5:8",
+      "voice": "-:4 E5:6 B4:6 ~C5:8 B4:6 G4:4 E4:6 | F#4:8 G4:4 B4:12 E5:8 ~F#5:8",
       "choir": "E4+B4:40 E4+G4:40",
       "harp": "E3:4 B3:4 F#4:12 G4:4 B4:16 | C3:4 G3:4 E4:12 B4:4 E5:16"
     }
   },
+  "fills": {
+    "gliss": {"steps": 8, "harp": "E3:0.5 G3:0.5 A3:0.5 B3:0.5 D4:0.5 E4:0.5 G4:0.5 A4:0.5 B4:0.5 D5:0.5 E5:0.5 G5:0.5 A5:0.5 B5:0.5 D6:0.5 E6:0.5", "dyn": 0.7, "to": 1.2},
+    "inhale": {"steps": 16, "swell": "C4:16", "dyn": 0.9},
+    "stutter": {"steps": 8, "beat": {"i": "x=x=#=##", "j": "-x-=--=#", "e": "------xX", "u": "x--x----"}},
+    "static": {"steps": 16, "beat": {"z": "x---x--x-x-xx=x=", "i": "x-x-x-x-x=x=x###", "e": "--------2-3-4567", "u": "x-------x-------"}, "land": {"beat": {"u": "X"}}},
+    "rise": {"steps": 32, "riser": "B4:32", "timpani": "-:24 [B2:0.5]*16", "dyn": 0.6, "to": 1.1, "land": {"boom": "E1:12"}},
+    "drip": {"steps": 8, "bells": "E6 D6 B5 A5 G5 E5 D5 B4", "dyn": 0.8, "to": 0.5},
+    "hush": {"steps": 1, "land": {"washout": "C4:20"}}
+  },
   "form": [
-    { "play": "box", "dyn": 0.75, "to": 0.9, "rest": ["beat"] },
-    { "play": "box", "dyn": 0.7, "to": 0.8 },
-    { "play": "verse", "dyn": 0.7, "rest": ["strings"] },
-    { "play": "machine", "dyn": 0.95 },
-    { "play": "glitch", "dyn": 0.7 },
-    { "play": "verse", "dyn": 0.75, "to": 0.9 },
-    { "play": "bloom", "dyn": 0.85, "to": 1.05 },
-    { "play": "machine", "with": "koto", "dyn": 1, "rest": ["stab"] },
-    { "play": "still", "dyn": 0.5, "to": 0.55 },
-    { "play": "bloom", "dyn": 0.65, "to": 1.1, "rest": ["timpani"] },
-    { "play": "machine", "dyn": 1.05 },
-    { "play": "box", "dyn": 0.7, "to": 0.35 }
+    { "play": "box", "dyn": 0.75, "to": 0.9, "rest": ["beat"], "fill": "drip" },
+    { "play": "box", "dyn": 0.7, "to": 0.8, "fill": ["gliss", "inhale"] },
+    { "play": "verse", "dyn": 0.7, "rest": ["strings"], "fill": ["static", "rise"] },
+    { "play": "machine", "dyn": 0.95, "fill": ["stutter@64", "stutter"] },
+    { "play": "glitch", "dyn": 0.7, "fill": "inhale" },
+    { "play": "verse", "dyn": 0.75, "to": 0.9, "fill": ["gliss", "rise"] },
+    { "play": "bloom", "dyn": 0.85, "to": 1.05, "fill": ["inhale", "static"] },
+    { "play": "machine", "with": "koto", "dyn": 1, "rest": ["stab"], "fill": ["stutter@64", "hush"] },
+    { "play": "still", "dyn": 0.5, "to": 0.55, "fill": ["gliss", "inhale"] },
+    { "play": "bloom", "dyn": 0.65, "to": 1.1, "rest": ["timpani"], "fill": ["static", "rise"] },
+    { "play": "machine", "dyn": 1.05, "fill": ["stutter@64", "hush"] },
+    { "play": "box", "dyn": 0.7, "to": 0.35, "fill": "drip" }
   ]
 }

@@ -10,8 +10,9 @@ import { noiseGen } from './dsp.js';
 
 const HEAD_START = 6; // s: a song starts once everything its first seconds need is baked
 // How long a note takes to die once let go, s; RINGS are struck or plucked and simply ring out.
-const RELEASE = { heavy: 0.02, bass: 0.02, synbass: 0.02, accordion: 0.04, stab: 0.1, strings: 0.26, choir: 0.4, pad: 0.3, piano: 0.22, clean: 0.4 };
+const RELEASE = { heavy: 0.02, bass: 0.02, synbass: 0.02, swell: 0.02, riser: 0.02, accordion: 0.04, stab: 0.1, strings: 0.26, choir: 0.4, pad: 0.3, piano: 0.22, clean: 0.4 };
 const RINGS = new Set(['bell', 'harp', 'koto', 'pizz', 'marimba', 'timpani']);
+const SLIDE = { least: 0.07, each: 0.006, slow: 0.17, skip: 0.035, fall: -5, fallTime: 0.22, spare: 0.2 }; // s and semitones: see bend()
 
 /** A room to play in: stereo noise that dies away over `time` s. */
 function roomImpulse(ctx, time) {
@@ -24,11 +25,24 @@ function roomImpulse(ctx, time) {
   return buf;
 }
 
+/**
+ * Move a note's pitch while it sounds, by playing its buffer slower or faster: `slide` starts that many
+ * semitones off and glides home (a `slow` one leans in, the way a guitarist pushes a string), `fall` drops away at the end.
+ */
+function bend(src, e, t, dur) {
+  const rate = src.playbackRate, at = (semis) => 2 ** (semis / 12);
+  if (e.slide) {
+    const time = Math.min(dur * 0.5, e.slow ? SLIDE.slow : SLIDE.least + SLIDE.each * Math.abs(e.slide));
+    rate.setValueAtTime(at(e.slide), t); rate.exponentialRampToValueAtTime(1, t + time);
+  }
+  if (e.fall) { const time = Math.min(dur * 0.45, SLIDE.fallTime); rate.setValueAtTime(1, t + dur - time); rate.exponentialRampToValueAtTime(at(SLIDE.fall), t + dur + 0.05); }
+}
+
 /** What a score needs baked, in the order it is first heard: key -> { e, dur, at }. */
 function shopping(plan) {
   const need = new Map();
   for (const e of plan.events) {
-    const key = soundKey(e), dur = e.len * plan.stepTime, n = need.get(key);
+    const key = soundKey(e), dur = e.len * plan.stepTime + (e.slide !== undefined ? SLIDE.spare : 0), n = need.get(key);
     if (!n) need.set(key, { e: { key, piece: e.piece, inst: e.inst, notes: e.notes, mute: e.mute }, dur, at: e.step * plan.stepTime });
     else n.dur = Math.max(n.dur, dur);
   }
@@ -92,8 +106,10 @@ export function createMusic(mixer, { lookahead = 1.5, fade = 1.2, worker = true 
     const buf = buffers.get(soundKey(e))?.buf;
     if (!buf) return;
     const src = ctx.createBufferSource(), g = ctx.createGain(), vel = e.vel * (e.piece ? DRUMS[e.piece].gain : 1), pan = e.piece ? DRUMS[e.piece].pan : 0;
-    src.buffer = buf; src.start(t); src.connect(g); g.gain.setValueAtTime(vel, t);
-    if (!e.piece && !RINGS.has(e.inst)) { // let go at the note's own length: the buffer may be longer
+    const ring = RINGS.has(e.inst), joined = e.slide !== undefined && !e.slow && !ring && !e.piece; // a sung slide has no new attack
+    src.buffer = buf; src.connect(g); bend(src, e, t, e.len * s.plan.stepTime);
+    if (joined) { src.start(t, SLIDE.skip); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 0.012); } else { src.start(t); g.gain.setValueAtTime(vel, t); }
+    if (!e.piece && !ring) { // let go at the note's own length: the buffer may be longer
       const end = t + e.len * s.plan.stepTime * 0.97, rel = RELEASE[e.inst] ?? 0.12;
       g.gain.setValueAtTime(vel, end); g.gain.linearRampToValueAtTime(0, end + rel); src.stop(end + rel + 0.01);
     }
@@ -135,7 +151,8 @@ export function createMusic(mixer, { lookahead = 1.5, fade = 1.2, worker = true 
       const { steps, stepTime, sections, events } = song.plan, at = Math.max(0, (mixer.ctx.currentTime - song.t0) / stepTime) % steps;
       const index = sections.findLastIndex((x) => x.step <= at), s = sections[index], layers = new Set();
       for (const e of events) { if (e.step > at) break; if (e.step + Math.max(e.len, 4) > at) layers.add(e.layer); }
-      return { section: s.name, index, at: at / steps, level: s.dyn + ((s.to - s.dyn) * (at - s.step)) / s.steps, baked: 1, layers: [...layers], voices: song.live.size, sounds: buffers.size };
+      const fill = s.fills.find((f) => at >= s.step + f.step && at < s.step + f.step + f.steps)?.name;
+      return { section: s.name, fill, index, at: at / steps, level: s.dyn + ((s.to - s.dyn) * (at - s.step)) / s.steps, baked: 1, layers: [...layers], voices: song.live.size, sounds: buffers.size };
     },
     /** Call once per drawn frame (also while the game is paused). */
     update() {

@@ -96,7 +96,7 @@ treehouse/
 │   │   ├── README.md
 │   │   └── particles.json
 │   ├── music/
-│   │   └── playlist, load-bearing, sunday-carpenter, idol-hands .json
+│   │   └── playlist, load-bearing, sunday-carpenter, idol-hands, kigumi, plumb-bob-polka, out-of-square .json
 │   ├── sfx/
 │   │   └── presets.json
 │   ├── strings/
