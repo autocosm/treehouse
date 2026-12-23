@@ -1,15 +1,17 @@
 // Music player: bakes the sounds a score needs (in a worker, so play never hitches), then schedules
-// its notes ahead of time on the audio clock. Every layer of a song has its own fader, and
-// `intensity` (0..1) opens and closes them, so the music follows the game without changing track.
+// its notes ahead of time on the audio clock. A song is one fixed performance: its quiet and loud parts
+// are written in the score. `duck` turns the whole band down, for a menu over play.
 // Without Web Audio, or before the first key, it only remembers what should be playing. Milestone: music.
 
 import { DRUMS } from './drums.js';
 import { bakeSound } from './instruments.js';
-import { layOut, layerLevel, soundKey } from './score.js';
+import { layOut, soundKey } from './score.js';
 import { noiseGen } from './dsp.js';
 
 const HEAD_START = 6; // s: a song starts once everything its first seconds need is baked
-const SHORT = new Set(['heavy', 'bass']); // let go at once, the rest ring on a little
+// How long a note takes to die once let go, s; RINGS are struck or plucked and simply ring out.
+const RELEASE = { heavy: 0.02, bass: 0.02, synbass: 0.02, accordion: 0.04, stab: 0.1, strings: 0.26, choir: 0.4, pad: 0.3, piano: 0.22, clean: 0.4 };
+const RINGS = new Set(['bell', 'harp', 'koto', 'pizz', 'marimba', 'timpani']);
 
 /** A room to play in: stereo noise that dies away over `time` s. */
 function roomImpulse(ctx, time) {
@@ -39,49 +41,51 @@ function shopping(plan) {
  *   worker false bakes everything at once on this thread (offline rendering)
  */
 export function createMusic(mixer, { lookahead = 1.5, fade = 1.2, worker = true } = {}) {
-  let want = null, song = null, intensity = 0.5, room = null, glue = null, baker = null, asked = 0;
+  let want = null, song = null, duck = 1, room = null, glue = null, baker = null, asked = 0, busy = 0;
   const buffers = new Map(); // key -> { buf, dur }
 
   function rig(ctx) { // shared by all songs: a compressor to glue the mix, and the room
     glue = ctx.createDynamicsCompressor();
-    glue.threshold.value = -14; glue.ratio.value = 3; glue.attack.value = 0.012; glue.release.value = 0.16;
+    glue.threshold.value = -9; glue.ratio.value = 2; glue.attack.value = 0.012; glue.release.value = 0.16;
     glue.connect(mixer.bus('music'));
     room = ctx.createConvolver(); room.buffer = roomImpulse(ctx, 1.4); room.connect(glue);
   }
   function keep(ctx, { key, dur, chans }) {
-    if (!song?.need.has(key)) return; // baked for a song that has already gone
+    if (!(song?.need.get(key)?.dur <= dur)) return; // baked for a song that has already gone
     const buf = ctx.createBuffer(chans.length, chans[0].length, ctx.sampleRate);
     chans.forEach((c, i) => buf.getChannelData(i).set(c));
     buffers.set(key, { buf, dur }); song.need.delete(key);
   }
   const bakeHere = (ctx, key, { e, dur }) => keep(ctx, { key, dur, chans: bakeSound(e, dur, ctx.sampleRate) });
   function order(ctx) {
+    if (baker && busy > 0) { baker.terminate(); baker = null; } // still on the last song's list: drop it
+    busy = song.need.size;
     if (worker && baker === null && typeof Worker !== 'undefined') {
       try {
         baker = new Worker(new URL('./bake-worker.js', import.meta.url), { type: 'module' });
-        baker.onmessage = ({ data }) => keep(ctx, data);
+        baker.onmessage = ({ data }) => { busy--; keep(ctx, data); };
         baker.onerror = (e) => { e.preventDefault(); baker = false; }; // no module workers here: update() bakes one a frame instead
       } catch { baker = false; }
     }
     if (baker) for (const { e, dur } of song.need.values()) baker.postMessage({ ...e, dur, sr: ctx.sampleRate });
   }
-  const loudness = (s) => (s.score.gain ?? 1) * (0.7 + 0.4 * intensity); // the whole band leans in as well
+  const loudness = (s) => (s.score.gain ?? 1) * duck;
 
   function start(ctx, score) {
-    const plan = layOut(score), need = shopping(plan), out = ctx.createGain(), send = ctx.createGain(), faders = {};
+    const plan = layOut(score), need = shopping(plan), out = ctx.createGain(), send = ctx.createGain(), inputs = {};
     for (const k of buffers.keys()) if (!need.has(k)) buffers.delete(k); // what only the last song needed
     for (const [k, n] of need) if (buffers.get(k)?.dur >= n.dur) need.delete(k);
     out.connect(glue); send.connect(room);
     for (const [name, spec] of Object.entries(score.layers)) {
-      const node = ctx.createGain(), level = layerLevel(spec, intensity);
-      node.gain.value = level * (spec.gain ?? 1);
+      const node = ctx.createGain();
+      node.gain.value = spec.gain ?? 1;
       let tail = node;
       if (spec.pan) { tail = ctx.createStereoPanner(); tail.pan.value = spec.pan; node.connect(tail); }
       tail.connect(out);
       if (spec.room) { const s = ctx.createGain(); s.gain.value = spec.room; tail.connect(s); s.connect(send); }
-      faders[name] = { spec, node, level };
+      inputs[name] = node;
     }
-    song = { score, plan, need, out, send, faders, t0: 0, i: 0, loop: 0, live: new Set(), lean: -1 };
+    song = { score, plan, need, out, send, inputs, t0: 0, i: 0, loop: 0, live: new Set(), lean: -1 };
     if (need.size) { asked = need.size; order(ctx); }
   }
   function note(ctx, s, e, t) {
@@ -89,13 +93,13 @@ export function createMusic(mixer, { lookahead = 1.5, fade = 1.2, worker = true 
     if (!buf) return;
     const src = ctx.createBufferSource(), g = ctx.createGain(), vel = e.vel * (e.piece ? DRUMS[e.piece].gain : 1), pan = e.piece ? DRUMS[e.piece].pan : 0;
     src.buffer = buf; src.start(t); src.connect(g); g.gain.setValueAtTime(vel, t);
-    if (!e.piece && e.inst !== 'bell') { // let go at the note's own length: the buffer may be longer
-      const end = t + e.len * s.plan.stepTime * 0.97, rel = SHORT.has(e.inst) ? 0.02 : 0.12;
+    if (!e.piece && !RINGS.has(e.inst)) { // let go at the note's own length: the buffer may be longer
+      const end = t + e.len * s.plan.stepTime * 0.97, rel = RELEASE[e.inst] ?? 0.12;
       g.gain.setValueAtTime(vel, end); g.gain.linearRampToValueAtTime(0, end + rel); src.stop(end + rel + 0.01);
     }
     let tail = g;
     if (pan) { tail = ctx.createStereoPanner(); tail.pan.value = pan; g.connect(tail); }
-    tail.connect(s.faders[e.layer].node);
+    tail.connect(s.inputs[e.layer]);
     s.live.add(src);
     src.onended = () => { s.live.delete(src); tail.disconnect(); };
   }
@@ -107,29 +111,31 @@ export function createMusic(mixer, { lookahead = 1.5, fade = 1.2, worker = true 
   }
   function mix(now) {
     const lean = loudness(song);
-    if (Math.abs(lean - song.lean) > 0.002) { song.lean = lean; for (const n of [song.out, song.send]) n.gain.setTargetAtTime(lean, now, 0.2); }
-    for (const f of Object.values(song.faders)) {
-      const level = layerLevel(f.spec, intensity);
-      if (level === f.level || (Math.abs(level - f.level) < 0.01 && level > 0 && level < 1)) continue;
-      f.level = level; f.node.gain.setTargetAtTime(level * (f.spec.gain ?? 1), now, 0.15);
-    }
+    if (Math.abs(lean - song.lean) > 0.002) { for (const n of [song.out, song.send]) { if (song.lean < 0) n.gain.setValueAtTime(lean, now); else n.gain.setTargetAtTime(lean, now, 0.2); } song.lean = lean; }
   }
 
   return {
     /** Ask for a song (its parsed JSON), or null for silence. Asking for the one already playing does nothing. */
     play(score) { want = score ?? null; },
     get title() { return want?.title ?? '-'; },
-    get intensity() { return intensity; },
-    set intensity(v) { intensity = Math.max(0, Math.min(1, v)); },
+    /** Jump to a step of the song (sections in layOut start at one). */
+    seek(step) {
+      if (!song?.t0) return;
+      const now = mixer.ctx.currentTime, { events, stepTime } = song.plan;
+      for (const src of song.live) src.stop(now + 0.05);
+      song.t0 = now + 0.1 - step * stepTime; song.loop = 0;
+      song.i = Math.max(0, events.findIndex((e) => e.step >= step));
+    },
+    /** 0..1 on top of the volume. */
+    get duck() { return duck; },
+    set duck(v) { duck = Math.max(0, Math.min(1, v)); },
     /** For the debug view. */
     stats() {
-      const at = song?.t0 ? Math.max(0, (mixer.ctx.currentTime - song.t0) / song.plan.stepTime) % song.plan.steps : 0;
-      return {
-        section: !song ? '-' : song.t0 ? song.plan.sections.findLast((x) => x.step <= at).name : 'baking',
-        baked: song ? 1 - song.need.size / Math.max(1, asked) : 0,
-        layers: song ? Object.entries(song.faders).map(([name, f]) => ({ name, level: f.level })) : [],
-        voices: song?.live.size ?? 0, sounds: buffers.size,
-      };
+      if (!song?.t0) return { section: song ? 'baking' : '-', index: -1, at: 0, level: 0, baked: song ? 1 - song.need.size / Math.max(1, asked) : 0, layers: [], voices: 0, sounds: buffers.size };
+      const { steps, stepTime, sections, events } = song.plan, at = Math.max(0, (mixer.ctx.currentTime - song.t0) / stepTime) % steps;
+      const index = sections.findLastIndex((x) => x.step <= at), s = sections[index], layers = new Set();
+      for (const e of events) { if (e.step > at) break; if (e.step + Math.max(e.len, 4) > at) layers.add(e.layer); }
+      return { section: s.name, index, at: at / steps, level: s.dyn + ((s.to - s.dyn) * (at - s.step)) / s.steps, baked: 1, layers: [...layers], voices: song.live.size, sounds: buffers.size };
     },
     /** Call once per drawn frame (also while the game is paused). */
     update() {

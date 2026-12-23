@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Treehouse jukebox</title>
-<meta name="claude:search" content="A music player for a pixel-art treehouse game. Pick one of three original songs (metal, J-pop, or both), start it, and drag a slider from quiet to trouble to hear guitars and drums join in. A dusk street scene reacts: a man hammers to the beat and a raccoon turns up. Also called a sound test or soundtrack preview.">
+<meta name="claude:search" content="A music player for a pixel-art treehouse game. Pick one of five original songs (prog, J-pop, idol pop, Japanese synth pop, polka), start it, and jump between its quiet and loud parts. A dusk street scene reacts: a man hammers to the beat and a raccoon turns up for the loud parts. Also called a sound test or soundtrack preview.">
 <meta name="viewport" content="width=device-width">
 <link rel="icon" href="data:,">
 <style>
@@ -20,7 +20,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Cabin,syst
 #ground{left:0;right:0;bottom:0;height:34px;background:#3a2430;border-top:7px solid #3f7a35}
 .actor{bottom:30px;transform-origin:50% 100%}
 #luke{left:max(16px,calc(50% - 130px));width:172px;height:168px;background:url(../../assets/sprites/luke.png)}
-#pest{left:calc(50% + 30px);width:144px;height:96px;background:url(../../assets/sprites/raccoon.png);transition:transform .7s,opacity .4s}
+#pest{left:calc(50% + 30px);width:144px;height:136px;background:url(../../assets/sprites/raccoon.png);transition:transform .7s,opacity .4s}
 #pest.away{transform:translateX(60vw);opacity:0}
 h1{left:0;right:0;top:18px;margin:0;text-align:center;font-size:clamp(32px,6vw,48px);line-height:1.05;color:var(--gold);text-shadow:0 3px 0 #2a1a24}
 main{max-width:860px;margin:auto;padding:24px 16px 40px;display:grid;gap:24px}
@@ -33,13 +33,14 @@ button[aria-pressed=true]{border-color:var(--gold);background:#3d2766}
 #play{background:var(--gold);color:#2a1a24;border:0;font-weight:700;font-size:18px;padding:10px 28px;text-align:center}
 .row{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
 #now{color:var(--dim)}
-label{display:block;font-weight:700;font-size:18px}
-input{width:100%;height:44px;margin:0;accent-color:var(--hot)}
-.marks{display:flex;justify-content:space-between;color:var(--dim);font-size:14px}
+h2{margin:0;font-size:18px}p{margin:0 0 8px;color:var(--dim);font-size:15px}
+#form{display:flex;align-items:flex-end;gap:3px;height:120px}
+#form button{flex:var(--w) 1 0;height:var(--h);min-height:0;padding:0;border:0;border-radius:4px 4px 0 0;background:linear-gradient(90deg,var(--hot) var(--v,0%),#573b78 0)}
+#form button:hover{filter:brightness(1.25)}
 #layers{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px 18px}
-#layers div{font-size:15px}
+#layers div{font-size:15px;color:var(--dim)}#layers .on{color:var(--ink)}
 #layers i{display:block;height:8px;border-radius:4px;background:#2b1c47;overflow:hidden}
-#layers i::before{content:"";display:block;height:100%;width:var(--v,0%);background:var(--hot)}
+#layers .on i{background:var(--hot)}
 @media(prefers-reduced-motion:reduce){#pest{transition:none}}
 </style>
 </head>
@@ -47,20 +48,25 @@ input{width:100%;height:44px;margin:0;accent-color:var(--hot)}
 <div id="stage" aria-hidden="true"><div id="far"></div><div id="near"></div><div id="ground"></div><div id="luke" class="actor"></div><div id="pest" class="actor away"></div><h1>Treehouse jukebox</h1></div>
 <main>
 <div id="songs" role="group" aria-label="Song"></div>
-<div class="row"><button id="play" type="button">Play</button><span id="now" role="status">Three songs, played live by the game's own synth.</span></div>
-<div><label for="mood">How much trouble Luke is in</label>
-<input id="mood" type="range" min="0" max="100" value="52">
-<div class="marks"><span>Standing about</span><span>Working</span><span>Raccoon!</span></div></div>
+<div class="row"><button id="play" type="button">Play</button><span id="now" role="status">Five songs, played live by the game's own synth.</span></div>
+<div><h2>Parts of the song</h2><p>Taller is louder. Pick one to jump there.</p><div id="form" role="group" aria-label="Parts of the song"></div></div>
 <div id="layers" aria-label="Instruments playing"></div>
 </main>
 <script type="module">
-import { createMixer, createMusic } from '../../src/engine/audio/index.js';
-const $ = (id) => document.getElementById(id), ids = ['load-bearing', 'sunday-carpenter', 'idol-hands'];
-const blurb = { 'load-bearing': 'Drop-C metal in 7/8, with tribal toms', 'sunday-carpenter': 'J-pop; the title is Japanese for a weekend DIYer', 'idol-hands': 'Both at once: gallops under an idol-pop tune' };
-const mixer = createMixer({ volumes: { master: 0.9, music: 0.8 } }), music = createMusic(mixer), songs = {};
+import { createMixer, createMusic, layOut } from '../../src/engine/audio/index.js';
+const $ = (id) => document.getElementById(id), HELLO = "Five songs, played live by the game's own synth.";
+const blurb = {
+  'load-bearing': 'Prog in 7/8: low strings, brass, toms',
+  'sunday-carpenter': 'J-pop; the title is Japanese for a weekend DIYer',
+  'idol-hands': 'Idol pop over galloping strings',
+  kigumi: 'Japanese synth pop with a wandering voice',
+  'plumb-bob-polka': 'A lopsided polka and a moody piano',
+}, ids = Object.keys(blurb);
+const mixer = createMixer({ volumes: { master: 0.9, music: 0.8 } }), music = createMusic(mixer), songs = {}, plans = {};
 let pick = ids[0], on = false, beat = 0;
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-await Promise.all(ids.map(async (id) => { songs[id] = await (await fetch(`../../data/music/${id}.json`)).json(); }));
+const NICE = { box: 'music box', toybox: 'music box', weight: 'riff, full band' };
+await Promise.all(ids.map(async (id) => { songs[id] = await (await fetch(`../../data/music/${id}.json`)).json(); plans[id] = layOut(songs[id]); }));
 $('songs').append(...ids.map((id) => {
   const b = document.createElement('button'), t = document.createElement('b'), s = document.createElement('span');
   b.type = 'button'; b.id = id; t.textContent = songs[id].title; s.textContent = blurb[id]; b.append(t, s);
@@ -70,20 +76,29 @@ $('songs').append(...ids.map((id) => {
 function show() {
   for (const id of ids) $(id).setAttribute('aria-pressed', id === pick);
   $('play').textContent = on ? 'Stop' : 'Play';
-  $('layers').replaceChildren(...Object.keys(songs[pick].layers).map((n) => { const d = document.createElement('div'); d.id = `layer-${n}`; d.append(n === 'twin' ? 'double kick' : n, document.createElement('i')); return d; }));
+  $('layers').replaceChildren(...Object.keys(songs[pick].layers).map((n) => { const d = document.createElement('div'); d.id = `layer-${n}`; d.append(n, document.createElement('i')); return d; }));
+  $('form').replaceChildren(...plans[pick].sections.map((s, i) => {
+    const b = document.createElement('button'), name = NICE[s.name] || s.name;
+    b.type = 'button'; b.id = `part-${i}`; b.title = name; b.setAttribute('aria-label', `Part ${i + 1}: ${name}`);
+    b.style.setProperty('--w', s.steps); b.style.setProperty('--h', `${((s.dyn + s.to) / 2.2) * 100}%`);
+    b.onclick = () => { if (on) music.seek(s.step); else { on = true; show(); } };
+    return b;
+  }));
 }
 $('play').onclick = () => { on = !on; show(); };
 const HAMMER = [1032, 516, 688, 860];
+let lit = -1;
 function frame() {
-  music.intensity = $('mood').value / 100;
   music.play(on ? songs[pick] : null); music.update();
-  const s = music.stats(), playing = on && s.section !== 'baking' && s.section !== '-';
-  if (on) $('now').textContent = playing ? `Section: ${s.section}` : 'Tuning up…'; else $('now').textContent = "Three songs, played live by the game's own synth.";
-  for (const l of s.layers) $(`layer-${l.name}`)?.style.setProperty('--v', `${on ? l.level * 100 : 0}%`);
+  const s = music.stats(), playing = on && music.title === songs[pick].title && s.index >= 0, part = plans[pick].sections[s.index];
+  $('now').textContent = playing ? `Part ${s.index + 1} of ${plans[pick].sections.length}: ${NICE[s.section] || s.section}` : on ? 'Tuning up…' : HELLO;
+  if (lit !== s.index) for (const b of $('form').children) b.style.removeProperty('--v');
+  lit = s.index;
+  if (playing) $(`part-${s.index}`)?.style.setProperty('--v', `${((s.at * plans[pick].steps - part.step) / part.steps) * 100}%`);
+  for (const n of Object.keys(songs[pick].layers)) $(`layer-${n}`).classList.toggle('on', playing && s.layers.includes(n));
   beat = playing && !calm ? (mixer.ctx.currentTime * songs[pick].bpm) / 60 : 0;
-  const x = playing ? HAMMER[Math.floor((beat % 1) * 4)] : 1032;
-  $('luke').style.backgroundPosition = `-${x}px -336px`;
-  const pest = music.intensity > 0.72;
+  $('luke').style.backgroundPosition = `-${playing ? HAMMER[Math.floor((beat % 1) * 4)] : 1032}px -336px`;
+  const pest = playing && s.level >= 0.95;
   $('pest').classList.toggle('away', !pest);
   $('pest').style.backgroundPosition = `-${pest ? 144 * Math.floor((beat * 2) % 4) : 0}px 0`;
   requestAnimationFrame(frame);

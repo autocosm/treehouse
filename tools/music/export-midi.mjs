@@ -5,8 +5,9 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { layOut } from '../../src/engine/audio/index.js';
 
 const DIR = new URL('../../data/music/', import.meta.url), out = process.argv[2] ?? 'dist-midi';
-const PROGRAM = { heavy: 30, clean: 27, bass: 34, epiano: 4, lead: 81, bell: 10, pad: 89 };
-const DRUM = { k: 36, s: 38, h: 42, o: 46, r: 51, b: 53, c: 49, n: 52, 1: 50, 2: 47, 3: 43, 4: 41, p: 39 };
+const PROGRAM = { heavy: 30, clean: 27, bass: 34, epiano: 4, lead: 81, bell: 10, pad: 89, strings: 48, brass: 61, choir: 52, voice: 53, piano: 0, accordion: 21,
+  harp: 46, pizz: 45, koto: 107, marimba: 12, timpani: 47, clarinet: 71, tuba: 58, synbass: 38, sub: 39, stab: 90, square: 80 };
+const DRUM = { k: 36, s: 38, h: 42, o: 46, r: 51, b: 53, c: 49, n: 52, 1: 50, 2: 47, 3: 43, 4: 41, p: 39, u: 35, e: 40, i: 75, j: 37, z: 70, y: 82, w: 76 };
 const TICKS = 120; // per step, 480 per quarter note
 
 const vlq = (n) => { const b = [n & 127]; while ((n >>= 7)) b.unshift((n & 127) | 128); return b; };
@@ -28,13 +29,13 @@ for (const f of readdirSync(DIR).filter((n) => n.endsWith('.json') && n !== 'pla
     ...plan.sections.map((s) => ({ at: s.step * TICKS, bytes: text(6, s.name) }))])];
   let next = 0;
   for (const [name, layer] of Object.entries(score.layers)) {
-    const drums = layer.inst === 'drums', ch = drums ? 9 : next++;
+    const drums = layer.inst === 'drums', ch = drums ? 9 : next === 9 ? (next = 11, 10) : next++;
     const events = [{ at: 0, bytes: text(3, name) }];
     if (!drums) events.push({ at: 0, bytes: [0xc0 | ch, PROGRAM[layer.inst]] });
     for (const e of plan.events) {
       if (e.layer !== name) continue;
       const len = Math.max(1, Math.round(e.len * TICKS * (e.mute ? 0.5 : 0.97)));
-      for (const n of drums ? [DRUM[e.piece]] : e.notes) events.push({ at: e.step * TICKS, bytes: [0x90 | ch, n, Math.round(e.vel * 115)] }, { at: e.step * TICKS + len, off: true, bytes: [0x80 | ch, n, 0] });
+      for (const n of drums ? [DRUM[e.piece]] : e.notes) events.push({ at: e.step * TICKS, bytes: [0x90 | ch, n, Math.max(1, Math.min(127, Math.round(e.vel * 100)))] }, { at: e.step * TICKS + len, off: true, bytes: [0x80 | ch, n, 0] });
     }
     tracks.push(track(events));
   }

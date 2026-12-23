@@ -1,40 +1,50 @@
 {
   "title": "Idol Hands",
-  "about": "Both of Luke's loves at once: drop-D gallops and double kick under an idol-pop tune.",
+  "about": "An idol-pop tune at full tilt over a galloping string section, synth bass and brass. A music box, a hushed middle and one guitar solo break it up.",
   "bpm": 172,
-  "gain": 0.74,
+  "gain": 0.6,
   "layers": {
-    "drums": { "inst": "drums", "gain": 0.5, "room": 0.12 },
-    "twin": { "inst": "drums", "gain": 0.4, "from": 0.7 },
-    "bass": { "inst": "bass", "gain": 0.52, "follows": "guitar", "shift": -12 },
-    "guitar": { "inst": "heavy", "gain": 0.72, "from": 0.36, "voicing": [0, 7, 12], "room": 0.05 },
-    "keys": { "inst": "epiano", "gain": 0.5, "until": 0.42, "room": 0.2 },
-    "bells": { "inst": "bell", "gain": 0.32, "pan": 0.3, "room": 0.3 },
-    "pad": { "inst": "pad", "gain": 0.55, "room": 0.25 },
-    "lead": { "inst": "lead", "gain": 0.9, "room": 0.24 },
-    "solo": { "inst": "heavy", "gain": 0.42, "from": 0.36, "room": 0.3 }
+    "drums": { "inst": "drums", "gain": 0.43, "room": 0.12 },
+    "bass": { "inst": "synbass", "gain": 0.33, "follows": "celli" },
+    "celli": { "inst": "strings", "gain": 1.02, "shift": 12, "room": 0.1 },
+    "strings": { "inst": "strings", "gain": 0.88, "room": 0.3 },
+    "brass": { "inst": "brass", "gain": 0.69, "voicing": [0, 7], "room": 0.2 },
+    "choir": { "inst": "choir", "gain": 1.36, "room": 0.45 },
+    "keys": { "inst": "epiano", "gain": 0.57, "room": 0.2 },
+    "piano": { "inst": "piano", "gain": 0.98, "room": 0.3 },
+    "bells": { "inst": "bell", "gain": 0.21, "pan": 0.3, "room": 0.3 },
+    "pizz": { "inst": "pizz", "gain": 1.97, "pan": -0.2, "room": 0.25 },
+    "lead": { "inst": "lead", "gain": 0.88, "room": 0.24 },
+    "solo": { "inst": "heavy", "gain": 0.42, "room": 0.3 }
   },
-  "chords": { "Dm": "A3+D4+F4", "Bb": "Bb3+D4+F4", "C": "G3+C4+E4", "Am": "A3+C4+E4", "Gm": "Bb3+D4+G4", "F": "A3+C4+F4", "A": "A3+C#4+E4" },
+  "chords": {
+    "Dm": "A3+D4+F4", "Bb": "Bb3+D4+F4", "C": "G3+C4+E4", "Am": "A3+C4+E4", "Gm": "Bb3+D4+G4",
+    "F": "A3+C4+F4", "A": "A3+C#4+E4"
+  },
   "patterns": {
     "hook": {
       "steps": 128,
       "drums": {
         "c": "X--------------- ---------------- ---------------- ----------------",
-        "k": "x-xxx-x-x-xxx-x- x-xxx-x-x-x-xxxx",
+        "k": "x-xxx-x-x-xxx-x- x-xxx-x-x-x-x-x-",
         "s": "----X-------X---",
         "o": "x---x---x---x---"
       },
-      "twin": { "k": "-x---x-x-x---x-x", "n": "X---------------" },
-      "guitar": "D2.!:2 D2. D2. D2.:2 D2. D2. F2!:3 G2!:3 F2:2 | D2.!:2 D2. D2. D2.:2 D2. D2. C3!:3 Bb2!:3 A2:2 | D2.!:2 D2. D2. D2.:2 D2. D2. F2!:3 G2!:3 Ab2:2 | G2!:4 F2!:4 E2!:4 C2!:4",
       "bells": "D6:2 A5:2 F5:2 A5:2 D6:3 E6:3 F6:2 | E6:2 C6:2 A5:2 C6:2 E6:3 D6:3 C6:2 | D6:2 A5:2 F5:2 A5:2 D6:3 E6:3 G6:2 | F6:4 E6:4 D6:4 C6:4",
-      "keys": "Dm:8 Dm:3 Dm:3 Dm:2 | Dm:8 C:3 Bb:3 Am:2 | Dm:8 Dm:3 Dm:3 Dm:2 | Gm:4 F:4 C:4 C:4"
+      "keys": "Dm:8 Dm:3 Dm:3 Dm:2 | Dm:8 C:3 Bb:3 Am:2 | Dm:8 Dm:3 Dm:3 Dm:2 | Gm:4 F:4 C:4 C:4",
+      "celli": "D2.!:2 D2. D2. D2.:2 D2. D2. F2!:3 G2!:3 F2:2 | D2.!:2 D2. D2. D2.:2 D2. D2. C3!:3 Bb2!:3 A2:2 | D2.!:2 D2. D2. D2.:2 D2. D2. F2!:3 G2!:3 Ab2:2 | G2!:4 F2!:4 E2!:4 C2!:4",
+      "brass": "-:12 D4!:2 F4!:2 | -:8 G4!:3 F4!:3 E4:2 | -:16 | G3!:4 F3!:4 E3!:4 C3!:4"
     },
     "verse": {
       "steps": 128,
-      "drums": { "h": "x-x-x-x-x-x-x-x-", "k": "x--x--x-x--x--x-", "s": "----X-------X--o" },
-      "guitar": "D2.:2 [D2.]*4 D2.:2 [D2.]*4 F2:2 E2:2 | Bb2.:2 [Bb2.]*4 Bb2.:2 [Bb2.]*4 A2:2 G2:2 | F2.:2 [F2.]*4 F2.:2 [F2.]*4 A2:2 G2:2 | C3.:2 [C3.]*4 C3.:2 [C3.]*4 Bb2:2 C#2:2",
+      "drums": {
+        "h": "x-x-x-x-x-x-x-x-",
+        "k": "x--x--x-x--x--x-",
+        "s": "----X-------X--o"
+      },
       "keys": "Dm:6 Dm:6 Dm:4 | Bb:6 Bb:6 Bb:4 | F:6 F:6 F:4 | C:6 C:6 C:4",
-      "lead": "F5:2 F5:2 E5:2 D5:4 A4:2 D5:4 | F5:2 F5:2 G5:2 F5:4 D5:6 | C5:2 F5:2 G5:2 A5:4 G5:2 F5:4 | G5:6 E5:6 -:4 | F5:2 F5:2 E5:2 D5:4 A4:2 D5:4 | Bb5:4 A5:2 G5:4 F5:6 | A5:4 G5:2 F5:4 C5:2 F5:4 | E5:6 G5:6 -:4"
+      "lead": "F5:2 F5:2 E5:2 D5:4 A4:2 D5:4 | F5:2 F5:2 G5:2 F5:4 D5:6 | C5:2 F5:2 G5:2 A5:4 G5:2 F5:4 | G5:6 E5:6 -:4 | F5:2 F5:2 E5:2 D5:4 A4:2 D5:4 | Bb5:4 A5:2 G5:4 F5:6 | A5:4 G5:2 F5:4 C5:2 F5:4 | E5:6 G5:6 -:4",
+      "celli": "D2.:2 [D2.]*4 D2.:2 [D2.]*4 F2:2 E2:2 | Bb2.:2 [Bb2.]*4 Bb2.:2 [Bb2.]*4 A2:2 G2:2 | F2.:2 [F2.]*4 F2.:2 [F2.]*4 A2:2 G2:2 | C3.:2 [C3.]*4 C3.:2 [C3.]*4 Bb2:2 C#2:2"
     },
     "drop": {
       "steps": 64,
@@ -44,10 +54,11 @@
         "s": "--------X------- --------X------- --------X------- x-x-x-x-xxxxXXXX",
         "n": "x-------x-------"
       },
-      "guitar": "Bb2!:3 Bb2.:3 Bb2.:4 Bb2!:3 Bb2.:3 | C3!:3 C3.:3 C3.:4 C3!:3 C3.:3 | A2!:3 A2.:3 A2.:4 A2!:3 A2.:3 | A2!:8 [A2.]*8",
-      "pad": "Bb:16 C:16 Am:16 A:16",
       "keys": "Bb:16 C:16 Am:16 A:16",
-      "lead": "D5:6 F5:6 Bb5:4 | G5:6 E5:6 C5:4 | E5:6 C5:6 A4:4 | A4:4 C#5:4 E5:4 A5:4"
+      "lead": "D5:6 F5:6 Bb5:4 | G5:6 E5:6 C5:4 | E5:6 C5:6 A4:4 | A4:4 C#5:4 E5:4 A5:4",
+      "celli": "Bb2!:3 Bb2.:3 Bb2.:4 Bb2!:3 Bb2.:3 | C3!:3 C3.:3 C3.:4 C3!:3 C3.:3 | A2!:3 A2.:3 A2.:4 A2!:3 A2.:3 | A2!:8 [A2.]*8",
+      "strings": "Bb:16 C:16 Am:16 A:16",
+      "brass": "Bb3:12 -:4 | C4:12 -:4 | A3:12 -:4 | A3!:8 -:8"
     },
     "chorus": {
       "steps": 128,
@@ -58,12 +69,12 @@
         "o": "x---x---x---x---",
         "p": "----x-------x---"
       },
-      "twin": { "k": "-x-x-x-x-x-x-x-x" },
-      "guitar": "Bb2!:6 Bb2:6 Bb2:4 | C3!:6 C3:6 C3:4 | A2!:6 A2:6 A2:4 | D3!:6 D3:6 C3:4 | Bb2!:6 Bb2:6 Bb2:4 | C3!:6 C3:6 C3:4 | F2!:6 F2:6 G2:4 | A2!:8 A2!:4 C#3!:4",
-      "pad": "Bb:16 C:16 Am:16 Dm:16 Bb:16 C:16 F:16 A:16",
       "keys": "Bb:6 Bb:6 Bb:4 | C:6 C:6 C:4 | Am:6 Am:6 Am:4 | Dm:6 Dm:6 Dm:4 | Bb:6 Bb:6 Bb:4 | C:6 C:6 C:4 | F:6 F:6 F:4 | A:8 A:8",
       "bells": "[D6 F6]*8 [C6 E6]*8 [C6 E6]*8 [D6 F6]*8 [D6 F6]*8 [C6 E6]*8 [C6 F6]*8 [C#6 E6]*8",
-      "lead": "F5:6 G5:2 A5:4 D5:4 | G5:6 F5:2 E5:4 C5:4 | A5:6 G5:2 E5:4 G5:4 | F5:12 D5:2 E5:2 | F5:4 Bb5:4 A5:4 F5:4 | G5:4 C6:4 Bb5:4 G5:4 | A5:6 F5:6 C5:4 | E5:8 A5:4 G5:4"
+      "lead": "F5:6 G5:2 A5:4 D5:4 | G5:6 F5:2 E5:4 C5:4 | A5:6 G5:2 E5:4 G5:4 | F5:12 D5:2 E5:2 | F5:4 Bb5:4 A5:4 F5:4 | G5:4 C6:4 Bb5:4 G5:4 | A5:6 F5:6 C5:4 | E5:8 A5:4 G5:4",
+      "celli": "Bb2!:6 Bb2:6 Bb2:4 | C3!:6 C3:6 C3:4 | A2!:6 A2:6 A2:4 | D3!:6 D3:6 C3:4 | Bb2!:6 Bb2:6 Bb2:4 | C3!:6 C3:6 C3:4 | F2!:6 F2:6 G2:4 | A2!:8 A2!:4 C#3!:4",
+      "strings": "Bb:16 C:16 Am:16 Dm:16 Bb:16 C:16 F:16 A:16",
+      "brass": "-:12 F4.:2 F4.:2 | -:12 G4.:2 G4.:2 | -:16 | D4!:6 D4:6 E4:4 | -:12 F4.:2 F4.:2 | -:12 G4.:2 G4.:2 | -:16 | A4!:8 C#5!:8"
     },
     "solo": {
       "steps": 128,
@@ -73,12 +84,37 @@
         "s": "----X-------X---",
         "r": "x-x-x-x-x-x-x-x-"
       },
-      "twin": { "k": "-x-x-x-x-x-x-x-x" },
-      "guitar": "[D2.]*14 F2:2 | [Bb2.]*14 A2:2 | [G2.]*14 Bb2:2 | [A2.]*12 C#2!:4",
       "keys": "Dm:16 Bb:16 Gm:16 A:16",
-      "pad": "Dm:16 Bb:16 Gm:16 A:16",
-      "solo": "[D5 F5 A5 F5]*3 E5:2 D5:2 | D5:4 F5:4 Bb5:8 | [G5 Bb5 D6 Bb5]*3 A5:2 G5:2 | A5:6 G5:2 E5:4 C#5:4 | D6:6 C6:2 A5:8 | [Bb5 F5 D5 F5]*2 Bb5:4 C6:4 | D6:4 Bb5:4 G5:4 Bb5:4 | A5:2 C#6:2 E6:12"
+      "solo": "[D5 F5 A5 F5]*3 E5:2 D5:2 | D5:4 F5:4 Bb5:8 | [G5 Bb5 D6 Bb5]*3 A5:2 G5:2 | A5:6 G5:2 E5:4 C#5:4 | D6:6 C6:2 A5:8 | [Bb5 F5 D5 F5]*2 Bb5:4 C6:4 | D6:4 Bb5:4 G5:4 Bb5:4 | A5:2 C#6:2 E6:12",
+      "celli": "[D2.]*14 F2:2 | [Bb2.]*14 A2:2 | [G2.]*14 Bb2:2 | [A2.]*12 C#2!:4",
+      "strings": "Dm:16 Bb:16 Gm:16 A:16"
+    },
+    "toybox": {
+      "steps": 128,
+      "bells": "D6:2 A5:2 F5:2 A5:2 D6:3 E6:3 F6:2 | E6:2 C6:2 A5:2 C6:2 E6:3 D6:3 C6:2 | D6:2 A5:2 F5:2 A5:2 D6:3 E6:3 G6:2 | F6:4 E6:4 D6:4 C6:4",
+      "pizz": "[D3:4 A3:4]*6 G3:4 F3:4 E3:4 C3:4"
+    },
+    "hush": {
+      "steps": 128,
+      "piano": "D3:2 A3:2 D4:2 F4:2 A4:2 F4:2 D4:2 A3:2 | Bb2:2 F3:2 Bb3:2 D4:2 F4:2 D4:2 Bb3:2 F3:2 | G2:2 D3:2 G3:2 Bb3:2 D4:2 Bb3:2 G3:2 D3:2 | A2:2 E3:2 A3:2 C#4:2 E4:2 C#4:2 A3:2 E3:2",
+      "choir": "-:64 | A4:12 F4:4 | D5:16 | Bb4:8 D5:8 | C#5:16",
+      "lead": "A4:8 D5:4 E5:4 | F5:12 D5:4 | D5:8 G5:4 F5:4 | E5:12 -:4 | A5:8 G5:4 F5:4 | F5:12 Bb5:4 | A5:8 G5:4 D5:4 | E5:12 -:4"
     }
   },
-  "form": ["hook", "verse", "drop", "chorus", "hook", "verse", "drop", "chorus", "solo", "drop", { "play": "chorus", "up": 1 }, { "play": "chorus", "up": 1 }]
+  "form": [
+    { "play": "toybox", "dyn": 0.85, "to": 1 },
+    { "play": "hook", "dyn": 1, "rest": ["keys"] },
+    { "play": "verse", "dyn": 0.75, "rest": ["celli"] },
+    { "play": "drop", "dyn": 0.8, "to": 1 },
+    { "play": "chorus", "dyn": 1.05, "rest": ["brass"] },
+    { "play": "toybox", "dyn": 0.6 },
+    { "play": "verse", "dyn": 0.85, "to": 0.95, "rest": ["keys"] },
+    { "play": "drop", "dyn": 0.85, "to": 1 },
+    { "play": "chorus", "dyn": 1.05, "rest": ["keys"] },
+    { "play": "hush", "dyn": 0.5, "to": 0.7 },
+    { "play": "solo", "dyn": 0.95, "to": 1.05, "rest": ["keys"] },
+    { "play": "drop", "dyn": 0.7, "to": 1 },
+    { "play": "chorus", "up": 1, "dyn": 1.1 },
+    { "play": "hook", "up": 1, "dyn": 1, "rest": ["keys"] }
+  ]
 }

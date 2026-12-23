@@ -77,3 +77,36 @@ export function fades(x, sr, a = 0.001, r = 0.01) {
   for (let i = 0; i < nr; i++) x[x.length - 1 - i] *= i / nr;
   return x;
 }
+
+/** One cycle of a wave as a table, built from sine partials up to 9 kHz so it never aliases. @param {number} hz @param {'saw'|'pulse'|'square'|'reed'} shape */
+export function waveTable(hz, shape) {
+  const N = 2048, t = new Float32Array(N + 1), top = Math.max(1, Math.min(40, Math.floor(9000 / hz)));
+  for (let k = 1; k <= top; k++) {
+    const a = shape === 'pulse' ? Math.sin(Math.PI * k * 0.3) / k : shape === 'square' ? (k % 2) / k : shape === 'reed' ? (k % 2 ? 1 : 0.55) / k ** 0.85 : 1 / k;
+    if (a) for (let i = 0; i <= N; i++) t[i] += a * Math.sin((2 * Math.PI * k * i) / N) * (1 - (k / (top + 1)) ** 2);
+  }
+  return t;
+}
+
+/** Add a table wave to `x`, its pitch given each moment by hzAt(t). @param {number} [ph] start, 0..1 */
+export function wave(x, sr, tab, hzAt, gain, ph = 0) {
+  let hz = 0;
+  for (let i = 0; i < x.length; i++) {
+    if (!(i & 15)) hz = hzAt(i / sr) / sr; // pitch moves slowly: every 16th sample is plenty
+    ph += hz; ph -= Math.floor(ph);
+    const p = ph * 2048, k = p | 0;
+    x[i] += (tab[k] + (tab[k + 1] - tab[k]) * (p - k)) * gain;
+  }
+}
+
+/** Low-pass whose cutoff moves, in place (state variable filter). @param {(t: number) => number} hzAt */
+export function sweep(x, sr, hzAt, q = 0.8) {
+  let g = 0, a1 = 0, a2 = 0, a3 = 0, s1 = 0, s2 = 0;
+  const k = 1 / q;
+  for (let i = 0; i < x.length; i++) {
+    if (!(i & 15)) { g = Math.tan(Math.PI * Math.min(0.45, hzAt(i / sr) / sr)); a1 = 1 / (1 + g * (g + k)); a2 = g * a1; a3 = g * a2; }
+    const v3 = x[i] - s2, v1 = a1 * s1 + a2 * v3, v2 = s2 + a2 * s1 + a3 * v3;
+    s1 = 2 * v1 - s1; s2 = 2 * v2 - s2; x[i] = v2;
+  }
+  return x;
+}
