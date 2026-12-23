@@ -382,7 +382,8 @@
     },
     {
       "type": "pickup",
-      "kind": "token",
+      "kind": "bolt",
+      "id": "bolt-5a",
       "x": 1320,
       "y": 512
     },

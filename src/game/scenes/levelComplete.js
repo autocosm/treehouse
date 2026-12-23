@@ -19,8 +19,8 @@ export function completeSummary(sim) {
   const inherited = new Set(sim.inherited ?? []);
   const built = sim.applied.filter((id) => !inherited.has(id)).map((id) => sim.additions?.[id]?.name ?? id);
   const p = sim.player, rewards = [];
-  if (p.tokens) rewards.push(`${p.tokens} token${p.tokens === 1 ? '' : 's'}`);
-  if (p.strength > 1) rewards.push(`strength ${p.strength}`);
+  const got = sim.bolts.got;
+  if (got) rewards.push(`${got} lag bolt${got === 1 ? '' : 's'}`);
   if (p.armor?.hat) rewards.push('hard hat');
   if (p.armor?.gloves) rewards.push('gloves');
   const next = nextLevel(def.id);

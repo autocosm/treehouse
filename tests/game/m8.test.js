@@ -36,11 +36,11 @@ test('level complete summary lists only what this level built, the beat and the 
   const inherited = sim.applied.length;
   ok(inherited > 0, 'Level 3 starts on the Level 2 build');
   sim.applyAddition('l3-bridge-anchor');
-  sim.player.tokens = 3;
+  sim.bolts.got = 3;
   sim.beatLine = 'You getting a permit for that, Luke?';
   const info = completeSummary(sim);
   eq(info.built, ['bridge anchor ropes']);
-  eq(info.rewards, ['3 tokens']);
+  eq(info.rewards, ['3 lag bolts']);
   eq(info.teaser, 'Next: Electrification'); eq(info.next, 'level-04');
   eq(info.title, 'Bridge and platform done!');
 });

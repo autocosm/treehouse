@@ -66,8 +66,8 @@ objects += [
      "required": False, "ghost": {"type": "lights", "y": 330}, "note": "a cup hook on the stair tree, strung down to the house gutter"},
     {"type": "neighborFence", "x": 2180, "y": GY},
     {"type": "pickup", "kind": "hat", **at(HOUSE["x"] + 26)},  # by the house wall, a few steps from the door: walk into it to wear it (Mike, 2026-12-22)
-    {"type": "pickup", "kind": "token", "x": 1080, "y": 624},  # on the slope down from the house
-    {"type": "pickup", "kind": "token", "x": 1480, "y": GY},
+    {"type": "pickup", "kind": "bolt", "id": "bolt-1a", "x": 1080, "y": 624},  # on the slope down from the house
+    {"type": "pickup", "kind": "bolt", "id": "bolt-1b", "x": 1480, "y": GY},
 ]
 lvl = {"id": "level-01", "name": "Breaking Ground", "theme": "spring", "clock": {"start": 0.45, "rate": 0.5, "cloud": 0},
        "tileSize": T, "width": W, "height": H, "left": LEFT, "spawn": SPAWN,

@@ -85,7 +85,7 @@ objects += [
     {"type": "lumberPile", "x": BEAM_PILE_X, "y": Y(608), "material": "beam", "count": 4, "w": 56},
     {"type": "lumberPile", "x": 904, "y": Y(608), "material": "plank", "count": 5, "w": 40},
     {"type": "pickup", "kind": "hat", **{**at(584 + 26), "y": Y(608)}},
-    {"type": "pickup", "kind": "token", "x": 1320, "y": 512},
+    {"type": "pickup", "kind": "bolt", "id": "bolt-5a", "x": 1320, "y": 512},
     heart_at("bridge", MAIN_Y),
     {"type": "toolbox", "x": 1880, "y": MAIN_Y, "note": "Mike (2026-12-22, a shorter Level 5): nails up on the main platform, no trip down for every restock"},
     {"type": "acornSpot", "x": 1884, "y": 500, "w": 80, "note": "over the loft, under the new storey"},

@@ -28,7 +28,7 @@ export function createPlayer(spawn, T, containers = 0) {
     mods: { speed: 1, jump: 1, accel: 1, climb: 1 },
     // M3: carrying, supplies, stamina, haste, timed actions (set by game/systems/*)
     carry: null,        // { kind, weight, home } while holding an item
-    inv: { nails: T.supplies.nailsStart, bolts: T.supplies.boltsStart, rope: T.supplies.ropeStart, tape: T.supplies.tapeStart, horn: 0 },
+    inv: { nails: T.supplies.nailsStart, rope: T.supplies.ropeStart, tape: T.supplies.tapeStart, horn: 0 },
     stamina: 1, exhausted: false, restT: 0,
     haste: 0,
     action: null,       // { type: 'build' | 'saw', t, dur, target }
@@ -37,7 +37,7 @@ export function createPlayer(spawn, T, containers = 0) {
     // M4: health and upgrades
     quarters: full, maxQuarters: full, lives: T.lives.start,
     iFrames: 0, stun: 0, floorT: 0, koT: 0, clung: null, // s on his back, s lying there after a deadly fall, the raccoon on his back
-    armor: { hat: false, gloves: false, rubber: false }, defense: 0, strength: 1, tokens: 0,
+    armor: { hat: false, gloves: false, rubber: false }, defense: 0,
     fsm: null,
     // set by the scene each step
     input: null, map: null, ramps: [], T,

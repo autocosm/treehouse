@@ -630,7 +630,8 @@
     },
     {
       "type": "pickup",
-      "kind": "token",
+      "kind": "bolt",
+      "id": "bolt-4a",
       "x": 1880,
       "y": 256
     },

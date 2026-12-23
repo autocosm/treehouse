@@ -16,7 +16,7 @@ PROPS = {
     'cooler': ('items2', (836, 54, 1106, 312), 28, None), 'horn': ('items2', (1276, 40, 1460, 320), 16, None),
     'bucket': ('items2', (52, 382, 314, 638), 21, None), 'rubber': ('items2', (432, 380, 688, 638), 21, None),
     'lights': ('items2', (778, 374, 1122, 648), 28, None), 'hammock': ('items2', (1168, 408, 1514, 588), 36, None),
-    'sign': ('items2', (42, 682, 326, 982), 50, None), 'token': ('items2', (480, 690, 628, 982), 12, None),
+    'sign': ('items2', (42, 682, 326, 982), 50, None), 'bolt': ('items2', (480, 690, 628, 982), 12, None),
     'heart': ('items2', (832, 728, 1070, 948), 15, None), 'telescope': ('items2', (1190, 680, 1496, 982), 36, None),
     'house': ('house', None, 252, 230), 'playhouse': ('sheds', (44, 26, 602, 596), 130, None),
     'shed': ('sheds', (710, 110, 1502, 598), 176, None), 'fence': ('sheds', (34, 670, 1502, 970), 324, 68),

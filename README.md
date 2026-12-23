@@ -73,6 +73,7 @@ When a level is done, the level-complete screen lists what you built and what yo
 - **Wear.** Pieces wear under load and collapse at 0 integrity. Repair weak spots with J.
 - **Falls.** A drop of 6 tiles costs a heart. A drop of a whole screen's height takes a life, however many hearts you have.
 - **Heart containers** add a heart for good, in every level after. There are three in the whole game: at the second oak's end of the rope bridge (from Level 3), up in the crow's nest (Level 6) and on the sycamore's landing at the top of the express lane (Level 7). Find all three and Luke has 6 hearts. One you missed is still there in the next level.
+- **Lag bolts**, the big screws lying about (at least one a level), make a build permanent. Stand on a built piece and hold S + J: it is mended and never wears again, in this level or any later one. There are only 11, so save them for the pieces that keep breaking. If what holds a bolted piece up falls, it falls too, but you get the bolt back.
 - **Live wires** (Level 4) shock you when they are frayed. Rubber gloves stop the shock, and tape fixes the fray. Too much load, or a dead short, trips the breaker.
 - **Bedtime.** A level can take several days. At 8 PM the clock turns yellow and chimes: from then on, L at the house door sends Luke to bed. He's up at 7 AM, rested, with a heart back if the neighbor never had to complain. At 10 PM the clock turns red, a bell rings and a red arrow points home. At 11 PM he nods off wherever he is, sleeps in to 9 AM, starts the day tired, and the neighbor has a word. Lumber arrives at the curb at 11 AM from day 2.
 - **Loads.** The crate holds 3 planks or 1 beam (S + L unloads); load it in a rush and something may slip out. A lumber rack holds 6 items up high (raccoons raid it at night). S + L picks up the toolbox; set it down anywhere and L restocks from it again (nails never run out, 10 a restock). The tool bucket hauls nails up by rope. The block and tackle (Level 5) takes two beams at once, at half the crate's speed.
@@ -126,6 +127,7 @@ The toolbar's Level button jumps straight to any level, any level on the default
 | - | Art pass 2 | Done: double the pixel detail, larger characters, thicker lumber and limbs, framed decks |
 | - | Actions, alerts, mornings | Done: new work poses and visible gloves for Luke, sore hands, pest alerts and comic-word hits, mornings for the sunset levels, the truck, cart and storm gear redrawn |
 | - | Tougher pests | Done: new attacks for every pest, acorn showers, the one-wheel and planks against the coyote, falls that take a life, heart containers that last, a redrawn heart meter and a smaller day in the HUD |
+| - | Lag bolts | Done: the strength tokens became lag bolts that make one built piece permanent, on every level and saved |
 
 Details and checks are in [docs/MILESTONES.md](docs/MILESTONES.md). Per-engine status is in [src/engine/README.md](src/engine/README.md).
 

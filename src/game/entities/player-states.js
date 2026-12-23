@@ -180,7 +180,7 @@ export const PLAYER_STATES = {
       const r = p.ramp;
       // on a stair, up / down also move along it (up climbs, down descends); left / right always work
       let dir = I.axis('left', 'right');
-      if (!dir && r.kind === 'stair') dir = I.held('up') ? rampUpDir(r) : I.held('down') ? -rampUpDir(r) : 0;
+      if (!dir && !p.locked && r.kind === 'stair') dir = I.held('up') ? rampUpDir(r) : I.held('down') ? -rampUpDir(r) : 0;
       p.slopeMult = dir && !r.walkable ? (rampClimbSign(r, dir) > 0 ? T.slope.upMult : T.slope.downMult) * (T.slope.surfaceMult[rampSurface(r)] ?? 1) : 1; // M10: a bare stringer is slow
       if (r.walkable && I.held('down') && tryGrabLadder(p)) return 'climb'; // a ladder under the bridge end (second oak)
       if (p.bracing) dir = 0; // holding the bridge railing

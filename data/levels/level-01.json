@@ -428,13 +428,15 @@
     },
     {
       "type": "pickup",
-      "kind": "token",
+      "kind": "bolt",
+      "id": "bolt-1a",
       "x": 1080,
       "y": 624
     },
     {
       "type": "pickup",
-      "kind": "token",
+      "kind": "bolt",
+      "id": "bolt-1b",
       "x": 1480,
       "y": 640
     }

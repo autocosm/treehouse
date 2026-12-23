@@ -40,7 +40,7 @@ test('drawn sheets: Luke has his anchors, every creature its clips, every item i
     const a = await sheet(n); for (const c of clips) ok(a.has(c), `${n} ${c}`);
   }
   const props = (await readJson('assets/sprites/props.json')).rects;
-  for (const k of ['toolbox', 'saw', 'sawhorse', 'crate', 'board', 'hat', 'gloves', 'rubber', 'gascan', 'cable', 'breaker', 'lamp', 'fridge', 'generator', 'winch', 'cooler', 'horn', 'bucket', 'lights', 'hammock', 'sign', 'token', 'heart', 'telescope', 'house', 'playhouse', 'shed', 'fence', 'neighbor1', 'neighbor2', 'handL', 'handR', 'portrait']) ok(props[k]?.w > 0, k);
+  for (const k of ['toolbox', 'saw', 'sawhorse', 'crate', 'board', 'hat', 'gloves', 'rubber', 'gascan', 'cable', 'breaker', 'lamp', 'fridge', 'generator', 'winch', 'cooler', 'horn', 'bucket', 'lights', 'hammock', 'sign', 'bolt', 'heart', 'telescope', 'house', 'playhouse', 'shed', 'fence', 'neighbor1', 'neighbor2', 'handL', 'handR', 'portrait']) ok(props[k]?.w > 0, k);
 });
 
 const P = (over = {}) => ({ fsm: { state: 'ground' }, body: { vx: 0, vy: 0 }, quarters: 12, carry: null, action: null, swingT: 0, riding: null, ...over });

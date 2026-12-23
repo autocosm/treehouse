@@ -483,6 +483,14 @@
     },
     {
       "type": "pickup",
+      "kind": "bolt",
+      "id": "bolt-7a",
+      "x": 1544,
+      "y": 512,
+      "note": "up in the crow's nest"
+    },
+    {
+      "type": "pickup",
       "kind": "horn",
       "x": 2240,
       "y": 1344

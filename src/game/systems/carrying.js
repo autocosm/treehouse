@@ -44,7 +44,7 @@ export function dropCarried(sim, toss = 0) {
 
 function setMods(p, T) {
   const C = T.carry;
-  const w = (p.carry?.weight ?? 0) * Math.max(0, 1 - T.strength.mitigationPerStep * (p.strength - 1)); // strength softens the load
+  const w = (p.carry?.weight ?? 0);
   p.mods.speed = Math.pow(C.speedMult, w) * (p.exhausted ? T.stamina.exhaustedSpeed : 1) * (p.slow?.foot ?? 1) * (p.iceMult ?? 1) * (p.clung ? T.raccoon.clingSlow : 1); // M16: mud; M17: icy stairs
   p.mods.jump = Math.pow(C.jumpMult, w);
   p.mods.climb = Math.pow(C.climbMult, w);

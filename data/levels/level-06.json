@@ -433,6 +433,14 @@
     },
     {
       "type": "pickup",
+      "kind": "bolt",
+      "id": "bolt-6a",
+      "x": 1960,
+      "y": 832,
+      "note": "the far end of the second storey"
+    },
+    {
+      "type": "pickup",
       "kind": "horn",
       "x": 1740,
       "y": 1088,

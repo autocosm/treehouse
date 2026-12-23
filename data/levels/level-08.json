@@ -533,6 +533,14 @@
     },
     {
       "type": "pickup",
+      "kind": "bolt",
+      "id": "bolt-8a",
+      "x": 3350,
+      "y": 832,
+      "note": "up in the sycamore, out in the storm"
+    },
+    {
+      "type": "pickup",
       "kind": "rubber",
       "x": 1850,
       "y": 1088

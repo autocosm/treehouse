@@ -25,6 +25,7 @@ import { spawnPickup, pickupsSystem } from './entities/pickups.js';
 import { staminaSystem } from './systems/stamina.js';
 import { hasteSystem } from './systems/haste.js';
 import { carryingSystem, dropCarried } from './systems/carrying.js';
+import { createBolts } from './systems/bolts.js';
 import { repairSystem } from './systems/repair.js';
 import { damageSystem } from './systems/damage.js';
 import { createStructureGlue } from './systems/structure.js';
@@ -60,16 +61,17 @@ import { spawnTruck, deliveriesSystem } from './systems/deliveries.js';
 import { createStorm, weatherSystem } from './systems/weather.js';
 
 /**
- * @param {{level: object, T: object, input: object, rng: object, strings: object, additions: Record<string, object>, events?: object, camera?: object, inherited?: string[], hearts?: string[]}} o
+ * @param {{level: object, T: object, input: object, rng: object, strings: object, additions: Record<string, object>, events?: object, camera?: object, inherited?: string[], hearts?: string[], bolts?: {found: string[], set: string[]}}} o
  *   hearts: ids of the heart containers Luke already has (save.hearts: bridge, nest, sycamore)
+ *   bolts: lag bolts found and the additions bolted (save.bolts)
  *   inherited: addition ids from earlier levels to re-apply first (progression.inheritedFor)
  */
-export function createSim({ level, T, input, rng, strings, additions, events = createEvents(), camera = null, inherited = [], hearts = [] }) {
+export function createSim({ level, T, input, rng, strings, additions, events = createEvents(), camera = null, inherited = [], hearts = [], bolts = {} }) {
   additions = raiseAdditions(additions, level.def, level.map.tileSize); // M14: a taller level lowers what earlier levels built
   const world = createWorld();
   const sim = {
     level, T, input, rng, events, strings, world, camera, additions,
-    player: createPlayer(level.spawn, T, hearts.length),
+    player: createPlayer(level.spawn, T, hearts.length), bolts: createBolts(bolts),
     promptOpts: { get fadeAfter() { return T.ui.promptFadeAfter; }, get hideAfter() { return T.ui.promptHideAfter; }, font: null }, // scene sets font
     values: createValues(),
     clock: createClock(level.def.clock),
@@ -115,7 +117,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
     else if (o.type === 'truck') spawnTruck(sim, o);
     else if (o.type === 'generator') spawnGenerator(sim, o);
     else if (o.type === 'neighborFence') spawnNeighbor(sim, o);
-    else if (o.type === 'pickup') { if (o.kind !== 'heart' || !hearts.includes(o.id)) spawnPickup(world, o); } // a heart container he already has is gone
+    else if (o.type === 'pickup') { const had = (o.kind === 'heart' && hearts.includes(o.id)) || (o.kind === 'bolt' && sim.bolts.found.has(o.id)); if (!had) spawnPickup(world, o); } // a heart container or lag bolt he already has is gone
     else if (o.type === 'board') spawnBoard(world, o.x, o.y, o.charge ?? 1);
     else { if (o.type === 'outlet') sim.outlets.push({ x: o.x, y: o.y }); spawnStation(world, o); }
   }
