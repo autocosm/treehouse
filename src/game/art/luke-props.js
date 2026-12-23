@@ -26,7 +26,7 @@ export const crankTurn = (c, T) => Math.floor(((c.ground - c.y) / T.pulley.crank
 export function standAt(p, f, fx, fy) {
   const d = p.facing < 0 ? -1 : 1, a = p.action;
   if (p.zip && p.sim?.zip && f.hand) { const L = p.sim.zip.line; return [p.zip.x - f.hand[0] * d - fx, (lineY(L, p.zip.x) ?? L.y1) + TROLLEY_EYE - f.hand[1] - fy]; }
-  if (p.cranking) return [crankHub(p.cranking, p.T).x - HUB[0] * d - fx, 0];
+  if (p.cranking && !p.cranking.chain) return [crankHub(p.cranking, p.T).x - HUB[0] * d - fx, 0];
   if (a?.type === 'pull' && a.target) return [a.target.x - PULL_FROM * d - fx, 0];
   if (a?.type === 'saw' && a.target) return [a.target.x + 30 - SAW_FROM * d - fx, 0];
   return [0, 0];
@@ -51,7 +51,8 @@ function crank(ctx, x, y, gx, gy) { cord(ctx, [[x, y], [gx, gy]], 2.5, '#9aa6b4'
 export function drawPropsBehind(ctx, kit, p, f, x, y, view) {
   const d = p.facing < 0 ? -1 : 1, a = p.action, hand = f.hand && [x + f.hand[0] * d, y + f.hand[1]];
   if (!hand) return;
-  if (p.cranking) { const h = crankHub(p.cranking, p.T); crank(ctx, h.x - view.x, h.y - view.y, hand[0], hand[1]); }
+  if (p.cranking?.chain) cord(ctx, [[hand[0], hand[1] - 44], hand, [hand[0] - 2 * d, hand[1] + 26]], 1.5, '#8a94a0', '#1c1a20'); // M19: the hand chain
+  else if (p.cranking) { const h = crankHub(p.cranking, p.T); crank(ctx, h.x - view.x, h.y - view.y, hand[0], hand[1]); }
   else if (a?.type === 'saw' && a.target && p.carry) { const img = kit.items[p.carry.kind]; if (img) stand(ctx, img, a.target.x + 30 - view.x, a.target.y - SAW_TOP + imgH(img) - view.y); }
 }
 

@@ -1,17 +1,13 @@
 // M18: Level 9 (Full House). The same map with the gaps filled in: the old frame before and after its
 // reinforcements, winter's worn boards, the elevator (up, down, called, too heavy, out of power), the
-// guard rails, the fire pole, calm weather, the breaker, and all nine levels in a row from a new save.
+// guard rails, the fire pole, calm weather and the breaker. (All the levels in a row: level10.test.js.)
 import { test, eq, ok } from '../harness.js';
-import { loadDefs, makeSim, readJson, DT } from './helpers.js';
-import { LEVEL_ORDER, nextLevel } from '../../src/game/progression.js';
-import { freshSave, migrate, recordHeart, recordLevel } from '../../src/game/save.js';
-import { createAutopilot } from '../../src/game/demo/autopilot.js';
+import { loadDefs, makeSim, readJson } from './helpers.js';
+import { nextLevel } from '../../src/game/progression.js';
 import { weakSpots } from '../../src/game/systems/structure.js';
 import { boardsLeft } from '../../src/game/systems/frame.js';
 
 const L9 = await loadDefs('level-09'), L8 = await readJson('data/levels/level-08.json');
-const defs = {}, demos = {};
-for (const id of LEVEL_ORDER) { defs[id] = await loadDefs(id); demos[id] = await readJson(`data/demo/${id}.json`); }
 const GROUND = 1344, MID = 896, NEST = 512, STOREY = 832, SHAFT = 1344;
 const LIFT = ['l9-rails', 'l9-car', 'l9-motor'], ROOM = ['l9-walls', 'l9-window', 'l9-bunks'];
 const calm = (T) => { T.raccoon.aggroRange = 0; T.raccoon.gnawRate = 0; T.crow.firstDelay = T.hawk.firstDelay = 1e6; T.squirrel.aggroRange = 0; T.squirrel.throwRange = 0; T.squirrel.chewRate = 0; T.coyote.aggroRange = 0; T.wind.pushScale = 0; };
@@ -95,16 +91,4 @@ test('spring: no storm, no snow, no leaks, and the breaker carries the elevator 
   const sim = at(LIFT, SHAFT, GROUND), trips = count(sim, 'power:trip'), leaks = count(sim, 'leak');
   for (let i = 0; i < 24; i++) { if (sim.elevator.to == null) sim.tap({ interact: true }); sim.run(60 * 5); }
   eq(trips.n, 0); eq(leaks.n, 0); eq(sim.weather.phase, 'after'); ok(sim.elevator.runs > 10, `${sim.elevator.runs} runs`);
-});
-
-test('all nine levels in a row from a new save: each demo does every objective, each level starts on what the last one left', () => {
-  let save = freshSave();
-  for (const id of LEVEL_ORDER) {
-    const sim = makeSim(defs[id], null, save, { hearts: save.hearts }), bot = createAutopilot(demos[id], sim);
-    sim.events.on('heartContainer', (e) => recordHeart(save, e.id));
-    for (let f = 0; f < 60 * 480 && !bot.done && !sim.over; f++) { sim.input.setScript(bot.tick(DT)); sim.input.sample(DT); sim.step(DT); }
-    ok(sim.complete, `${id} finished (step ${bot.i + 1}: ${bot.goal})`); eq(bot.skipped, 0, id);
-    for (const s of defs[id].def.objects.filter((o) => o.type === 'socket')) ok(socket(sim, s.id).filled, `${id}: ${s.id}`);
-    recordLevel(save, id, sim.applied, nextLevel(id)); save = migrate(JSON.parse(JSON.stringify(save)));
-  }
 });

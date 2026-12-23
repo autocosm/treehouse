@@ -3,9 +3,13 @@
 // the player for jumps, landings, pickups and the saw. Never changes the simulation. Footsteps come
 // from Luke's animation frame events. Level 4: thwack, a spooked pest's yelp, zap (shock, short), breaker trip, the
 // generator's engine thrum near it. Workday: the evening chime and the late bell. M17: rain,
-// thunder after a flash, drips, the shovel. M18: the elevator's hum and bell, the fire pole. Pests: growl, howl, chitter, caw, the hawk's scream, rustle; clonk off the hard hat. Milestone: M7, Level 4.
+// thunder after a flash, drips, the shovel. M18: the elevator's hum and bell, the fire pole. Pests: growl, howl, chitter, caw, the hawk's scream, rustle; clonk off the hard hat. M19: the drums (a beat while he plays), crashing cymbals, the neighbor's snore. Milestone: M7, Level 4.
 
 import { outdoors } from './weather.js';
+
+// M19: the song at the drums, two bars of eighths: what sounds on each (layout of a tune, not feel)
+const BEATS = 5.2, SONG = [['kick', 'tss'], ['tss'], ['snare', 'tss'], ['kick', 'tss'], ['kick', 'tss'], ['tss'], ['snare', 'tss'], ['tss'],
+  ['kick', 'tss'], ['kick', 'tss'], ['snare', 'tss'], ['tss'], ['kick', 'tss'], ['tom'], ['snare', 'tom'], ['snare', 'crash']];
 
 /**
  * @param {object} sim
@@ -57,6 +61,12 @@ export function createSound(sim, sfx) {
   ev.on('elevatorStop', () => play('chime', { pitch: 1.6, volume: 0.6 }));
   ev.on('elevatorBrake', () => play('creak', { pitch: 0.7 }));
   ev.on('poleStart', () => play('slide'));
+  // M19: the kit, the cymbals and drums that get dropped, the neighbor's snore and the switch
+  ev.on('crash', () => { play('crash'); play('tss', { pitch: 0.8 }); });
+  ev.on('thump', () => play('kick', { pitch: 0.8 }));
+  ev.on('neighbor:stir', () => play('grumble', { pitch: 1.3, volume: 0.5 }));
+  ev.on('neighbor:switch', () => play('trip', { pitch: 0.8 }));
+  let beatAt = -1, snoreT = 0;
   let humT = 0;
   let rainT = 0, dripT = 0;
   let engineT = 0;
@@ -80,6 +90,10 @@ export function createSound(sim, sfx) {
       const g = sim.power?.gen; // the generator thrums when Luke is near it
       if (g?.running) { engineT -= dt; const d = Math.abs(g.x - (p.body.x + p.body.w / 2)); if (engineT <= 0 && d < 400) { play('engine', { volume: 1 - d / 400 }); engineT = 0.55; } }
       if (sim.elevator?.to != null && !sim.elevator.braking) { humT -= dt; if (humT <= 0) { const far = Math.abs(sim.elevator.x - (p.body.x + p.body.w / 2)); if (far < 400) play('hum', { volume: 1 - far / 500 }); humT = 0.5; } } else humT = 0.5; // M18
+      const kit = sim.drums; // M19: the song, a beat pattern on the sim's own clock
+      if (kit?.playing) { const b = Math.floor(kit.t * BEATS); if (b !== beatAt) { beatAt = b; for (const n of SONG[b % SONG.length]) play(n); } } else beatAt = -1;
+      const yard = sim.neighbor?.yard;
+      if (yard?.fsm.state === 'nap') { snoreT -= dt; const d = Math.abs(yard.x - (p.body.x + p.body.w / 2)); if (snoreT <= 0) { if (d < 420) play('snore', { volume: 1 - d / 420 }); snoreT = 2.4; } }
       const sky = sim.weather?.sky;
       if (sky?.rain > 0.05) { rainT -= dt; if (rainT <= 0) { play('rain', { volume: sky.rain, pitch: outdoors(sim) ? 1 : 0.6 }); rainT = 0.5; } } // softer, lower under the steel roof
       if (sim.weather?.leaks.some((l) => l.open)) { dripT -= dt; if (dripT <= 0) { play('drip', { volume: 0.5, pitch: 0.9 + ((sim.t * 7) % 1) * 0.3 }); dripT = 0.9; } }

@@ -1,7 +1,7 @@
 // The simulation for one level: all state plus the systems, in a fixed order. No DOM and no fetch,
 // so tests drive exactly the code the game runs. Step order:
 //   player -> items -> raccoons -> squirrels -> acorns -> crows -> hawks -> coyotes -> clock -> workday -> weather -> wind -> values -> bridge -> stamina -> haste -> carrying ->
-//   precarity -> grip -> board -> cart -> zip -> elevator -> limbs -> pulley -> loads -> rack -> bucket -> power -> repair -> pickups -> nest -> deliveries -> guard rails -> damage ->
+//   precarity -> grip -> board -> cart -> zip -> elevator -> limbs -> pulley -> loads -> rack -> bucket -> power -> drums -> repair -> pickups -> nest -> deliveries -> guard rails -> damage ->
 //   frame -> structure -> checkpoints ->
 //   objectives -> neighbor -> texts -> camera
 // Milestone: M3 (carrying), M4 (raccoons, health, structure, clock, neighbor), M5 (wind, bridge,
@@ -13,7 +13,7 @@
 // electric winch, the floodlight, the crow's nest's telescope and vane, the lunch cooler), M16 (the
 // lumber cart, the truck at the far curb, mud and the board track, the zip line, the shed outlet), M17 (the
 // storm: weather, the cabin's leaks and snow load), M18 (the elevator, the fire pole, guard rails, the old
-// frame's worn boards and reinforcements).
+// frame's worn boards and reinforcements), M19 (the neighbor in the yard, the drums, the workshop's bench and chain hoist).
 
 import { createWorld, createSystems, createPrompts, createEvents } from './engine.js';
 import { createPlayer, updatePlayer, centre } from './entities/player.js';
@@ -36,7 +36,7 @@ import { createClock, clockSystem } from './systems/clock.js';
 import { createWorkday } from './systems/workday.js';
 import { createNoise, neighborAngerSystem } from './systems/neighborAnger.js';
 import { spawnAnchor, spawnBridge, spawnRailing, removeBridge, bridgeSystem } from './entities/bridge.js';
-import { spawnPulley, spawnTackle, spawnWinch, updatePulley } from './entities/pulley.js';
+import { spawnPulley, spawnTackle, spawnWinch, spawnChain, hoistLost, updatePulley } from './entities/pulley.js';
 import { spawnRack, rackSystem } from './entities/rack.js';
 import { spawnBucketRope, updateBucket } from './entities/bucket.js';
 import { loadsSystem } from './systems/loads.js';
@@ -64,6 +64,9 @@ import { elevatorSpawners, elevatorSystem, elevatorLost } from './entities/eleva
 import { poleSpawners } from './entities/firepole.js';
 import { railSpawners, railSystem } from './systems/guardrails.js';
 import { createFrame, weatherFrame, frameSystem } from './systems/frame.js';
+import { spawnYardNeighbor, updateYardNeighbor, neighborSpawners } from './entities/neighbor-yard.js';
+import { drumSpawners, drumsSystem } from './entities/drums.js';
+import { workshopSpawners } from './systems/workshop.js';
 import { createStorm, weatherSystem } from './systems/weather.js';
 
 /**
@@ -103,9 +106,10 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
   };
   Object.assign(sim.spawners, coyoteSpawners(sim), nestSpawners(sim)); // M15: stair gates, telescope, vane
   Object.assign(sim.spawners, trackSpawners(sim), ziplineSpawners(sim), { // M16: board track, zip line and brake, the shed outlet
-    shedOutlet: (sp) => sim.outlets.push({ x: sp.x, y: sp.y, power: true }),
+    shedOutlet: (sp) => sim.outlets.push({ x: sp.x, y: sp.y, power: true, dock: !!sp.dock }),
   });
   Object.assign(sim.spawners, elevatorSpawners(sim), poleSpawners(sim), railSpawners(sim)); // M18
+  Object.assign(sim.spawners, drumSpawners(sim), workshopSpawners(sim), neighborSpawners(sim), { chainHoist: (sp, add) => spawnChain(sim, sp, add) }); // M19
   createFrame(sim);
   createAcorns(sim);
   spawnLimbs(sim);
@@ -126,6 +130,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
     else if (o.type === 'truck') spawnTruck(sim, o);
     else if (o.type === 'generator') spawnGenerator(sim, o);
     else if (o.type === 'neighborFence') spawnNeighbor(sim, o);
+    else if (o.type === 'neighborChair') spawnYardNeighbor(sim, o); // M19
     else if (o.type === 'pickup') { const had = (o.kind === 'heart' && hearts.includes(o.id)) || (o.kind === 'bolt' && sim.bolts.found.has(o.id)); if (!had) spawnPickup(world, o); } // a heart container or lag bolt he already has is gone
     else if (o.type === 'board') spawnBoard(world, o.x, o.y, o.charge ?? 1);
     else { if (o.type === 'outlet') sim.outlets.push({ x: o.x, y: o.y }); spawnStation(world, o); }
@@ -137,7 +142,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
     if (id === sim.bridge?.node) removeBridge(sim);
     if (id === 'l3-bridge-railing' && sim.bridge) sim.bridge.railing = false;
     if (id === 'l3-bridge-anchor' || (sim.bridgeAnchor && !sim.structure.has('l3-bridge-anchor'))) sim.bridgeAnchor = null;
-    for (const k of ['pulley', 'tackle', 'winch']) { const c = sim[k]; if (c && !sim.structure.has(c.node)) { for (const it of c.stack) spawnItem(world, it.kind, c.x, c.ground); sim[k] = null; } }
+    for (const k of ['pulley', 'tackle', 'winch']) { const c = sim[k]; if (c && !sim.structure.has(c.node)) hoistLost(sim, k); }
     if (id === sim.zip?.node) sim.zip = null; // M16
     elevatorLost(sim, id); // M18
     if (id === sim.pole?.node) sim.pole = null;
@@ -178,6 +183,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
   systems.add(rackSystem);
   systems.add({ name: 'bucket', update: updateBucket });
   systems.add(powerSystem);
+  systems.add(drumsSystem);   // M19: crashes, the kit shaking the decks
   systems.add(repairSystem);
   systems.add(pickupsSystem);
   systems.add(nestSystem);    // M15: telescope lines, the vane, lunch
@@ -189,7 +195,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
   systems.add(createCheckpoints(sim));
   systems.add(objectivesSystem);
   systems.add(neighborAngerSystem);
-  systems.add({ name: 'texts', update: (s, dt) => { updateNeighbor(s.neighbor, dt); for (const t of s.texts) t.t -= dt; s.texts = s.texts.filter((t) => t.t > 0); } });
+  systems.add({ name: 'texts', update: (s, dt) => { updateNeighbor(s.neighbor, dt); updateYardNeighbor(s.neighbor?.yard, dt); for (const t of s.texts) t.t -= dt; s.texts = s.texts.filter((t) => t.t > 0); } });
   sim.systems = systems;
   sim.step = (dt) => {
     if (sim.over) return;

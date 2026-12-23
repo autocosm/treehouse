@@ -182,7 +182,7 @@ export function drawBridgeArt(ctx, kit, sim, view) {
 /** Pulley: post and arm, wheel, rope, the crate and its load. */
 export function drawPulleyArt(ctx, kit, sim, view) {
   const c = sim.pulley;
-  if (!c) return;
+  if (!c || c.chain) return; // M19: the chain hoist draws itself (draw-workshop.js)
   const px = X(c.x - 24, view), top = Y(c.top, view), wx = X(c.x, view), rim = Y(c.y - c.h, view);
   blit(ctx, kit.timber(9, 68), px - 5, top - 66); blit(ctx, kit.timber(40, 9), px - 7, top - 70);
   drawWindlass(ctx, kit, c, view, sim.T, sim.player.cranking === c);

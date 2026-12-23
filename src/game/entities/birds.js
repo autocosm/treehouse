@@ -16,7 +16,7 @@ export const lukeInRange = (sim, c, range) => Math.abs(lukeAt(sim.player).x - c.
  * @param {{x: number, y: number}} def @param {object} own fields of its own @param {(c: object) => void} [onShooed] before it flees
  */
 export function spawnBird(sim, kind, def, own, onShooed = () => {}) {
-  const c = { kind, x: def.x, y: def.y, home: { x: def.x, y: def.y }, state: 'perch', face: -1, t: 0, cool: sim.T[kind].firstDelay * (0.7 + 0.6 * sim.rng.next()), sim, ...own };
+  const c = { kind, x: def.x, y: def.y, home: { x: def.x, y: def.y }, state: 'perch', face: -1, t: 0, onShooed, cool: sim.T[kind].firstDelay * (0.7 + 0.6 * sim.rng.next()), sim, ...own };
   sim.world.spawn({ [kind]: c }, [kind]);
   sim.events.on('swing', (s) => {
     const B = sim.T.birds, dx = c.x - s.x, dy = c.y - (s.y - 34);

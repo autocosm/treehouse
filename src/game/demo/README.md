@@ -11,6 +11,8 @@ Autoplay demo mode: Luke plays each level's happy path by himself, with a captio
 | [`express.js`](express.js) | M16: the `hitch`, `unhitch` and `load` steps, and the lumber cart as a fetch source (unloaded top first; anything not wanted is set down clear of the cart). The zip line is a demo link of kind `zip` (navigate.js: open while the trolley is up top and the load can ride) | done (M16) |
 | [`storm.js`](storm.js) | M17: the `storm` step (wait for the rain, reset the breaker, patch leaks, restock) and the `shovel` step; the reflex that holds a roofing panel flat in a gust | done (M17) |
 | [`fullhouse.js`](fullhouse.js) | M18: the `mend` step (fix a worn piece by hand), and when the elevator can be ridden and which keys do it | done (M18) |
+| [`hoists.js`](hoists.js) | Hoist steps split out of autopilot.js (M19): fetch a load off a hoist, send one up and take it out at the right landing (`hoistFetch`, `deliver`) | done (M19) |
+| [`workshop.js`](workshop.js) | M19: the `play` step: sit down at the drums and play the song through | done (M19) |
 | [`demo-mode.js`](demo-mode.js) | Scene glue: `loadDemo` (script, scripted input, seeded rng, `feed(dt)` before each sim step, the caption strip and DEMO tag), `exitPressed` (any gameplay key ends the demo; debug digits and M don't), `demoParams(level)` | done |
 
 Flow: title (Watch demo, or `tunables.demo.attractAfter` s idle; `?demo` in the URL; Demo entries in the debug Level list) -> Level 2 -> level-complete card for `completeHold` s -> intermission -> Level 3 on the default Level 2 build -> level-complete card -> intermission -> Level 4 on the default Level 2 and 2 builds -> level-complete card -> title. Any key at any point returns to the title.

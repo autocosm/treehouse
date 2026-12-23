@@ -1,13 +1,14 @@
 // The neighbor over the fence: pops up when anger peaks (neighborAnger.js) and says a one-liner,
 // then ducks back down. Pure comic relief; the HOA comes later. Milestone: M4.
+// M19 (Level 10): with the neighbor out in the yard (neighbor-yard.js) nobody is behind the fence.
 
 import { FONTS } from '../ui/fonts.js';
 
 export function spawnNeighbor(sim, def) {
   const n = { x: def.x, y: def.y, up: 0, line: '' };
   sim.neighbor = n;
-  sim.events.on('neighbor:appear', ({ line }) => { n.up = 3.5; n.line = line; });
-  sim.events.on('neighbor:say', ({ line }) => { n.up = 4; n.line = line; });
+  sim.events.on('neighbor:appear', ({ line }) => { if (n.yard) return; n.up = 3.5; n.line = line; });
+  sim.events.on('neighbor:say', ({ line }) => { if (n.yard) return; n.up = 4; n.line = line; });
   return n;
 }
 

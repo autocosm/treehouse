@@ -6,7 +6,7 @@ Nothing is generated at runtime. Everything under `assets/` is a static file; pr
 | --- | --- | --- |
 | `assets/plates/<season>/` | `far.png`, `town.png`, `near.png`, `town_lit.png`, `near_lit.png` (and `*_morning.png` in `dusk` and `lateautumn`) and `plates.json` (density, and each plate's y, w, h, mirror, lit) for 8 seasons | Figma AI images, processed by `tools/art/plates/process.py` |
 | `assets/plates/skies/` | 15 skies, 1280x720 | the same script |
-| `assets/sprites/` | A sheet + atlas each for Luke, raccoon, coyote, squirrel, crow, hawk; `luke_hands.png`; `props`, `gear`, `words` and `hearts` sheets with named rects; for Levels 10 to 12 (not loaded yet) `neighbor`, `inspector`, `family`, `luke_show`, `soundcheck`, `movienight`, `inspection` | Figma AI images, processed by `tools/art/sprites/process.py` |
+| `assets/sprites/` | A sheet + atlas each for Luke, raccoon, coyote, squirrel, crow, hawk; `luke_hands.png`; `props`, `gear`, `words` and `hearts` sheets with named rects; `neighbor`, `luke_show` and `soundcheck` for Level 10; for Levels 11 and 12 (not loaded yet) `inspector`, `family`, `movienight`, `inspection` | Figma AI images, processed by `tools/art/sprites/process.py` |
 | `assets/textures/` | `wood.png`, `bark.png`, `leaves.png`, `textures.json` | the same script |
 | `assets/fonts/` | `cabin-500.woff2`, `cabin-700.woff2` (Latin letters), `OFL.txt` | Cabin by Impallari Type, SIL Open Font License, from the `@fontsource/cabin` package. Loaded from the repo, never from a font service |
 

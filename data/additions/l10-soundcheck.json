@@ -1,0 +1,9 @@
+{
+  "level": 10,
+  "tiles": [],
+  "spawns": [],
+  "id": "l10-soundcheck",
+  "name": "sound check",
+  "load": 0,
+  "requires": []
+}

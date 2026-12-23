@@ -1,0 +1,28 @@
+{
+  "level": 10,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "chainHoist",
+      "x": 2540,
+      "y": 1088,
+      "groundY": 1344,
+      "stops": [
+        1216
+      ]
+    }
+  ],
+  "id": "l10-hoist",
+  "name": "chain hoist",
+  "load": 2,
+  "capacity": 16,
+  "requires": [
+    "l10-floor"
+  ],
+  "span": {
+    "x": 2520,
+    "y": 1216,
+    "w": 40,
+    "h": 8
+  }
+}

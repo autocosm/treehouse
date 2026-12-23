@@ -82,10 +82,10 @@ test('Level 4 demo started at 9 PM: home to bed in time and still powers up', ()
 });
 
 test('every demo script builds every objective its level lists', async () => {
-  for (let n = 1; n <= LEVEL_ORDER.length; n++) {
-    const demo = await readJson(`data/demo/level-0${n}.json`), def = await readJson(`data/levels/level-0${n}.json`), steps = new Set(demo.steps.map((s) => s.build));
+  for (const n of LEVEL_ORDER) {
+    const demo = await readJson(`data/demo/${n}.json`), def = await readJson(`data/levels/${n}.json`), steps = new Set(demo.steps.map((s) => s.build ?? s.play));
     const missed = def.objects.filter((o) => o.type === 'socket' && !steps.has(o.id)).map((o) => o.id);
-    eq(missed.join(), '', `level ${n}`);
+    eq(missed.join(), '', n);
   }
 });
 

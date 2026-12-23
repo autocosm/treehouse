@@ -21,7 +21,7 @@ test('the whole game has three heart containers, first met in Levels 3, 6 and 7'
   for (const id of LEVEL_ORDER) { const ids = containers(start(id, [])).map((q) => q.id); eq(new Set(ids).size, ids.length, `${id}: one of each`); }
 });
 
-test('hearts carry across levels: 3, 4 at the bridge, 5 in the nest, 6 at the sycamore, 6 in Levels 8 and 9', () => {
+test('hearts carry across levels: 3, 4 at the bridge, 5 in the nest, 6 at the sycamore, 6 in Levels 8 to 10', () => {
   let save = freshSave();
   const play = (id, place) => {
     const run = start(id, save.hearts), had = run.player.maxQuarters / 4;
@@ -37,7 +37,7 @@ test('hearts carry across levels: 3, 4 at the bridge, 5 in the nest, 6 at the sy
     return `${had}>${run.player.maxQuarters / 4}`;
   };
   eq(play('level-03', 'bridge'), '3>4'); eq(play('level-04'), '4>4'); eq(play('level-05'), '4>4');
-  eq(play('level-06', 'nest'), '4>5'); eq(play('level-07', 'sycamore'), '5>6'); eq(play('level-08'), '6>6'); eq(play('level-09'), '6>6');
+  eq(play('level-06', 'nest'), '4>5'); eq(play('level-07', 'sycamore'), '5>6'); eq(play('level-08'), '6>6'); eq(play('level-09'), '6>6'); eq(play('level-10'), '6>6');
   for (const id of LEVEL_ORDER) eq(containers(start(id, save.hearts)).length, 0, `${id}: none left to find`);
   eq(newGame(save).hearts.length, 0, 'a new game starts at 3');
 });

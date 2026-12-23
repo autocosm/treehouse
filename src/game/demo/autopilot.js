@@ -25,8 +25,8 @@ import { fraySpots, powerReady } from '../systems/power.js';
 import { rideStep } from './ride.js';
 import { bedtime, goHome } from './bedtime.js';
 import { bedOpen } from '../systems/workday.js';
-import { hoists, winchPowered } from '../entities/pulley.js';
-import { fits } from '../systems/loads.js';
+import { hoistHelpers } from './hoists.js';
+import { workshopSteps } from './workshop.js';
 import { expressSteps, cartSource, byCart } from './express.js';
 import { fullhouseSteps } from './fullhouse.js';
 import { stormSteps, panelReflex } from './storm.js';
@@ -96,32 +96,21 @@ function restock(bot, sim, keys, dt) {
   return 'moving';
 }
 
+/** Where the current step's load goes. */
+const targetOf = (bot, sim) => { const s = bot.st?.build && socketById(sim, bot.st.build); return s ? { x: s.x, y: s.y } : null; };
+const { hoistFetch, deliver } = hoistHelpers({ goTo, tap, pressHold, targetOf }); // demo/hoists.js
+
 /** Get an item of `kind` into Luke's hands: from the crate, a loose one, or a pile. M14: with `want`
  *  more of them to build with, a hoist still at the bottom gets filled up before it goes up. */
 function fetch(bot, sim, kind, keys, dt, want = 1) {
-  const p = sim.player, fx = centre(p.body), c = hoists(sim).find((h) => h.load?.kind === kind);
+  const p = sim.player, fx = centre(p.body);
   if (p.carry) { // M16: clear of a cart, or L loads it back in
     const cart = byCart(sim);
     bot.goal = `put down the ${p.carry.kind}`;
     if (cart) goTo(bot, sim, cart.x + 80, cart.y, keys, dt); else if (p.onGround) tap(bot, keys, 'interact');
     return 'moving';
   }
-  const more = c && c.y >= c.ground - 0.5 && c.stack.filter((it) => it.kind === kind).length < want && fits(sim.T, c.stack, c.capacity, kind);
-  if (c?.winch && !more && c.y > c.top + 0.5 && !winchPowered(sim) && sim.power?.tripped) { // M15: the winch needs the power back
-    const at = sim.power.breaker ?? sim.power.gen; bot.goal = 'reset the breaker for the winch';
-    if (goTo(bot, sim, at.x, at.y, keys, dt) === 'arrived') tap(bot, keys, 'interact');
-    return 'moving';
-  }
-  if (c?.winch && !more && c.y > c.top + 0.5 && floorOf(bot.def.floors, fx, p.body.y + p.body.h) === floorAt(bot.def.floors, c.x, c.ground)) { // M15: haul from the motor end
-    bot.goal = `winch the ${kind} up`;
-    if (goTo(bot, sim, c.x, c.ground, keys, dt) === 'arrived') pressHold(bot, keys, 'interact', c.hoisting);
-    return 'moving';
-  }
-  if (c && !more) { // it's in the crate (or on the hook): hoist it from the top, take it out
-    bot.goal = c.y <= c.top + 0.5 ? `take the ${kind} out of the crate` : `hoist the ${kind}`;
-    if (goTo(bot, sim, c.x, c.top, keys, dt) === 'arrived') pressHold(bot, keys, 'interact', c.hoisting);
-    return 'moving';
-  }
+  if (hoistFetch(bot, sim, kind, keys, dt, want)) return 'moving'; // it's in a crate or on a hook: haul it up, take it out
   const loose = [];
   for (const e of sim.world.query('item', 'body')) {
     if (sim.world.get(e, 'item').kind !== kind) continue;
@@ -142,30 +131,6 @@ function fetch(bot, sim, kind, keys, dt, want = 1) {
   bot.goal = `take a ${kind}`;
   if ((src.span ? toSpan(bot.nav, sim, src.x, keys, dt) : goTo(bot, sim, src.x, src.y, keys, dt)) === 'arrived') tap(bot, keys, 'interact');
   return 'moving';
-}
-
-/** Carry what's in hand to (x, y): walk it there, or send it up in the crate pulley when that's the
- *  only way (too heavy for every ladder) or the shorter one. */
-function deliver(bot, sim, x, y, keys, dt) {
-  const p = sim.player, b = p.body, F = bot.def.floors, fx = centre(b);
-  const from = floorOf(F, fx, b.y + b.h), to = floorAt(F, x, y);
-  let c = null, crate = Infinity;
-  for (const h of from && p.carry && !bot.nav.link ? hoists(sim) : []) { // the cheapest empty hoist from this floor
-    if ((h.load && !(h.y >= h.ground - 0.5 && fits(sim.T, h.stack, h.capacity, p.carry.kind))) || from !== floorAt(F, h.x, h.ground)) continue;
-    const after = planRoute(bot.nav, sim, floorAt(F, h.x, h.top), h.x, to);
-    const cost = after ? Math.abs(fx - h.x) + (bot.def.hoistCost ?? sim.T.demo.pulleyCost) + after.cost + Math.abs(x - h.x) : Infinity;
-    if (cost < crate) { c = h; crate = cost; }
-    if (cost < Infinity && h.stack.some((it) => it.kind === p.carry.kind)) { c = h; crate = -Infinity; break; } // batching: it goes with the rest
-  }
-  if (c) {
-    const walk = planRoute(bot.nav, sim, from, fx, to);
-    if (!walk || crate < walk.cost + Math.abs(x - (walk.at(-1)?.exit ?? fx))) {
-      bot.goal = `load the ${p.carry.kind} ${c.tackle || c.winch ? 'on the hook' : 'in the crate'}`;
-      if (goTo(bot, sim, c.x, c.ground, keys, dt) === 'arrived') tap(bot, keys, 'interact');
-      return 'moving';
-    }
-  }
-  return goTo(bot, sim, x, y, keys, dt);
 }
 
 // ---------------------------------------------------------------- goal steps
@@ -252,7 +217,7 @@ const STEPS = {
     return 'moving';
   },
 };
-Object.assign(STEPS, expressSteps({ goTo, tap }), stormSteps({ goTo, tap, restock, fetch }), fullhouseSteps({ goTo, tap, restock })); // M16: hitch, unhitch, load (demo/express.js); M17: storm, shovel (demo/storm.js); M18: mend (demo/fullhouse.js)
+Object.assign(STEPS, expressSteps({ goTo, tap }), stormSteps({ goTo, tap, restock, fetch }), fullhouseSteps({ goTo, tap, restock }), workshopSteps({ goTo, tap, socketById })); // M16: hitch, unhitch, load (demo/express.js); M17: storm, shovel (demo/storm.js); M18: mend (demo/fullhouse.js); M19: play (demo/workshop.js)
 const kindOf = (s) => Object.keys(STEPS).find((k) => k in s) ?? 'caption';
 function countItems(sim, kind) { let n = 0; for (const e of sim.world.query('item')) if (sim.world.get(e, 'item').kind === kind) n++; return n; }
 

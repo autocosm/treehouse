@@ -9,6 +9,7 @@
 import { createAnimator, drawFrame, lerpPos, stand, imgW, imgH } from '../engine.js';
 import { drawCarried } from './draw-world.js';
 import { createHands } from './luke-hands.js';
+import { showClip, drawShow } from './luke-show.js';
 import { crankTurn, standAt, drawPropsBehind, drawPropsFront } from './luke-props.js';
 
 const GET_UP = 0.3; // s of the time on his back that he spends getting up (clip length)
@@ -37,7 +38,7 @@ export function lukeClip(p, s) {
   if (lumber && (st === 'air' || st === 'fall' || s.landT > 0)) return 'carry_idle'; // keep the beam on his shoulder
   if (st === 'air') return 'jump';
   if (st === 'fall') return p.airTop != null && p.body.y + p.body.h - p.airTop > p.T.fall.safeDrop ? 'plunge' : 'fall'; // arms and legs going: this will hurt
-  if (p.cranking) return 'crank';
+  if (p.cranking) return p.cranking.chain ? 'pull' : 'crank'; // M19: hand over hand on the chain
   if (p.action?.type === 'pull') return 'pull';
   if (p.action?.type === 'saw' || p.repairing?.prune) return 'saw';
   if (p.action?.type === 'build' || p.repairing) return 'hammer';
@@ -94,6 +95,8 @@ export function createLukeView(atlas, sim = null) {
       const lift = p.riding ? DECK_Y : 0, f = pose(p), dir = p.facing < 0 ? -1 : 1, wx = x + p.body.w / 2, wy = y + p.body.h;
       const [mx, my] = p.zip ? standAt(p, f, wx, wy) : [s.slide, 0], fx = wx + mx - view.x, fy = wy + my - view.y;
       const at = (q, dflt) => { const [ax, ay] = f[q] ?? dflt; return [fx + ax * dir, fy - lift + 1 + ay]; };
+      const show = showClip(p);
+      if (show && kit.show) { drawShow(ctx, kit, p, show, hands, fx, fy); return; } // M19: at the drums
       if (p.riding) stand(ctx, kit.sprites.board, fx, fy + 1);
       drawPropsBehind(ctx, kit, p, f, fx, fy + 1, view);
       if (p.carry && LUMBER.has(p.carry.kind) && !((p.swingT ?? 0) > 0) && p.action?.type !== 'saw') { // on his shoulder, behind head and hands

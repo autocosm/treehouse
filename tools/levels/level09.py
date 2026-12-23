@@ -83,7 +83,7 @@ lvl = {"id": "level-09", "name": "Full House", "theme": "spring",
   "tileTypes": L8['tileTypes'], "typeFlags": L8['typeFlags'], "ramps": L8['ramps'],
   "layers": L8['layers'],
   "objects": objects, "objectives": {"main": "l9-main", "extras": ["l9-pole", "l9-flowers"]},
-  "beat": "l9.beat.house", "teaser": "l10.teaser.more",
+  "beat": "l9.beat.house", "teaser": "l10.teaser.house",
   "notes": "M18. Level 8's map, no bigger. Winter left worn boards (fix them all) and tired decks. Double posts and knee braces for the frame, an elevator (rails, car, motor; stops at the ground, W2 and the crow's nest), a bunk room in the loft, guard rails on the second storey, the cabin roof and the nest. Extras: fire pole, flower boxes."}
 open('data/levels/level-09.json', 'w').write(json.dumps(lvl, indent=2) + '\n')
 

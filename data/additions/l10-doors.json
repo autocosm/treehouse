@@ -1,0 +1,11 @@
+{
+  "level": 10,
+  "tiles": [],
+  "spawns": [],
+  "id": "l10-doors",
+  "name": "double doors",
+  "load": 0,
+  "requires": [
+    "l10-walls"
+  ]
+}
