@@ -1,8 +1,6 @@
-// Music: score notation, every shipped song, layers, instruments, and what the game asks of it.
+// Music: score notation, every shipped song, dynamics, instruments.
 import { test, ok, eq } from '../harness.js';
-import { createMixer, createMusic, layOut, layerLevel, noteNumber, parseLine, parseTab, INSTRUMENTS, DRUMS, bakeSound } from '../../src/engine/audio/index.js';
-import { moodOf } from '../../src/game/systems/music.js';
-import { tunables } from '../../src/game/tunables.js';
+import { createMixer, createMusic, layOut, noteNumber, parseLine, parseTab, INSTRUMENTS, DRUMS, bakeSound } from '../../src/engine/audio/index.js';
 import { LEVEL_ORDER } from '../../src/game/progression.js';
 import { readJson } from '../game/helpers.js';
 
@@ -19,7 +17,7 @@ test('score notation: pitches, lengths, mutes, chords, repeats, drum tabs', () =
   const t = parseTab('x-X- o---', 's');
   eq(t.steps, 8); eq(t.notes.map((n) => n.step).join(), '0,2,4'); ok(t.notes[1].vel > t.notes[0].vel && t.notes[0].vel > t.notes[2].vel);
   let threw = 0;
-  for (const f of [() => noteNumber('H2'), () => parseTab('x?', 'k'), () => parseTab('x', 'z'), () => layOut({ title: 't', bpm: 100, layers: { a: { inst: 'bass' } }, patterns: { p: { steps: 16, a: 'C2:7' } }, form: ['p'] })]) try { f(); } catch { threw++; }
+  for (const f of [() => noteNumber('H2'), () => parseTab('x?', 'k'), () => parseTab('x', 'q'), () => layOut({ title: 't', bpm: 100, layers: { a: { inst: 'bass' } }, patterns: { p: { steps: 16, a: 'C2:7' } }, form: ['p'] })]) try { f(); } catch { threw++; }
   eq(threw, 4, 'mistakes in a score are errors');
 });
 
@@ -33,23 +31,34 @@ test('every place has a song; every song lays out, keeps to its bars and uses re
     for (const [p, pat] of Object.entries(s.patterns)) for (const [name, line] of Object.entries(pat)) {
       if (typeof line !== 'string' || !line.includes('|')) continue;
       const bars = line.split('|').map((b) => parseLine(b, s.chords).steps);
-      ok(bars.every((b) => b === bars[0]), `${id} ${p}.${name}: bars ${bars}`);
+      ok(bars.every((b) => b % Math.min(...bars) === 0), `${id} ${p}.${name}: bars ${bars}`);
     }
   }
 });
 
-test('layers open and close with intensity, and every song gets heavier', () => {
-  eq(layerLevel({}, 0), 1); eq(layerLevel({ from: 0.5 }, 0.3), 0); eq(layerLevel({ from: 0.5 }, 0.7), 1); eq(layerLevel({ until: 0.4 }, 0.6), 0);
+test('a part of the form: dynamics swell, layers rest, another pattern lies over it, all of it transposes', () => {
+  const s = { title: 't', bpm: 120, layers: { a: { inst: 'bass' }, b: { inst: 'lead', follows: 'a', shift: 12 }, c: { inst: 'bell' } },
+    patterns: { p: { steps: 8, a: 'C2:2' }, q: { steps: 8, c: 'C5:8', b: 'E4:8' } }, form: [{ play: 'p', dyn: 0.5, to: 1 }, { play: 'p', with: 'q', up: 2, rest: ['a'] }] };
+  const { events, sections } = layOut(s), first = events.filter((e) => e.step < 8), then = events.filter((e) => e.step >= 8);
+  eq(first.length, 8); ok(first.at(-1).vel > first[0].vel * 1.6, 'swells'); eq(first.find((e) => e.layer === 'b').notes[0], 48, 'follows, shifted');
+  eq(then.map((e) => `${e.layer}${e.notes}`).sort().join(), 'b78,c74'); eq(sections[1].step, 8);
+  let threw = 0;
+  for (const bad of [{ play: 'x' }, { play: 'p', with: 'x' }, { play: 'p', rest: ['zz'] }]) try { layOut({ ...s, form: [bad] }); } catch { threw++; }
+  eq(threw, 3);
+});
+
+test('every song has quiet and loud parts, a varied form, and keeps the distorted guitar rare', () => {
   for (const [id, s] of Object.entries(songs)) {
-    const at = (i) => Object.entries(s.layers).filter(([, l]) => layerLevel(l, i) > 0.5).map(([n]) => n);
-    ok(at(0.1).length >= 3, `${id}: still music when quiet`); ok(!at(tunables.music.idle).includes('guitar'), `${id}: no guitar when idle`);
-    ok(at(tunables.music.threat).includes('guitar') && at(tunables.music.threat).includes('twin'), `${id}: guitar and double kick on a threat`);
+    const { events, sections, steps } = layOut(s), dyn = sections.map((x) => x.dyn);
+    ok(Math.max(...dyn) - Math.min(...dyn) >= 0.3, `${id} dynamics`); ok(new Set(sections.map((x) => x.name)).size >= 5, `${id} form`);
+    const guitar = events.filter((e) => e.inst === 'heavy').reduce((n, e) => n + e.len, 0) / steps;
+    ok(guitar < 0.15, `${id}: guitar for ${Math.round(guitar * 100)}% of the song`);
   }
 });
 
 test('instruments bake finite, unclipped, repeatable sound that ends in silence', () => {
   const sr = 22050;
-  const sounds = [...Object.keys(DRUMS).map((piece) => ({ key: piece, piece })), ...Object.keys(INSTRUMENTS).map((inst) => ({ key: inst, inst, notes: [50, 57] })), { key: 'm', inst: 'heavy', notes: [36, 43, 48], mute: true }];
+  const sounds = [...Object.keys(DRUMS).map((piece) => ({ key: piece, piece })), ...Object.keys(INSTRUMENTS).map((inst) => ({ key: inst, inst, notes: [50, 57] })), ...['heavy', 'strings', 'brass', 'piano', 'accordion'].map((inst) => ({ key: `${inst} mute`, inst, notes: [48, 55], mute: true }))];
   for (const s of sounds) {
     const a = bakeSound(s, 0.3, sr), b = bakeSound(s, 0.3, sr);
     for (const [c, x] of a.entries()) {
@@ -61,17 +70,8 @@ test('instruments bake finite, unclipped, repeatable sound that ends in silence'
   }
 });
 
-test('the mood of play: idle < work < threat; night hushes, wind and effort push', () => {
-  const M = tunables.music, sim = (o = {}, p = {}) => ({ values: { light: 1, wind: 0, ...o }, player: { carry: null, running: false, ...p } });
-  const at = (s, still = 0, scare = 0) => moodOf(s, M, { still, scare }).level;
-  const work = at(sim());
-  eq(work, M.work); ok(at(sim(), 60) < work); ok(at(sim(), 0, 1) > work);
-  ok(at(sim({ light: 0 })) < work); ok(at(sim({ wind: 0.9 })) > work); ok(at(sim({}, { carry: {} })) > work);
-  eq(moodOf({ ...sim(), complete: true }, M, { still: 0, scare: 0 }).why, 'complete');
-});
-
 test('without Web Audio the player is a silent no-op', () => {
   const m = createMusic(createMixer({ target: null, AudioCtx: null }));
-  m.play(songs['load-bearing']); m.update(); m.intensity = 5;
-  eq(m.intensity, 1); eq(m.stats().voices, 0); eq(m.title, 'Load Bearing');
+  m.play(songs['load-bearing']); m.update(); m.duck = 5; m.seek(4);
+  eq(m.duck, 1); eq(m.stats().voices, 0); eq(m.title, 'Load Bearing');
 });

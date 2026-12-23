@@ -17,11 +17,12 @@ Ramps: a `stair` is opt-in (hold W at the foot, S at the top) and can cross othe
 
 ## Music
 
-A score is what a MIDI file holds, written as text. `bpm`, `gain`, `layers`, `chords` (names for `C4+E4+G4`), `patterns`, and `form`: the patterns in playing order (`{ "play": "chorus", "up": 2 }` plays one 2 semitones higher). The song loops.
+A score is what a MIDI file holds, written as text. `bpm`, `gain`, `layers`, `chords` (names for `C4+E4+G4`), `patterns`, and `form`: the parts in playing order. The song loops.
 
-- **Layer:** `inst` (`drums`, or an instrument from `src/engine/audio/instruments.js`), `gain`, `pan`, `room` (reverb), `from` / `until` (the intensity, 0..1, at which it fades in / out), `voicing` (semitones added to every note, `[0, 7, 12]` is a power chord), `follows` and `shift` (play another layer's line, moved by semitones; `""` in a pattern rests it).
+- **Form:** a pattern name, or `{ "play": "chorus", "with": "answer", "up": 2, "dyn": 0.7, "to": 1, "rest": ["drums"] }`. `with` lays another pattern's lines over it (they win), `up` is semitones, `dyn` how loud it is played (1 = as written), growing or dying to `to` by its end, `rest` the layers that sit out. This is where a song gets its quiet and loud parts.
+- **Layer:** `inst` (`drums`, or an instrument from `src/engine/audio/instruments.js` or `orchestra.js`), `gain`, `pan`, `room` (reverb), `voicing` (semitones added to every note, `[0, 7, 12]` is a power chord), `shift` (semitones), `follows` (plays another layer's line where it has none of its own; `""` in a pattern rests it).
 - **Pattern:** `steps` (sixteenth notes) and a line per layer. A line shorter than the pattern repeats to fill it and must fit a whole number of times, so a 7-step figure can run against a 16-step beat.
-- **Notes:** `C#4:3` is a pitch and a length in steps (1 if left out); `-:2` rests; `C2.` is palm-muted; `C2!` accented; `[C2. C2.]*4` repeats; `|` is only for reading.
-- **Drums:** a tab per piece, one letter a step: `x` hit, `X` accent, `o` ghost note, `-` nothing. `k` kick, `s` snare, `h` / `o` hats, `r` ride, `b` ride bell, `c` crash, `n` china, `1`-`4` toms high to floor, `p` clap.
+- **Notes:** `C#4:3` is a pitch and a length in steps (1 if left out); `-:2` rests; `C2.` is short (palm-muted, spiccato, damped); `C2!` accented; `[C2. C2.]*4` repeats; `|` is only for reading.
+- **Drums:** a tab per piece, one letter a step: `x` hit, `X` accent, `o` ghost note, `-` nothing. `k` kick, `s` snare, `h` / `o` hats, `r` ride, `b` ride bell, `c` crash, `n` china, `1`-`4` toms high to floor, `p` clap, `u` deep electronic kick, `e` gated electronic snare, `i` / `j` tiny clicks, `z` crackle, `y` shaker, `w` wood block.
 
 Listen at `/tools/music/`; `node tools/music/export-midi.mjs` writes `.mid` files for GarageBand or any other music program.
