@@ -16,7 +16,7 @@ Fourteen engines, each a folder with an `index.js` public API. They know about p
 | 10 | Structure | [structure/](structure/README.md) | Done: socket graph with load flowing down supports, integrity with wear sources, repair, debris collapse; anchor solver (what holds what up) | M4, M9 |
 | 11 | Renderer | [render/](render/README.md) | Done: screen, layer stack, camera (M13: vertical look), chunked tiles with paint hook, sky gradient, parallax plates, smooth text, UI at display resolution, sprites, animation, 2x pixel density, rain and snow (M17) | M1, M2, M6, M7, M13, art pass 2, M17 |
 | 12 | Lighting and particles | [render/](render/README.md) | Done: half-res lighting with coloured cut-outs and flash; pooled particles | M6 |
-| 13 | Audio | [audio/](audio/README.md) | Done: mixer buses, procedural sfx presets, layered music from score JSON on a built-in synth | M7, music |
+| 13 | Audio | [audio/](audio/README.md) | Done: mixer buses, procedural sfx presets, music from score JSON on a built-in synth | M7, music |
 | 14 | UI and debug | [ui/](ui/README.md), [debug/](debug/README.md) | Prompts, widgets, HUD slots, bubbles, overlay, profiler, tunables panel, debug toolbar (with level jump; key 5 is the game's support view), side readout panel with meters, menus done | M1-M3, M6, M8, M9 |
 
 Build order: each engine depends only on the ones above it.

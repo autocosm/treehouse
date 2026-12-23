@@ -1,0 +1,115 @@
+{
+  "title": "Kigumi (No Nails)",
+  "about": "Japanese synth pop with Björk in mind: a pentatonic square-wave tune and tiny clicking beats, then harp, strings and one wandering voice in phrases of odd length. Kigumi is joinery that needs no nails.",
+  "bpm": 112,
+  "gain": 0.6,
+  "layers": {
+    "beat": { "inst": "drums", "gain": 0.67, "room": 0.1 },
+    "timpani": { "inst": "timpani", "gain": 0.46, "room": 0.35 },
+    "sub": { "inst": "sub", "gain": 0.65 },
+    "bass": { "inst": "synbass", "gain": 0.45 },
+    "square": { "inst": "square", "gain": 0.68, "room": 0.22 },
+    "stab": { "inst": "stab", "gain": 0.79, "pan": -0.2, "room": 0.25 },
+    "koto": { "inst": "koto", "gain": 1.43, "pan": 0.25, "room": 0.3 },
+    "bells": { "inst": "bell", "gain": 0.46, "pan": -0.3, "room": 0.45 },
+    "harp": { "inst": "harp", "gain": 0.6, "room": 0.35 },
+    "strings": { "inst": "strings", "gain": 1.21, "room": 0.4 },
+    "choir": { "inst": "choir", "gain": 0.86, "room": 0.5 },
+    "voice": { "inst": "voice", "gain": 0.55, "room": 0.4 }
+  },
+  "chords": {
+    "Em9": "G3+B3+E4+F#4", "CM7": "G3+B3+C4+E4", "Am9": "G3+B3+C4+E4", "Bsus": "F#3+B3+E4+F#4", "B": "F#3+B3+D#4+F#4",
+    "D": "A3+D4+F#4+A4", "Bm7": "A3+B3+D4+F#4", "FM7": "A3+C4+E4+F4", "Emh": "E4+G4+B4+F#5", "CMh": "E4+G4+B4+C5",
+    "Amh": "E4+A4+C5+B4", "Bh": "F#4+B4+E5"
+  },
+  "patterns": {
+    "box": {
+      "steps": 80,
+      "bells": "E5 - B5 F#5 - G5 - C6 B5 -",
+      "beat": {
+        "i": "x--x-x---x",
+        "j": "--x-----x-",
+        "z": "-------------------x"
+      },
+      "strings": "Em9:32 CM7:48"
+    },
+    "verse": {
+      "steps": 112,
+      "voice": "-:4 B4:6 C5:2 B4:4 | E5:10 F#5:2 G5:4 | F#5:3 E5:3 C5:6 B4:4 | E4:8 -:4 G4:4 | A4:6 B4:4 C5:6 | F#5:12 E5:4 | B4:12 -:4",
+      "sub": "E2:14 E2:2 E2:12 B1:4 C2:14 C2:2 C2:16 A1:12 A1:4 B1:16 B1:12 B1:4",
+      "harp": "[E3 B3 E4 F#4 G4 B4 G4 F#4]*4 [C3 G3 B3 E4 G4 B4 G4 E4]*4 [A2 E3 B3 C4 E4 G4 E4 C4]*2 [B2 F#3 B3 E4 F#4 B4 F#4 E4]*2 [B2 F#3 A3 D#4 F#4 B4 F#4 D#4]*2",
+      "strings": "Em9:32 CM7:32 Am9:16 Bsus:16 B:16",
+      "beat": {
+        "u": "x---------x-----",
+        "e": "--------o-------",
+        "i": "x-xx--x-x-xxx-x-",
+        "j": "---x---------x--",
+        "z": "-------x--------"
+      }
+    },
+    "machine": {
+      "steps": 128,
+      "square": "E5:2 E5 F#5 G5:2 B5:3 C6:3 B5:4 | G5:2 F#5:2 E5:4 -:2 B4:2 C5:2 E5:2 | E5:2 E5 F#5 G5:2 B5:3 C6:3 E6:4 | C6:3 B5:3 G5:2 F#5:8 | A5:2 A5 B5 C6:2 E6:3 F#6:3 E6:4 | C6:2 B5:2 A5:4 -:2 E5:2 G5:2 A5:2 | B5:3 C6:3 B5:2 G5:3 F#5:3 E5:2 | F#5:12 -:4",
+      "bass": "[E2:2 E3. E2]*8 [C2:2 C3. C2]*8 [A1:2 A2. A1]*8 [B1:2 B2. B1]*8",
+      "stab": "[-:2 Emh:2 -:4 Emh:2 -:6]*2 [-:2 CMh:2 -:4 CMh:2 -:6]*2 [-:2 Amh:2 -:4 Amh:2 -:6]*2 [-:2 Bh:2 -:4 Bh:2 -:6]*2",
+      "beat": {
+        "u": "x-------x-x-----",
+        "e": "----X-------X---",
+        "h": "x-x-x-x-x-x-x-x-",
+        "y": "-x-x-x-x-x-x-x-x",
+        "p": "----x-------x--x"
+      }
+    },
+    "koto": {
+      "steps": 128,
+      "koto": "E4:3 B4:3 E5:2 -:8 | -:8 C5:2 B4:2 G4:2 F#4:2 | E4:3 B4:3 G5:2 -:8 | -:16 | A4:3 E5:3 A5:2 -:8 | -:8 C5:2 B4:2 A4:2 E4:2 | B4:3 F#5:3 B5:2 -:8 | B4:1 C5:1 E5:1 F#5:1 B5:4 -:8"
+    },
+    "glitch": {
+      "steps": 64,
+      "beat": {
+        "u": "x--x------x----- x--x--x-----x---",
+        "j": "-xx--x-x--xx-x-- xx-x-xx-x-x-xx-x",
+        "i": "x---x--xx---x-x- --x-x--x-x-x--x-",
+        "z": "------x--------x",
+        "e": "------------X---"
+      },
+      "koto": "E4:3 B4:3 E5:2 C5:3 B4:3 F#4:2 | G4:3 B4:3 F#5:2 E5:8 | C4:3 G4:3 E5:2 B4:3 G4:3 E4:2 | F#4:3 C5:3 B4:2 E4:8",
+      "sub": "E2:32 C2:32"
+    },
+    "bloom": {
+      "steps": 128,
+      "voice": "G5:6 B5:4 A5:6 | F#5:4 A5:4 D6:8 | D6:3 B5:3 A5:4 F#5:6 | G5:12 E5:4 | A5:4 C6:4 E6:8 | E6:4 C6:4 A5:4 B5:4 | B5:16 | E5:8 D#5:8",
+      "strings": "CM7:16 D:16 Bm7:16 Em9:16 FM7:32 Bsus:16 B:16",
+      "choir": "-:64 | E5:16 | F5:16 | F#5:16 | F#5:16",
+      "sub": "C2:16 D2:16 B1:16 E2:16 F2:32 B1:32",
+      "harp": "[C4 E4 G4 B4]*4 [D4 F#4 A4 D5]*4 [B3 D4 F#4 A4]*4 [E4 G4 B4 E5]*4 [F4 A4 C5 E5]*8 [B3 E4 F#4 B4]*4 [B3 D#4 F#4 B4]*4",
+      "timpani": "C3:3 C3:3 C3:10 | D3:3 D3:3 D3:10 | B2:3 B2:3 B2:10 | E3:16 | F2:3 F2:3 F2:10 | F2:16 | B2:3 B2:3 B2:10 | [B2:1]*16",
+      "beat": {
+        "u": "x--x--x---x--x--",
+        "e": "------------X---",
+        "i": "xxx-xx-xxxx-xx-x",
+        "j": "---x--x----x--x-"
+      }
+    },
+    "still": {
+      "steps": 80,
+      "voice": "-:4 E5:6 B4:6 C5:8 B4:6 G4:4 E4:6 | F#4:8 G4:4 B4:12 E5:8 F#5:8",
+      "choir": "E4+B4:40 E4+G4:40",
+      "harp": "E3:4 B3:4 F#4:12 G4:4 B4:16 | C3:4 G3:4 E4:12 B4:4 E5:16"
+    }
+  },
+  "form": [
+    { "play": "box", "dyn": 0.75, "to": 0.9, "rest": ["beat"] },
+    { "play": "box", "dyn": 0.7, "to": 0.8 },
+    { "play": "verse", "dyn": 0.7, "rest": ["strings"] },
+    { "play": "machine", "dyn": 0.95 },
+    { "play": "glitch", "dyn": 0.7 },
+    { "play": "verse", "dyn": 0.75, "to": 0.9 },
+    { "play": "bloom", "dyn": 0.85, "to": 1.05 },
+    { "play": "machine", "with": "koto", "dyn": 1, "rest": ["stab"] },
+    { "play": "still", "dyn": 0.5, "to": 0.55 },
+    { "play": "bloom", "dyn": 0.65, "to": 1.1, "rest": ["timpani"] },
+    { "play": "machine", "dyn": 1.05 },
+    { "play": "box", "dyn": 0.7, "to": 0.35 }
+  ]
+}

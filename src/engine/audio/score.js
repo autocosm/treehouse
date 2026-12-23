@@ -49,29 +49,35 @@ export function parseTab(text, piece) {
 
 /**
  * Lay the whole song out. A line shorter than its pattern repeats to fill it, so a 7-step riff can
- * run against a 16-step beat; it must fit a whole number of times.
+ * run against a 16-step beat; it must fit a whole number of times. A part of the form is a pattern
+ * name, or { play, with, up, dyn, to, rest }: `with` adds the lines of another pattern (they win over
+ * the first one's), `up` transposes, `dyn` is how loud it is played (1 = as written) and `to` where
+ * that has got to by its end, `rest` lists layers that sit it out.
  * @param {object} score
- * @returns {{events: object[], steps: number, stepTime: number, sections: {name: string, step: number}[]}} events sorted by `step`
+ * @returns {{events: object[], steps: number, stepTime: number, sections: {name: string, step: number, steps: number, dyn: number, to: number}[]}} events sorted by `step`
  */
 export function layOut(score) {
   const events = [], sections = [];
   let at = 0;
   for (const part of score.form) {
-    const { play, up = 0 } = typeof part === 'string' ? { play: part } : part, pat = score.patterns[play];
-    if (!pat) throw new Error(`score ${score.title}: no pattern "${play}"`);
-    sections.push({ name: play, step: at });
+    const { play, with: extra, up = 0, dyn = 1, to = dyn, rest = [] } = typeof part === 'string' ? { play: part } : part, base = score.patterns[play];
+    if (!base || (extra && !score.patterns[extra])) throw new Error(`score ${score.title}: no pattern "${base ? extra : play}"`);
+    const { steps } = base, pat = { ...base, ...(extra ? score.patterns[extra] : {}), steps };
+    for (const l of [...rest, ...Object.keys(pat)]) if (l !== 'steps' && !score.layers[l]) throw new Error(`score ${score.title}: ${play} names no layer "${l}"`);
+    sections.push({ name: play, step: at, steps, dyn, to });
     for (const [layer, spec] of Object.entries(score.layers)) {
-      let src = pat[spec.follows ?? layer];
-      if (pat[layer] !== undefined) src = pat[layer];
-      if (!src) continue;
-      const own = spec.follows && pat[layer] === undefined ? spec.shift ?? 0 : 0;
-      const lines = spec.inst === 'drums' ? Object.entries(src).map(([p, tab]) => parseTab(tab, p)) : [parseLine(src, score.chords, { voicing: spec.voicing, shift: own + up })];
+      const src = pat[layer] ?? pat[spec.follows];
+      if (!src || rest.includes(layer)) continue;
+      const lines = spec.inst === 'drums' ? Object.entries(src).map(([p, tab]) => parseTab(tab, p)) : [parseLine(src, score.chords, { voicing: spec.voicing, shift: (spec.shift ?? 0) + up })];
       for (const line of lines) {
-        if (!line.steps || pat.steps % line.steps) throw new Error(`score ${score.title}: ${play}.${layer} is ${line.steps} steps, which does not fit ${pat.steps}`);
-        for (let r = 0; r < pat.steps; r += line.steps) for (const n of line.notes) events.push({ ...n, step: at + r + n.step, layer, inst: spec.inst });
+        if (!line.steps || steps % line.steps) throw new Error(`score ${score.title}: ${play}.${layer} is ${line.steps} steps, which does not fit ${steps}`);
+        for (let r = 0; r < steps; r += line.steps) for (const n of line.notes) {
+          const k = (r + n.step) / steps;
+          events.push({ ...n, vel: n.vel * (dyn + (to - dyn) * k), step: at + r + n.step, layer, inst: spec.inst });
+        }
       }
     }
-    at += pat.steps;
+    at += steps;
   }
   events.sort((a, b) => a.step - b.step);
   return { events, steps: at, stepTime: 60 / score.bpm / 4, sections };
@@ -79,9 +85,3 @@ export function layOut(score) {
 
 /** The sound a note needs: notes that share a key share one baked buffer (made at the longest length used). */
 export const soundKey = (e) => (e.piece ? `drums ${e.piece}` : `${e.inst} ${e.notes.join('+')}${e.mute ? ' mute' : ''}`);
-
-/** How loud a layer is at an intensity: fades in around `from`, out around `until`. @param {{from?: number, until?: number}} l */
-export function layerLevel({ from = 0, until = 2 }, intensity, width = 0.1) {
-  const ramp = (v) => Math.max(0, Math.min(1, v / width + 0.5));
-  return (from <= 0 ? 1 : ramp(intensity - from)) * (until > 1 ? 1 : ramp(until - intensity));
-}

@@ -12,6 +12,7 @@ export function createPauseScene(game) {
     overlay: true,
     async enter(ctx, params = {}) {
       level = params.level ?? 'level-01';
+      game.menuOpen = true; // the music dips
       fonts = await loadFonts(game);
       menu = createMenu([
         { label: 'Resume', run: () => game.scenes.pop() },
@@ -21,7 +22,7 @@ export function createPauseScene(game) {
       ], menuSounds(game));
       layer = game.renderer.addLayer({ order: LAYER.HUD + 0.6, parallax: 0, draw });
     },
-    exit() { if (layer) game.renderer.removeLayer(layer); layer = null; },
+    exit() { game.menuOpen = false; if (layer) game.renderer.removeLayer(layer); layer = null; },
     update() { if (menu?.update(game.input) === 'back') game.scenes.pop(); },
     get menu() { return menu; },
   };

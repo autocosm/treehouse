@@ -3,7 +3,8 @@
 // no sample files. Each takes ({ notes: midi numbers, dur: s, mute }, sr, seed). Milestone: music.
 
 import { bakeDrum } from './drums.js';
-import { filter, fades, midiHz, noiseGen, normalize, pluck } from './dsp.js';
+import { ORCHESTRA } from './orchestra.js';
+import { filter, fades, midiHz, noiseGen, normalize, pluck, wave, waveTable } from './dsp.js';
 
 const TAU = Math.PI * 2;
 const alloc = (sr, dur, tail = 0) => new Float32Array(Math.ceil((dur + tail) * sr));
@@ -19,13 +20,13 @@ function ampTake({ notes, dur, mute }, sr, seed) {
     : { decay: 5, bright: 0.93, pick: 0.11, seed: seed + i * 13, at: i * 0.0016, gain: i ? 0.8 : 1 }));
   normalize(x, 1);
   filter(x, hi, 'high', mute ? 70 : 110); filter(x, hi, 'peak', 750, 0.6, 7); // tighten the lows before the gain
-  const drive = mute ? 16 : 26;
+  const drive = mute ? 9 : 13;
   for (let i = 0; i < x.length; i++) { const v = x[i] * drive; x[i] = Math.tanh(v + 0.25) - 0.245; }
   filter(x, hi, 'high', 60); filter(x, hi, 'peak', 400, 0.8, -3);
   for (let i = 0; i < x.length; i++) x[i] = Math.tanh(x[i] * 2.2);
-  // the speaker cabinet: thump, a dip in the mud, bite, then nothing above 5 kHz
+  // the speaker cabinet: thump, a dip in the mud, bite, then nothing above 4 kHz
   filter(x, hi, 'high', 75, 0.9); filter(x, hi, 'peak', mute ? 115 : 130, 1.1, mute ? 7 : 4); filter(x, hi, 'peak', 480, 0.9, -3);
-  filter(x, hi, 'peak', 2400, 1, 5); filter(x, hi, 'low', 4800, 0.8); filter(x, hi, 'low', 5600, 0.7);
+  filter(x, hi, 'peak', 2000, 0.8, 1.5); filter(x, hi, 'low', 3700, 0.7); filter(x, hi, 'low', 4600, 0.7);
   if (mute) for (let i = 0; i < x.length; i++) x[i] *= Math.exp(-i / hi / 0.13);
   return fades(normalize(halve(x), mute ? 0.8 : 0.62), sr, 0.0008, 0.018);
 }
@@ -73,31 +74,13 @@ function epiano({ notes, dur }, sr) {
   return chans.map((x) => fades(normalize(x, 0.6), sr, 0.002, 0.25));
 }
 
-/** Sum of sine partials up to 9 kHz: a saw (or pulse) wave with no aliasing. */
-function table(hz, shape) {
-  const N = 2048, t = new Float32Array(N + 1), top = Math.max(1, Math.min(40, Math.floor(9000 / hz)));
-  for (let k = 1; k <= top; k++) {
-    const a = shape === 'pulse' ? Math.sin(Math.PI * k * 0.3) / k : 1 / k;
-    for (let i = 0; i <= N; i++) t[i] += a * Math.sin((TAU * k * i) / N) * (1 - (k / (top + 1)) ** 2);
-  }
-  return t;
-}
-function osc(x, sr, tab, hzAt, gain) {
-  let ph = 0;
-  for (let i = 0; i < x.length; i++) {
-    ph += hzAt(i / sr) / sr; ph -= Math.floor(ph);
-    const p = ph * 2048, k = p | 0;
-    x[i] += (tab[k] + (tab[k + 1] - tab[k]) * (p - k)) * gain;
-  }
-}
-
 /** A singing lead: scoops up into the note, then vibrato comes in late, the way a voice does it. */
 function lead({ notes, dur }, sr) {
-  const hz = midiHz(notes[0]), saw = table(hz, 'saw'), pulse = table(hz, 'pulse');
+  const hz = midiHz(notes[0]), saw = waveTable(hz, 'saw'), pulse = waveTable(hz, 'pulse');
   const chans = [alloc(sr, dur, 0.08), alloc(sr, dur, 0.08)];
   chans.forEach((x, c) => {
     const f = (d) => (t) => hz * (1 + d) * 2 ** ((-0.7 * Math.exp(-t * 45) + 0.22 * Math.min(1, Math.max(0, t - 0.16) * 5) * Math.sin(TAU * 5.8 * t)) / 12);
-    osc(x, sr, pulse, f(0), 0.8); osc(x, sr, saw, f(c ? 0.004 : -0.004), 0.5);
+    wave(x, sr, pulse, f(0), 0.8); wave(x, sr, saw, f(c ? 0.004 : -0.004), 0.5);
     filter(x, sr, 'low', Math.min(7500, hz * 7), 0.8); filter(x, sr, 'peak', 1700, 1, 4);
     for (let i = 0; i < x.length; i++) x[i] *= 0.75 + 0.25 * Math.exp((-i / sr) * 6);
   });
@@ -113,14 +96,14 @@ function bell({ notes }, sr) {
 function pad({ notes, dur }, sr, seed) {
   const chans = [alloc(sr, dur, 0.35), alloc(sr, dur, 0.35)], rnd = noiseGen(seed);
   for (const m of notes) {
-    const hz = midiHz(m), tab = table(hz, 'saw');
-    for (const x of chans) for (let v = 0; v < 2; v++) { const d = 1 + rnd() * 0.006; osc(x, sr, tab, () => hz * d, 0.5); }
+    const hz = midiHz(m), tab = waveTable(hz, 'saw');
+    for (const x of chans) for (let v = 0; v < 2; v++) { const d = 1 + rnd() * 0.006; wave(x, sr, tab, () => hz * d, 0.5); }
   }
   return chans.map((x) => { filter(x, sr, 'low', 1900, 0.6); filter(x, sr, 'high', 180); return fades(normalize(x, 0.5), sr, Math.min(0.12, dur / 3), 0.35); });
 }
 
 /** name -> maker. `drums` is separate (drums.js). */
-export const INSTRUMENTS = { heavy, clean, bass, epiano, lead, bell, pad };
+export const INSTRUMENTS = { heavy, clean, bass, epiano, lead, bell, pad, ...ORCHESTRA };
 
 /**
  * Bake the sound one note needs: a drum (`piece`) or an instrument at a pitch, `dur` s long.
