@@ -109,6 +109,7 @@ function haul(sim, c, K, head, dt, verb) {
     const speed = K.speed * T.pulley.hoistSpeed * (c.winch ? 1 : 1 + T.pulley.strengthBonus * (p.strength - 1)) / (1 + T.load.hoistSlow * heavy);
     c.y = Math.max(c.top, c.y - speed * dt);
     c.hoisting = true;
+    if (!c.winch) { p.cranking = c; p.facing = Math.sign(c.x - T.pulley.crankX - (p.body.x + p.body.w / 2)) || p.facing; } // at the windlass by the hoist's post
     p.locked = true; p.body.vx = 0;
     p.stamina = Math.max(0, p.stamina - K.stamina * T.pulley.staminaDrain * (1 + T.load.hoistStamina * heavy) * dt);
     if (K.stamina) p.restT = 0;

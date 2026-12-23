@@ -1,7 +1,7 @@
 // Render-side sound: plays procedural presets (data/sfx/presets.json) for what the simulation did.
 // Listens to sim events (hurt, socket filled, swing, collapse, level complete, stumble) and watches
 // the player for jumps, landings, pickups and the saw. Never changes the simulation. Footsteps come
-// from Luke's animation frame events. Level 4: thwack, zap (shock, short), breaker trip, the
+// from Luke's animation frame events. Level 4: thwack, a spooked pest's yelp, zap (shock, short), breaker trip, the
 // generator's engine thrum near it. Workday: the evening chime and the late bell. M17: rain,
 // thunder after a flash, drips, the shovel. Milestone: M7, Level 4.
 
@@ -24,7 +24,8 @@ export function createSound(sim, sfx) {
   ev.on('levelComplete', () => play('complete'));
   ev.on('lifeLost', () => play('hurt', { pitch: 0.6 }));
   ev.on('neighbor:appear', () => play('grumble'));
-  ev.on('thwack', () => play('thwack'));
+  ev.on('thwack', ({ how }) => play('thwack', { pitch: how === 'hammer' ? 1.3 : 1 }));
+  ev.on('spooked', ({ who }) => play('spook', { pitch: who === 'coyote' ? 0.6 : who === 'raccoon' ? 0.85 : 1.2 }));
   ev.on('hurt', ({ kind }) => { if (kind === 'shock') play('zap'); });
   ev.on('power:short', () => play('zap', { pitch: 0.8 }));
   ev.on('power:trip', () => play('trip'));

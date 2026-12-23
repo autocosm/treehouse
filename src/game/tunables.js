@@ -95,7 +95,8 @@ export const tunables = {
   flood: { hold: 6, nightBelow: 0.4 },
   cooler: { quarters: 4, stamina: 1, reach: 20 },
   nest: { vaneWarn: 5, scopeReach: 28, scopeEvery: 12 },
-  pulley: { hoistSpeed: 60, strengthBonus: 0.25, staminaDrain: 0.12, rope: 2, reach: 36, lowerSpeed: 160 },
+  pulley: { hoistSpeed: 60, strengthBonus: 0.25, staminaDrain: 0.12, rope: 2, reach: 36, lowerSpeed: 160,
+    crankX: 24, crankTravel: 36 }, // the windlass: px left of the crate, px of rope per turn of its crank (drawing)
   board: { maxSpeed: 440, accel: 520, brake: 900, coast: 220, hop: 0.55, balanceRecover: 0.45,
     landImpact: 520, roughness: 0.5, chargeDrain: 0.035, idleDrain: 0.004, chargeRate: 0.12,
     pushback: 0.15, pushbackMult: 0.45, weight: 1.2, outletReach: 40, bailBelow: 0.05, turnBrake: 1.6,
@@ -104,8 +105,9 @@ export const tunables = {
     // charge drain on a climb, and the stall: slower than stallSpeed up a flight after stallGrace s puts Luke on foot
     haul: { plank: 1, beam: 0 }, carryPlankBalance: 0.25, climbChargeMult: 2.5, stallSpeed: 40, stallGrace: 0.6 },
 
-  // the backdrop: light levels where the day, the low sun and night take over; how far each land plate sinks as the camera climbs; windows light up
-  backdrop: { dayAt: 0.7, lowAt: 0.42, nightAt: 0.16, farY: 0.02, townY: 0.12, nearY: 0.5, windowsAt: 0.55, windowsFade: 0.25, moonGlow: 150, dawnLift: 0.7 },
+  // the backdrop: light levels where the day, the low sun and night take over; how far each land plate sinks as the camera climbs; windows light up;
+  // the time of day (0..1) a level drawn for sunset turns from its morning (up to noon) to its own light (from about 2:10 PM)
+  backdrop: { dayAt: 0.7, lowAt: 0.42, nightAt: 0.16, morningUntil: 0.5, dayFrom: 0.59, farY: 0.02, townY: 0.12, nearY: 0.5, windowsAt: 0.55, windowsFade: 0.25, moonGlow: 150, dawnLift: 0.7 },
   clock: { dayLengthSec: 480, sunrise: 0.25, sunset: 0.8, nightLight: 0.06 },
   // lights out at quitHour (hard stop), lumber from day 2 at deliveryHour (Mike 2026-12-19). Mike 2026-12-23: from bedHour L at the house
   // door (within doorReach px) ends the day: up at wakeHour, full stamina, and restQuarters of health back if the neighbor never had to
@@ -117,6 +119,15 @@ export const tunables = {
   raccoon: { speed: 130, fleeSpeed: 230, scareReach: 52, bigReach: 96, biteRange: 22, biteCooldown: 1.4,
     gnawRate: 0.004, pullDamage: 0.35, boldAt: 0.45, aggroRange: 220, hideTime: 8, knockToss: 140, w: 28, h: 20,
     thwackKnock: 420, thwackLift: 300, thwackDaze: 0.7, thwackHide: 1.5 }, // plank thwack: px/s back and up, s dazed, hideTime multiplier
+  // what pests share when Luke swings (systems/foes.js): a swing that lands within hitReach px is a hit, beyond it only a scare; a hit holds
+  // still for hitPause s, then knocks back (the hammer and the coyote: share of raccoon.thwackKnock); camera shake; the crow's tumble s and px/s.
+  // Drawing: flash s and times per s, its glow in the dark px, spin rad/s while knocked, the threat mark's rise px
+  foes: { hitReach: 44, hitPause: 0.08, hammerKnock: 0.6, hammerDaze: 0.4, coyoteKnock: 0.7, shake: 0.3, crowTumble: 0.55, crowKnock: 160, crowDrop: 70,
+    flashTime: 0.8, flashRate: 9, flashGlow: 48, spin: 9, markRise: 20 },
+  // comic words (art/word-fx.js): s on screen, s to pop in, how far past full size, px above the spot and to the side away from Luke, px drift, tilt rad, shout size, the impact star's s and size
+  words: { time: 0.95, pop: 0.08, over: 1.35, above: 40, aside: 24, rise: 12, tilt: 0.1, small: 0.8, starTime: 0.18, starSize: 0.85 },
+  // sore hands (art/luke-hands.js): s they glow after a rope burn or a shock, glow px, pulses per s; the glove callout's px above Luke's body box
+  hands: { soreTime: 2.6, glow: 13, pulse: 3, calloutRise: 46 },
   // Level 4 power: capacity in load units; fuel 0..1 drains at fuelDrain x (idleFuel + load) per s;
   // over capacity for tripAfter s trips; frays past frayAt spark (sparkLoad each, shock within shockReach px)
   power: { capacity: 1, fuelDrain: 0.0025, idleFuel: 0.2, tripAfter: 0.8, sparkLoad: 0.15, frayAt: 0.6, shockReach: 26,

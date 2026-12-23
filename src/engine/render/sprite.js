@@ -28,6 +28,33 @@ export function drawFrame(ctx, atlas, frame, x, y, flip = false) {
   ctx.restore();
 }
 
+let scratch = null;
+/** drawFrame with a colour laid over the sprite's own shape (a hit or alert flash). @param {string} colour @param {number} alpha 0..1 */
+export function drawFrameTinted(ctx, atlas, frame, x, y, flip, colour, alpha) {
+  if (!atlas?.image || !frame) return;
+  scratch ??= document.createElement('canvas');
+  if (scratch.width < frame.w || scratch.height < frame.h) { scratch.width = Math.max(scratch.width, frame.w); scratch.height = Math.max(scratch.height, frame.h); }
+  const g = scratch.getContext('2d');
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, scratch.width, scratch.height);
+  g.drawImage(atlas.image, frame.x, frame.y, frame.w, frame.h, 0, 0, frame.w, frame.h);
+  g.globalCompositeOperation = 'source-atop'; g.globalAlpha = alpha; g.fillStyle = colour; g.fillRect(0, 0, frame.w, frame.h);
+  drawFrame(ctx, { image: scratch, pivot: atlas.pivot, density: atlas.density }, { x: 0, y: 0, w: frame.w, h: frame.h }, x, y, flip);
+}
+
+/**
+ * Draw a small patch that belongs over a frame (gloves on a hand): `patch` is [x, y, w, h, dx, dy] in image
+ * pixels, its place on `image` and its offset from the pivot. (x, y) is the same pivot point drawFrame got.
+ */
+export function drawPatch(ctx, atlas, image, patch, x, y, flip = false) {
+  if (!image || !patch) return;
+  const D = atlas.density ?? 1, [sx, sy, w, h, dx, dy] = patch;
+  ctx.save();
+  ctx.translate(Math.round(x * D) / D, Math.round(y * D) / D);
+  if (flip) ctx.scale(-1, 1);
+  ctx.drawImage(image, sx, sy, w, h, dx / D, dy / D, w / D, h / D);
+  ctx.restore();
+}
+
 /**
  * Draw a whole image (a baked canvas) at a rounded position, optionally mirrored in place.
  * @param {CanvasRenderingContext2D} ctx @param {CanvasImageSource & {width: number, density?: number}} img

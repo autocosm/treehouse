@@ -10,6 +10,7 @@ import { stand } from '../engine.js';
 import { lightsPath } from './supports.js';
 import { fraySpots, lampLit } from './power.js';
 import { heaterOn } from './cabin.js';
+import { pestsOf } from './foes.js';
 
 const HOUSE_LIGHTS = [[58, 128, 44], [164, 128, 44], [66, 60, 52], [194, 66, 40]]; // window and porch-lamp spots on the house sprite: x from its left, y up, radius
 
@@ -69,6 +70,7 @@ function addLights(sim, L, view = null) {
   const seen = (x) => !view || (x > view.x - 40 && x < view.x + 680);
   if (lampLit(sim)) for (const d of sim.power.devices) if (d.kind === 'lamp') { L.addLight(d.x, d.y - 26, 70, 1, '#fff4d0'); L.addLight(d.x, d.y + 10, 170, 0.9, '#ffe0a0'); } // first: the light cap must not crowd it out
   for (const d of sim.power?.devices ?? []) if (d.kind === 'floodlight' && d.lit > 0) { L.addLight(d.x, d.y, 60, 1, '#fffbe8'); L.addLight((d.x0 + d.x1) / 2, d.groundY - 30, 230, 0.95, '#fff4d0'); } // M15: the motion floodlight
+  for (const f of pestsOf(sim)) if (f.c.scared && sim.t - (f.c.spookAt ?? -9) < sim.T.foes.flashTime) L.addLight(f.x, f.y - 12, sim.T.foes.flashGlow, 0.9, '#ffd24a'); // a fright shows in the dark too
   const dark = !!sim.weather?.outage; // M17
   if (lampLit(sim) && sim.applied.includes('l8-walls')) { const r = sim.weather.def.roof; L.addLight((r.x0 + r.x1) / 2, r.y + 50, 150, 1, '#ffe2a8'); }
   if (heaterOn(sim)) for (const d of sim.power.devices) if (d.kind === 'heater') L.addLight(d.x, d.y - 12, 70, 0.9, '#ff9a5a');

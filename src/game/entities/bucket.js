@@ -4,7 +4,6 @@
 // itself and can be taken off the rope again (L at the foot). The rope comes from an addition spawn
 // {type: 'bucketRope', x, y (top), groundY}. Feel values: tunables.bucket. Milestone: M12.
 
-import { stand } from '../engine.js';
 import { restockPoints } from '../systems/loads.js';
 
 const near = (fx, fy, x, y, reach) => Math.abs(fx - x) <= reach && Math.abs(fy - y) <= 40;
@@ -70,15 +69,15 @@ export function updateBucket(sim, dt) {
   if (b?.hung && !b.hauling && b.nails <= 0 && b.y < b.ground) b.y = Math.min(b.ground, b.y + sim.T.bucket.lowerSpeed * dt);
 }
 
-/** Greybox / art: the rope from its hook and the bucket on it. */
-export function drawBucket(ctx, sim, view, kit = null) {
+/** Greybox: the rope from its hook and the bucket on it (with an art kit: drawBucketArt in art/draw-world.js). */
+export function drawBucket(ctx, sim, view) {
   const b = sim.bucket;
   if (!b) return;
   const X = (v) => Math.round(v - view.x), Y = (v) => Math.round(v - view.y);
   ctx.fillStyle = '#5a3e2a'; ctx.fillRect(X(b.x) - 8, Y(b.top) - 40, 3, 40); ctx.fillRect(X(b.x) - 8, Y(b.top) - 40, 12, 3);
   ctx.strokeStyle = '#d8c090'; ctx.beginPath(); ctx.moveTo(X(b.x) + 0.5, Y(b.top) - 37); ctx.lineTo(X(b.x) + 0.5, Y(b.hung ? b.y - 14 : b.ground - 14)); ctx.stroke();
   if (!b.hung) return;
-  if (kit) stand(ctx, kit.items.bucket, X(b.x), Y(b.y) + 1); else drawBucketShape(ctx, X(b.x), Y(b.y), b.nails > 0);
+  drawBucketShape(ctx, X(b.x), Y(b.y), b.nails > 0);
 }
 
 /** A small tin bucket with its handle, feet at (x, y). */

@@ -48,7 +48,7 @@ test('a raccoon knocks a carried beam out of your hands, and a swing scares it o
   const sim2 = makeSim(L2, (T) => { T.raccoon.hideTime = 0.1; }); sim2.put(1350, 640); sim2.run(10);
   const c2 = sim2.world.get([...sim2.world.query('raccoon')][0], 'raccoon');
   c2.body.x = 1380; c2.fsm.go('approach'); sim2.player.facing = 1; sim2.tap({ tool: true });
-  eq(c2.fsm.state, 'flee');
+  eq(c2.fsm.state, 'thwacked', 'close enough to be hit'); ok(sim2.until(() => c2.fsm.state === 'flee', 60), 'then it runs');
 });
 test('additions become structure nodes; load flows down', () => {
   const sim = makeSim(L2, calm); for (let i = 0; i < 3; i++) build(sim, i);

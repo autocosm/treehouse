@@ -3,8 +3,9 @@
 // sparking frays, the squirrel and its acorns. With the art kit it draws the sheet's sprites;
 // without one (greybox) it draws boxes. Render-side only. Milestone: Level 4.
 
-import { stand, drawFrame } from '../engine.js';
+import { stand } from '../engine.js';
 import { frameAt } from './sprites.js';
+import { drawFoe } from './foe-alerts.js';
 import { box, cord } from './draw-lines.js';
 import { fraySpots } from '../systems/power.js';
 import { drawAcorns } from '../entities/squirrel.js';
@@ -109,7 +110,7 @@ export function drawSquirrelsArt(ctx, kit, sim, view, t) {
     const c = sim.world.get(id, 'squirrel'), st = c.fsm.state;
     if (st === 'hidden') continue;
     const S = kit.squirrel, f = frameAt(S, st === 'zapped' ? 'zapped' : c.chewing ? 'busy' : Math.abs(c.body.vx) > 5 ? 'walk' : 'idle', t);
-    drawFrame(ctx, S, f, c.body.x + c.body.w / 2 - view.x, c.body.y + c.body.h - view.y + 1, c.face > 0);
+    drawFoe(ctx, sim, S, f, c, c.body.x + c.body.w / 2 - view.x, c.body.y + c.body.h - view.y + 1, c.face > 0, st === 'thwacked');
   }
   drawAcorns(ctx, sim, view);
 }

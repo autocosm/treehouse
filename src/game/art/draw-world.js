@@ -9,6 +9,8 @@ import { blit, blitPart, stand, drawFrame, imgW, imgH } from '../engine.js';
 import { frameAt } from './sprites.js';
 import { rope, wheel } from './draw-lines.js';
 import { drawPoplarArt, drawPoplarCanopy, drawLimbArt, drawSupportArt, drawLightsArt } from './draw-trees.js';
+import { drawWindlass } from './luke-props.js';
+import { drawFoe } from './foe-alerts.js';
 import { FONTS } from '../ui/fonts.js';
 export { drawBranchesArt } from './draw-trees.js';
 
@@ -64,8 +66,8 @@ function drawHammock(ctx, d, view) {
   ctx.lineWidth = 1;
 }
 
-/** Front stations: lumber piles, the toolbox, the saw on its sawhorse. */
-export function drawStationsArt(ctx, kit, world, view) {
+/** Front stations: lumber piles, the toolbox, the saw on its sawhorse (off it while Luke has lumber there: `busy` is that station). */
+export function drawStationsArt(ctx, kit, world, view, busy = null) {
   for (const id of world.query('pile')) {
     const p = world.get(id, 'pile');
     if (p.count <= 0) continue;
@@ -75,7 +77,7 @@ export function drawStationsArt(ctx, kit, world, view) {
   for (const id of world.query('station')) {
     const s = world.get(id, 'station');
     if (s.type === 'toolbox') stand(ctx, kit.sprites.toolbox, X(s.x + 15, view), Y(s.y + 1, view));
-    else { stand(ctx, kit.sprites.sawhorse, X(s.x + 30, view), Y(s.y + 1, view)); stand(ctx, kit.sprites.saw, X(s.x + 32, view), Y(s.y - 30, view)); }
+    else { stand(ctx, kit.sprites.sawhorse, X(s.x + 30, view), Y(s.y + 1, view)); if (s !== busy) stand(ctx, kit.sprites.saw, X(s.x + 32, view), Y(s.y - 30, view)); }
   }
 }
 
@@ -103,15 +105,14 @@ export function drawPickupsArt(ctx, kit, world, view, t) {
   }
 }
 
-/** Raccoons: a bounding run while moving, gnawing frames while busy, startled when thwacked, else sitting. */
-export function drawRaccoonsArt(ctx, kit, world, view, t) {
-  const R = kit.raccoon;
+/** Raccoons: a bounding run while moving, gnawing frames while busy, else sitting; hit and spooked in foe-alerts.js. */
+export function drawRaccoonsArt(ctx, kit, sim, view, t) {
+  const R = kit.raccoon, { world } = sim;
   for (const id of world.query('raccoon')) {
     const c = world.get(id, 'raccoon'), st = c.fsm.state;
     if (st === 'hidden') continue;
-    const f = st === 'thwacked' ? frameAt(R, 'startled', 0) : c.gnawing && st === 'gnaw' ? frameAt(R, 'busy', t)
-      : Math.abs(c.body.vx) > 5 ? frameAt(R, 'walk', t, st === 'flee' ? 1.5 : 0.9) : frameAt(R, 'idle', t);
-    drawFrame(ctx, R, f, c.body.x + c.body.w / 2 - view.x, c.body.y + c.body.h - view.y + 1, c.face > 0);
+    const f = c.gnawing && st === 'gnaw' ? frameAt(R, 'busy', t) : Math.abs(c.body.vx) > 5 ? frameAt(R, 'walk', t, st === 'flee' ? 1.5 : 0.9) : frameAt(R, 'idle', t);
+    drawFoe(ctx, sim, R, f, c, c.body.x + c.body.w / 2 - view.x, c.body.y + c.body.h - view.y + 1, c.face > 0, st === 'thwacked');
   }
 }
 
@@ -169,12 +170,24 @@ export function drawPulleyArt(ctx, kit, sim, view) {
   if (!c) return;
   const px = X(c.x - 24, view), top = Y(c.top, view), wx = X(c.x, view), rim = Y(c.y - c.h, view);
   blit(ctx, kit.timber(9, 68), px - 5, top - 66); blit(ctx, kit.timber(40, 9), px - 7, top - 70);
+  drawWindlass(ctx, kit, c, view, sim.T, sim.player.cranking === c);
   wheel(ctx, wx, top - 56, 5.5);
   const sx = X(c.x + (c.sway ?? 0), view); // M12: a loaded crate swings in the wind; the stack shows above its rim
   rope(ctx, [[wx + 0.5, top - 51], [sx + 0.5, rim - 12]], 2);
   rope(ctx, [[sx - 17, rim - 4], [sx + 0.5, rim - 13], [sx + 17, rim - 4]], 1.5);
   c.stack.forEach((it, i) => drawCarried(ctx, kit, it.kind, sx, rim + 5 - i * 9));
   stand(ctx, kit.sprites.crate, sx, Y(c.y + 1, view));
+}
+
+/** The tool bucket (M12) on its rope from a wheel on a bracket. */
+export function drawBucketArt(ctx, kit, sim, view) {
+  const b = sim.bucket;
+  if (!b) return;
+  const x = X(b.x, view), top = Y(b.top, view), foot = Y(b.hung ? b.y : b.ground, view) - (b.hung ? 19 : 12);
+  blit(ctx, kit.timber(7, 44, 2), x - 12, top - 43); blit(ctx, kit.timber(18, 7, 1), x - 12, top - 46);
+  rope(ctx, [[x, top - 36], [x, foot]], 1.5);
+  wheel(ctx, x, top - 38, 4.5);
+  if (b.hung) stand(ctx, kit.items.bucket, x, Y(b.y + 1, view));
 }
 
 /** Lumber racks (M12): two uprights and three rails, with the racked items on it. */

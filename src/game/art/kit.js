@@ -25,7 +25,7 @@ export function createArtKit(level, themeDef, art) {
   const tex = bakeGroundTex(A), tiles = bakeTileArt(T), sprites = art.props;
   const light = (name) => baked(`tint:${name}:${A.wall}`, () => tinted(sprites[name], A.wall === DEFAULT_ART.wall ? '#ffffff' : A.wall, 0.55)); // big buildings take the theme's light
   const kit = {
-    A, tex, tiles, sprites, outlet: P.outletImg(),
+    A, tex, tiles, sprites, words: art.words, hands: art.hands, outlet: P.outletImg(),
     items: { beam: P.beamImg(...BEAM), plank: P.beamImg(...PLANK_SIZE), ...sprites, ...(level.def.weather ? stormItems() : {}) }, // M17: the storm's loads
     luke: art.luke, raccoon: art.raccoon, coyote: art.coyote, squirrel: art.squirrel, crow: art.crow,
     paint: createTilePainter(tex, tiles, level.ramps ?? [], T, decor.filter((d) => d.type === 'limb')),

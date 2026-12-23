@@ -1,5 +1,5 @@
 // The backdrop: the sky and the three land plates (valley, town, street), changing with the clock.
-// Each part of the day (dawn, day, evening, night) has its own sky picture and a tint for the land;
+// Each part of the day (dawn, morning, day, evening, night) has its own sky picture and a tint for the land;
 // two parts at a time are blended, and windows light up as it gets dark. The valley and the town
 // sink more slowly than the street when the camera climbs, so height opens up a view. The tinted
 // copies are baked when they are needed and dropped after. Draw side only. See docs/ASSETS.md, "Plates".
@@ -15,7 +15,7 @@ export function createBackdrop(theme, { viewY = 0 } = {}) {
   const skies = theme.skies, tints = theme.def.tint ?? {}, baked = new Map();
   const skyOf = (p) => skies[p] ?? skies.day ?? null;
   const landOf = (k, p) => {
-    const img = theme.plates[k].image;
+    const { image, early } = theme.plates[k], img = early && (p === 'dawn' || p === 'morning') ? early : image;
     if (!tints[p]) return img;
     const key = `${k}:${p}`;
     if (!baked.has(key)) baked.set(key, tinted(img, tints[p], p === 'night' ? theme.def.moonlit?.[k] : null));
@@ -32,7 +32,7 @@ export function createBackdrop(theme, { viewY = 0 } = {}) {
     windows: 0,
     /** @param {number} light 0..1 @param {number} t time of day 0..1 @param {object} T tunables.backdrop @param {boolean} [outage] M17: the street's power is out */
     update(light, t, T, outage = false) {
-      const ph = B.phase = dayPhase(light, t, T);
+      const ph = B.phase = dayPhase(light, t, T, !!skies.morning);
       B.windows = outage ? 0 : Math.max(0, Math.min(1, (T.windowsAt - light) / T.windowsFade));
       const main = ph.k >= 1 ? ph.to : ph.from, fade = ph.k > 0 && ph.k < 1;
       if (sky) { sky.image = skyOf(main); sky.over = fade && skyOf(ph.to) !== sky.image ? [{ image: skyOf(ph.to), alpha: ph.k }] : []; }

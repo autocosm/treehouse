@@ -4,7 +4,8 @@
   python3 -I tools/art/plates/process.py RAW_DIR OUT_DIR [THEME ...]
 
 Writes OUT/<theme>/{far,town,near}.png, their night windows ({town,near}_lit.png), OUT/<theme>/plates.json
-and OUT/skies/<name>.png. Everything holds 2 image pixels per game pixel. The three land layers are:
+and OUT/skies/<name>.png. A set drawn for the evening also gets the same land in morning light
+({far,town,near}_morning.png, morning.py). Everything holds 2 image pixels per game pixel. The three land layers are:
   far   the whole valley from its ridge down, so there is a view when the camera climbs
   town  the skyline, standing on a bank of treetops that hides its foot from above
   near  the street (or the back lots), its bottom strip carried on below the frame
@@ -15,12 +16,13 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from frost import cold_sky, frosted  # noqa: E402 (python3 -I leaves the script folder off the path)
+from morning import NOON, morning  # noqa: E402
 from windows import WINDOWS  # noqa: E402
 
 RAW, OUT = sys.argv[1], sys.argv[2]
 D = 2           # image px per game px
 GROUND = 320    # the ground line on screen, game px, when the camera is at the bottom of a level
-SKIES = ['afternoon', 'dusk', 'overcast', 'autumn', 'lateautumn', 'morning', 'winter', 'spring', 'twilight', 'night', 'stormnight', 'frost']
+SKIES = ['afternoon', 'dusk', 'overcast', 'autumn', 'lateautumn', 'morning', 'winter', 'spring', 'twilight', 'night', 'stormnight', 'frost', 'summerday', 'novday', 'novdawn']
 # haze colour; near: (scale, raw rows cut off the bottom); town: (scale, rows cut)
 THEMES = {
     'afternoon':  ('#c8dcec', (0.33, 0), (0.26, 0)),
@@ -151,18 +153,26 @@ def twice(im, clear, s):
     return out
 
 
-def build(theme):
+def build(theme, early=False):
+    """A theme's land; `early` draws it again in morning light beside the first (same places, no lamps)."""
     colour, (ns, ncut), (ts, tcut) = THEMES[theme]
     d = os.path.join(OUT, theme); os.makedirs(d, exist_ok=True)
     place = {'density': D}
+    if early: colour = THEMES[NOON[theme]][0]
+
+    def layer(k):
+        im = raw(f'{k}_{theme}')
+        if not early: return im
+        panes = np.array(windows(theme, k, im).getchannel('A')) > 0 if isinstance(WINDOWS.get((theme, k)), list) else None
+        return morning(theme, k, im, raw(f'{k}_{NOON[theme]}'), panes)
 
     def put(k, im, y):
-        save(im, f'{d}/{k}.png', COLOURS[k]); place[k] = {'y': y, 'w': im.width // D, 'h': im.height // D, **({'mirror': False} if k == 'town' else {})}
+        save(im, f"{d}/{k}{'_morning' if early else ''}.png", COLOURS[k]); place[k] = {'y': y, 'w': im.width // D, 'h': im.height // D, **({'mirror': False} if k == 'town' else {})}
 
-    far = raw('far_' + theme); y0, y1 = content(far)
+    far = layer('far'); y0, y1 = content(far)
     put('far', haze(shrink(far.crop((0, y0, far.width, y1)), FAR_SCALE), colour, HAZE['far']), FAR_TOP)
     for k, s, cut, foot in (('town', ts, tcut, TOWN_FOOT), ('near', ns, ncut, NEAR_FOOT)):
-        im = raw(f'{k}_{theme}'); y0, y1 = content(im, cut)
+        im = layer(k); y0, y1 = content(im, cut)
         lit = shrink(windows('lateautumn', k, raw(f'{k}_lateautumn')) if theme == 'frost' else windows(theme, k, im).crop((0, y0, im.width, y1)), s)
         art = shrink(im.crop((0, y0, im.width, y1)), s, 150 if k == 'town' else 105)  # a lower cut keeps the power lines whole
         h = art.height
@@ -174,8 +184,11 @@ def build(theme):
         else:
             art = under(art, KERB * D)
         put(k, haze(art, colour, HAZE[k]), foot - h // D)
+        if early: continue
         if theme == 'frost' or WINDOWS.get((theme, k)):
             save(lit, f'{d}/{k}_lit.png', 24); place[k]['lit'] = True
+    if early: return
+    if theme in NOON: place['morning'] = True; build(theme, True)
     with open(f'{d}/plates.json', 'w') as f:
         json.dump(place, f); f.write('\n')
 

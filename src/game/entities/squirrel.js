@@ -8,6 +8,7 @@
 import { createBody, integrate, moveAndCollide, approach, createFSM, FLAG } from '../engine.js';
 import { hurt } from '../systems/damage.js';
 import { chewRun } from '../systems/power.js';
+import { blowOf, struck, spook, shoo, calm, held } from '../systems/foes.js';
 
 /** @param {object} sim @param {{x: number, y: number, patrol?: number[], home?: number}} def */
 export function spawnSquirrel(sim, def) {
@@ -23,8 +24,9 @@ export function spawnSquirrel(sim, def) {
     if (st === 'hidden' || st === 'flee' || st === 'thwacked') return;
     const dx = c.body.x + Q.w / 2 - s.x;
     if (Math.sign(dx) !== s.facing || Math.abs(dx) > s.reach || Math.abs(c.body.y + Q.h - s.y) >= 40) return;
-    if (s.plank) { c.knock = s.facing; c.fsm.go('thwacked'); sim.say(sim.player, 'THWACK!'); sim.events.emit('thwack', { x: c.body.x, y: c.body.y, who: 'squirrel' }); return; }
-    c.fsm.go('flee'); sim.say(sim.player, 'Go on, git!');
+    const how = blowOf(sim, s, dx), at = { x: cx(c), y: c.body.y };
+    if (how) { c.knock = s.facing; c.blow = how; c.fsm.go('thwacked'); struck(sim, c, 'squirrel', how, at); return; }
+    c.fsm.go('flee'); spook(sim, c, 'squirrel', at); shoo(sim, at);
   });
   return c;
 }
@@ -79,12 +81,18 @@ const STATES = {
     },
   },
   zapped: { // frazzled by a live wire: stands there smoking, then bolts
-    enter(c) { c.tv = 0; c.body.vy = -160; c.sim.say(c.sim.player, 'Oof. Poor guy.'); },
-    update(c, dt, f) { c.tv = 0; if (f.time > c.sim.T.squirrel.zapTime) { c.hideMult = 2; return 'flee'; } },
+    enter(c) { c.tv = 0; c.body.vy = -160; c.sim.events.emit('word', { word: 'zap', x: cx(c), y: c.body.y }); c.sim.say(c.sim.player, 'Oof. Poor guy.'); },
+    update(c, dt, f) { c.tv = 0; if (f.time > c.sim.T.squirrel.zapTime) { c.hideMult = 2; spook(c.sim, c, 'squirrel', { x: cx(c), y: c.body.y }); return 'flee'; } },
   },
   thwacked: {
-    enter(c) { const R = c.sim.T.raccoon; c.face = c.knock; c.body.vx = c.knock * R.thwackKnock; c.body.vy = -R.thwackLift; c.hideMult = R.thwackHide; },
-    update(c, dt, f) { const R = c.sim.T.raccoon; c.tv = c.knock * R.thwackKnock * Math.max(0, 1 - f.time / (R.thwackDaze * 0.6)); if (f.time > R.thwackDaze) return 'hidden'; },
+    enter(c) { c.face = c.knock; c.launched = false; if (c.blow !== 'hammer') c.hideMult = c.sim.T.raccoon.thwackHide; },
+    update(c, dt, f) {
+      if (held(c, f.time)) return;
+      const R = c.sim.T.raccoon, F = c.sim.T.foes, k = c.blow === 'hammer' ? F.hammerKnock : 1, t = f.time - F.hitPause;
+      if (!c.launched) { c.launched = true; c.body.vx = c.knock * R.thwackKnock * k; c.body.vy = -R.thwackLift * k; }
+      c.tv = c.knock * R.thwackKnock * k * Math.max(0, 1 - t / (R.thwackDaze * 0.6));
+      if (t > R.thwackDaze) return 'hidden';
+    },
   },
   flee: { // up the trunk
     update(c, dt, f) {
@@ -95,7 +103,7 @@ const STATES = {
     },
   },
   hidden: {
-    enter(c) { c.body.x = c.home.x - c.body.w / 2; c.body.y = c.home.y - c.body.h; c.body.vx = c.body.vy = 0; c.chewing = false; },
+    enter(c) { calm(c); c.body.x = c.home.x - c.body.w / 2; c.body.y = c.home.y - c.body.h; c.body.vx = c.body.vy = 0; c.chewing = false; },
     update(c, dt, f) { c.tv = 0; if (c.nest && !(c.sim.weather?.phase === 'storm' && c.sim.applied.includes(c.nest))) return; if (f.time > c.sim.T.squirrel.hideTime * c.hideMult) { c.hideMult = 1; c.chewCool = c.sim.T.squirrel.chewCooldown; return 'patrol'; } },
   },
 };
