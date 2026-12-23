@@ -1,0 +1,108 @@
+{
+  "title": "Load Bearing",
+  "about": "Drop-C drummer metal. The riff is in 7/8; the toms and the breakdown pull 7 against 16.",
+  "bpm": 104,
+  "gain": 0.8,
+  "layers": {
+    "drums": { "inst": "drums", "gain": 0.7, "room": 0.16 },
+    "twin": { "inst": "drums", "gain": 0.5, "from": 0.72 },
+    "bass": { "inst": "bass", "gain": 0.62, "follows": "guitar", "shift": -12 },
+    "guitar": { "inst": "heavy", "gain": 0.8, "from": 0.4, "voicing": [0, 7, 12], "room": 0.06 },
+    "clean": { "inst": "clean", "gain": 0.5, "room": 0.4 },
+    "soft": { "inst": "clean", "gain": 0.55, "until": 0.4, "room": 0.4 },
+    "solo": { "inst": "heavy", "gain": 0.42, "from": 0.5, "room": 0.35 },
+    "pad": { "inst": "pad", "gain": 0.5, "room": 0.3 }
+  },
+  "chords": { "Cm": "C3+Eb3+G3", "Ab": "Ab2+Eb3+C4", "Fm": "F2+C3+Ab3", "Db": "Db3+F3+Ab3" },
+  "patterns": {
+    "toms": {
+      "steps": 112,
+      "drums": {
+        "k": "x-----x---x-----",
+        "4": "x--x--x---x--x--",
+        "3": "----x---x-------",
+        "2": "------------x---",
+        "1": "--------------x-",
+        "s": "-o---------o---o"
+      },
+      "clean": "C3:2 G3:2 C4:2 Eb4:2 Db4:2 G3:2 F3:2",
+      "bass": "C1:6 C1:4 C1:6"
+    },
+    "riff": {
+      "steps": 56,
+      "drums": {
+        "c": "X------------- --------------  -------------- --------------",
+        "k": "x-x---x-x---xx x-x---x-xx--x-",
+        "s": "----X-----X--- ----X-----X-o-",
+        "r": "x-x-x-x-x-x-x- x-x-x-x-x-x-x-",
+        "h": "--------------"
+      },
+      "twin": { "k": "-x-x-x-x-x-x--", "n": "X-------------" },
+      "guitar": "C2.! C2. C2!:2 C2. C2. Eb2:2 C2. C2. Db2:2 C2.:2 | C2.! C2. C2!:2 C2. C2. F2:2 Eb2:2 Db2:2 C2.:2",
+      "soft": "C3:2 G3:2 Eb3:2 C4:2 G3:2 Db3:2 C3:2 | C3:2 G3:2 Eb3:2 C4:2 F3:2 Eb3:2 Db3:2"
+    },
+    "riffFill": {
+      "steps": 56,
+      "drums": {
+        "k": "x-x---x-x---xx x-x---x-xx--x- x-x---x-x---xx x-x---x-x-x-x-",
+        "s": "----X-----X--- ----X-----X-o- ----X-----X--- ----XX--------",
+        "1": "-------------- -------------- -------------- ------xx------",
+        "2": "-------------- -------------- -------------- --------xx----",
+        "4": "-------------- -------------- -------------- ----------xxXX",
+        "r": "x-x-x-x-x-x-x- x-x-x-x-x-x-x- x-x-x-x-x-x-x- x-x-----------"
+      },
+      "guitar": "C2.! C2. C2!:2 C2. C2. Eb2:2 C2. C2. Db2:2 C2.:2 | C2.! C2. C2!:2 C2. C2. F2:2 Eb2:2 Db2:2 C2.:2 | C2.! C2. C2!:2 C2. C2. Eb2:2 C2. C2. Db2:2 C2.:2 | Ab2!:4 G2:2 F2:2 Eb2:2 Db2:4",
+      "soft": "C3:2 G3:2 Eb3:2 C4:2 G3:2 Db3:2 C3:2"
+    },
+    "chorus": {
+      "steps": 128,
+      "drums": {
+        "c": "X--------------- ---------------- X--------------- ----------------",
+        "k": "x-----x-x-x----- x-----x---x---x- x-----x-x-x----- x-----x-x-x-x-x-",
+        "s": "--------X------- --------X------- --------X------- --------X-----oo",
+        "n": "x---x---x---x---"
+      },
+      "twin": { "k": "--xx--xx--xx--xx" },
+      "guitar": "C2!:8 C2.:2 C2.:2 C2.:2 Eb2:2 | Ab2!:8 G2.:2 Ab2:4 Bb2:2 | F2!:8 F2.:2 F2.:2 F2.:2 G2:2 | Db2!:8 Eb2!:8",
+      "pad": "Cm:16 Ab:16 Fm:16 Db:16",
+      "solo": "G4:6 Eb4:2 F4:8 | Ab4:6 G4:2 Eb4:8 | F4:4 Ab4:4 C5:8 | Bb4:6 Ab4:2 G4:8 | G4:4 C5:4 Bb4:2 G4:2 F4:4 | Ab4:4 C5:4 Eb5:8 | F5:6 Eb5:2 C5:4 Ab4:4 | Db5:6 C5:2 Bb4:8"
+    },
+    "tribal": {
+      "steps": 80,
+      "drums": {
+        "k": "x--x--x---x--x--x---",
+        "4": "x--x----x-x-----x-x-",
+        "3": "------x-----xx------",
+        "1": "-----x--------x-----",
+        "s": "--o--------o-------o",
+        "b": "X-----------X-------"
+      },
+      "bass": "C1!:3 C1:3 Eb1:2 C1:2 C1!:3 Db1:3 C1:4",
+      "clean": "[C4:2 G4:2 Db4:2 C5:2 G4:2]*2",
+      "guitar": "C2!:20 | -:20 | C2!:12 Db2:8 | -:20"
+    },
+    "build": {
+      "steps": 40,
+      "drums": {
+        "4": "x-x-x-x-x-x-x-x-x-x-x-x-x-x-x-x-xxxxxxxx",
+        "s": "--------------------x---x---x-x-x-x-xxXX",
+        "k": "x---x---x---x---x---x---x---x---x-x-x-x-"
+      },
+      "bass": "C1:2 C1:2 C1:2 C1:2 C1:2",
+      "guitar": "[C2.:2]*10 [Db2.:2]*5 [Eb2.:1]*6 Gb2!:4"
+    },
+    "gallop": {
+      "steps": 64,
+      "drums": {
+        "c": "X--------------- ----------------",
+        "k": "x-xxx-xxx-xxx-xx x-xxx-xxx-x-x-x-",
+        "s": "----X-------X--- ----X-------X--o",
+        "h": "x---x---x---x---"
+      },
+      "twin": { "k": "-x---x---x---x--", "n": "X-------X-------" },
+      "guitar": "C2.!:2 C2. C2. C2.:2 C2. C2. Eb2!:2 C2. C2. Db2!:2 C2.:2 | C2.!:2 C2. C2. C2.:2 C2. C2. F2!:2 Gb2!:2 F2:2 Eb2:2",
+      "soft": "C3:2 Eb3 G3 C4:2 Eb3 G3 Eb4:2 C4 G3 Db4:2 C4:2"
+    }
+  },
+  "form": ["toms", "riff", "riffFill", "riff", "riffFill", "chorus", "tribal", "build", "gallop", "gallop", "chorus", "riff", "riffFill"]
+}

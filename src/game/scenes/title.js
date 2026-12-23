@@ -17,6 +17,7 @@ export function createTitleScene(game) {
     async enter() {
       ready = false; t = 0; idle = 0;
       applySettings(game);
+      game.music?.cue('title');
       game.camera = { x: 0, y: 0 };
       fonts = await loadFonts(game);
       vig = await addVignette(game, { theme: 'dusk', stage: 2 });

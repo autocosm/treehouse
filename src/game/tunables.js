@@ -187,6 +187,11 @@ export const tunables = {
     creakAt: 0.5, pruneTime: 1.6, pruneReach: 24, branchGravity: 0.6, branchMaxFall: 700, branchLinger: 4 },
   // M13 grip: litter 1 -> grip 1 - litterLoss; stopping rate lost at grip 0; a beam slips (per s, scaled by how far under slipBelow) above slipSpeed x run; a swing sweeps
   grip: { litterLoss: 0.8, stopLoss: 0.75, slipBelow: 0.5, slipSpeed: 0.5, slipRate: 2.5, sweep: 0.35, bigSweep: 2, leafWind: 1.5 }, // M14: leaf fall x (1 + leafWind x wind)
+  // music (systems/music.js): how hard the song plays, 0..1. work / idle (after idleAfter s under stillBelow px/s) / threat (held scareHold s) /
+  // triumph at the end / menu and paused; night takes nightHush off below that light, wind over windFrom adds up to windGain, carrying or
+  // running adds effort; rise and fall = how fast it follows, per s. Each song's layers say at which value they come in (data/music/)
+  music: { work: 0.52, idle: 0.28, idleAfter: 8, stillBelow: 8, threat: 0.92, scareHold: 4, triumph: 1, menu: 0.6, paused: 0.15,
+    nightBelow: 0.25, nightHush: 0.08, windFrom: 0.4, windGain: 0.3, effort: 0.08, rise: 2.5, fall: 0.5 },
   ui: { clockFlash: 3, promptFadeAfter: 3, promptHideAfter: 6, ringBelow: 0.4, sweatBelow: 0.6, labelRise: 31, bubbleRise: 40, meterRise: 47 }, // *Rise: px above Luke's body box
 };
 

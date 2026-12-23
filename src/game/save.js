@@ -7,8 +7,8 @@
 export const SAVE_VERSION = 3;
 const KEY = 'treehouse.save';
 
-/** @returns {{master: number, sfx: number, muted: boolean, bindings: Record<string, string[]>}} */
-export const freshSettings = () => ({ master: 0.8, sfx: 1, muted: false, bindings: {} });
+/** @returns {{master: number, sfx: number, music: number, muted: boolean, bindings: Record<string, string[]>}} */
+export const freshSettings = () => ({ master: 0.8, sfx: 1, music: 0.6, muted: false, bindings: {} });
 /** @returns {{version: number, unlocked: string[], additions: Record<string, string[]>, current: string|null, settings: ReturnType<typeof freshSettings>}} */
 export const freshSave = () => ({ version: SAVE_VERSION, unlocked: ['level-01'], additions: {}, current: null, settings: freshSettings() });
 

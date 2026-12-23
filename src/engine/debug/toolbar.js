@@ -28,7 +28,7 @@ export function createDebugToolbar(root, { debug, actions }) {
   const buttons = actions.map((act) => {
     const b = document.createElement('button');
     b.type = 'button'; b.tabIndex = -1;
-    b.innerHTML = `${act.label} <kbd>${act.key}</kbd>`;
+    b.innerHTML = act.key ? `${act.label} <kbd>${act.key}</kbd>` : act.label;
     b.addEventListener('mousedown', (e) => e.preventDefault()); // keep focus on the page
     b.addEventListener('click', () => { if (act.choices) openList(b, act); else act.run(); b.blur(); refresh(); });
     bar.appendChild(b);

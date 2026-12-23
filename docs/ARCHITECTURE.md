@@ -95,6 +95,8 @@ treehouse/
 │   ├── fx/
 │   │   ├── README.md
 │   │   └── particles.json
+│   ├── music/
+│   │   └── playlist, load-bearing, sunday-carpenter, idol-hands .json
 │   ├── sfx/
 │   │   └── presets.json
 │   ├── strings/
@@ -119,8 +121,14 @@ treehouse/
 │   │   │   └── loader.js
 │   │   ├── audio/
 │   │   │   ├── README.md
+│   │   │   ├── bake-worker.js
+│   │   │   ├── drums.js
+│   │   │   ├── dsp.js
 │   │   │   ├── index.js
+│   │   │   ├── instruments.js
 │   │   │   ├── mixer.js
+│   │   │   ├── music.js
+│   │   │   ├── score.js
 │   │   │   └── sfx.js
 │   │   ├── core/
 │   │   │   ├── README.md
@@ -234,6 +242,7 @@ treehouse/
 │   │   │   ├── damage.js
 │   │   │   ├── effects.js
 │   │   │   ├── haste.js
+│   │   │   ├── music.js
 │   │   │   ├── neighborAnger.js
 │   │   │   ├── objectives.js
 │   │   │   ├── precarity.js

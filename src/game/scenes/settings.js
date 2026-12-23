@@ -1,4 +1,4 @@
-// Settings (from the title or the pause menu): master and sound volume, mute, and key remapping
+// Settings (from the title or the pause menu): master, sound and music volume, mute, and key remapping
 // (pick an action, press the new key; Esc cancels), reset keys. Saved with the game (save.js) and
 // applied at once. Milestone: M8.
 
@@ -37,6 +37,7 @@ export function createSettingsScene(game) {
       menu = createMenu([
         { label: 'Volume', value: () => pct(S().master), adjust: vol('master') },
         { label: 'Sound effects', value: () => pct(S().sfx), adjust: vol('sfx') },
+        { label: 'Music', value: () => pct(S().music), adjust: vol('music') },
         { label: 'Mute', value: () => (S().muted ? 'on' : 'off'), adjust: () => updateSettings(game, (s) => { s.muted = !s.muted; }), run: () => updateSettings(game, (s) => { s.muted = !s.muted; }) },
         ...REMAP.map(([a, label]) => ({ label, value: () => keysOf(a), run: () => remap(a, label) })),
         { label: 'Reset keys', run: () => { game.input.resetBindings(); updateSettings(game, (s) => { s.bindings = {}; }); note = 'Keys reset'; } },
