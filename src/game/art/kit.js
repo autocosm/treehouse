@@ -10,6 +10,7 @@ import { bakeOak, bakePoplar, bakeLimb, bakeBushes, boardImg, hookImg } from './
 import { bakeStats, baked } from './pixelbuffer.js';
 import { tinted, litWindows } from './sprites.js';
 import { stormItems, panelPileImg } from './bake-storm.js';
+import { fullhouseItems } from './bake-fullhouse.js';
 
 const DEFAULT_ART = { leaf: '#4a7a30', trunk: '#5a3e28', grass: '#6a9a3a', dirt: '#5a4028', rim: '#fff0c0', fg: '#142014', lit: '#f2e8b8', wall: '#c8c0b0', roof: '#5a4a4a', trim: '#ffffff' };
 /** Lumber as carried: a 4x4 beam and a 2x6 plank, in px. */
@@ -28,7 +29,7 @@ export function createArtKit(level, themeDef, art) {
   const icons = red > green ? { ...art.icons, acorns: baked('acorns:turned', () => tinted(art.icons.acorns, '#ff9a58', 0.75)) } : art.icons;
   const kit = {
     A, tex, tiles, sprites, words: art.words, icons, hands: art.hands, outlet: P.outletImg(),
-    items: { beam: P.beamImg(...BEAM), plank: P.beamImg(...PLANK_SIZE), ...sprites, ...(level.def.weather ? stormItems() : {}) }, // M17: the storm's loads
+    items: { beam: P.beamImg(...BEAM), plank: P.beamImg(...PLANK_SIZE), ...sprites, ...(level.def.weather ? stormItems() : {}), ...(level.def.frame ? fullhouseItems() : {}) }, // M17: the storm's loads; M18: Level 9's
     luke: art.luke, raccoon: art.raccoon, coyote: art.coyote, squirrel: art.squirrel, crow: art.crow,
     paint: createTilePainter(tex, tiles, level.ramps ?? [], T, decor.filter((d) => d.type === 'limb')),
     bushes: bakeBushes(A),

@@ -9,6 +9,7 @@ import { respawn } from './checkpoints.js';
 import { spawnItem } from '../entities/material.js';
 import { truckLine } from './deliveries.js';
 import { stormLine } from './weather.js';
+import { boardsLeft, frameLine } from './frame.js';
 
 /** Fail the objective: back to the checkpoint, no life lost. */
 export function failObjective(sim, reason) {
@@ -73,7 +74,8 @@ export const objectivesSystem = {
       else for (let i = 0; i < n; i++) spawnItem(sim.world, kind, sim.checkpoint.x + 30, sim.checkpoint.y); // one of a kind (the hammock, the fridge): back at the checkpoint
       failObjective(sim, `Lost a ${kind}. Back to the checkpoint.`);
     }
-    if (required > 0 && filled === required && extrasFilled === extras) { sim.complete = true; sim.events.emit('levelComplete', { applied: [...sim.applied] }); }
+    if (required > 0 && filled === required && extrasFilled === extras && !boardsLeft(sim)) { // M18: the worn boards too
+      sim.complete = true; sim.events.emit('levelComplete', { applied: [...sim.applied] }); }
   },
 };
 
@@ -85,6 +87,7 @@ export function debugObjectives(sim, overlay) {
   overlay.section('OBJECTIVES');
   overlay.value('main goal', `${P.filled}/${P.required}`);
   overlay.value('also listed', `${P.extrasFilled ?? 0}/${P.extras ?? 0}`);
+  if (sim.frame) overlay.value('worn boards', `${boardsLeft(sim)} left`);
   overlay.value('open', open.length > 3 ? `${open.slice(0, 3).join(' ')} +${open.length - 3}` : open.join(' ') || 'none');
 }
 
@@ -97,6 +100,8 @@ export function objectiveLines(sim) {
   if (truck) lines.push({ text: truck, done: false, extra: true, timer: true });
   const storm = stormLine(sim); // M17
   if (storm) lines.push({ ...storm, extra: true, timer: !storm.done });
+  const boards = frameLine(sim); // M18
+  if (boards) lines.push({ ...boards, extra: true });
   for (const id of sim.world.query('socket')) {
     const s = sim.world.get(id, 'socket');
     if (!s.required) lines.push({ text: sim.strings.get(s.id), done: s.filled, extra: true });

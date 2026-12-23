@@ -4,6 +4,7 @@
 // entry, ride it until Luke stands on the far floor, repeat. The route is re-planned every step from
 // wherever Luke is, so a respawn, a stumble or a knock just changes the plan (knocked onto the bridge: off by the end that leads on). Milestone: demo mode.
 
+import { fullhouseOpen, liftKeys } from './fullhouse.js';
 import { onBridge } from '../entities/bridge.js';
 
 /** Floor id under Luke's feet, or null while on a stair, a ladder, mid-air or mid-bridge. */
@@ -24,6 +25,7 @@ export function linkOpen(link, sim) {
   if (link.needs === 'bridge' && !sim.bridge) return false;
   if (link.needs && link.needs !== 'bridge' && !sim.applied.includes(link.needs)) return false; // an addition id (the loft ladder)
   if (link.kind === 'zip' && (sim.zip?.trolley !== 'top' || (p.carry && !sim.T.zip.carry[p.carry.kind]))) return false; // M16: trolley up top, a load it takes
+  if (link.kind === 'lift' || link.kind === 'pole') return fullhouseOpen(link, sim); // M18
   return true;
 }
 
@@ -88,7 +90,9 @@ export function navigate(nav, sim, target, keys, dt) {
   if (nav.link) { // riding a link: keep its keys until Luke stands on the far floor
     nav.linkT += dt;
     if (floor === nav.link.to && p.onGround && p.fsm.state === 'ground') nav.link = null;
+    else if (nav.linkT > D.linkKnocked && nav.link.kind !== 'lift' && floor === nav.link.from && p.onGround && p.fsm.state === 'ground') { nav.status = `knocked off the ${nav.link.kind}`; nav.link = null; } // back at its foot: walk to it again
     else if (nav.linkT > D.linkTimeout) { nav.status = `gave up on ${nav.link.kind}`; nav.link = null; }
+    else if (nav.link.kind === 'lift') { nav.status = `elevator to ${nav.link.to}`; if (!liftKeys(nav.link, sim, nav.linkT, keys)) nav.link = null; return 'moving'; } // M18
     else { for (const k of nav.link.hold) keys[k] = true; nav.status = `${nav.link.kind} to ${nav.link.to}`; return 'moving'; }
   }
   if (!floor && onBridge(sim) && (nav.link = wayOff(nav, sim, fx, target.floor))) { nav.linkT = 0; return 'moving'; } // stepped or knocked onto the bridge: off by the end that leads there
@@ -103,7 +107,7 @@ export function navigate(nav, sim, target, keys, dt) {
   if (walkTo(sim, l.at, keys, l.kind === 'ladder' ? Math.min(D.arriveTol, sim.T.ladder.grabReach - 2) : D.arriveTol)) {
     const up = l.hold.includes('up'), need = l.kind === 'ladder' ? D.climbRest : 0;
     if (up && (p.exhausted || p.stamina < need)) { nav.status = `catch breath before the ${l.kind}`; return 'moving'; } // rest at the foot, don't take the long way round
-    nav.link = l; nav.linkT = 0; for (const k of l.hold) keys[k] = true;
+    nav.link = l; nav.linkT = 0; if (l.kind !== 'lift') for (const k of l.hold) keys[k] = true;
   }
   return 'moving';
 }

@@ -10,6 +10,7 @@
 // M16: the sycamore, alley, truck, mud, board track, tower framing, zip line and the lumber cart (art/draw-express.js); express debug.
 // M17: the cabin, the snow, the rain and the lightning (art/draw-storm.js); weather and cabin debug.
 // Comic words, the red "!" on a threat and the missing-gloves sign (2026-12-23) draw at display size over the dark (art/word-fx.js, foe-alerts.js, luke-hands.js).
+// M18: the elevator, the bunk room, guard rails and the fire pole (art/draw-fullhouse.js); elevator and old frame debug.
 // M9: the support debug view (key 5) over everything but the HUD; supports readout in the overlay.
 // Demo mode (params.demo, game/demo/): the autopilot drives its own input, nothing is saved, any key returns to the title.
 
@@ -36,6 +37,11 @@ import { debugZip } from '../entities/zipline.js';
 import { debugDeliveries } from '../systems/deliveries.js';
 import { drawCoyotesArt, drawWinchArt, drawGatesArt, drawFloodlightArt, drawNestArt } from '../art/draw-night.js';
 import { drawCabin, drawStormFittings, drawLyingSnow, drawStormSky, drawFlash } from '../art/draw-storm.js';
+import { drawBunkRoom, drawElevator, drawElevatorGate, drawRailsAndPole } from '../art/draw-fullhouse.js';
+import { debugElevator } from '../entities/elevator.js';
+import { debugPole } from '../entities/firepole.js';
+import { debugRails } from '../systems/guardrails.js';
+import { debugFrame } from '../systems/frame.js';
 import { debugWeather } from '../systems/weather.js';
 import { debugCabin } from '../systems/cabin.js';
 import { drawCrowsArt, drawLootArt, drawTackleArt, drawLeaves } from '../art/draw-autumn.js';
@@ -133,11 +139,11 @@ export function createPlayScene(game) {
       } else addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => { drawStations(c, s.world, v, 'back', s); drawShed(c, null, s.world, v); drawNeighbor(c, s.neighbor, v); drawExpressBack(c, s, v); } });
       addLayer(createTileRenderer(level.map, { colors: TILE_COLOURS, order: LAYER.TILES, paint: kit?.paint ?? null, density: VIEW.density }));
       addLayer({ order: LAYER.ADDITIONS, parallax: 1, draw: kit
-        ? (c, v) => { ART.drawRampsArt(c, kit, level.ramps, v); drawExpressAdditions(c, s, v, kit); drawCabin(c, kit, s, v); ART.drawBridgeArt(c, kit, s, v); ART.drawPulleyArt(c, kit, s, v); drawTackleArt(c, kit, s, v); drawWinchArt(c, kit, s, v, ITEM_COLOURS); drawGatesArt(c, s, v, kit); drawFloodlightArt(c, s, v, kit); drawNestArt(c, kit, s, v, s.t); ART.drawRackArt(c, kit, s, v); ART.drawBucketArt(c, kit, s, v); ART.drawDebrisArt(c, kit, s, v); ART.drawBranchesArt(c, kit, s, v); drawPower(c, kit, s, v, s.t); drawStormFittings(c, kit, s, v, s.t); drawLyingSnow(c, s, v); drawStructure(c, s, v, s.t, true); drawSockets(c, s.world, v, s.t, s.player.carry); }
-        : (c, v) => { drawRamps(c, level.ramps, v); drawExpressAdditions(c, s, v); drawCabin(c, null, s, v); drawBridge(c, s, v); drawPulley(c, s, v, ITEM_COLOURS); drawWinchArt(c, null, s, v, ITEM_COLOURS); drawGatesArt(c, s, v); drawFloodlightArt(c, s, v); drawNestArt(c, null, s, v, s.t); drawRacks(c, s, v, ITEM_COLOURS); drawBucket(c, s, v); drawBranches(c, s, v); drawPower(c, null, s, v, s.t); drawStormFittings(c, null, s, v, s.t); drawLyingSnow(c, s, v); drawStructure(c, s, v, s.t); drawSockets(c, s.world, v, s.t, s.player.carry); } });
+        ? (c, v, a) => { ART.drawRampsArt(c, kit, level.ramps, v); drawExpressAdditions(c, s, v, kit); drawCabin(c, kit, s, v); drawFullHouse(c, kit, s, v, a); ART.drawBridgeArt(c, kit, s, v); ART.drawPulleyArt(c, kit, s, v); drawTackleArt(c, kit, s, v); drawWinchArt(c, kit, s, v, ITEM_COLOURS); drawGatesArt(c, s, v, kit); drawFloodlightArt(c, s, v, kit); drawNestArt(c, kit, s, v, s.t); ART.drawRackArt(c, kit, s, v); ART.drawBucketArt(c, kit, s, v); ART.drawDebrisArt(c, kit, s, v); ART.drawBranchesArt(c, kit, s, v); drawPower(c, kit, s, v, s.t); drawStormFittings(c, kit, s, v, s.t); drawLyingSnow(c, s, v); drawStructure(c, s, v, s.t, true); drawSockets(c, s.world, v, s.t, s.player.carry); }
+        : (c, v, a) => { drawRamps(c, level.ramps, v); drawExpressAdditions(c, s, v); drawCabin(c, null, s, v); drawFullHouse(c, null, s, v, a); drawBridge(c, s, v); drawPulley(c, s, v, ITEM_COLOURS); drawWinchArt(c, null, s, v, ITEM_COLOURS); drawGatesArt(c, s, v); drawFloodlightArt(c, s, v); drawNestArt(c, null, s, v, s.t); drawRacks(c, s, v, ITEM_COLOURS); drawBucket(c, s, v); drawBranches(c, s, v); drawPower(c, null, s, v, s.t); drawStormFittings(c, null, s, v, s.t); drawLyingSnow(c, s, v); drawStructure(c, s, v, s.t); drawSockets(c, s.world, v, s.t, s.player.carry); } });
       addLayer({ order: LAYER.ENTITIES, parallax: 1, draw: kit
-        ? (c, v, a) => { ART.drawStationsArt(c, kit, s.world, v, s.player.action?.type === 'saw' ? s.player.action.target : null); ART.drawPickupsArt(c, kit, s.world, v, s.t); ART.drawItemsArt(c, kit, s.world, v, ITEM_COLOURS); drawCartsArt(c, s, v, kit); ART.drawRaccoonsArt(c, kit, s, v, s.t); drawSquirrelsArt(c, kit, s, v, s.t); drawAcorns(c, s, v, kit.icons); drawLootArt(c, s, v, s.t); drawCrowsArt(c, kit, s, v, s.t); drawCoyotesArt(c, kit, s, v, s.t); if (lukeView) lukeView.draw(c, s.player, v, a, kit); else drawPlayer(c, s.player, v, a); ART.drawRaccoonsArt(c, kit, s, v, s.t, true); }
-        : (c, v, a) => { drawStations(c, s.world, v, 'front'); drawPickups(c, s.world, v, s.t); drawItems(c, s.world, v); drawCartsArt(c, s, v); drawRaccoons(c, s.world, v); drawSquirrels(c, s, v); drawAcorns(c, s, v); drawCrows(c, s, v); drawCoyotes(c, s, v); drawPlayer(c, s.player, v, a); } });
+        ? (c, v, a) => { ART.drawStationsArt(c, kit, s.world, v, s.player.action?.type === 'saw' ? s.player.action.target : null); ART.drawPickupsArt(c, kit, s.world, v, s.t); ART.drawItemsArt(c, kit, s.world, v, ITEM_COLOURS); drawCartsArt(c, s, v, kit); ART.drawRaccoonsArt(c, kit, s, v, s.t); drawSquirrelsArt(c, kit, s, v, s.t); drawAcorns(c, s, v, kit.icons); drawLootArt(c, s, v, s.t); drawCrowsArt(c, kit, s, v, s.t); drawCoyotesArt(c, kit, s, v, s.t); if (lukeView) lukeView.draw(c, s.player, v, a, kit); else drawPlayer(c, s.player, v, a); drawElevatorGate(c, kit, s, v, a); ART.drawRaccoonsArt(c, kit, s, v, s.t, true); }
+        : (c, v, a) => { drawStations(c, s.world, v, 'front'); drawPickups(c, s.world, v, s.t); drawItems(c, s.world, v); drawCartsArt(c, s, v); drawRaccoons(c, s.world, v); drawSquirrels(c, s, v); drawAcorns(c, s, v); drawCrows(c, s, v); drawCoyotes(c, s, v); drawPlayer(c, s.player, v, a); drawElevatorGate(c, null, s, v, a); } });
       addLayer(particles);
       addLayer({ order: LAYER.FOREGROUND, parallax: 1, draw: (c, v) => { drawForeground(c, s, v, VIEW, kit?.bushes); drawLeaves(c, s, VIEW, v, s.t); } });
       if (s.weather) { // M17: the flash behind the land, the rain and snow in front of everything but the dark
@@ -177,6 +183,9 @@ export function createPlayScene(game) {
   };
 }
 
+/** M18: Level 9's builds, over the stairs and the cabin. */
+function drawFullHouse(c, kit, s, v, a) { drawBunkRoom(c, kit, s, v); drawRailsAndPole(c, kit, s, v); drawElevator(c, kit, s, v, a); }
+
 /** Bake the art kit and load Luke's sheet; null (greybox) when anything fails. */
 async function bakeKit(game, level, themeDef) {
   try {
@@ -206,6 +215,7 @@ function debugSim(sim, overlay) {
   debugNest(sim, overlay);
   debugTrack(sim, overlay); debugCarts(sim, overlay); debugDeliveries(sim, overlay); debugZip(sim, overlay); // M16
   debugWeather(sim, overlay); debugCabin(sim, overlay); // M17
+  debugElevator(sim, overlay); debugPole(sim, overlay); debugRails(sim, overlay); debugFrame(sim, overlay); // M18
   debugPower(sim, overlay);
   debugStructure(sim, overlay);
   debugBolts(sim, overlay);

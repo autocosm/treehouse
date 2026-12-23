@@ -15,9 +15,9 @@ import { mudAt } from './track.js';
 const W = 44, H = 22, GAP = 22, ROLL = 300, SWING = 260; // body px, closest it rolls up, rolling friction, swing-round speed (art / feel-neutral)
 const share = (sim, c) => cartLoad(sim, c) / sim.T.cart.capacity;
 
-/** @param {object} sim @param {{x: number, y: number}} def feet position */
+/** @param {object} sim @param {{x: number, y: number, load?: string[]}} def feet position, what is in it (bottom first) */
 export function spawnCart(sim, def) {
-  const c = { x: def.x, y: def.y, vx: 0, vy: 0, air: false, stack: [], hitched: false, tip: 0, tipV: 0, w: W, h: H, spills: 0 };
+  const c = { x: def.x, y: def.y, vx: 0, vy: 0, air: false, stack: (def.load ?? []).map((kind) => ({ kind })), hitched: false, tip: 0, tipV: 0, w: W, h: H, spills: 0 };
   (sim.carts ??= []).push(c);
   return c;
 }
@@ -76,7 +76,7 @@ function stepCart(sim, c, dt) {
   const C = sim.T.cart, p = sim.player, b = p.body, fx = b.x + b.w / 2, feet = b.y + b.h;
   if (c.hitched) {
     const st = p.fsm.state, stair = (st === 'ramp' && p.ramp?.kind !== 'terrain') || p.riding?.surface?.kind === 'stair';
-    if (st === 'climb' || st === 'zip' || stair || feet < c.y - C.unhitchRise) unhitch(sim, c, 'The cart stays here.');
+    if (st === 'climb' || st === 'zip' || st === 'lift' || st === 'pole' || stair || feet < c.y - C.unhitchRise) unhitch(sim, c, 'The cart stays here.');
   }
   const prevVx = c.vx, x0 = c.x;
   let x = c.x + approach(c.vx, 0, ROLL * dt) * dt;

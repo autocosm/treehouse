@@ -6,6 +6,8 @@ import { createBody, snapshot, createFSM, lerpPos } from '../engine.js';
 import { PLAYER_STATES } from './player-states.js';
 import { RIDE_STATE } from './board-ride.js';
 import { ZIP_STATE } from './zipline.js';
+import { LIFT_STATE } from './elevator.js';
+import { POLE_STATE } from './firepole.js';
 
 /**
  * @param {{x: number, y: number}} spawn feet position in px
@@ -42,7 +44,7 @@ export function createPlayer(spawn, T, containers = 0) {
     // set by the scene each step
     input: null, map: null, ramps: [], T,
   };
-  p.fsm = createFSM({ ...PLAYER_STATES, ride: RIDE_STATE, zip: ZIP_STATE }, 'fall', p); // M16: the zip line
+  p.fsm = createFSM({ ...PLAYER_STATES, ride: RIDE_STATE, zip: ZIP_STATE, lift: LIFT_STATE, pole: POLE_STATE }, 'fall', p); // M16: the zip line; M18: the elevator, the fire pole
   return p;
 }
 
@@ -93,8 +95,9 @@ export function drawPlayer(ctx, p, view, alpha) {
 }
 export const ITEM_COLOURS = { trolley: '#8a96a8', beam: '#c89a5a', plank: '#e0b880', lights: '#f0e060', sign: '#d8c8a0', hammock: '#e07a6a', board: '#3a3a44',
   gascan: '#d03a2a', cable: '#e08a2a', breaker: '#9aa0a8', lamp: '#f0d040', fridge: '#e8ecf0', winch: '#5a6a7a', cooler: '#3a8ad0',
-  panel: '#8ea0b0', door: '#e07aa0', tarp: '#3a70b0', gutter: '#d8dce0', heater: '#d06a3a', shovel: '#c04a3a', lantern: '#f0c060', battery: '#3a8a6a' };
-const STATE_COLOURS = { ground: '#e8c070', air: '#f0d890', fall: '#f0d890', climb: '#90c8e8', ramp: '#e8a070', ride: '#a0e0a0', zip: '#c0a0e8' };
+  panel: '#8ea0b0', door: '#e07aa0', tarp: '#3a70b0', gutter: '#d8dce0', heater: '#d06a3a', shovel: '#c04a3a', lantern: '#f0c060', battery: '#3a8a6a',
+  motor: '#5a7a9a', window: '#a8d0e8', pole: '#d8b040', flowers: '#e86a9a' };
+const STATE_COLOURS = { ground: '#e8c070', air: '#f0d890', fall: '#f0d890', climb: '#90c8e8', ramp: '#e8a070', ride: '#a0e0a0', zip: '#c0a0e8', lift: '#8ad0c8', pole: '#e0d070' };
 
 /** Debug view: collision box, feet, state, speeds. */
 export function debugPlayer(p, overlay) {

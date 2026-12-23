@@ -1,0 +1,43 @@
+{
+  "level": 9,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "reinforce",
+      "pieces": {
+        "l2-platform-1": 30,
+        "l2-platform-2": 10,
+        "l2-platform-3": 6
+      }
+    },
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 1830,
+      "y0": 1097,
+      "x1": 1830,
+      "y1": 1344,
+      "owner": "l9-posts"
+    },
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 1742,
+      "y0": 1097,
+      "x1": 1742,
+      "y1": 1248,
+      "owner": "l9-posts"
+    }
+  ],
+  "id": "l9-posts",
+  "name": "double posts",
+  "load": 1,
+  "capacity": 40,
+  "requires": [],
+  "span": {
+    "x": 1736,
+    "y": 1336,
+    "w": 100,
+    "h": 8
+  }
+}

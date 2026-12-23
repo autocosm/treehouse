@@ -7,6 +7,7 @@
 // nothing left to build before the rain, the clock hurries on.
 // What it does to Luke and the builds: wet and icy decks lower grip, rushing on an icy stair slips,
 // rain wears uncovered decks, snow loads the roof, a carried roofing panel is a sail (wind.js).
+// M18: a level whose block says `calm` keeps the cabin and its roof but has no storm (phase 'after' from the start).
 // Leaks, soaking, the shovel and the generator's tarp: systems/cabin.js. Feel values:
 // tunables.weather, storm, ice, panel. Debug: a graph of the last minutes, the phase and the strike.
 
@@ -21,7 +22,7 @@ export function createStorm(sim) {
   const def = sim.level.def.weather;
   sim.weather = null;
   if (!def) return;
-  const W = sim.weather = { def, sky: createWeather({ seed: def.seed }), phase: 'before', day: 1, struck: false, outage: false, slept: false, hurry: false, tries: 0,
+  const W = sim.weather = { def, sky: createWeather({ seed: def.seed }), phase: def.calm ? 'after' : 'before', day: 1, struck: false, outage: false, slept: false, hurry: false, tries: 0,
     base: { wind: sim.wind.base, cloud: sim.clock.cloud, rate: sim.clock.rate } };
   createCabin(sim, W);
   sim.events.on('dayStart', () => morning(sim, W));
@@ -148,7 +149,7 @@ export const weatherSystem = {
 /** HUD line for the storm: when it hits, how wet the cabin is, how much roof is left to clear. */
 export function stormLine(sim) {
   const W = sim.weather, S = (k, o = {}) => Object.entries(o).reduce((s, [a, b]) => s.replace(`{${a}}`, b), sim.strings.get(k));
-  if (!W) return null;
+  if (!W || W.def.calm) return null; // M18: a dry spring
   if (W.phase === 'before') return { text: S(sim.day >= W.day ? 'l8.line.before' : 'l8.line.tomorrow', { t: clockLabel(W.def.at / 24) }), done: false };
   if (W.phase === 'storm') return { text: S('l8.line.storm', { n: soakedPct(W) }), done: false };
   if (W.phase === 'snow') return { text: S(W.slept ? 'l8.line.snow' : 'l8.line.night', { n: Math.round(100 * snowLeft(W)) }), done: false };

@@ -5,7 +5,7 @@
 // pulley crate and the board (ride / carry). M11: a plank in hand rides the board (board.haul).
 // M12: the crate stacks (entities/pulley.js), lumber racks and the tool bucket hook in here; S + L
 // at a toolbox picks it up (heavy: no ladders, no board); it restocks again once set on a workbench
-// socket or back down where it started. M16: the lumber cart, the truck's tailgate and the zip line's top hook in too.
+// socket or back down where it started. M16: the lumber cart, the truck's tailgate and the zip line's top hook in too. M18: so do the elevator and the fire pole.
 
 import { socketOpen } from '../entities/socket.js';
 import { spawnItem } from '../entities/material.js';
@@ -20,8 +20,11 @@ import { spawnStation } from '../entities/stations.js';
 import { bedInteract } from './workday.js';
 import { cartInteract } from '../entities/cart.js';
 import { zipInteract } from '../entities/zipline.js';
+import { elevatorInteract } from '../entities/elevator.js';
+import { poleInteract } from '../entities/firepole.js';
 import { truckInteract } from './deliveries.js';
 
+const HANDS_BUSY = new Set(['ride', 'zip', 'lift', 'pole']); // player states with nothing to interact with
 const near = (fx, fy, x0, x1, y, reach) => fx >= x0 - reach && fx <= x1 + reach && Math.abs(fy - y) <= 40;
 
 /** Drop the carried item at Luke's feet with a little toss. */
@@ -85,7 +88,7 @@ export const carryingSystem = {
     const { player: p, T, input: I, world } = sim;
     setMods(p, T);
     p.cranking = null; // the hoist Luke is winding this step (pulley.js)
-    if (p.fsm.state === 'ride' || p.fsm.state === 'zip' || p.offBoard) { p.locked = false; p.offBoard = false; return; }
+    if (HANDS_BUSY.has(p.fsm.state) || p.offBoard) { p.locked = false; p.offBoard = false; return; }
     const fx = p.body.x + p.body.w / 2, fy = p.body.y + p.body.h;
     const head = { x: fx, y: p.body.y - T.ui.labelRise };
     p.nearSupplies = false;
@@ -137,6 +140,8 @@ export const carryingSystem = {
       return;
     }
     if (zipInteract(sim, head, fx, fy, grounded)) return; // M16
+    if (elevatorInteract(sim, head, fx, fy, grounded)) return; // M18
+    if (poleInteract(sim, head, fx, fy, grounded)) return;
     if (truckInteract(sim, head, fx, fy, grounded)) return;
     if (cartInteract(sim, head, fx, fy, grounded)) return;
     if (p.carry) {

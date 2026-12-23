@@ -27,6 +27,7 @@ import { bedOpen } from '../systems/workday.js';
 import { hoists, winchPowered } from '../entities/pulley.js';
 import { fits } from '../systems/loads.js';
 import { expressSteps, cartSource, byCart } from './express.js';
+import { fullhouseSteps } from './fullhouse.js';
 import { stormSteps, panelReflex } from './storm.js';
 
 const centre = (b) => b.x + b.w / 2;
@@ -61,7 +62,7 @@ function hop(bot, sim, x, y, keys, dt) {
   const p = sim.player, D = sim.T.demo, F = bot.def.floors, fx = centre(p.body);
   if (!bot.hop) {
     const floor = floorOf(F, fx, p.body.y + p.body.h);
-    if (!bot.def.boardHops || bot.nav.link || !p.onGround || (p.carry && p.carry.kind !== 'plank') || !floor || floor !== floorAt(F, x, y) || Math.abs(x - fx) < D.hopMin) return null;
+    if (!bot.def.boardHops || bot.nav.link || !p.onGround || (p.carry && !sim.T.board.haul[p.carry.kind]) || !floor || floor !== floorAt(F, x, y) || Math.abs(x - fx) < D.hopMin) return null;
     let board = null;
     for (const e of sim.world.query('item', 'board')) { const b = sim.world.get(e, 'body'); if (Math.abs(centre(b) - fx) <= D.hopNear && floorOf(F, centre(b), b.y + b.h) === floor && sim.world.get(e, 'board').charge > sim.T.board.pushback) board = b; } // M16: not a flat one
     if (!board) return null;
@@ -72,9 +73,22 @@ function hop(bot, sim, x, y, keys, dt) {
   return 'moving';
 }
 
+/** The toolbox that is quickest to walk to; between floors, the one he was heading for. */
+function toolboxFor(bot, sim) {
+  const b = sim.player.body, fx = centre(b), F = bot.def.floors, all = toolboxes(sim), from = floorOf(F, fx, b.y + b.h);
+  const same = bot.box && all.find((q) => q.x === bot.box.x && q.y === bot.box.y);
+  if (!from) return same ?? nearest(all, fx);
+  let best = null, least = Infinity;
+  for (const q of all) {
+    const route = planRoute(bot.nav, sim, from, fx, floorAt(F, q.x, q.y)), cost = route ? route.cost + Math.abs((route.at(-1)?.exit ?? fx) - q.x) : Infinity;
+    if (cost < least) { least = cost; best = q; }
+  }
+  return (bot.box = best ?? nearest(all, fx));
+}
+
 /** Restock at the nearest toolbox (drop what's in hand there first: restocking needs empty hands). */
 function restock(bot, sim, keys, dt) {
-  const p = sim.player, box = nearest(toolboxes(sim), centre(p.body));
+  const p = sim.player, box = toolboxFor(bot, sim);
   if (!box) return 'blocked';
   bot.goal = p.carry ? `drop the ${p.carry.kind} at the toolbox` : 'restock at the toolbox';
   if (goTo(bot, sim, box.x, box.y, keys, dt) === 'arrived') tap(bot, keys, 'interact');
@@ -236,7 +250,7 @@ const STEPS = {
     return 'moving';
   },
 };
-Object.assign(STEPS, expressSteps({ goTo, tap }), stormSteps({ goTo, tap, restock, fetch })); // M16: hitch, unhitch, load (demo/express.js); M17: storm, shovel (demo/storm.js)
+Object.assign(STEPS, expressSteps({ goTo, tap }), stormSteps({ goTo, tap, restock, fetch }), fullhouseSteps({ goTo, tap, restock })); // M16: hitch, unhitch, load (demo/express.js); M17: storm, shovel (demo/storm.js); M18: mend (demo/fullhouse.js)
 const kindOf = (s) => Object.keys(STEPS).find((k) => k in s) ?? 'caption';
 function countItems(sim, kind) { let n = 0; for (const e of sim.world.query('item')) if (sim.world.get(e, 'item').kind === kind) n++; return n; }
 

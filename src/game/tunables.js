@@ -33,7 +33,7 @@ export const tunables = {
     reach: 30, dropToss: 60 },
   // weight per material, in "units" that scale the carry penalties (multiplier ^ weight)
   materials: { beam: 1.0, plank: 0.4, lights: 0.2, sign: 0.3, hammock: 0.5, gascan: 0.5, cable: 0.6, breaker: 0.3, lamp: 0.3, fridge: 1.2, toolbox: 1.2, bucket: 0.3, winch: 1.2, cooler: 0.5, trolley: 0.4,
-    panel: 0.7, door: 0.9, tarp: 0.4, gutter: 0.4, heater: 0.6, shovel: 0.3, lantern: 0.2, battery: 0.7 }, // M12: the toolbox is too heavy for ladders and the board // L4: the fridge is too heavy for ladders
+    panel: 0.7, door: 0.9, tarp: 0.4, gutter: 0.4, heater: 0.6, shovel: 0.3, lantern: 0.2, battery: 0.7, motor: 0.9, window: 0.5, pole: 0.5, flowers: 0.3 }, // M12: the toolbox is too heavy for ladders and the board // L4: the fridge is too heavy for ladders
   supplies: { toolboxReach: 12, nailsStart: 4, nailsMax: 10, ropeStart: 0, ropeMax: 4, tapeStart: 0, tapeMax: 4 },
   bolt: { holdStart: 0.2, time: 1.4 }, // lag bolts: s S + J is held before the job starts (a tap still swings), and s to drive one in
   stamina: { carryDrain: 0.04, uphillDrain: 0.06, // 0.10 / 0.40 before 15° switchbacks (longer climbs)
@@ -70,7 +70,7 @@ export const tunables = {
   // full crate), a rushed load (haste over spillHaste) is loose with chance haste * spillChance and slips out halfway up,
   // and how close to its old spot a set-down toolbox becomes a restock point again
   load: { weight: { plank: 1, beam: 3, toolbox: 3, gascan: 2, fridge: 3, cable: 1, lights: 1, sign: 1, hammock: 1, breaker: 1, lamp: 1, bucket: 1, winch: 3, cooler: 1, trolley: 1,
-    panel: 1, door: 2, tarp: 1, gutter: 1, heater: 1, shovel: 1, lantern: 1, battery: 2 },
+    panel: 1, door: 2, tarp: 1, gutter: 1, heater: 1, shovel: 1, lantern: 1, battery: 2, motor: 3, window: 1, pole: 1, flowers: 1 },
     crateCapacity: 3, hoistSlow: 0.25, hoistStamina: 0.25, ropeWear: 0.002, windSwing: 6, swingRate: 2.2, spillHaste: 0.5, spillChance: 0.6, homeReach: 40 },
   rack: { slots: 6, reach: 10, loadPerWeight: 0.3, nightLight: 0.35, raccoonReach: 40, knockEvery: 6, holds: { plank: 1, beam: 1, cable: 1, gascan: 1 } },
   bucket: { nails: 6, reach: 24, haulSpeed: 90, staminaDrain: 0.05, lowerSpeed: 160 },
@@ -111,7 +111,7 @@ export const tunables = {
     pivotSpeed: 40, pivotTime: 0.22, slopeGain: 0.5, leapCarry: 0.6, boardKeep: 0.8, rollFriction: 240,
     // M11 hauling: which items ride along (1 yes, 0 too heavy; Q3.1 default: planks only), balance cost per s at full speed with a plank (scaled by weight),
     // charge drain on a climb, and the stall: slower than stallSpeed up a flight after stallGrace s puts Luke on foot
-    haul: { plank: 1, beam: 0 }, carryPlankBalance: 0.25, climbChargeMult: 2.5, stallSpeed: 40, stallGrace: 0.6 },
+    haul: { plank: 1, beam: 0, flowers: 1, window: 1, pole: 1 }, carryPlankBalance: 0.25, climbChargeMult: 2.5, stallSpeed: 40, stallGrace: 0.6 },
 
   // the backdrop: light levels where the day, the low sun and night take over; how far each land plate sinks as the camera climbs; windows light up;
   // the time of day (0..1) a level drawn for sunset turns from its morning (up to noon) to its own light (from about 2:10 PM)
@@ -142,7 +142,7 @@ export const tunables = {
   // Level 4 power: capacity in load units; fuel 0..1 drains at fuelDrain x (idleFuel + load) per s;
   // over capacity for tripAfter s trips; frays past frayAt spark (sparkLoad each, shock within shockReach px)
   power: { capacity: 1, fuelDrain: 0.0025, idleFuel: 0.2, tripAfter: 0.8, sparkLoad: 0.15, frayAt: 0.6, shockReach: 26,
-    rushedFray: 1.5, loads: { lamp: 0.3, lights: 0.15, fridge: 0.25, winch: 0.3, floodlight: 0.2, outlet: 0.2, heater: 0.25 }, surgeEvery: 18, surgeLoad: 0.25, surgeTime: 1.5,
+    rushedFray: 1.5, loads: { lamp: 0.3, lights: 0.15, fridge: 0.25, winch: 0.3, floodlight: 0.2, outlet: 0.2, heater: 0.25, elevator: 0.3 }, surgeEvery: 18, surgeLoad: 0.25, surgeTime: 1.5,
     reach: 36, refuelBelow: 0.9, pullTime: 1.2, pullStamina: 0.15, genNoise: 0.01, tapeTime: 1.0, tape: 1 },
   // squirrel (Level 4): runs its deck, chews cable (fray per s), hides up the trunk; throws volleys of acorns at Luke within throwRange px aside and
   // throwDrop px below: every s, s it winds up, acorns a volley and s between them, px they scatter, s of his run it leads by
@@ -188,10 +188,19 @@ export const tunables = {
     genSoak: 10, after: 0.4, lull: 12, lullRain: 0.3, heatMelt: 0.3 },
   // the snow shovel: snow a stroke takes off a drift, below clean it counts as clear, s and stamina a stroke, reach px past a drift's ends
   shovel: { scoop: 0.45, clean: 0.12, time: 0.45, stamina: 0.05, reach: 4 },
+  // M18 elevator: speed px/s, accel px/s² (it brakes at the same rate), the last px/s it settles in at, brakeSpeed = creeping down with no power,
+  // reach px from the shaft for L, load units it lifts (Luke not counted), px/s Luke steps to the middle of the car
+  elevator: { speed: 200, accel: 400, crawl: 12, brakeSpeed: 50, reach: 16, capacity: 6, stepIn: 160 },
+  // M18 fire pole: grab reach px, slide speed px/s and accel px/s², px/s he swings onto it, px his middle hangs to the side of it
+  pole: { reach: 28, speed: 520, accel: 900, swing: 200, side: 9 },
+  // M18 guard rails: px above the deck a rail still stops him (a jump clears it)
+  guardrail: { height: 28 },
+  // M18 the old frame: integrity an old piece holds on with after the new rooms on it come down
+  frame: { shed: 0.35 },
   // demo mode autopilot (src/game/demo/): title idle s before the demo starts (0 = off), s on the
-  // level-complete card, walk / link tolerances, give-up times, the crate pulley's
+  // level-complete card, walk / link tolerances, give-up times (linkKnocked: s before standing at a link's start again means he was knocked off it), the crate pulley's
   // route cost in px of walking (pulleyCost), bedMargin: s to spare when it heads home to bed, bedPace: trip time over a flat run; rest at a ladder foot below climbRest stamina, brace above this sway, set a load down when a raccoon is this close
-  demo: { attractAfter: 30, completeHold: 5, arriveTol: 4, settleSpeed: 60, linkTimeout: 30, stepTimeout: 150, pulleyCost: 300, climbRest: 0.75, braceSway: 0.45, guardRange: 110, repair: 1, seed: 1,
+  demo: { attractAfter: 30, completeHold: 5, arriveTol: 4, settleSpeed: 60, linkTimeout: 30, linkKnocked: 1.5, stepTimeout: 150, pulleyCost: 300, climbRest: 0.75, braceSway: 0.45, guardRange: 110, repair: 1, seed: 1,
     bedMargin: 12, bedPace: 1.5, hopMin: 220, hopNear: 90, hopTol: 20, hopShort: 56, stormNails: 2 }, // Mike (2026-12-22, demos with boardHops): ride the board for runs over hopMin px when it is within hopNear; step off hopShort px early; M17: restock in a storm below stormNails
 
   // M13: look up while climbing, down while holding S / descending (px); the sky deepens as the view climbs skyRange px above the ground view

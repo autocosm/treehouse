@@ -79,7 +79,7 @@ lvl = {"id": "level-08", "name": "Storm Season", "theme": "winter",
   "tileTypes": L7['tileTypes'], "typeFlags": {**L7['typeFlags'], "wall": 32}, "ramps": L7['ramps'],
   "layers": L7['layers'],
   "objects": objects, "objectives": {"main": "l8-main", "extras": ["l8-gutters", "l8-heater"]},
-  "beat": "l8.beat.storm", "teaser": "l9.teaser.code",
+  "beat": "l8.beat.storm", "teaser": "l9.teaser.house",
   "notes": "M17. Level 7's map, no bigger. A cabin on the second storey: posts, beam, rafters, steel roofing, walls, the playhouse's pink door; a tarp on the generator, a battery bank on the breaker. Rain at 5 PM, a lightning strike at 6:24 (the street goes dark, the breaker trips), snow from 8 PM. Next morning: shovel the roof, hang the lantern. Extras: gutters, space heater."}
 open('data/levels/level-08.json', 'w').write(json.dumps(lvl, indent=2) + '\n')
 

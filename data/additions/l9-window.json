@@ -1,0 +1,12 @@
+{
+  "level": 9,
+  "tiles": [],
+  "spawns": [],
+  "id": "l9-window",
+  "name": "bunk room window",
+  "load": 1,
+  "capacity": 6,
+  "requires": [
+    "l9-walls"
+  ]
+}
