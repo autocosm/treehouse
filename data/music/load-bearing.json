@@ -14,7 +14,11 @@
     "harp": { "inst": "harp", "gain": 1.32, "room": 0.4 },
     "piano": { "inst": "piano", "gain": 1.43, "room": 0.3 },
     "marimba": { "inst": "marimba", "gain": 0.51, "pan": 0.3, "room": 0.25 },
-    "guitar": { "inst": "heavy", "gain": 0.4, "voicing": [0, 7, 12], "room": 0.12 }
+    "guitar": { "inst": "heavy", "gain": 0.4, "voicing": [0, 7, 12], "room": 0.12 },
+    "swell": { "inst": "swell", "gain": 0.88, "room": 0.3 },
+    "riser": { "inst": "riser", "gain": 1.2, "room": 0.3 },
+    "washout": { "inst": "washout", "gain": 1.19, "room": 0.3 },
+    "boom": { "inst": "boom", "gain": 0.45, "room": 0.3 }
   },
   "chords": {
     "Cm": "C4+Eb4+G4", "Ab": "C4+Eb4+Ab4", "Fm": "C4+F4+Ab4", "Db": "Db4+F4+Ab4", "Eb": "Bb3+Eb4+G4",
@@ -46,11 +50,11 @@
     },
     "soar": {
       "steps": 56,
-      "strings": "G5:14 Ab5:14 | G5:14 F5:7 Db5:7"
+      "strings": "G5:14 Ab5:14 | G5:14 F5:7 ~Db5:7"
     },
     "weight": {
       "steps": 56,
-      "brass": "C3!:4 -:10 | C3!:4 -:4 F3:2 Eb3:2 Db3:2 | C3!:4 -:10 | Ab2!:4 G2:2 F2:2 Eb2:2 Db3:4",
+      "brass": "C3!:4 -:10 | C3!:4 -:4 F3:2 Eb3:2 Db3_:2 | C3!:4 -:10 | Ab2!:4 G2:2 F2:2 Eb2:2 Db3:4",
       "celli": "C3.! C3. C3!:2 C3. C3. Eb3:2 C3. C3. Db3:2 C3.:2 | C3.! C3. C3!:2 C3. C3. F3:2 Eb3:2 Db3:2 C3.:2 | C3.! C3. C3!:2 C3. C3. Eb3:2 C3. C3. Db3:2 C3.:2 | Ab2!:4 G2:2 F2:2 Eb2:2 Db3:4",
       "drums": {
         "c": "X------------- -------------- -------------- --------------",
@@ -78,12 +82,12 @@
       "bass": "C3:8 C3.:2 C3.:2 C3.:2 Eb3:2 | Ab2:8 G2.:2 Ab2:4 Bb2:2 | F2:8 F2.:2 F2.:2 F2.:2 G2:2 | Db3:8 Eb3:8",
       "strings": "Cm:16 Ab:16 Fm:16 Db:8 Eb:8",
       "brass": "C3:12 -:4 | Ab2:12 -:4 | F2:12 -:4 | Db3:8 Eb3:8",
-      "choir": "G4:6 Eb4:2 F4:8 | Ab4:6 G4:2 Eb4:8 | F4:4 Ab4:4 C5:8 | Bb4:6 Ab4:2 G4:8 | G4:4 C5:4 Bb4:2 G4:2 F4:4 | Ab4:4 C5:4 Eb5:8 | F5:6 Eb5:2 C5:4 Ab4:4 | Db5:6 C5:2 Bb4:8",
+      "choir": "G4:6 Eb4:2 F4:8 | Ab4:6 G4:2 Eb4:8 | F4:4 Ab4:4 ~C5:8 | Bb4:6 Ab4:2 G4:8 | G4:4 C5:4 Bb4:2 G4:2 F4:4 | Ab4:4 C5:4 ~Eb5:8 | ~F5:6 Eb5:2 C5:4 Ab4:4 | Db5:6 C5:2 Bb4:8",
       "timpani": "C3:6 C3:2 G2:8 | Ab2:16 | F2:6 F2:2 C3:8 | Db3:8 G2:2 G2:2 G2:2 G2:2"
     },
     "guitarHits": {
       "steps": 128,
-      "guitar": "C2!:8 -:8 | Ab2!:8 -:8 | F2!:8 -:8 | Db2!:8 Eb2!:8"
+      "guitar": "C2!:8 -:8 | Ab2!:8 -:8 | F2!:8 -:8 | Db2!:8 ~Eb2_!:8"
     },
     "tribal": {
       "steps": 80,
@@ -95,9 +99,9 @@
         "s": "--o--------o-------o",
         "b": "X-----------X-------"
       },
-      "bass": "C3!:3 C3:3 Eb3:2 C3:2 C3!:3 Db3:3 C3:4",
+      "bass": "C3!:3 C3:3 Eb3:2 C3:2 C3!:3 ~Db3:3 C3:4",
       "marimba": "[C5:2 G5:2 Db5:2 C6:2 G5:2]*2",
-      "strings": "-:40 G5:20 Ab5:12 Gb5:8"
+      "strings": "-:40 G5:20 Ab5:12 ~Gb5:8"
     },
     "build": {
       "steps": 40,
@@ -120,29 +124,41 @@
         "h": "x---x---x---x---"
       },
       "celli": "C3.!:2 C3. C3. C3.:2 C3. C3. Eb3!:2 C3. C3. Db3!:2 C3.:2 | C3.!:2 C3. C3. C3.:2 C3. C3. F3!:2 Gb3!:2 F3:2 Eb3:2",
-      "brass": "-:32 | C4!:6 Bb3:2 Ab3:4 G3:4 | Gb3!:8 F3:4 Eb3:4",
+      "brass": "-:32 | C4!:6 Bb3:2 Ab3:4 G3:4 | ~Gb3!:8 F3:4 Eb3_:4",
       "strings": "C5:8 Eb5:8 | Gb5:8 F5:8 | G5:8 Bb5:8 | C6:16"
     },
     "guitarRide": {
       "steps": 64,
-      "guitar": "C2.!:2 C2. C2. C2.:2 C2. C2. Eb2!:2 C2. C2. Db2!:2 C2.:2 | C2.!:2 C2. C2. C2.:2 C2. C2. F2!:2 Gb2!:2 F2:2 Eb2:2"
+      "guitar": "C2.!:2 C2. C2. C2.:2 C2. C2. Eb2!:2 C2. C2. Db2!:2 C2.:2 | C2.!:2 C2. C2. C2.:2 C2. C2. F2!:2 ~Gb2!:2 F2:2 Eb2:2"
     }
   },
+  "fills": {
+    "roll": {"steps": 14, "timpani": "[C3:0.5]*28", "swell": "C4:14", "dyn": 0.35, "to": 1.1, "land": {"drums": {"c": "X"}, "boom": "C2:8"}},
+    "pickup": {"steps": 14, "drums": {"s": "--2-3-3-4-567=", "k": "x-----x-----x-"}, "land": {"drums": {"c": "X"}}},
+    "toms": {"steps": 14, "drums": {"s": "X=x-----------", "1": "---xx=--------", "2": "------xx=-----", "3": "---------xx---", "4": "-----------x=X", "k": "x---x---x---x-"}, "land": {"drums": {"c": "X"}}},
+    "avalanche": {"steps": 28, "drums": {"s": "X-oox-oox-oo-- --------------", "1": "------------== x-x-----------", "2": "-------------- -x-xx-x-------", "3": "-------------- -----x-xx-x---", "4": "-------------- ----------x=#X", "k": "x---x---x---x- x---x---x---x-"}, "swell": "-:14 C4:14", "land": {"drums": {"c": "X"}, "boom": "C2:8"}},
+    "breath": {"steps": 14, "swell": "C4:14", "land": {"boom": "C2:8"}},
+    "vanish": {"steps": 1, "land": {"washout": "C4:14"}},
+    "rise": {"steps": 28, "riser": "G4:28", "timpani": "-:14 [G2:0.5]*28", "drums": {"s": "-------------- 2-3-4-5-6-789=", "4": "------x------x --x---x---x-x-"}, "dyn": 0.6, "to": 1.4, "land": {"drums": {"c": "X"}, "boom": "C2:8"}},
+    "flam": {"steps": 8, "drums": {"s": "X-------", "1": "-xx-----", "2": "---xx---", "3": "-----=--", "4": "------=X", "k": "x---x---"}, "land": {"drums": {"c": "X"}}},
+    "threes": {"steps": 16, "drums": {"s": "X--X--X---------", "1": "-xx------xx-----", "2": "----xx-----x----", "3": "-------xx---xx--", "4": "--------------=#", "k": "x--x--x--x--x-x-"}, "swell": "C4:16", "land": {"drums": {"c": "X"}}},
+    "climb": {"steps": 40, "riser": "Gb4:40", "swell": "-:20 C4:20", "land": {"drums": {"c": "X"}, "boom": "C2:8"}}
+  },
   "form": [
-    { "play": "toms", "dyn": 0.45, "to": 0.7, "rest": ["drums"] },
-    { "play": "riff", "dyn": 0.6, "to": 0.7, "rest": ["drums"] },
-    { "play": "riff", "with": "soar", "dyn": 0.75 },
-    { "play": "weight", "dyn": 0.95 },
-    { "play": "riff", "up": 3, "dyn": 0.7 },
-    { "play": "weight", "dyn": 1 },
-    { "play": "still", "dyn": 0.55, "to": 0.65 },
-    { "play": "chorus", "dyn": 0.8, "to": 0.95, "rest": ["brass"] },
-    { "play": "tribal", "dyn": 0.6, "to": 0.8 },
-    { "play": "build", "dyn": 0.65, "to": 1.05 },
-    { "play": "gallop", "with": "guitarRide", "dyn": 1.05 },
-    { "play": "chorus", "with": "guitarHits", "dyn": 1.1 },
-    { "play": "still", "dyn": 0.5, "to": 0.45, "rest": ["choir"] },
-    { "play": "riff", "with": "soar", "dyn": 0.6, "to": 0.7, "rest": ["drums"] },
-    { "play": "weight", "dyn": 0.95, "to": 0.85 }
+    { "play": "toms", "dyn": 0.45, "to": 0.7, "rest": ["drums"], "fill": "roll" },
+    { "play": "riff", "dyn": 0.6, "to": 0.7, "rest": ["drums"], "fill": "pickup" },
+    { "play": "riff", "with": "soar", "dyn": 0.75, "fill": "avalanche" },
+    { "play": "weight", "dyn": 0.95, "fill": "breath" },
+    { "play": "riff", "up": 3, "dyn": 0.7, "fill": "toms" },
+    { "play": "weight", "dyn": 1, "fill": "vanish" },
+    { "play": "still", "dyn": 0.55, "to": 0.65, "fill": "rise" },
+    { "play": "chorus", "dyn": 0.8, "to": 0.95, "rest": ["brass"], "fill": ["flam@64", "threes"] },
+    { "play": "tribal", "dyn": 0.6, "to": 0.8, "fill": "breath" },
+    { "play": "build", "dyn": 0.65, "to": 1.05, "fill": "climb" },
+    { "play": "gallop", "with": "guitarRide", "dyn": 1.05, "fill": "threes" },
+    { "play": "chorus", "with": "guitarHits", "dyn": 1.1, "fill": ["flam@64", "vanish"] },
+    { "play": "still", "dyn": 0.5, "to": 0.45, "rest": ["choir"], "fill": "pickup" },
+    { "play": "riff", "with": "soar", "dyn": 0.6, "to": 0.7, "rest": ["drums"], "fill": "toms" },
+    { "play": "weight", "dyn": 0.95, "to": 0.85, "fill": "vanish" }
   ]
 }
