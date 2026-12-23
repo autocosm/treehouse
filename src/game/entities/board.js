@@ -4,7 +4,7 @@
 // terrain is followed; M11: stairs with W / S, and a plank rides along. Balance 0..1 drops on hard landings, rough terrain and hard
 // reversals, and recovers; under bailBelow, or a wall hit at speed, Luke bails (bail damage) and the
 // board stays where it fell. Charge drains with speed; under `pushback` top speed drops; it charges
-// near the ground outlet. L while slow steps off. HUD bars live in ui/hud-layout.js. Milestone: M5.
+// near the ground outlet (M16: or the shed outlet, while the generator runs). L while slow steps off. HUD bars live in ui/hud-layout.js. Milestone: M5.
 // The ride itself (player state "ride", stairs, hauling) lives in board-ride.js.
 // QA after M7: one-wheel physics. Luke stands sideways with the nose toward `facing`: leaning
 // forward drives, leaning back brakes, and once nearly stopped, holding back pivots the board round
@@ -54,7 +54,9 @@ export const boardSystem = {
   update(sim, dt) {
     const B = sim.T.board, p = sim.player;
     const outlets = sim.outlets ?? [];
-    const nearOutlet = (x) => outlets.some((o) => Math.abs(o.x - x) <= B.outletReach);
+    const live = (o) => !o.power || (!!sim.power?.gen?.running && !sim.power.tripped); // M16: the shed outlet runs off the generator
+    for (const o of outlets) o.charging = false;
+    const nearOutlet = (x) => outlets.some((o) => live(o) && Math.abs(o.x - x) <= B.outletReach && (o.charging = true));
     for (const id of sim.world.query('item', 'board')) {
       const b = sim.world.get(id, 'body'), bd = sim.world.get(id, 'board');
       if (nearOutlet(b.x + b.w / 2)) bd.charge = Math.min(1, bd.charge + B.chargeRate * dt);

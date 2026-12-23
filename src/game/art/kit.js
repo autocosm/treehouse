@@ -32,6 +32,7 @@ export function createArtKit(level, themeDef, art) {
     house: light('house'), playhouse: light('playhouse'), shed: light('shed'), fence: light('fence'),
     windows: { house: baked('lit:house', () => litWindows(sprites.house)), playhouse: baked('lit:playhouse', () => litWindows(sprites.playhouse, [[53, 24, 24, 24], [26, 62, 32, 34], [80, 66, 22, 20]])) },
     oak: (d) => bakeOak(d, A),
+    sycamore: (d) => bakeOak(d, { ...A, trunk: '#b8b2a2' }), // M16: the back lot's tree, pale bark and the season's leaves
     wedge: (r) => bakeWedge(r, tex),
     stair: (r) => P.stairImg(r, Math.max(r.y0, r.y1), P.stairPostXs(r).map((x) => floorBelow(level, x, yOn(r, x)))),
     poplar: (d) => bakePoplar(d, A),
@@ -43,7 +44,7 @@ export function createArtKit(level, themeDef, art) {
     bridgePlank: (w, k) => P.bridgePlankImg(w, k),
     stats: bakeStats,
   };
-  for (const d of decor) { if (d.type === 'oak') kit.oak(d); else if (d.type === 'poplar') kit.poplar(d); else if (d.type === 'limb') kit.limb(d); }
+  for (const d of decor) { if (d.type === 'oak') kit.oak(d); else if (d.type === 'sycamore') kit.sycamore(d); else if (d.type === 'poplar') kit.poplar(d); else if (d.type === 'limb') kit.limb(d); }
   for (const r of level.ramps ?? []) if (!r.walkable) (r.kind === 'terrain' ? kit.wedge(r) : kit.stair(r));
   return kit;
 }

@@ -12,7 +12,8 @@
 // {prune: limb id, at: [x, y]} saws off a marked limb; a crow swooping in gets a swing.
 // M15: the electric winch is hauled from the motor end when Luke is down there (a tripped breaker
 // gets reset first); a coyote after Luke gets the air horn if he has one, else it is shooed like a
-// raccoon. Feel values: tunables.demo. Milestone: demo.
+// raccoon. M16: the lumber cart (hitch, unhitch, load at the truck, unload as a fetch source) and the zip
+// line (a demo link of kind zip). Feel values: tunables.demo. Milestone: demo.
 
 import { createNav, navigate, floorAt, planRoute, floorOf } from './navigate.js';
 import { onBridge } from '../entities/bridge.js';
@@ -22,6 +23,7 @@ import { fraySpots, powerReady } from '../systems/power.js';
 import { rideStep } from './ride.js';
 import { hoists, winchPowered } from '../entities/pulley.js';
 import { fits } from '../systems/loads.js';
+import { expressSteps, cartSource, byCart } from './express.js';
 
 const centre = (b) => b.x + b.w / 2;
 
@@ -56,7 +58,7 @@ function hop(bot, sim, x, y, keys, dt) {
     const floor = floorOf(F, fx, p.body.y + p.body.h);
     if (!bot.def.boardHops || bot.nav.link || !p.onGround || (p.carry && p.carry.kind !== 'plank') || !floor || floor !== floorAt(F, x, y) || Math.abs(x - fx) < D.hopMin) return null;
     let board = null;
-    for (const e of sim.world.query('item', 'board')) { const b = sim.world.get(e, 'body'); if (Math.abs(centre(b) - fx) <= D.hopNear && floorOf(F, centre(b), b.y + b.h) === floor) board = b; }
+    for (const e of sim.world.query('item', 'board')) { const b = sim.world.get(e, 'body'); if (Math.abs(centre(b) - fx) <= D.hopNear && floorOf(F, centre(b), b.y + b.h) === floor && sim.world.get(e, 'board').charge > sim.T.board.pushback) board = b; } // M16: not a flat one
     if (!board) return null;
     bot.hop = { ride: { x: x - Math.sign(x - fx) * D.hopShort, floor, tol: D.hopTol } }; // park it short of the target, so L there takes the pile, not the board
   }
@@ -78,7 +80,12 @@ function restock(bot, sim, keys, dt) {
  *  more of them to build with, a hoist still at the bottom gets filled up before it goes up. */
 function fetch(bot, sim, kind, keys, dt, want = 1) {
   const p = sim.player, fx = centre(p.body), c = hoists(sim).find((h) => h.load?.kind === kind);
-  if (p.carry) { bot.goal = `put down the ${p.carry.kind}`; if (p.onGround) tap(bot, keys, 'interact'); return 'moving'; }
+  if (p.carry) { // M16: clear of a cart, or L loads it back in
+    const cart = byCart(sim);
+    bot.goal = `put down the ${p.carry.kind}`;
+    if (cart) goTo(bot, sim, cart.x + 80, cart.y, keys, dt); else if (p.onGround) tap(bot, keys, 'interact');
+    return 'moving';
+  }
   const more = c && c.y >= c.ground - 0.5 && c.stack.filter((it) => it.kind === kind).length < want && fits(sim.T, c.stack, c.capacity, kind);
   if (c?.winch && !more && c.y > c.top + 0.5 && !winchPowered(sim) && sim.power?.tripped) { // M15: the winch needs the power back
     const at = sim.power.breaker ?? sim.power.gen; bot.goal = 'reset the breaker for the winch';
@@ -103,7 +110,8 @@ function fetch(bot, sim, kind, keys, dt, want = 1) {
   }
   const piles = [];
   for (const e of sim.world.query('pile')) { const pl = sim.world.get(e, 'pile'); if (pl.kind === kind && pl.count > 0) piles.push({ x: pl.x + pl.w / 2, y: pl.y }); }
-  const src = nearest(loose, fx) ?? nearest(piles, fx);
+  const near = nearest(loose, fx) ?? nearest(piles, fx), cart = cartSource(sim, kind); // M16: or unload the lumber cart, when it is closer
+  const src = cart && (!near || Math.abs(cart.x - fx) < Math.abs(near.x - fx)) ? cart : near;
   if (!src) { bot.goal = `no ${kind} left`; return 'blocked'; }
   bot.goal = `take a ${kind}`;
   if (goTo(bot, sim, src.x, src.y, keys, dt) === 'arrived') tap(bot, keys, 'interact');
@@ -212,6 +220,7 @@ const STEPS = {
     return 'moving';
   },
 };
+Object.assign(STEPS, expressSteps({ goTo, tap })); // M16: hitch, unhitch, load (demo/express.js)
 const kindOf = (s) => Object.keys(STEPS).find((k) => k in s) ?? 'caption';
 function countItems(sim, kind) { let n = 0; for (const e of sim.world.query('item')) if (sim.world.get(e, 'item').kind === kind) n++; return n; }
 

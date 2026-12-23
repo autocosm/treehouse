@@ -1,0 +1,26 @@
+{
+  "level": 7,
+  "tiles": [],
+  "id": "l7-syc-beam",
+  "name": "sycamore beam",
+  "load": 1,
+  "capacity": 14,
+  "requires": [
+    "l7-syc-posts"
+  ],
+  "span": {
+    "x": 3200,
+    "y": 840,
+    "w": 192,
+    "h": 8
+  },
+  "spawns": [
+    {
+      "type": "framing",
+      "stage": "beam",
+      "x0": 3200,
+      "x1": 3398,
+      "y": 832
+    }
+  ]
+}

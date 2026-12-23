@@ -138,7 +138,7 @@ export function drawNeighborArt(ctx, kit, n, view, anger = 0) {
 /** Terrain wedges and stair ramps (the bridge draws itself). */
 export function drawRampsArt(ctx, kit, ramps, view) {
   for (const r of ramps) {
-    if (r.walkable) continue;
+    if (r.walkable || r.art) continue; // M16: the board track draws itself (draw-express.js)
     const b = r.kind === 'terrain' ? kit.wedge(r) : kit.stair(r);
     if (onScreen(b.x, imgW(b.img), view)) blit(ctx, b.img, b.x - view.x, b.y - view.y);
   }

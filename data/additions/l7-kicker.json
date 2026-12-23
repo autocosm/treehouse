@@ -1,0 +1,23 @@
+{
+  "level": 7,
+  "tiles": [],
+  "id": "l7-kicker",
+  "name": "kicker ramp",
+  "load": 1,
+  "capacity": 10,
+  "requires": [],
+  "spawns": [
+    {
+      "type": "ramp",
+      "kind": "terrain",
+      "surface": "smooth",
+      "art": "boardwalk",
+      "id": "l7-kicker@3040",
+      "x0": 3040,
+      "y0": 1344,
+      "x1": 3142,
+      "y1": 1316,
+      "lip": true
+    }
+  ]
+}

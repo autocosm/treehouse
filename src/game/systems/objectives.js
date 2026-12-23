@@ -5,6 +5,7 @@
 // life, and restocks what was lost. Milestone: M3 (goals), M4 (failure).
 
 import { respawn } from './checkpoints.js';
+import { truckLine } from './deliveries.js';
 
 /** Fail the objective: back to the checkpoint, no life lost. */
 export function failObjective(sim, reason) {
@@ -25,7 +26,7 @@ function materialCounts(sim) {
   for (const id of world.query('pile')) { const pl = world.get(id, 'pile'); have[pl.kind] = (have[pl.kind] ?? 0) + pl.count; }
   for (const id of world.query('item')) { const it = world.get(id, 'item'); have[it.kind] = (have[it.kind] ?? 0) + 1; }
   if (p.carry) have[p.carry.kind] = (have[p.carry.kind] ?? 0) + 1;
-  for (const it of [...(sim.pulley?.stack ?? []), ...(sim.tackle?.stack ?? []), ...(sim.winch?.stack ?? []), ...(sim.racks ?? []).flatMap((r) => r.items)]) have[it.kind] = (have[it.kind] ?? 0) + 1; // M12: crate stack and racks; M14 tackle, M15 winch
+  for (const it of [...(sim.pulley?.stack ?? []), ...(sim.tackle?.stack ?? []), ...(sim.winch?.stack ?? []), ...(sim.racks ?? []).flatMap((r) => r.items), ...(sim.carts ?? []).flatMap((c) => c.stack), ...(sim.truck?.stack ?? [])]) have[it.kind] = (have[it.kind] ?? 0) + 1; // M12: crate stack and racks; M14 tackle, M15 winch
   return { need, have };
 }
 
@@ -72,6 +73,8 @@ export function objectiveLines(sim) {
   const lines = [];
   const main = sim.level.def.objectives?.main;
   if (main) lines.push({ text: sim.strings.get(main), done: sim.complete, progress: sim.progress });
+  const truck = truckLine(sim); // M16: the timed delivery
+  if (truck) lines.push({ text: truck, done: false, extra: true, timer: true });
   for (const id of sim.world.query('socket')) {
     const s = sim.world.get(id, 'socket');
     if (!s.required) lines.push({ text: sim.strings.get(s.id), done: s.filled, extra: true });
