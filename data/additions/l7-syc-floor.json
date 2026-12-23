@@ -1,0 +1,29 @@
+{
+  "level": 7,
+  "tiles": [
+    {
+      "layer": "geometry",
+      "x": 101,
+      "y": 26,
+      "w": 5,
+      "h": 1,
+      "type": "oneway"
+    }
+  ],
+  "id": "l7-syc-floor",
+  "name": "sycamore deck",
+  "load": 2,
+  "capacity": 14,
+  "requires": [
+    "l7-syc-joists"
+  ],
+  "spawns": [
+    {
+      "type": "framing",
+      "stage": "floor",
+      "x0": 3200,
+      "x1": 3398,
+      "y": 832
+    }
+  ]
+}

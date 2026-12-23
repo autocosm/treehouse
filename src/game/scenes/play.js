@@ -7,6 +7,7 @@
 // art kit for tiles, decor, props and creatures, Luke on his sprite sheet, procedural sound), M8 (Esc pushes the pause menu; level complete pushes its screen).
 // Level 4: shed, generator, cables, breaker, lamp, fridge, frays and squirrels (art/draw-power.js), power debug.
 // M15: the coyote, the winch, stair gates, the floodlight, the nest's fittings, the horn (art/draw-night.js); coyote and nest debug.
+// M16: the sycamore, alley, truck, mud, board track, tower framing, zip line and the lumber cart (art/draw-express.js); express debug.
 // M9: the support debug view (key 5) over everything but the HUD; supports readout in the overlay.
 // Demo mode (params.demo, game/demo/): the autopilot drives its own input, nothing is saved, any key returns to the title.
 
@@ -25,6 +26,11 @@ import { drawPulley, debugPulley } from '../entities/pulley.js';
 import { drawCrows, debugCrows } from '../entities/crow.js';
 import { drawCoyotes, debugCoyotes } from '../entities/coyote.js';
 import { debugNest } from '../entities/nest.js';
+import { drawExpressBack, drawExpressAdditions, drawCartsArt } from '../art/draw-express.js';
+import { debugTrack } from '../entities/track.js';
+import { debugCarts } from '../entities/cart.js';
+import { debugZip } from '../entities/zipline.js';
+import { debugDeliveries } from '../systems/deliveries.js';
 import { drawCoyotesArt, drawWinchArt, drawGatesArt, drawFloodlightArt, drawNestArt } from '../art/draw-night.js';
 import { drawCrowsArt, drawLootArt, drawTackleArt, drawLeaves } from '../art/draw-autumn.js';
 import { drawRacks } from '../entities/rack.js';
@@ -56,7 +62,7 @@ import { VIEW } from '../tunables.js';
 import { loadDemo, exitPressed } from '../demo/demo-mode.js';
 
 const T_COMPLETE = 2.5; // s of banner before the level-complete screen (UI timing, not feel)
-const TILE_COLOURS = { solid: '#5a4a3a', oneway: '#b08a5a', ladder: '#c8a070', hazard: '#d05a4a', shelter: '#3a4a3a' };
+const TILE_COLOURS = { solid: '#5a4a3a', oneway: '#b08a5a', ladder: '#c8a070', hazard: '#d05a4a', shelter: '#3a4a3a', frame: 'rgba(0,0,0,0)' }; // M16: bare joists draw as framing (art/draw-express.js)
 
 export function createPlayScene(game) {
   let sim = null, layers = [], levelId = null, fx = null, plates = [], shownComplete = false, demo = null;
@@ -104,16 +110,16 @@ export function createPlayScene(game) {
       const lukeView = kit?.luke ? createLukeView(kit.luke) : null;
       const sound = game.sfx ? createSound(s, game.sfx) : null;
       if (kit) {
-        addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => { ART.drawDecorArt(c, kit, s.world, v, s); drawShed(c, kit, s.world, v); } });
+        addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => { ART.drawDecorArt(c, kit, s.world, v, s); drawShed(c, kit, s.world, v); drawExpressBack(c, s, v); } });
         addLayer({ order: LAYER.NEIGHBORHOOD + 0.5, parallax: 1, draw: (c, v) => ART.drawNeighborArt(c, kit, s.neighbor, v, s.values.anger) });
-      } else addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => { drawStations(c, s.world, v, 'back', s); drawShed(c, null, s.world, v); drawNeighbor(c, s.neighbor, v); } });
+      } else addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => { drawStations(c, s.world, v, 'back', s); drawShed(c, null, s.world, v); drawNeighbor(c, s.neighbor, v); drawExpressBack(c, s, v); } });
       addLayer(createTileRenderer(level.map, { colors: TILE_COLOURS, order: LAYER.TILES, paint: kit?.paint ?? null, density: VIEW.density }));
       addLayer({ order: LAYER.ADDITIONS, parallax: 1, draw: kit
-        ? (c, v) => { ART.drawRampsArt(c, kit, level.ramps, v); ART.drawBridgeArt(c, kit, s, v); ART.drawPulleyArt(c, kit, s, v); drawTackleArt(c, kit, s, v); drawWinchArt(c, kit, s, v, ITEM_COLOURS); drawGatesArt(c, s, v); drawFloodlightArt(c, s, v); drawNestArt(c, kit, s, v, s.t); ART.drawRackArt(c, kit, s, v); drawBucket(c, s, v, kit); ART.drawDebrisArt(c, kit, s, v); ART.drawBranchesArt(c, kit, s, v); drawPower(c, kit, s, v, s.t); drawStructure(c, s, v, s.t, true); drawSockets(c, s.world, v, s.t, s.player.carry); }
-        : (c, v) => { drawRamps(c, level.ramps, v); drawBridge(c, s, v); drawPulley(c, s, v, ITEM_COLOURS); drawWinchArt(c, null, s, v, ITEM_COLOURS); drawGatesArt(c, s, v); drawFloodlightArt(c, s, v); drawNestArt(c, null, s, v, s.t); drawRacks(c, s, v, ITEM_COLOURS); drawBucket(c, s, v); drawBranches(c, s, v); drawPower(c, null, s, v, s.t); drawStructure(c, s, v, s.t); drawSockets(c, s.world, v, s.t, s.player.carry); } });
+        ? (c, v) => { ART.drawRampsArt(c, kit, level.ramps, v); drawExpressAdditions(c, s, v); ART.drawBridgeArt(c, kit, s, v); ART.drawPulleyArt(c, kit, s, v); drawTackleArt(c, kit, s, v); drawWinchArt(c, kit, s, v, ITEM_COLOURS); drawGatesArt(c, s, v); drawFloodlightArt(c, s, v); drawNestArt(c, kit, s, v, s.t); ART.drawRackArt(c, kit, s, v); drawBucket(c, s, v, kit); ART.drawDebrisArt(c, kit, s, v); ART.drawBranchesArt(c, kit, s, v); drawPower(c, kit, s, v, s.t); drawStructure(c, s, v, s.t, true); drawSockets(c, s.world, v, s.t, s.player.carry); }
+        : (c, v) => { drawRamps(c, level.ramps, v); drawExpressAdditions(c, s, v); drawBridge(c, s, v); drawPulley(c, s, v, ITEM_COLOURS); drawWinchArt(c, null, s, v, ITEM_COLOURS); drawGatesArt(c, s, v); drawFloodlightArt(c, s, v); drawNestArt(c, null, s, v, s.t); drawRacks(c, s, v, ITEM_COLOURS); drawBucket(c, s, v); drawBranches(c, s, v); drawPower(c, null, s, v, s.t); drawStructure(c, s, v, s.t); drawSockets(c, s.world, v, s.t, s.player.carry); } });
       addLayer({ order: LAYER.ENTITIES, parallax: 1, draw: kit
-        ? (c, v, a) => { ART.drawStationsArt(c, kit, s.world, v); ART.drawPickupsArt(c, kit, s.world, v, s.t); ART.drawItemsArt(c, kit, s.world, v, ITEM_COLOURS); ART.drawRaccoonsArt(c, kit, s.world, v, s.t); drawSquirrelsArt(c, kit, s, v, s.t); drawLootArt(c, s, v, s.t); drawCrowsArt(c, kit, s, v, s.t); drawCoyotesArt(c, kit, s, v, s.t); if (lukeView) lukeView.draw(c, s.player, v, a, kit); else drawPlayer(c, s.player, v, a); }
-        : (c, v, a) => { drawStations(c, s.world, v, 'front'); drawPickups(c, s.world, v, s.t); drawItems(c, s.world, v); drawRaccoons(c, s.world, v); drawSquirrels(c, s, v); drawCrows(c, s, v); drawCoyotes(c, s, v); drawPlayer(c, s.player, v, a); } });
+        ? (c, v, a) => { ART.drawStationsArt(c, kit, s.world, v); ART.drawPickupsArt(c, kit, s.world, v, s.t); ART.drawItemsArt(c, kit, s.world, v, ITEM_COLOURS); drawCartsArt(c, s, v); ART.drawRaccoonsArt(c, kit, s.world, v, s.t); drawSquirrelsArt(c, kit, s, v, s.t); drawLootArt(c, s, v, s.t); drawCrowsArt(c, kit, s, v, s.t); drawCoyotesArt(c, kit, s, v, s.t); if (lukeView) lukeView.draw(c, s.player, v, a, kit); else drawPlayer(c, s.player, v, a); }
+        : (c, v, a) => { drawStations(c, s.world, v, 'front'); drawPickups(c, s.world, v, s.t); drawItems(c, s.world, v); drawCartsArt(c, s, v); drawRaccoons(c, s.world, v); drawSquirrels(c, s, v); drawCrows(c, s, v); drawCoyotes(c, s, v); drawPlayer(c, s.player, v, a); } });
       addLayer(particles);
       addLayer({ order: LAYER.FOREGROUND, parallax: 1, draw: (c, v) => { drawForeground(c, s, v, VIEW, kit?.bushes); drawLeaves(c, s, VIEW, v, s.t); } });
       addLayer(lighting);
@@ -172,6 +178,7 @@ function debugSim(sim, overlay) {
   debugCrows(sim, overlay);
   debugCoyotes(sim, overlay);
   debugNest(sim, overlay);
+  debugTrack(sim, overlay); debugCarts(sim, overlay); debugDeliveries(sim, overlay); debugZip(sim, overlay); // M16
   debugPower(sim, overlay);
   debugStructure(sim, overlay);
   debugSupports(sim, overlay);
@@ -192,7 +199,7 @@ function debugSim(sim, overlay) {
 
 function drawRamps(ctx, ramps, v) {
   for (const r of ramps) {
-    if (r.walkable) continue; // the bridge draws itself (entities/bridge.js)
+    if (r.walkable || r.art) continue; // the bridge draws itself (entities/bridge.js); M16: the board track (art/draw-express.js)
     const x0 = Math.round(r.x0 - v.x), y0 = Math.round(r.y0 - v.y), x1 = Math.round(r.x1 - v.x), y1 = Math.round(r.y1 - v.y);
     const base = Math.max(y0, y1);
     if (r.kind === 'terrain') { // a wedge of ground under the slope

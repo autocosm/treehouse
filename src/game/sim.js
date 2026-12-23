@@ -1,7 +1,8 @@
 // The simulation for one level: all state plus the systems, in a fixed order. No DOM and no fetch,
 // so tests drive exactly the code the game runs. Step order:
 //   player -> items -> raccoons -> squirrels -> crows -> coyotes -> clock -> workday -> wind -> values -> bridge -> stamina -> haste -> carrying ->
-//   precarity -> grip -> board -> limbs -> pulley -> loads -> rack -> bucket -> power -> repair -> pickups -> nest -> damage -> structure -> checkpoints ->
+//   precarity -> grip -> board -> cart -> zip -> limbs -> pulley -> loads -> rack -> bucket -> power -> repair -> pickups -> nest -> deliveries -> damage ->
+//   structure -> checkpoints ->
 //   objectives -> neighbor -> texts -> camera
 // Milestone: M3 (carrying), M4 (raccoons, health, structure, clock, neighbor), M5 (wind, bridge,
 // precarity, pulley, board, inherited additions), tuning (workday: lights out at 11 PM, sleep freezes
@@ -9,7 +10,8 @@
 // devices, frays and shocks), M12 (crate stacks, lumber racks, the tool bucket), M13 (live limbs, grip,
 // the camera looking up and down a tall level), M14 (crows, the block and tackle, falling leaves,
 // taller levels: inherited additions lowered by the level's `raise`), M15 (the coyote, stair gates, the
-// electric winch, the floodlight, the crow's nest's telescope and vane, the lunch cooler).
+// electric winch, the floodlight, the crow's nest's telescope and vane, the lunch cooler), M16 (the
+// lumber cart, the truck at the far curb, mud and the board track, the zip line, the shed outlet).
 
 import { createWorld, createSystems, createPrompts, createEvents } from './engine.js';
 import { createPlayer, updatePlayer, centre } from './entities/player.js';
@@ -49,6 +51,10 @@ import { spawnCrow, crowSystem } from './entities/crow.js';
 import { raiseAdditions } from './raise.js';
 import { spawnCoyote, coyoteSpawners, coyoteSystem } from './entities/coyote.js';
 import { nestSpawners, nestSystem } from './entities/nest.js';
+import { trackSpawners, removeTrack } from './entities/track.js';
+import { spawnCart, cartSystem } from './entities/cart.js';
+import { ziplineSpawners, zipSystem } from './entities/zipline.js';
+import { spawnTruck, deliveriesSystem } from './systems/deliveries.js';
 
 /**
  * @param {{level: object, T: object, input: object, rng: object, strings: object, additions: Record<string, object>, events?: object, camera?: object, inherited?: string[]}} o
@@ -84,6 +90,9 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
     winch: (sp, add) => spawnWinch(sim, sp, add),         // M15
   };
   Object.assign(sim.spawners, coyoteSpawners(sim), nestSpawners(sim)); // M15: stair gates, telescope, vane
+  Object.assign(sim.spawners, trackSpawners(sim), ziplineSpawners(sim), { // M16: board track, zip line and brake, the shed outlet
+    shedOutlet: (sp) => sim.outlets.push({ x: sp.x, y: sp.y, power: true }),
+  });
   spawnLimbs(sim);
   createPower(sim);
   sim.noise = createNoise(sim);
@@ -95,6 +104,8 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
     else if (o.type === 'squirrelSpawn') spawnSquirrel(sim, o);
     else if (o.type === 'crowSpawn') spawnCrow(sim, o);
     else if (o.type === 'coyoteSpawn') spawnCoyote(sim, o); // M15
+    else if (o.type === 'cart') spawnCart(sim, o);           // M16
+    else if (o.type === 'truck') spawnTruck(sim, o);
     else if (o.type === 'generator') spawnGenerator(sim, o);
     else if (o.type === 'neighborFence') spawnNeighbor(sim, o);
     else if (o.type === 'pickup') spawnPickup(world, o);
@@ -108,6 +119,8 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
     if (id === 'l3-bridge-railing' && sim.bridge) sim.bridge.railing = false;
     if (id === 'l3-bridge-anchor' || (sim.bridgeAnchor && !sim.structure.has('l3-bridge-anchor'))) sim.bridgeAnchor = null;
     for (const k of ['pulley', 'tackle', 'winch']) { const c = sim[k]; if (c && !sim.structure.has(c.node)) { for (const it of c.stack) spawnItem(world, it.kind, c.x, c.ground); sim[k] = null; } }
+    if (id === sim.zip?.node) sim.zip = null; // M16
+    removeTrack(sim, id);
     if (sim.bucket && !sim.structure.has(sim.bucket.id)) { if (sim.bucket.hung) spawnItem(world, 'bucket', sim.bucket.x, sim.bucket.ground); sim.bucket = null; }
   });
   events.on('levelComplete', () => { sim.beatLine = strings.all(level.def.beat ?? '').join(' '); });
@@ -131,6 +144,8 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
   systems.add(precaritySystem);
   systems.add(createGrip(sim));
   systems.add(boardSystem);
+  systems.add(cartSystem);   // M16: the lumber cart, mud and the tow (sets player.slow)
+  systems.add(zipSystem);
   systems.add(limbSystem);   // M13: flexing limbs, falling branches
   systems.add({ name: 'pulley', update: updatePulley });
   systems.add(loadsSystem);   // M12: crate sway and spills
@@ -140,6 +155,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
   systems.add(repairSystem);
   systems.add(pickupsSystem);
   systems.add(nestSystem);    // M15: telescope lines, the vane, lunch
+  systems.add(deliveriesSystem); // M16: the lumber truck at the far curb
   systems.add(damageSystem);
   systems.add(structure);
   systems.add(createCheckpoints(sim));
