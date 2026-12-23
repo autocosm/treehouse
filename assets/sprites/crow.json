@@ -1,0 +1,5 @@
+{ "meta": {"image": "crow.png", "density": 2, "frameSize": [96, 72], "pivot": [46, 60], "name": "crow", "facing": "right"},
+"animations": {
+  "perch": {"loop": true, "frames": [{"x": 0, "y": 0, "ms": 400}]},
+  "fly": {"loop": true, "frames": [{"x": 96, "y": 0, "ms": 90}, {"x": 192, "y": 0, "ms": 70}, {"x": 288, "y": 0, "ms": 90}, {"x": 192, "y": 0, "ms": 70}]}
+} }

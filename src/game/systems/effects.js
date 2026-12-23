@@ -5,8 +5,11 @@
 // and playhouse windows, the pulley lamp. Level 4: the work lamp, string lights only while the power
 // is live (in a level with a generator), sparks at live frays, a puff on a thwack. Milestone: M6, Level 4.
 
+import { stand } from '../engine.js';
 import { lightsPath } from './supports.js';
 import { fraySpots } from './power.js';
+
+const HOUSE_LIGHTS = [[58, 128, 44], [164, 128, 44], [66, 60, 52], [194, 66, 40]]; // window and porch-lamp spots on the house sprite: x from its left, y up, radius
 
 /**
  * @param {object} sim
@@ -58,7 +61,7 @@ function addLights(sim, L, view = null) {
     const d = sim.world.get(id, 'deco');
     if (d.type === 'lights' && sim.power?.gen && !sim.power.live) continue; // Level 4: they run off the generator now
     if (d.type === 'lights') lightsPath(d).forEach((q, i) => { if ((i % 2 === 0 || d.x0 == null) && seen(q.x)) L.addLight(q.x + 2, q.y + 4, 34, 0.9, '#ffe7a0'); }); // M9: along the sag
-    else if (d.type === 'house') L.addLight(d.x + 50, d.y - d.h + 45, 70, 0.8, '#ffd890');
+    else if (d.type === 'house') for (const [x, y, r] of HOUSE_LIGHTS) L.addLight(d.x + x, d.y - y, r, 0.8, '#ffd890');
     else if (d.type === 'playhouse') L.addLight(d.x + 54, d.y - 30, 46, 0.5, '#ffc8d8');
   }
   if (sim.pulley) L.addLight(sim.pulley.x, sim.pulley.top - 60, 50, 0.7, '#fff0c0');
@@ -83,7 +86,7 @@ export function drawForeground(ctx, sim, view, VIEW, bushes = null) {
     ctx.save();
     ctx.globalAlpha = near ? 0.3 : 0.9;
     if (bushes?.length) { // M7: baked leafy clusters
-      for (let i = -2; i <= 2; i++) { const img = bushes[(i + 3) % bushes.length]; ctx.drawImage(img, Math.round(sx + i * (d.canopyW / 6) - img.width / 2), sy - img.height + 14 + ((i * 37) % 11)); }
+      for (let i = -2; i <= 2; i++) { const img = bushes[(i + 3) % bushes.length]; stand(ctx, img, sx + i * (d.canopyW / 6), sy + 16 + ((i * 37) % 11)); }
     } else {
       ctx.fillStyle = '#2a4a26';
       for (let i = -3; i <= 3; i++) {

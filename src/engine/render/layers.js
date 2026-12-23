@@ -27,12 +27,15 @@ export function plateLayer(image, { order, parallax, y, viewY = 0, mirror = true
       const top = Math.round(y - (view.y - viewY) * parallax);
       ctx.save();
       ctx.globalAlpha = layer.alpha;
-      for (let x = -off; x < ctx.canvas.width; x += w) { ctx.drawImage(strip, x, top); if (stats) stats.drawCalls++; }
+      for (let x = -off, end = viewSize(ctx).w; x < end; x += w) { ctx.drawImage(strip, x, top); if (stats) stats.drawCalls++; }
       ctx.restore();
     },
   };
   return layer;
 }
+
+/** Size of the drawing buffer in game pixels (the renderer scales the context by the screen's density). */
+function viewSize(ctx) { const s = ctx.getTransform().a || 1; return { w: ctx.canvas.width / s, h: ctx.canvas.height / s }; }
 
 function buildStrip(image, mirror) {
   const c = document.createElement('canvas');
@@ -68,7 +71,8 @@ export function gradientLayer(stops, order) {
       if (!cache || k !== key) {
         key = k;
         cache ??= document.createElement('canvas');
-        cache.width = ctx.canvas.width; cache.height = ctx.canvas.height;
+        const V = viewSize(ctx);
+        cache.width = V.w; cache.height = V.h;
         const g = cache.getContext('2d');
         const grad = g.createLinearGradient(0, 0, 0, cache.height);
         for (const [o, c] of st) grad.addColorStop(o, c);

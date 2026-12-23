@@ -1,0 +1,7 @@
+{ "meta": {"image": "squirrel.png", "density": 2, "frameSize": [100, 80], "pivot": [48, 77], "name": "squirrel", "facing": "left"},
+"animations": {
+  "walk": {"loop": true, "frames": [{"x": 0, "y": 0, "ms": 80}, {"x": 100, "y": 0, "ms": 80}, {"x": 200, "y": 0, "ms": 80}, {"x": 0, "y": 0, "ms": 80}]},
+  "busy": {"loop": true, "frames": [{"x": 0, "y": 80, "ms": 130}, {"x": 100, "y": 80, "ms": 130}]},
+  "idle": {"loop": true, "frames": [{"x": 300, "y": 0, "ms": 400}]},
+  "zapped": {"loop": true, "frames": [{"x": 200, "y": 80, "ms": 300}]}
+} }

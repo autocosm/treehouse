@@ -92,6 +92,7 @@ export function weakSpots(sim) {
 }
 
 /** Greybox debris (unless the art kit draws it), wear shading, weak-spot markers. */
+const DECK_H = 17; // px: flooring, joists and beam (art/bake-ground.js DECK)
 export function drawStructure(ctx, sim, view, t, artDebris = false) {
   if (!artDebris) for (const d of sim.debris) {
     ctx.save();
@@ -105,7 +106,7 @@ export function drawStructure(ctx, sim, view, t, artDebris = false) {
     const dmg = 1 - n.integrity;
     if (dmg < 0.05) continue;
     ctx.fillStyle = `rgba(40,20,10,${(dmg * 0.6).toFixed(2)})`;
-    for (const r of n.meta.rects) ctx.fillRect(Math.round(r.x - view.x), Math.round(r.y - view.y), r.w, 6);
+    for (const r of n.meta.rects) if (!r.ramp) ctx.fillRect(Math.round(r.x - view.x), Math.round(r.y - view.y), r.w, r.tile && artDebris ? DECK_H : 6);
   }
   const on = Math.floor(t * 2.5) % 2 === 0;
   for (const w of weakSpots(sim)) {

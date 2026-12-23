@@ -64,7 +64,7 @@ export const RIDE_STATE = {
     const slow = p.slow ?? NO_SLOW; // M16: mud and a towed cart (entities/cart.js)
     const top = B.maxSpeed * slow.board * (r.charge <= 0 ? 0 : r.charge < B.pushback ? B.pushbackMult : 1);
     const dir = p.locked ? 0 : I.axis('left', 'right');
-    const head = { x: body.x + body.w / 2, y: body.y - 18 };
+    const head = { x: body.x + body.w / 2, y: body.y - T.ui.labelRise };
     // jump off: K in the air (after a hop), or W + K
     if (I.pressed('jump') && (!p.onGround || I.held('up'))) {
       I.consume('jump');

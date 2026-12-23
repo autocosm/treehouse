@@ -5,7 +5,7 @@
 // When you change a value, note old -> new and why in the commit message.
 
 export const TILE = 32;
-export const VIEW = { w: 640, h: 360 };
+export const VIEW = { w: 640, h: 360, density: 2 }; // game px, and buffer px per game px (matches art/pixelbuffer.js)
 
 export const tunables = {
   // movement (px/s, px/s²)
@@ -147,7 +147,7 @@ export const tunables = {
     creakAt: 0.5, pruneTime: 1.6, pruneReach: 24, branchGravity: 0.6, branchMaxFall: 700, branchLinger: 4 },
   // M13 grip: litter 1 -> grip 1 - litterLoss; stopping rate lost at grip 0; a beam slips (per s, scaled by how far under slipBelow) above slipSpeed x run; a swing sweeps
   grip: { litterLoss: 0.8, stopLoss: 0.75, slipBelow: 0.5, slipSpeed: 0.5, slipRate: 2.5, sweep: 0.35, bigSweep: 2, leafWind: 1.5 }, // M14: leaf fall x (1 + leafWind x wind)
-  ui: { promptFadeAfter: 3, promptHideAfter: 6, ringBelow: 0.4, sweatBelow: 0.6 },
+  ui: { promptFadeAfter: 3, promptHideAfter: 6, ringBelow: 0.4, sweatBelow: 0.6, labelRise: 31, bubbleRise: 40, meterRise: 47 }, // *Rise: px above Luke's body box
 };
 
 /** Slider ranges for the tunables panel: path -> [min, max, step]. Values not listed get a range around their start. */
