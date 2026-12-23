@@ -20,6 +20,7 @@ export function applySettings(game, settings) {
   const s = settings ?? loadSave().settings;
   game.mixer?.setVolume('master', s.master);
   game.mixer?.setVolume('sfx', s.sfx);
+  game.mixer?.setVolume('music', s.music);
   if (game.mixer) game.mixer.muted = !!s.muted;
   game.input.resetBindings?.();
   game.input.applyBindings?.(s.bindings ?? {});

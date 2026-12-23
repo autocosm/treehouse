@@ -141,7 +141,7 @@ There is no compile step. `dist/` is a checked copy of `index.html`, `styles.css
 | --- | --- |
 | `src/engine/` | The 14 game-agnostic engines, one folder each with an `index.js` public API |
 | `src/game/` | Everything specific to Luke's Treehouse: tunables, scenes, entities, systems, HUD layout, procedural art, the demo autopilot |
-| `data/` | Levels, additions, demo scripts, themes, sound presets and strings, all JSON |
+| `data/` | Levels, additions, demo scripts, themes, sound presets, music scores and strings, all JSON |
 | `assets/` | Shipped static files: AI background pictures per season and time of day, sprite sheets, tiles, the text font |
 | `tools/` | Checks, build, local server notes, and the dev-time art and level generators |
 | `tests/` | Zero-dependency tests that run in Node and in the browser |

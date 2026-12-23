@@ -16,6 +16,7 @@ import { createIntermissionScene } from './game/scenes/intermission.js';
 import { applySettings, updateSettings } from './game/ui/screens.js';
 import { LEVEL_ORDER } from './game/progression.js';
 import { demoParams } from './game/demo/demo-mode.js';
+import { createMusicDirector } from './game/systems/music.js';
 
 const params = new URLSearchParams(location.search);
 const debug = params.has('debug');
@@ -42,6 +43,7 @@ const sfxPresets = {};
 game.mixer = createMixer({ volumes: { master: params.has('mute') ? 0 : 0.8 } });
 game.sfx = createSfx(game.mixer, sfxPresets);
 game.assets.json('sfx:presets', 'data/sfx/presets.json').then((p) => Object.assign(sfxPresets, p ?? {}));
+game.music = createMusicDirector(game);
 game.scenes = createScenes(game);
 game.scenes.register('boot', createBootScene(game));
 game.scenes.register('play', createPlayScene(game));
@@ -64,6 +66,7 @@ const toolbar = createDebugToolbar(document.getElementById('ui-root'), { debug, 
   { label: 'Slow-mo', key: '4', run: () => cycleSlowMo(time), active: () => time.scale !== 1 },
   { label: 'Supports', key: '5', run: () => { game.showSupports = !game.showSupports; }, active: () => !!game.showSupports },
   { label: 'Level', key: '9', choices: levelChoices },
+  { label: 'Song', key: '', choices: songChoices },
 ] });
 game.toolbar = toolbar;
 /** Debug level jump: every scene a tester may want to start from. `fresh` ignores the save's earlier builds. */
@@ -90,6 +93,8 @@ function levelChoices() {
   const cur = game.scenes.top()?.levelId;
   return JUMPS.map((j) => ({ label: j.label, current: !j.fresh && !j.demo && j.level && j.level === cur, run: () => jumpTo(j) }));
 }
+/** Debug: hear any song in any level; the first entry goes back to the playlist. */
+function songChoices() { return [{ label: 'Playlist', run: () => game.music.pick(null) }, ...game.music.songs().map((id) => ({ label: id, current: id === game.music.id, run: () => game.music.pick(id) }))]; }
 /** Digit9: the next level in the list after the one being played (wraps; from other screens, Level 2). */
 function nextJump() {
   const cur = game.scenes.top()?.levelId;
@@ -120,6 +125,7 @@ function render(alpha) {
   game.overlay.draw(screen.ctx, view, game.profiler, game.renderer.stats);
   screen.present();
   game.renderer.drawUi(view, alpha);
+  game.music.frame();
 }
 
 // While paused the fixed step stops, so sample input once per frame for unpause and F3 frame step.

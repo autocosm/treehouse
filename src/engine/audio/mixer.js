@@ -48,6 +48,8 @@ export function createMixer({ volumes = {}, target = globalThis.window ?? null, 
       return noiseBuf;
     },
   };
+  // a hidden tab stops the game loop, so stop the sound with it
+  target?.document?.addEventListener?.('visibilitychange', () => { if (ctx && unlocked) (target.document.hidden ? ctx.suspend() : ctx.resume()); });
   if (target?.addEventListener) {
     const once = () => { api.unlock(); for (const e of ['keydown', 'pointerdown']) target.removeEventListener(e, once, true); };
     for (const e of ['keydown', 'pointerdown']) target.addEventListener(e, once, true);
