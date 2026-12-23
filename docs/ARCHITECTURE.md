@@ -70,7 +70,7 @@ treehouse/
 │   ├── fonts/
 │   │   ├── pixel-3x5.json
 │   │   └── pixel-5x7.json
-│   ├── plates/   dusk/ overcast/ afternoon/: sky, far, town, near .png + plates.json
+│   ├── plates/   one folder per season: far, town, near, town_lit, near_lit .png + plates.json; skies/
 │   ├── sprites/
 │   │   └── luke, raccoon, coyote, squirrel, crow, props: .png + .json
 │   ├── textures/   wood, bark, leaves .png + textures.json
@@ -100,10 +100,7 @@ treehouse/
 │   ├── strings/
 │   │   └── en.json
 │   ├── themes/
-│   │   ├── afternoon.json
-│   │   ├── dusk.json
-│   │   ├── night.json
-│   │   └── overcast.json
+│   │   └── afternoon, dusk, overcast, autumn, lateautumn, frost, winter, spring, night .json
 │   └── README.md
 ├── docs/
 │   ├── ARCHITECTURE.md
@@ -195,6 +192,7 @@ treehouse/
 │   ├── game/
 │   │   ├── art/
 │   │   │   ├── README.md
+│   │   │   ├── backdrop.js
 │   │   │   ├── bake-creatures.js
 │   │   │   ├── bake-env.js
 │   │   │   ├── bake-ground.js
@@ -274,10 +272,9 @@ treehouse/
 ├── tools/
 │   ├── art/
 │   │   ├── plates/
-│   │   │   ├── meta_afternoon.json
-│   │   │   ├── meta_dusk.json
-│   │   │   ├── meta_overcast.json
-│   │   │   └── process.py
+│   │   │   ├── frost.py
+│   │   │   ├── process.py
+│   │   │   └── windows.py
 │   │   ├── sprites/   process.py, characters.py, props.py, textures.py
 │   │   ├── README.md
 │   │   └── build-art.sh

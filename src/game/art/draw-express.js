@@ -1,10 +1,10 @@
-// Level 7 (Express Lane, M16) art, painted with fills and paths each frame (no baked images, so the
-// 2x art pass needs nothing from here): the sycamore with its mottled bark, the back fence and the
+// Level 7 (Express Lane, M16) art, painted with fills and paths each frame, except the sycamore (baked
+// with the art kit in the season's colours; fills in greybox): the sycamore, the back fence and the
 // gravel alley, the lumber truck, the back lot's mud, the board track's boardwalk berms and the
 // kicker, the sycamore tower in its framing stages (posts, beam, joists, flooring), the shed outlet,
 // the zip line with its trolley and brake board, and the lumber cart with its load. Milestone: M16.
 
-import { lineY } from '../engine.js';
+import { blit, imgW, lineY } from '../engine.js';
 
 const X = (x, v) => Math.round(x - v.x), Y = (y, v) => Math.round(y - v.y);
 const onScreen = (x0, x1, v) => x1 >= v.x - 40 && x0 <= v.x + 680;
@@ -12,14 +12,21 @@ const WOOD = { plank: '#e0b880', beam: '#c89a5a', dark: '#8a6a44', edge: '#6a4a2
 const hash = (n) => { n = (n ^ 61) ^ (n >>> 16); n = (n + (n << 3)) | 0; n ^= n >>> 4; n = Math.imul(n, 0x27d4eb2d); return ((n ^ (n >>> 15)) >>> 0) / 4294967296; };
 
 /** Back layer (with the trees): the sycamore, the back fence, the alley and the truck. */
-export function drawExpressBack(ctx, sim, view) {
+export function drawExpressBack(ctx, sim, view, kit = null) {
   for (const id of sim.world.query('deco')) {
     const d = sim.world.get(id, 'deco');
-    if (d.type === 'sycamore') drawSycamore(ctx, d, view);
+    if (d.type === 'sycamore') { if (kit) drawSycamoreArt(ctx, kit, d, view); else drawSycamore(ctx, d, view); }
     else if (d.type === 'backFence') drawBackFence(ctx, d, view);
     else if (d.type === 'alley') drawAlley(ctx, d, view, sim.level.map.pixelWidth);
   }
   if (sim.truck) drawTruck(ctx, sim.truck, view);
+}
+
+/** The sycamore from the bark and leaf textures, in the season's colours. */
+function drawSycamoreArt(ctx, kit, d, view) {
+  const s = kit.sycamore(d), x = X(s.x, view), y = Y(s.y, view);
+  if (x > 640 || x + imgW(s.trunk) < 0) return;
+  blit(ctx, s.trunk, x, y); blit(ctx, s.canopy, x, y);
 }
 
 function drawSycamore(ctx, d, view) {

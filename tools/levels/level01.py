@@ -69,7 +69,7 @@ objects += [
     {"type": "pickup", "kind": "token", "x": 1080, "y": 624},  # on the slope down from the house
     {"type": "pickup", "kind": "token", "x": 1480, "y": GY},
 ]
-lvl = {"id": "level-01", "name": "Breaking Ground", "theme": "afternoon", "clock": {"start": 0.45, "rate": 0.5, "cloud": 0},
+lvl = {"id": "level-01", "name": "Breaking Ground", "theme": "spring", "clock": {"start": 0.45, "rate": 0.5, "cloud": 0},
        "tileSize": T, "width": W, "height": H, "left": LEFT, "spawn": SPAWN,
        "tileTypes": {".": "empty", "#": "solid", "=": "oneway", "H": "ladder", "^": "hazard", "s": "shelter"},
        "ramps": ramps, "layers": [{"name": "geometry", "rows": [''.join(x) for x in g]}],

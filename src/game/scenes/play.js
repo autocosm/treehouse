@@ -11,7 +11,7 @@
 // M9: the support debug view (key 5) over everything but the HUD; supports readout in the overlay.
 // Demo mode (params.demo, game/demo/): the autopilot drives its own input, nothing is saved, any key returns to the title.
 
-import { LAYER, createCamera, gradientLayer, plateLayer, createTileRenderer, createPixelFont, createParticles, createLighting, createRng } from '../engine.js';
+import { LAYER, createCamera, gradientLayer, createTileRenderer, createPixelFont, createParticles, createLighting, createRng } from '../engine.js';
 import { loadLevel } from '../levels.js';
 import { drawPlayer, debugPlayer } from '../entities/player.js';
 import { drawItems } from '../entities/material.js';
@@ -46,7 +46,8 @@ import { drawSquirrels, debugSquirrels } from '../entities/squirrel.js';
 import { drawShed, drawPower, drawSquirrelsArt } from '../art/draw-power.js';
 import { ITEM_COLOURS } from '../entities/player.js';
 import { createEffects, drawForeground } from '../systems/effects.js';
-import { loadTheme, skyAt, skyHigh, plateAlpha, PLATE_ORDER, PLATE_PARALLAX } from '../art/themes.js';
+import { loadTheme, skyAt, skyHigh } from '../art/themes.js';
+import { createBackdrop } from '../art/backdrop.js';
 import { additionsFor, inheritedFor, nextLevel, LEVEL_ORDER } from '../progression.js';
 import { loadSave, writeSave, recordLevel } from '../save.js';
 import { createSim } from '../sim.js';
@@ -65,13 +66,12 @@ const T_COMPLETE = 2.5; // s of banner before the level-complete screen (UI timi
 const TILE_COLOURS = { solid: '#5a4a3a', oneway: '#b08a5a', ladder: '#c8a070', hazard: '#d05a4a', shelter: '#3a4a3a', frame: 'rgba(0,0,0,0)' }; // M16: bare joists draw as framing (art/draw-express.js)
 
 export function createPlayScene(game) {
-  let sim = null, layers = [], levelId = null, fx = null, plates = [], shownComplete = false, demo = null;
+  let sim = null, layers = [], levelId = null, fx = null, shownComplete = false, demo = null;
   const addLayer = (l) => { layers.push(game.renderer.addLayer(l)); return l; };
-  const addPlate = (img, order, parallax, y, viewY) => addLayer(plateLayer(img, { order, parallax, y, viewY }));
 
   return {
     async enter(ctx, params = {}) {
-      sim = null; fx = null; plates = []; shownComplete = false; demo = null;
+      sim = null; fx = null; shownComplete = false; demo = null;
       levelId = params.level ?? 'level-01';
       const dm = params.demo ? await loadDemo(game, levelId) : null;
       const level = await loadLevel(levelId, game.assets);
@@ -89,7 +89,7 @@ export function createPlayScene(game) {
       if (!dm) s.events.on('levelComplete', ({ applied }) => writeSave(recordLevel(loadSave(), levelId, applied, nextLevel(levelId))));
       if (LEVEL_ORDER.includes(levelId) && !dm) { const sv = loadSave(); sv.current = levelId; writeSave(sv); } // Continue resumes here
       // M6 rendering: theme sky + plates, lighting, particles, foreground, pixel-font HUD
-      const theme = await loadTheme(level.def.theme ?? 'afternoon', game.assets);
+      const theme = await loadTheme(game.themeId ?? level.def.theme ?? 'afternoon', game.assets);
       const night = await loadTheme('night', game.assets);
       const fontDef = await game.assets.json('font:5x7', 'assets/fonts/pixel-5x7.json'), font = createPixelFont(fontDef);
       const presets = (await game.assets.json('fx:particles', 'data/fx/particles.json')) ?? {};
@@ -101,16 +101,17 @@ export function createPlayScene(game) {
       s.promptOpts.font = font;
       const viewY = level.bounds.h - VIEW.h;
       const altitude = () => { const C = s.T.camera; return Math.max(0, Math.min(1, (viewY - game.camera.y) / C.skyRange)); }; // M13: how far up the view is
-      addLayer(gradientLayer(() => skyHigh(skyAt(theme.def.sky, night.def.sky, s.values.light), altitude(), s.T.camera.skyStretch), LAYER.SKY));
-      if (theme.sky) { const l = addPlate(theme.sky.image, LAYER.SKY + 0.5, 0, theme.sky.y, viewY); plates.push(l); }
-      PLATE_ORDER.forEach((k, i) => { const pl = theme.plates[k]; if (pl) plates.push(addPlate(pl.image, LAYER.DISTANT + i, PLATE_PARALLAX[k], pl.y, viewY)); });
+      if (!theme.skies.day) addLayer(gradientLayer(() => skyHigh(skyAt(theme.def.sky, night.def.sky, s.values.light), altitude(), s.T.camera.skyStretch), LAYER.SKY));
+      const backdrop = createBackdrop(theme, { viewY });
+      backdrop.layers.forEach(addLayer);
+      backdrop.update(s.values.light, s.clock.t, s.T.backdrop);
       // M7: baked art (greybox if baking fails), Luke's sheet, sound
       const kit = await bakeKit(game, level, theme.def);
       hud.setKit(kit);
       const lukeView = kit?.luke ? createLukeView(kit.luke) : null;
       const sound = game.sfx ? createSound(s, game.sfx) : null;
       if (kit) {
-        addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => { ART.drawDecorArt(c, kit, s.world, v, s); drawShed(c, kit, s.world, v); drawExpressBack(c, s, v); } });
+        addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => { ART.drawDecorArt(c, kit, s.world, v, s); drawShed(c, kit, s.world, v); drawExpressBack(c, s, v, kit); } });
         addLayer({ order: LAYER.NEIGHBORHOOD + 0.5, parallax: 1, draw: (c, v) => ART.drawNeighborArt(c, kit, s.neighbor, v, s.values.anger) });
       } else addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => { drawStations(c, s.world, v, 'back', s); drawShed(c, null, s.world, v); drawNeighbor(c, s.neighbor, v); drawExpressBack(c, s, v); } });
       addLayer(createTileRenderer(level.map, { colors: TILE_COLOURS, order: LAYER.TILES, paint: kit?.paint ?? null, density: VIEW.density }));
@@ -125,7 +126,7 @@ export function createPlayScene(game) {
       addLayer(lighting);
       addLayer({ order: LAYER.HUD - 0.5, parallax: 1, draw: (c, v) => { if (game.showSupports) drawSupportsDebug(c, s, v); } }); // M9 debug: key 5
       addLayer({ order: LAYER.HUD, parallax: 0, draw: (c, v) => { s.prompts.draw(c, v); hud.draw(c, v); dm?.draw(c, font, VIEW); } });
-      fx = { effects, hud, particles, lighting, lukeView, sound, kit };
+      fx = { effects, backdrop, hud, particles, lighting, lukeView, sound, kit };
       demo = dm; sim = s;
     },
     exit() { for (const l of layers) game.renderer.removeLayer(l); layers = []; },
@@ -136,12 +137,12 @@ export function createPlayScene(game) {
       sim.step(dt);
       if (fx) {
         const v = game.camera.viewAt(1);
-        fx.effects.update(dt, v); fx.hud.update(dt);
+        fx.backdrop.update(sim.values.light, sim.clock.t, sim.T.backdrop);
+        fx.effects.update(dt, v, fx.backdrop); fx.hud.update(dt);
         const steps = fx.lukeView ? fx.lukeView.update(sim.player, dt, sim.T) : [];
         fx.sound?.update(dt, steps);
-        for (const pl of plates) pl.alpha = plateAlpha(sim.values.light);
       }
-      if (game.overlay.visible) { debugSim(sim, game.overlay); demo?.debug(game.overlay); if (fx) { game.overlay.section('RENDER'); game.overlay.value('anim', fx.lukeView ? `${fx.lukeView.anim.name} ${fx.lukeView.anim.index}` : 'greybox'); game.overlay.value('sound', `${fx.sound?.last ?? 'off'} voices ${game.sfx?.voices ?? 0}${game.mixer?.unlocked ? '' : ' (locked)'}`); if (fx.kit) game.overlay.value('baked', `${fx.kit.stats().count} in ${Math.round(fx.kit.stats().ms)} ms`); game.overlay.value('particles', fx.particles.live()); game.overlay.value('lights', `${fx.lighting.count} ambient ${fx.lighting.ambient.toFixed(2)}`); } }
+      if (game.overlay.visible) { debugSim(sim, game.overlay); demo?.debug(game.overlay); if (fx) { game.overlay.section('RENDER'); { const b = fx.backdrop.phase; game.overlay.value('backdrop', `${b.from} > ${b.to} ${b.k.toFixed(2)} windows ${fx.backdrop.windows.toFixed(2)}`); } game.overlay.value('anim', fx.lukeView ? `${fx.lukeView.anim.name} ${fx.lukeView.anim.index}` : 'greybox'); game.overlay.value('sound', `${fx.sound?.last ?? 'off'} voices ${game.sfx?.voices ?? 0}${game.mixer?.unlocked ? '' : ' (locked)'}`); if (fx.kit) game.overlay.value('baked', `${fx.kit.stats().count} in ${Math.round(fx.kit.stats().ms)} ms`); game.overlay.value('particles', fx.particles.live()); game.overlay.value('lights', `${fx.lighting.count} ambient ${fx.lighting.ambient.toFixed(2)}`); } }
       if (game.input.pressed('pause') && !sim.over && !demo) game.scenes.push('pause', { level: levelId });
       // after the in-level banner has had its moment, the level-complete screen (M8)
       if (sim.complete && !shownComplete && (sim.completeT ?? 0) > T_COMPLETE) { shownComplete = true; sim.completeScreen = true; game.scenes.push('levelComplete', { sim, demo: !!demo }); }

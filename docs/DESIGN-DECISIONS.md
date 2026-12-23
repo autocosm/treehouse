@@ -45,7 +45,20 @@ Concept-art layout. Prompts are a key glyph plus one verb and fade after use. We
   - Action labels, speech bubbles and the action bar moved up to clear his taller head (`ui.labelRise` 31, was 18; `ui.bubbleRise` 40, was 26; `ui.meterRise` 47, was 34).
 - Decks are drawn as real framing (Luke's input, approved by Mike 2026-12-23): thin flooring, square joist ends, a solid lengthwise beam, then posts on concrete footings, with a ledger where a deck meets a tree. On braced limbs the limbs are the beams. Stairs keep their stringer and treads.
 - Structures are baked to offscreen canvases at level load. Pixel fonts everywhere.
-- Spec layers 1-4 (sky, far, town, near) are AI-generated plates, in three themes (dusk, overcast, afternoon). Night stays procedural. Since art pass 2 the sprites and material textures also start from AI images. All of it ships as separate PNGs under assets/, never embedded in code.
+- Spec layers 1-4 (sky, far, town, near) are AI-generated pictures. Since art pass 2 the sprites and material textures also start from AI images. All of it ships as separate PNGs under assets/, never embedded in code.
+- Backdrops by season and hour (Mike, 2026-12-23: higher resolution, "consider the different environments, times of day, and seasons"). Pictures went from 1 to 2 image pixels per game pixel. Night used to fade the plates to 25% over a gradient sky; now evening and night have their own skies and the land is tinted, with its windows lit. The town and valley no longer sink with their sideways parallax when the camera climbs (up and down: valley 0.1 -> 0.02, town 0.3 -> 0.12, street 0.5 unchanged), so height gives a view. The seasons run once round, spring to spring, as planned for each level (the story itself spans years). `afternoon` (a green summer street) stays for the test rooms.
+
+| Level | Theme | Season and place | Day -> evening -> night |
+| --- | --- | --- | --- |
+| 1 Breaking Ground | `spring` (was `afternoon`) | Early spring, blossom | Spring day -> sunset -> moonlit night |
+| 2 Ground Work | `dusk` | Summer street | Sunset -> twilight -> moonlit night |
+| 3 Expansion Phase | `overcast` | Summer, windy and grey | Overcast -> stormy night |
+| 4 Electrification | `dusk` | Summer street | Sunset -> twilight -> moonlit night |
+| 5 Going Up | `autumn` | Peak autumn colour | Clear morning -> windy sunset -> moonlit night |
+| 6 Crow's Nest | `lateautumn` (was `autumn`) | Bare trees | Windy sunset -> twilight -> moonlit night |
+| 7 Express Lane (M16) | `frost` | First frost, bare trees, white lawns and roofs | Pink sunrise -> clear cold day -> sunset -> moonlit night |
+| 8 Storm Season (planned) | `winter` | Snow | Snow clouds -> stormy night |
+| 9 Up to Code (planned) | `spring` | Spring again | Spring day -> sunset -> night |
 
 ## Story
 Quirky, escalating in absurdity. One-liners only. Cinematic intermissions (the daughter growing up). The neighbor is comic relief; the HOA comes later.

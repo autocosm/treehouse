@@ -102,6 +102,8 @@ export const tunables = {
     // charge drain on a climb, and the stall: slower than stallSpeed up a flight after stallGrace s puts Luke on foot
     haul: { plank: 1, beam: 0 }, carryPlankBalance: 0.25, climbChargeMult: 2.5, stallSpeed: 40, stallGrace: 0.6 },
 
+  // the backdrop: light levels where the day, the low sun and night take over; how far each land plate sinks as the camera climbs; windows light up
+  backdrop: { dayAt: 0.7, lowAt: 0.42, nightAt: 0.16, farY: 0.02, townY: 0.12, nearY: 0.5, windowsAt: 0.55, windowsFade: 0.25, moonGlow: 150, dawnLift: 0.7 },
   clock: { dayLengthSec: 480, sunrise: 0.25, sunset: 0.8, nightLight: 0.06 },
   // lights out at quitHour (hard stop, Luke sleeps), wake at wakeHour, lumber from day 2 at deliveryHour (Mike 2026-12-19)
   workday: { quitHour: 23, warnHour: 22.5, wakeHour: 7, deliveryHour: 11, sleepTime: 3, delivery: { plank: 2, beam: 1 } },

@@ -90,7 +90,7 @@ objects += [
      "requires": [], "required": False, "verb": "Mount light", "note": "a motion floodlight on the stair tree over the stairs' foot (breaker load while lit)"},
 ]
 L5_DEFAULT = [f"l5-{k}-{i}" for k in ('flight', 'treads') for i in (1, 2, 3, 4)] + ["l5-tackle", "l5-brace-1", "l5-brace-2", "l5-storey"]
-lvl = {"id": "level-06", "name": "Crow's Nest", "theme": "autumn",
+lvl = {"id": "level-06", "name": "Crow's Nest", "theme": "lateautumn",
   "clock": {"start": 0.72, "rate": 0.4, "cloud": 0.3},
   "wind": {"seed": 6, "base": 0.4, "gusts": [{"at": 60, "strength": 0.75, "duration": 3}, {"at": 150, "strength": 0.8, "duration": 3},
                                                {"at": 240, "strength": 0.8, "duration": 3}]},

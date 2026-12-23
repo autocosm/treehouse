@@ -8,7 +8,8 @@ Python 3 + Pillow + numpy. The game never runs these; they write files into `ass
 | `sprites/characters.py` | Which raw pose becomes which frame: Luke, raccoon, coyote, squirrel, crow; frame times and sizes |
 | `sprites/props.py` | Items, stations, buildings and people: crop box and drawn width of each |
 | `sprites/textures.py` | Wood, bark and leaf textures as even light levels |
-| `plates/process.py THEME RAW OUT HAZE` | Game-ready parallax plates from raw Figma images: crop, scale to the ground line, crisp alpha, haze tint, palette reduction |
-| `plates/meta_*.json` | The plate positions process.py produced for each theme |
+| `plates/process.py RAW OUT [THEME ...]` | The backdrops from raw Figma images: crop, scale to the ground line, crisp alpha, haze, palette reduction, lit-window layers, `plates.json`, and the skies |
+| `plates/frost.py` | The first-frost set, recoloured from the late autumn pictures |
+| `plates/windows.py` | Where the windows are in each raw picture, or that they are already lit |
 
 The raw images (Figma AI output) are in the project files, not the repo. To rebuild: `SPRITES_RAW=/path/to/raw tools/build.sh --art` (and `PLATES_RAW` for the plates). Without them those steps are skipped.
