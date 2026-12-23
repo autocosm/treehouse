@@ -72,7 +72,7 @@ treehouse/
 │   │   └── cabin-500.woff2, cabin-700.woff2
 │   ├── plates/   one folder per season: far, town, near, town_lit, near_lit .png + plates.json; skies/
 │   ├── sprites/
-│   │   └── luke, raccoon, coyote, squirrel, crow, props: .png + .json
+│   │   └── luke, raccoon, coyote, squirrel, crow, hawk, props: .png + .json
 │   ├── textures/   wood, bark, leaves .png + textures.json
 │   └── README.md
 ├── data/

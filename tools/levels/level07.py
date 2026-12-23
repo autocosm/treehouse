@@ -12,7 +12,7 @@ make it). On the way back he lays the board track over the back lot's mud (2 boa
 the sycamore tower in Luke's order (posts, beam, joists, flooring: deck-building-ideas.md), wires
 an outlet at the shed off the generator (a loaded cart drains the board fast), strings a zip line from
 the sycamore down to the second platform, and rides it with a plank to build the landing's brake
-board. Extra: a kicker ramp that jumps the mud. All four pests are out: raccoon, squirrel, crows,
+board. Extra: a kicker ramp that jumps the mud. All the pests are out: raccoon, squirrel, crow, hawk,
 coyote."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
@@ -58,7 +58,8 @@ objects += [
     {"type": "acornSpot", "x": 2560, "y": 918, "w": 80, "note": "over the zip's landing"},
     {"type": "limb", "id": "acorn-bough-4", "x0": 2726, "y0": 1156, "x1": 2850, "y1": 1112, "r": 5, "state": "dormant"},
     {"type": "acornSpot", "x": 2790, "y": 1124, "w": 110, "note": "the haul between the gate and the generator"},
-    {"type": "crowSpawn", "x": 2060, "y": 804, "yard": [1180, 3420]},
+    {"type": "hawkSpawn", "x": 2060, "y": 804},
+    {"type": "crowSpawn", "x": 2720, "y": 1024, "yard": [1700, 3000]},
     {"type": "raccoonSpawn", "x": 2300, "y": GY, "patrol": [2100, 2500]},
     {"type": "squirrelSpawn", "x": 2520, "y": MAIN_Y, "patrol": [2412, 2660], "home": 2670, "note": "back on the second platform, where the zip lands"},
     # required: the track (2 berms), the shed outlet, the tower (posts, beam, joists, flooring), the zip, the landing

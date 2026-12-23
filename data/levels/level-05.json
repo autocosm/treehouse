@@ -443,13 +443,9 @@
       "note": "where the bridge lands"
     },
     {
-      "type": "crowSpawn",
+      "type": "hawkSpawn",
       "x": 2060,
-      "y": 420,
-      "yard": [
-        1180,
-        2300
-      ]
+      "y": 420
     },
     {
       "type": "crowSpawn",

@@ -36,7 +36,7 @@ test('drawn sheets: Luke has his anchors, every creature its clips, every item i
   const luke = await sheet('luke');
   for (const n of luke.names) for (const f of luke.anim(n).frames) ok(f.head?.length === 2 && f.grip?.length === 2, `${n} head and grip`);
   ok(luke.anim('idle').frames[0].head[1] < -70 && luke.anim('idle').frames[0].head[1] > -80, 'about 74 px tall');
-  for (const [n, clips] of Object.entries({ raccoon: ['walk', 'busy', 'idle', 'startled'], coyote: ['trot', 'stand', 'stalk', 'lunge'], squirrel: ['walk', 'busy', 'idle', 'zapped'], crow: ['perch', 'fly'] })) {
+  for (const [n, clips] of Object.entries({ raccoon: ['walk', 'busy', 'idle', 'startled'], coyote: ['trot', 'stand', 'stalk', 'lunge'], squirrel: ['walk', 'busy', 'idle', 'zapped'], crow: ['perch', 'fly'], hawk: ['perch', 'fly', 'hover', 'dive', 'strike'] })) {
     const a = await sheet(n); for (const c of clips) ok(a.has(c), `${n} ${c}`);
   }
   const props = (await readJson('assets/sprites/props.json')).rects;

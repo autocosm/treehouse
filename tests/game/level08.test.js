@@ -12,7 +12,7 @@ import { lampLit } from '../../src/game/systems/power.js';
 
 const L8 = await loadDefs('level-08'), D8 = await readJson('data/demo/level-08.json'), L7 = await readJson('data/levels/level-07.json');
 const FLOOR = 832, ROOF = 704, SHELL = ['l8-posts', 'l8-beam', 'l8-rafters', 'l8-roofing', 'l8-walls', 'l8-door'];
-const calm = (T) => { T.raccoon.aggroRange = 0; T.raccoon.gnawRate = 0; T.crow.firstDelay = 1e6; T.squirrel.aggroRange = 0; T.squirrel.throwRange = 0; T.squirrel.chewRate = 0; T.coyote.aggroRange = 0; };
+const calm = (T) => { T.raccoon.aggroRange = 0; T.raccoon.gnawRate = 0; T.crow.firstDelay = T.hawk.firstDelay = 1e6; T.squirrel.aggroRange = 0; T.squirrel.throwRange = 0; T.squirrel.chewRate = 0; T.coyote.aggroRange = 0; };
 const socket = (sim, id) => [...sim.world.query('socket')].map((e) => sim.world.get(e, 'socket')).find((s) => s.id === id);
 const build = (sim, ids) => { for (const id of ids) { const s = socket(sim, id); s.filled = true; s.have = s.need; sim.applyAddition(id); } };
 const hours = (sim, h) => { sim.clock.t = h / 24; };
@@ -108,7 +108,7 @@ test('a roofing panel in the wind is a sail; held flat (S) it is not', () => {
 });
 
 test('pests come in out of the storm: no raccoon at the cabin before it, one at the door after; the squirrel nests in the walls', () => {
-  const sim = eve(['l8-tarp', ...SHELL], (T) => { T.crow.firstDelay = 1e6; }), c = [...sim.world.query('raccoon')].map((id) => sim.world.get(id, 'raccoon')).find((q) => q.def.arrives === 'storm');
+  const sim = eve(['l8-tarp', ...SHELL], (T) => { T.crow.firstDelay = T.hawk.firstDelay = 1e6; }), c = [...sim.world.query('raccoon')].map((id) => sim.world.get(id, 'raccoon')).find((q) => q.def.arrives === 'storm');
   ok(c, 'a raccoon that waits for weather'); sim.put(700, 1312); hours(sim, 15); sim.run(120); eq(c.fsm.state, 'hidden');
   hours(sim, 17.01); ok(sim.until(() => c.fsm.state !== 'hidden', 60 * 30), 'here it is');
   eq([...sim.world.query('squirrel')].map((id) => sim.world.get(id, 'squirrel').nest), ['l8-walls']);

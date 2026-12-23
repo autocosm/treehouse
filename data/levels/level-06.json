@@ -534,12 +534,17 @@
       "note": "the yard under the second oak, coyote country"
     },
     {
-      "type": "crowSpawn",
+      "type": "hawkSpawn",
       "x": 2060,
-      "y": 804,
+      "y": 804
+    },
+    {
+      "type": "crowSpawn",
+      "x": 2720,
+      "y": 1024,
       "yard": [
-        1180,
-        2300
+        1700,
+        3000
       ]
     },
     {

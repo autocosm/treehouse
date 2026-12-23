@@ -45,7 +45,8 @@ objects += [
     {"type": "acornSpot", "x": 1830, "y": 646, "w": 100, "note": "over the cabin roof"},
     {"type": "acornSpot", "x": 2560, "y": 918, "w": 80, "note": "over the second platform"},
     {"type": "coyoteSpawn", "x": 3060, "y": GY, "den": 3060, "range": [1100, 3420], "brave": 0.5, "note": "spring, and hungry"},
-    {"type": "crowSpawn", "x": 2060, "y": 804, "yard": [1180, 2300]},
+    {"type": "hawkSpawn", "x": 2060, "y": 804},
+    {"type": "crowSpawn", "x": 2720, "y": 1024, "yard": [1700, 3000]},
     {"type": "raccoonSpawn", "x": 2300, "y": GY, "patrol": [2100, 2500]},
     {"type": "squirrelSpawn", "x": 2520, "y": MAIN_Y, "patrol": [2412, 2660], "home": 2670, "note": "on the second platform, by the window"},
     # the frame

@@ -9,7 +9,7 @@
 // step resets a tripped breaker first.
 // The pulley is used when a load can't go up a ladder. M11: {ride} hauls on the board (demo/ride.js).
 // M14: any hoist (the crate pulley or the block and tackle) is used when it is the shorter way up;
-// {prune: limb id, at: [x, y]} saws off a marked limb; a crow swooping in gets a swing.
+// {prune: limb id, at: [x, y]} saws off a marked limb; a crow or hawk coming in gets a swing.
 // M15: the electric winch is hauled from the motor end when Luke is down there (a tripped breaker
 // gets reset first); a coyote after Luke gets the air horn if he has one, else it is shooed like a
 // raccoon. M16: the lumber cart (hitch, unhitch, load at the truck, unload as a fetch source) and the zip
@@ -18,6 +18,7 @@
 
 import { createNav, navigate, floorAt, planRoute, floorOf } from './navigate.js';
 import { onBridge } from '../entities/bridge.js';
+import { BIRDS } from '../entities/birds.js';
 import { weakSpots } from '../systems/structure.js';
 import { spareOf } from '../systems/objectives.js';
 import { fraySpots, powerReady } from '../systems/power.js';
@@ -278,12 +279,12 @@ function reflex(bot, sim, keys, dt) {
   if (pest && p.carry) { tap(bot, keys, 'interact'); return `set the ${p.carry.kind} down: raccoon`; } // can't swing with full hands
   const coyote = p.inv.horn > 0 && (!p.carry || p.carry.kind === 'plank') && raccoonNear(sim, fx, fy, sim.T.coyote.hornRange - 20, ['coyote']);
   if (coyote) { if ((p.swingT ?? 0) <= 0) tap(bot, keys, 'tool'); return 'air horn at the coyote'; } // M15
-  const crow = crowNear(sim, fx, fy);
-  if (crow && (!p.carry || p.carry.kind === 'plank')) { // M14: swing at a crow swooping in
-    const dx = crow.x - fx;
-    if (Math.sign(dx) !== p.facing) { keys[dx > 0 ? 'right' : 'left'] = true; return 'turn to the crow'; }
+  const bird = birdNear(sim, fx, fy);
+  if (bird && (!p.carry || p.carry.kind === 'plank')) { // M14: swing at a bird coming in
+    const dx = bird.x - fx;
+    if (Math.sign(dx) !== p.facing) { keys[dx > 0 ? 'right' : 'left'] = true; return `turn to the ${bird.kind}`; }
     if ((p.swingT ?? 0) <= 0) tap(bot, keys, 'tool');
-    return 'shoo the crow';
+    return `shoo the ${bird.kind}`;
   }
   if (p.carry) return panelReflex(sim, keys); // M17
   const spot = D.repair && weakSpots(sim).find((w) => Math.abs(w.x - fx) < sim.T.repair.reach && Math.abs(w.y - fy) < sim.T.repair.reach);
@@ -313,12 +314,12 @@ function raccoonNear(sim, fx, fy, range, kinds = ['raccoon', 'squirrel', 'coyote
   return null;
 }
 
-/** A crow after Luke and nearly in swing reach. */
-function crowNear(sim, fx, fy) {
-  const C = sim.T.crow;
-  for (const e of sim.world.query('crow')) {
-    const c = sim.world.get(e, 'crow');
-    if ((c.state === 'hover' || c.state === 'dive') && Math.abs(c.x - fx) <= sim.T.raccoon.scareReach + C.shooPad - 6 && Math.abs(c.y - (fy - 34)) <= C.shooHeight) return c;
+/** A crow or hawk after Luke and nearly in swing reach. */
+function birdNear(sim, fx, fy) {
+  const B = sim.T.birds;
+  for (const kind of BIRDS) for (const e of sim.world.query(kind)) {
+    const c = sim.world.get(e, kind);
+    if ((c.state === 'swoop' || c.state === 'hover' || c.state === 'dive') && Math.abs(c.x - fx) <= sim.T.raccoon.scareReach + B.shooPad - 6 && Math.abs(c.y - (fy - 34)) <= B.shooHeight) return c;
   }
   return null;
 }

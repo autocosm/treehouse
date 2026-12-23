@@ -121,6 +121,7 @@ export const carryingSystem = {
     for (const id of world.query('station')) { const s = world.get(id, 'station'); if (near(fx, fy, s.x, s.x + s.w, s.y, T.supplies.toolboxReach)) tool = s; }
     if (tool?.type === 'toolbox') p.nearSupplies = true;
 
+    if (sim.power?.tripped && powerInteract(sim, head, fx, fy, grounded)) return; // a tripped breaker comes before the dead winch beside it
     if (pulleyInteract(sim, head, fx, fy, grounded, dt)) return;
     if (powerInteract(sim, head, fx, fy, grounded)) return;
     if (bucketInteract(sim, head, fx, fy, grounded, dt)) return;

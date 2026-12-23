@@ -25,6 +25,7 @@
   "growl":    { "wave": "sawtooth", "freq": [95, 70], "filter": ["lowpass", 700], "lfo": [28, 40], "dur": 0.4, "env": [0.02, 0.08, 0.7, 0.12], "vol": 0.24 },
   "howl":     { "wave": "triangle", "freq": [330, 560], "lfo": [5, 14], "dur": 1.1, "env": [0.12, 0.3, 0.7, 0.45], "vol": 0.22 },
   "chitter":  { "wave": "square",   "freq": [620, 480], "filter": ["bandpass", 1500], "lfo": [26, 160], "dur": 0.32, "env": [0.005, 0.05, 0.6, 0.08], "vol": 0.13 },
+  "scream":   { "wave": "sawtooth", "freq": [2300, 1250], "filter": ["bandpass", 2100], "lfo": [42, 90], "dur": 0.75, "env": [0.02, 0.1, 0.7, 0.35], "vol": 0.15 },
   "caw":      { "wave": "sawtooth", "freq": [620, 430], "filter": ["bandpass", 1300], "lfo": [34, 60], "dur": 0.34, "env": [0.01, 0.06, 0.7, 0.1], "vol": 0.24 },
   "rustle":   { "wave": "noise",    "filter": ["bandpass", 3200], "lfo": [14, 20], "dur": 0.5, "env": [0.06, 0.1, 0.6, 0.2], "vol": 0.18 },
   "clonk":    { "wave": "square",   "freq": [520, 380], "filter": ["bandpass", 900], "dur": 0.1, "env": [0.001, 0.03, 0.25, 0.05], "vol": 0.34 },
