@@ -1,0 +1,45 @@
+// Scores to standard MIDI files, for GarageBand, Logic or any other music program:
+//   node tools/music/export-midi.mjs [out folder, default dist-midi]
+// One track per layer, General MIDI instruments, drums on channel 10. Node only, no dependencies.
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { layOut } from '../../src/engine/audio/index.js';
+
+const DIR = new URL('../../data/music/', import.meta.url), out = process.argv[2] ?? 'dist-midi';
+const PROGRAM = { heavy: 30, clean: 27, bass: 34, epiano: 4, lead: 81, bell: 10, pad: 89 };
+const DRUM = { k: 36, s: 38, h: 42, o: 46, r: 51, b: 53, c: 49, n: 52, 1: 50, 2: 47, 3: 43, 4: 41, p: 39 };
+const TICKS = 120; // per step, 480 per quarter note
+
+const vlq = (n) => { const b = [n & 127]; while ((n >>= 7)) b.unshift((n & 127) | 128); return b; };
+const text = (type, s) => { const b = [...Buffer.from(s)]; return [0xff, type, ...vlq(b.length), ...b]; };
+/** @param {{at: number, off?: boolean, bytes: number[]}[]} events */
+function track(events) {
+  events.sort((a, b) => a.at - b.at || (b.off ? 1 : 0) - (a.off ? 1 : 0));
+  let now = 0;
+  const body = events.flatMap((e) => { const d = vlq(e.at - now); now = e.at; return [...d, ...e.bytes]; });
+  body.push(0, 0xff, 0x2f, 0);
+  const head = Buffer.alloc(8); head.write('MTrk'); head.writeUInt32BE(body.length, 4);
+  return Buffer.concat([head, Buffer.from(body)]);
+}
+
+mkdirSync(out, { recursive: true });
+for (const f of readdirSync(DIR).filter((n) => n.endsWith('.json') && n !== 'playlist.json')) {
+  const score = JSON.parse(readFileSync(new URL(f, DIR), 'utf8')), plan = layOut(score), tempo = Math.round(6e7 / score.bpm);
+  const tracks = [track([{ at: 0, bytes: text(3, score.title) }, { at: 0, bytes: [0xff, 0x51, 3, tempo >> 16, (tempo >> 8) & 255, tempo & 255] },
+    ...plan.sections.map((s) => ({ at: s.step * TICKS, bytes: text(6, s.name) }))])];
+  let next = 0;
+  for (const [name, layer] of Object.entries(score.layers)) {
+    const drums = layer.inst === 'drums', ch = drums ? 9 : next++;
+    const events = [{ at: 0, bytes: text(3, name) }];
+    if (!drums) events.push({ at: 0, bytes: [0xc0 | ch, PROGRAM[layer.inst]] });
+    for (const e of plan.events) {
+      if (e.layer !== name) continue;
+      const len = Math.max(1, Math.round(e.len * TICKS * (e.mute ? 0.5 : 0.97)));
+      for (const n of drums ? [DRUM[e.piece]] : e.notes) events.push({ at: e.step * TICKS, bytes: [0x90 | ch, n, Math.round(e.vel * 115)] }, { at: e.step * TICKS + len, off: true, bytes: [0x80 | ch, n, 0] });
+    }
+    tracks.push(track(events));
+  }
+  const head = Buffer.alloc(14); head.write('MThd'); head.writeUInt32BE(6, 4); head.writeUInt16BE(1, 8); head.writeUInt16BE(tracks.length, 10); head.writeUInt16BE(TICKS * 4, 12);
+  const file = `${out}/${f.replace('.json', '.mid')}`;
+  writeFileSync(file, Buffer.concat([head, ...tracks]));
+  console.log(`${file}: ${tracks.length} tracks, ${plan.events.length} notes`);
+}

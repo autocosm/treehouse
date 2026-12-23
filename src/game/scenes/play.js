@@ -67,6 +67,7 @@ import { createWordFx } from '../art/word-fx.js';
 import { debugFoes } from '../systems/foes.js';
 import * as ART from '../art/draw-world.js';
 import { createSound } from '../systems/sound.js';
+import { debugMusic } from '../systems/music.js';
 import { createStrings } from '../ui/strings.js';
 import { loadFonts } from '../ui/fonts.js';
 import { createGameHud } from '../ui/hud-layout.js';
@@ -85,6 +86,7 @@ export function createPlayScene(game) {
     async enter(ctx, params = {}) {
       sim = null; fx = null; shownComplete = false; demo = null;
       levelId = params.level ?? 'level-01';
+      game.music?.cue(levelId);
       const dm = params.demo ? await loadDemo(game, levelId) : null;
       const level = await loadLevel(levelId, game.assets);
       const table = await game.assets.json('strings:en', 'data/strings/en.json');
@@ -159,9 +161,9 @@ export function createPlayScene(game) {
         fx.backdrop.update(sim.values.light, sim.clock.t, sim.T.backdrop, sim.weather?.outage);
         fx.effects.update(dt, v, fx.backdrop); fx.hud.update(dt); fx.words.update(dt);
         const steps = fx.lukeView ? fx.lukeView.update(sim.player, dt, sim.T) : [];
-        fx.sound?.update(dt, steps);
+        fx.sound?.update(dt, steps); game.music?.follow(sim, dt);
       }
-      if (game.overlay.visible) { debugSim(sim, game.overlay); demo?.debug(game.overlay); if (fx) { game.overlay.section('RENDER'); { const b = fx.backdrop.phase; game.overlay.value('backdrop', `${b.from} > ${b.to} ${b.k.toFixed(2)} windows ${fx.backdrop.windows.toFixed(2)}`); } game.overlay.value('anim', fx.lukeView ? `${fx.lukeView.anim.name} ${fx.lukeView.anim.index}` : 'greybox'); game.overlay.value('hands', `${glovesOn(sim.player) ?? 'bare'}${fx.lukeView ? ` red ${fx.lukeView.hands.red(sim.player).toFixed(2)}` : ''}`); game.overlay.value('words', fx.words.words.map((w) => w.word).join(' ') || '-'); game.overlay.value('sound', `${fx.sound?.last ?? 'off'} voices ${game.sfx?.voices ?? 0}${game.mixer?.unlocked ? '' : ' (locked)'}`); if (fx.kit) game.overlay.value('baked', `${fx.kit.stats().count} in ${Math.round(fx.kit.stats().ms)} ms`); game.overlay.value('particles', fx.particles.live()); game.overlay.value('lights', `${fx.lighting.count} ambient ${fx.lighting.ambient.toFixed(2)}`); } }
+      if (game.overlay.visible) { debugMusic(game.music, game.overlay); debugSim(sim, game.overlay); demo?.debug(game.overlay); if (fx) { game.overlay.section('RENDER'); { const b = fx.backdrop.phase; game.overlay.value('backdrop', `${b.from} > ${b.to} ${b.k.toFixed(2)} windows ${fx.backdrop.windows.toFixed(2)}`); } game.overlay.value('anim', fx.lukeView ? `${fx.lukeView.anim.name} ${fx.lukeView.anim.index}` : 'greybox'); game.overlay.value('hands', `${glovesOn(sim.player) ?? 'bare'}${fx.lukeView ? ` red ${fx.lukeView.hands.red(sim.player).toFixed(2)}` : ''}`); game.overlay.value('words', fx.words.words.map((w) => w.word).join(' ') || '-'); game.overlay.value('sound', `${fx.sound?.last ?? 'off'} voices ${game.sfx?.voices ?? 0}${game.mixer?.unlocked ? '' : ' (locked)'}`); if (fx.kit) game.overlay.value('baked', `${fx.kit.stats().count} in ${Math.round(fx.kit.stats().ms)} ms`); game.overlay.value('particles', fx.particles.live()); game.overlay.value('lights', `${fx.lighting.count} ambient ${fx.lighting.ambient.toFixed(2)}`); } }
       if (game.input.pressed('pause') && !sim.over && !demo) game.scenes.push('pause', { level: levelId });
       // after the in-level banner has had its moment, the level-complete screen (M8)
       if (sim.complete && !shownComplete && (sim.completeT ?? 0) > T_COMPLETE) { shownComplete = true; sim.completeScreen = true; game.scenes.push('levelComplete', { sim, demo: !!demo }); }

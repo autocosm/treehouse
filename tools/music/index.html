@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Treehouse jukebox</title>
+<meta name="claude:search" content="A music player for a pixel-art treehouse game. Pick one of three original songs (metal, J-pop, or both), start it, and drag a slider from quiet to trouble to hear guitars and drums join in. A dusk street scene reacts: a man hammers to the beat and a raccoon turns up. Also called a sound test or soundtrack preview.">
+<meta name="viewport" content="width=device-width">
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Cabin;src:url(../../assets/fonts/cabin-500.woff2);font-weight:500}
+@font-face{font-family:Cabin;src:url(../../assets/fonts/cabin-700.woff2);font-weight:700}
+:root{color-scheme:dark;--bg:#1c1230;--ink:#f6ead8;--dim:#bba9c9;--gold:#ffe25a;--hot:#ff6a3c;--line:#4b3566}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Cabin,system-ui,sans-serif;overflow-x:clip}
+#stage{position:relative;height:clamp(230px,42vw,380px);overflow:hidden;background:linear-gradient(#43238a,#a33c86 45%,#ff8a4a 80%)}
+#stage>*{position:absolute;image-rendering:pixelated}
+#far,#near{left:0;right:0;background-repeat:repeat-x}
+#far{bottom:40px;height:203px;background-image:url(../../assets/plates/dusk/town.png);background-size:932px 167px;background-position:0 100%}
+#near{bottom:22px;height:189px;background-image:url(../../assets/plates/dusk/near.png);background-size:548px 189px}
+#ground{left:0;right:0;bottom:0;height:34px;background:#3a2430;border-top:7px solid #3f7a35}
+.actor{bottom:30px;transform-origin:50% 100%}
+#luke{left:max(16px,calc(50% - 130px));width:172px;height:168px;background:url(../../assets/sprites/luke.png)}
+#pest{left:calc(50% + 30px);width:144px;height:96px;background:url(../../assets/sprites/raccoon.png);transition:transform .7s,opacity .4s}
+#pest.away{transform:translateX(60vw);opacity:0}
+h1{left:0;right:0;top:18px;margin:0;text-align:center;font-size:clamp(32px,6vw,48px);line-height:1.05;color:var(--gold);text-shadow:0 3px 0 #2a1a24}
+main{max-width:860px;margin:auto;padding:24px 16px 40px;display:grid;gap:24px}
+#songs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+button{font:inherit;color:inherit;background:#2b1c47;border:2px solid var(--line);border-radius:8px;min-height:44px;padding:10px 14px;text-align:left;cursor:pointer}
+button b{display:block;font-weight:700;font-size:18px}
+button span{color:var(--dim);font-size:14px;line-height:1.35;display:block}
+button[aria-pressed=true]{border-color:var(--gold);background:#3d2766}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#play{background:var(--gold);color:#2a1a24;border:0;font-weight:700;font-size:18px;padding:10px 28px;text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+#now{color:var(--dim)}
+label{display:block;font-weight:700;font-size:18px}
+input{width:100%;height:44px;margin:0;accent-color:var(--hot)}
+.marks{display:flex;justify-content:space-between;color:var(--dim);font-size:14px}
+#layers{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px 18px}
+#layers div{font-size:15px}
+#layers i{display:block;height:8px;border-radius:4px;background:#2b1c47;overflow:hidden}
+#layers i::before{content:"";display:block;height:100%;width:var(--v,0%);background:var(--hot)}
+@media(prefers-reduced-motion:reduce){#pest{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage" aria-hidden="true"><div id="far"></div><div id="near"></div><div id="ground"></div><div id="luke" class="actor"></div><div id="pest" class="actor away"></div><h1>Treehouse jukebox</h1></div>
+<main>
+<div id="songs" role="group" aria-label="Song"></div>
+<div class="row"><button id="play" type="button">Play</button><span id="now" role="status">Three songs, played live by the game's own synth.</span></div>
+<div><label for="mood">How much trouble Luke is in</label>
+<input id="mood" type="range" min="0" max="100" value="52">
+<div class="marks"><span>Standing about</span><span>Working</span><span>Raccoon!</span></div></div>
+<div id="layers" aria-label="Instruments playing"></div>
+</main>
+<script type="module">
+import { createMixer, createMusic } from '../../src/engine/audio/index.js';
+const $ = (id) => document.getElementById(id), ids = ['load-bearing', 'sunday-carpenter', 'idol-hands'];
+const blurb = { 'load-bearing': 'Drop-C metal in 7/8, with tribal toms', 'sunday-carpenter': 'J-pop; the title is Japanese for a weekend DIYer', 'idol-hands': 'Both at once: gallops under an idol-pop tune' };
+const mixer = createMixer({ volumes: { master: 0.9, music: 0.8 } }), music = createMusic(mixer), songs = {};
+let pick = ids[0], on = false, beat = 0;
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+await Promise.all(ids.map(async (id) => { songs[id] = await (await fetch(`../../data/music/${id}.json`)).json(); }));
+$('songs').append(...ids.map((id) => {
+  const b = document.createElement('button'), t = document.createElement('b'), s = document.createElement('span');
+  b.type = 'button'; b.id = id; t.textContent = songs[id].title; s.textContent = blurb[id]; b.append(t, s);
+  b.onclick = () => { pick = id; on = true; show(); };
+  return b;
+}));
+function show() {
+  for (const id of ids) $(id).setAttribute('aria-pressed', id === pick);
+  $('play').textContent = on ? 'Stop' : 'Play';
+  $('layers').replaceChildren(...Object.keys(songs[pick].layers).map((n) => { const d = document.createElement('div'); d.id = `layer-${n}`; d.append(n === 'twin' ? 'double kick' : n, document.createElement('i')); return d; }));
+}
+$('play').onclick = () => { on = !on; show(); };
+const HAMMER = [1032, 516, 688, 860];
+function frame() {
+  music.intensity = $('mood').value / 100;
+  music.play(on ? songs[pick] : null); music.update();
+  const s = music.stats(), playing = on && s.section !== 'baking' && s.section !== '-';
+  if (on) $('now').textContent = playing ? `Section: ${s.section}` : 'Tuning up…'; else $('now').textContent = "Three songs, played live by the game's own synth.";
+  for (const l of s.layers) $(`layer-${l.name}`)?.style.setProperty('--v', `${on ? l.level * 100 : 0}%`);
+  beat = playing && !calm ? (mixer.ctx.currentTime * songs[pick].bpm) / 60 : 0;
+  const x = playing ? HAMMER[Math.floor((beat % 1) * 4)] : 1032;
+  $('luke').style.backgroundPosition = `-${x}px -336px`;
+  const pest = music.intensity > 0.72;
+  $('pest').classList.toggle('away', !pest);
+  $('pest').style.backgroundPosition = `-${pest ? 144 * Math.floor((beat * 2) % 4) : 0}px 0`;
+  requestAnimationFrame(frame);
+}
+show(); frame();
+</script>
+</body>
+</html>

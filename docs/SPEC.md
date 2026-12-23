@@ -55,7 +55,7 @@ The MVP is two short linear levels in one front yard, about 3–5 minutes each, 
 - Free placement building, hub or Metroidvania structure (free roam back to earlier areas within a level is in).
 - Long time scale: deliveries, seasons, weather (planned after the MVP).
 - Gamepad and touch input (the input layer is ready for them).
-- Music, a level editor, WebGL.
+- A level editor, WebGL. (Music was here too until Mike asked for it, 2026-12-23: see docs/MILESTONES.md.)
 
 ## Controls
 
@@ -178,7 +178,7 @@ Fourteen engines, each a folder with a small public API. Build them in the order
 | 10 | Structure | Socket graph, load per addition, per-structure integrity, wear, weak spots, repair, collapse | Load + wear + repair + collapse |
 | 11 | Renderer | Layer stack, parallax, camera, sprites and animation, tile drawing | Full |
 | 12 | Lighting and particles | Darkness overlay with light cut-outs, flashes, pooled particles | Basic |
-| 13 | Audio | Web Audio mixer, procedural sound effects from parameter presets | Sound effects only |
+| 13 | Audio | Web Audio mixer, procedural sound effects from parameter presets | Sound effects only (music came after the MVP) |
 | 14 | UI and debug | HUD meters, objective panel, speech bubbles, menus, debug overlay, tunables panel | Full |
 
 Persistence (save / load to localStorage) and the level and progression manager sit in the game layer, not as engines.

@@ -9,7 +9,19 @@ Levels, additions and everything else that is content, as JSON. Code never hard-
 | `additions/` | One file per treehouse addition | `id`, `level`, `load`, `capacity`, `requires`, `tiles` (tile rects to patch), `spawns` (ladder, ramp, decor; M10: a `ramp` can carry `id` and `surface` (`rough`, `tread`, M11: `smooth`, the board lane), `rampSurface` (`ramp`, `surface`) and `rampRail` (`ramp`) patch an earlier ramp, and a collapsed addition removes its ramps; Level 4: `fuel`, `genStart`, `cable` with `run` and `points` (`"bridge"` follows the live bridge deck), `breaker`, `lamp`, `fridge`, `switchOn`), `art`. Additions with `load: 0` (fuel, cable) are not structure |
 | `themes/` | One per season: afternoon, dusk, overcast, autumn, lateautumn (Level 6), frost (Level 7), winter (Level 8), spring (Level 1, and Level 9); `night` holds the fallback night sky | `plates` (folder in assets/plates/), `skies` (`dawn`, `morning` for a set drawn at sunset, `day`, `evening`, `night`: names in assets/plates/skies/), `tint` (land colour for each part of the day, multiplied), `moonlit` (haze added to `far` and `town` at night), `moon` [x, y] px in the night sky, haze, `sky` stops (fallback), ambient darkness, grade; `art` (M7): leaf, trunk, grass, dirt, rim, fg, lit, wall, roof, trim colours the bakers build ramps from |
 | `sfx/` | `presets.json`: procedural sound presets, one per sound name the game plays (engine/audio/sfx.js) | `wave` (square, triangle, sawtooth, sine, noise), `freq` [start, end] Hz, `filter` [type, Hz], `lfo` [rate Hz, depth Hz], `dur` s, `env` [attack, decay, sustain 0..1, release], `vol` 0..1 |
+| `music/` | `playlist.json` (place -> song; `default` for the rest) and one score per song | see [Music](#music) below |
 | `demo/` | One autoplay script per level: floors, links (stairs, ladders, bridge), goal steps with captions | see [demo/README.md](demo/README.md) |
 | `strings/` | `en.json` | key -> text, or an array to pick a one-liner from; `intermission.<level>` is the list of cards shown after that level (M8); `workday.*` are the lights-out, wake and delivery lines; `demo.*` are the demo captions |
 
 Ramps: a `stair` is opt-in (hold W at the foot, S at the top) and can cross other stairs, so switchbacks work; a `terrain` slope is ground you always follow (hills and dips). Both are 15° in the shipped levels.
+
+## Music
+
+A score is what a MIDI file holds, written as text. `bpm`, `gain`, `layers`, `chords` (names for `C4+E4+G4`), `patterns`, and `form`: the patterns in playing order (`{ "play": "chorus", "up": 2 }` plays one 2 semitones higher). The song loops.
+
+- **Layer:** `inst` (`drums`, or an instrument from `src/engine/audio/instruments.js`), `gain`, `pan`, `room` (reverb), `from` / `until` (the intensity, 0..1, at which it fades in / out), `voicing` (semitones added to every note, `[0, 7, 12]` is a power chord), `follows` and `shift` (play another layer's line, moved by semitones; `""` in a pattern rests it).
+- **Pattern:** `steps` (sixteenth notes) and a line per layer. A line shorter than the pattern repeats to fill it and must fit a whole number of times, so a 7-step figure can run against a 16-step beat.
+- **Notes:** `C#4:3` is a pitch and a length in steps (1 if left out); `-:2` rests; `C2.` is palm-muted; `C2!` accented; `[C2. C2.]*4` repeats; `|` is only for reading.
+- **Drums:** a tab per piece, one letter a step: `x` hit, `X` accent, `o` ghost note, `-` nothing. `k` kick, `s` snare, `h` / `o` hats, `r` ride, `b` ride bell, `c` crash, `n` china, `1`-`4` toms high to floor, `p` clap.
+
+Listen at `/tools/music/`; `node tools/music/export-midi.mjs` writes `.mid` files for GarageBand or any other music program.

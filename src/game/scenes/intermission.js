@@ -19,6 +19,7 @@ export function createIntermissionScene(game) {
     async enter(ctx, params = {}) {
       ready = false; i = 0; t = 0; demo = !!params.demo;
       next = params.next ?? 'level-02';
+      game.music?.cue('intermission');
       const table = await game.assets.json('strings:en', 'data/strings/en.json');
       lines = table?.[`intermission.${params.from ?? 'level-01'}`] ?? [];
       if (!lines.length) return finish();
