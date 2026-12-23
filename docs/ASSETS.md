@@ -5,7 +5,7 @@ Nothing is generated at runtime. Everything under `assets/` is a static file; pr
 | Folder | Contents | Made by |
 | --- | --- | --- |
 | `assets/plates/<season>/` | `far.png`, `town.png`, `near.png`, `town_lit.png`, `near_lit.png` and `plates.json` (density, and each plate's y, w, h, mirror, lit) for 8 seasons | Figma AI images, processed by `tools/art/plates/process.py` |
-| `assets/plates/skies/` | 11 skies, 1280x720 | the same script |
+| `assets/plates/skies/` | 12 skies, 1280x720 | the same script |
 | `assets/sprites/` | A sheet + atlas each for Luke, raccoon, coyote, squirrel, crow; `props.png` + `props.json` (named rects) | Figma AI images, processed by `tools/art/sprites/process.py` |
 | `assets/textures/` | `wood.png`, `bark.png`, `leaves.png`, `textures.json` | the same script |
 | `assets/fonts/` | `pixel-5x7.json`, `pixel-3x5.json` glyph rows | extracted from the sandbox v4 fonts |
@@ -25,6 +25,8 @@ The valley and the town sink more slowly than the street, so climbing opens a vi
 **Seasons and hours.** A theme (`data/themes/*.json`) names a land set (`plates`) and a sky for each part of the day (`skies`: dawn, day, evening, night; a missing one is the day's). `src/game/art/backdrop.js` blends the two parts of the day nearest to the clock's light. The land is one picture per season: `tint` multiplies it for dawn, evening and night, and `moonlit` lifts the valley and town a little at night. `moon` is where the night sky's moon sits, so the lighting can glow round it. Lit windows are a separate `_lit.png` that fades in after dark. Which level uses which season is in [DESIGN-DECISIONS.md](DESIGN-DECISIONS.md). `?theme=winter` shows any level in another season.
 
 **Seams.** `far` and `near` are drawn next to their mirror image, so the seam always lines up. `town` ships at double width with its mirrored half baked in, because steeples and water towers are erased from that half (`LANDMARKS`).
+
+**First frost** has no raw pictures of its own: `frost.py` makes it from the late autumn land (less orange, white on roofs, lawns and upper edges) and the autumn sky.
 
 **Night skies** are saved brighter than they look in play: the lighting overlay darkens the whole frame at night (`NIGHT_GAIN`).
 

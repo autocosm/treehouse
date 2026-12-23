@@ -5,7 +5,7 @@ import { PHASES, PLATE_ORDER } from '../../src/game/art/themes.js';
 import { tunables } from '../../src/game/tunables.js';
 
 const LEVELS = ['level-01', 'level-02', 'level-03', 'level-04', 'level-05', 'level-06'];
-const SETS = ['afternoon', 'dusk', 'overcast', 'autumn', 'lateautumn', 'morning', 'winter', 'spring'];
+const SETS = ['afternoon', 'dusk', 'overcast', 'autumn', 'lateautumn', 'frost', 'winter', 'spring'];
 const isNode = typeof process !== 'undefined' && process.versions?.node;
 const exists = async (rel) => {
   const url = new URL(`../../${rel}`, import.meta.url);

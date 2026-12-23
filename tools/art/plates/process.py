@@ -14,12 +14,13 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from windows import WINDOWS  # noqa: E402 (python3 -I leaves the script folder off the path)
+from frost import cold_sky, frosted  # noqa: E402 (python3 -I leaves the script folder off the path)
+from windows import WINDOWS  # noqa: E402
 
 RAW, OUT = sys.argv[1], sys.argv[2]
 D = 2           # image px per game px
 GROUND = 320    # the ground line on screen, game px, when the camera is at the bottom of a level
-SKIES = ['afternoon', 'dusk', 'overcast', 'autumn', 'lateautumn', 'morning', 'winter', 'spring', 'twilight', 'night', 'stormnight']
+SKIES = ['afternoon', 'dusk', 'overcast', 'autumn', 'lateautumn', 'morning', 'winter', 'spring', 'twilight', 'night', 'stormnight', 'frost']
 # haze colour; near: (scale, raw rows cut off the bottom); town: (scale, rows cut)
 THEMES = {
     'afternoon':  ('#c8dcec', (0.33, 0), (0.26, 0)),
@@ -27,7 +28,7 @@ THEMES = {
     'overcast':   ('#a8b0b8', (0.33, 0), (0.26, 0)),
     'autumn':     ('#e6d2bc', (0.285, 0), (0.24, 60)),
     'lateautumn': ('#a07078', (0.285, 0), (0.25, 0)),
-    'morning':    ('#e8dcc0', (0.285, 50), (0.24, 40)),
+    'frost':      ('#b4c4dc', (0.285, 0), (0.25, 0)),  # late autumn's pictures, frosted (frost.py)
     'winter':     ('#b4c0d2', (0.285, 0), (0.23, 0)),
     'spring':     ('#d4e8ec', (0.30, 0), (0.24, 0)),
 }
@@ -43,12 +44,18 @@ MOON = (127, 62)  # game px; the game lights the sky round it, so it stays as pa
 LANDMARKS = {
     'afternoon': [(650, 716, 525), (1200, 1304, 555)], 'dusk': [(215, 335, 572), (1135, 1205, 582)],
     'overcast': [(695, 760, 552), (1180, 1286, 560)], 'autumn': [(175, 256, 440), (1546, 1646, 500)],
-    'lateautumn': [(256, 380, 500), (1374, 1450, 512)], 'morning': [(238, 320, 480), (790, 856, 510), (1326, 1446, 500)],
+    'lateautumn': [(256, 380, 500), (1374, 1450, 512)],
     'winter': [(284, 372, 500), (1410, 1536, 520)], 'spring': [(244, 322, 490), (1412, 1516, 512)],
 }
 
 
+LANDMARKS['frost'] = LANDMARKS['lateautumn']
+
+
 def raw(name):
+    layer, _, theme = name.partition('_')
+    if theme == 'frost':
+        return cold_sky(raw('sky_autumn')) if layer == 'sky' else frosted(layer, raw(layer + '_lateautumn'))
     im = Image.open(os.path.join(RAW, name + '.png')).convert('RGBA')
     return im.crop((TRIM[name], 0, im.width, im.height)) if name in TRIM else im
 
@@ -156,7 +163,7 @@ def build(theme):
     put('far', haze(shrink(far.crop((0, y0, far.width, y1)), FAR_SCALE), colour, HAZE['far']), FAR_TOP)
     for k, s, cut, foot in (('town', ts, tcut, TOWN_FOOT), ('near', ns, ncut, NEAR_FOOT)):
         im = raw(f'{k}_{theme}'); y0, y1 = content(im, cut)
-        lit = shrink(windows(theme, k, im).crop((0, y0, im.width, y1)), s)
+        lit = shrink(windows('lateautumn', k, raw(f'{k}_lateautumn')) if theme == 'frost' else windows(theme, k, im).crop((0, y0, im.width, y1)), s)
         art = shrink(im.crop((0, y0, im.width, y1)), s, 150 if k == 'town' else 105)  # a lower cut keeps the power lines whole
         h = art.height
         if k == 'town':  # the mirrored half without its landmarks: a strip that repeats half as often
@@ -167,7 +174,7 @@ def build(theme):
         else:
             art = under(art, KERB * D)
         put(k, haze(art, colour, HAZE[k]), foot - h // D)
-        if WINDOWS.get((theme, k)):
+        if theme == 'frost' or WINDOWS.get((theme, k)):
             save(lit, f'{d}/{k}_lit.png', 24); place[k]['lit'] = True
     with open(f'{d}/plates.json', 'w') as f:
         json.dump(place, f); f.write('\n')

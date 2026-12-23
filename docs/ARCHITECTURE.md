@@ -100,7 +100,7 @@ treehouse/
 │   ├── strings/
 │   │   └── en.json
 │   ├── themes/
-│   │   └── afternoon, dusk, overcast, autumn, lateautumn, morning, winter, spring, night .json
+│   │   └── afternoon, dusk, overcast, autumn, lateautumn, frost, winter, spring, night .json
 │   └── README.md
 ├── docs/
 │   ├── ARCHITECTURE.md
@@ -272,6 +272,7 @@ treehouse/
 ├── tools/
 │   ├── art/
 │   │   ├── plates/
+│   │   │   ├── frost.py
 │   │   │   ├── process.py
 │   │   │   └── windows.py
 │   │   ├── sprites/   process.py, characters.py, props.py, textures.py

@@ -21,7 +21,7 @@ Useful URL flags:
 | `?debug` | Debug toolbar and keys (see [Debug tools](#debug-tools)) |
 | `?level=level-04` | Skip the title and start a level (with the save's earlier builds, or the defaults) |
 | `?level=test-room` | The movement test room |
-| `?theme=winter` | Show the level in another season (`afternoon`, `dusk`, `overcast`, `autumn`, `lateautumn`, `morning`, `winter`, `spring`) |
+| `?theme=winter` | Show the level in another season (`afternoon`, `dusk`, `overcast`, `autumn`, `lateautumn`, `frost`, `winter`, `spring`) |
 | `?demo` | Start the autoplay demo |
 | `?mute` | Start muted |
 | `?scene=boot` | The M1 engine smoke test |
