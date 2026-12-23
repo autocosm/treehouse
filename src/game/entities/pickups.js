@@ -1,12 +1,13 @@
 // Pickups: wearables (hard hat, gloves, rubber gloves for live wires (Level 4): walk into one to wear it, Mike 2026-12-22), strength tokens (walk over; 3 make a strength
-// step), heart containers (walk over; +1 max heart, full refill). Milestone: M4. A heart
-// container is Luke's for good: the save lists the levels he found one in (Mike, 2026-12-23).
+// step), heart containers (walk over; +1 max heart, full refill). Milestone: M4. There are three heart containers in the whole
+// game (Mike, 2026-12-23), each with an `id`: `bridge`, `nest` and `sycamore`. Each hangs in its place in every level that has
+// that place until Luke takes it; then it is his for good (save.hearts) and never shows again.
 // M14: loot a crow dropped (walk over: the nails or tape come back; entities/crow.js). M15: the air horn (walk over: blasts).
 
 import { collectLoot } from './crow.js';
 
 export function spawnPickup(world, def) {
-  return world.spawn({ pickup: { kind: def.kind, x: def.x, y: def.y, taken: false } }, ['pickup']);
+  return world.spawn({ pickup: { kind: def.kind, id: def.id ?? null, x: def.x, y: def.y, taken: false } }, ['pickup']);
 }
 
 export const pickupsSystem = {
@@ -27,12 +28,10 @@ export const pickupsSystem = {
       } else if (q.kind === 'loot') {
         collectLoot(sim, q);
       } else if (q.kind === 'heart') {
-        const had = sim.heartsHad?.includes(sim.level.def.id); // found on an earlier visit: it only heals
-        if (had && p.quarters >= p.maxQuarters) continue;
         q.taken = true;
-        if (!had) p.maxQuarters = Math.min(sim.T.hearts.max * 4, p.maxQuarters + 4);
-        p.quarters = p.maxQuarters; sim.say(p, had ? 'All patched up.' : `Heart container! ${p.maxQuarters / 4} hearts.`);
-        if (!had) sim.events.emit('heartContainer', { level: sim.level.def.id, hearts: p.maxQuarters / 4, x: q.x, y: q.y });
+        p.maxQuarters = Math.min(sim.T.hearts.max * 4, p.maxQuarters + 4); p.quarters = p.maxQuarters;
+        sim.say(p, `Heart container! ${p.maxQuarters / 4} hearts.`);
+        sim.events.emit('heartContainer', { id: q.id, hearts: p.maxQuarters / 4, x: q.x, y: q.y });
       }
     }
   },

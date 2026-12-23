@@ -6,7 +6,7 @@ so run level03.py first. Run from the repo root: python3 tools/levels/level04.py
 data/levels/level-04.json and the l4-* additions."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from yard import built, HOUSE, LEFT, SPAWN, at, beam_pile, plank_pile, house_front, stations
+from yard import built, heart_at, HOUSE, LEFT, SPAWN, at, beam_pile, plank_pile, house_front, stations
 from trees import scaffold_decor, PERCH_SUPPORTS, post
 L3 = json.load(open('data/levels/level-03.json'))
 W, H, T, GY = L3['width'], L3['height'], 32, 640
@@ -71,7 +71,7 @@ objects = [
   {"type": "pickup", "kind": "gloves", "x": 2120, "y": GY},
   {"type": "pickup", "kind": "rubber", "x": 2975, "y": GY},
   {"type": "pickup", "kind": "token", "x": 1880, "y": LOFT_Y},
-  {"type": "pickup", "kind": "heart", "x": 2680, "y": MAIN_Y},
+  heart_at("bridge", MAIN_Y),
 ]
 lvl = {"id": "level-04", "name": "Electrification", "theme": "dusk",
   "clock": {"start": 0.68, "rate": 0.4, "cloud": 0.1},

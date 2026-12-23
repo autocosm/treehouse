@@ -34,7 +34,8 @@ Settled Dec 18-19, 2026 across seven question tracks. The spec (docs/SPEC.md, "V
   - Raccoon: scratches (1 quarter, a hat is no help) and steals 2 nails by day, clings to his back at night until J.
   - Squirrel: volleys of 3 aimed acorns. An acorn is 2 quarters (was 1, which the hat cancelled), 1 on the hat, and with the hat he keeps his grip.
   - Crow: a peck is 2 quarters (was only a theft), every 13 s or so (was 26), two passes.
-  - Containers are saved per level, so replaying a level can't farm hearts; the container only heals the second time.
+  - Heart containers (Mike, 2026-12-23): three in the whole game, so 6 hearts at most (`hearts.max` 8 -> 6): the second oak's bridge (first in Level 3), the crow's nest (Level 6), the sycamore's landing at the top of the express lane (Level 7). They last across levels.
+  - Claude's calls: `save.hearts` lists the places (`bridge`, `nest`, `sycamore`), so replaying can't farm hearts; one he has is gone from every level, one he missed still hangs in the later ones. Before that there were five, saved by level; old saves are converted.
 - Plank thwack (Mike, 2026-12-19): with a plank in hand, J swings it; a hit raccoon or squirrel is knocked flying and hides longer. Luke keeps the plank.
 - Second enemy (Mike asked, 2026-12-19): the squirrel. It chews cable (frays, shorts), drops acorns (the hard hat blocked them until Tougher pests), and is shooed or thwacked like the raccoon.
 - Level 3 power: generator fuel, load against capacity (over it trips the breaker; L resets at the box), fray per cable run (sparks, extra load, shocks without rubber gloves; tape patches it). Electrical tape is the new toolbox supply.

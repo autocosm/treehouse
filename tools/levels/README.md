@@ -4,7 +4,7 @@ Dev-time generators for the greybox levels. They write the JSON in `data/levels/
 
 | File | Writes | Notes |
 | --- | --- | --- |
-| [`yard.py`](yard.py) | (imported) | The shared front yard: the house on its hill, the walled-off yard left of it (`left`), the lumber piles, curb, outlet and board beside the house, the saw and toolbox at the foot of the hill (Mike, 2026-12-19: the walk to the stairs is a third of what it was) |
+| [`yard.py`](yard.py) | (imported) | The shared front yard: the house on its hill, the walled-off yard left of it (`left`), the lumber piles, curb, outlet and board beside the house, the saw and toolbox at the foot of the hill (Mike, 2026-12-19: the walk to the stairs is a third of what it was); `heart_at`: the game's three heart containers |
 | [`haul.py`](haul.py) | (imported) | M11: curb piles (deliveries land there) and the board-lane socket and addition for a Breaking Ground flight |
 | [`trees.py`](trees.py) | (imported) | M9: the stair tree (tulip poplar), its dormant limbs, and the posts, ledgers, braces and knee braces for the scaffold, the platforms, the perch and the loft; the string lights' hook-to-gutter line |
 | [`limbroom.py`](limbroom.py) | `data/levels/limb-room.json`, `data/additions/lr-limb-brace.json` | M13: 44 tiles tall; a poplar with ladders up to an active limb with litter, a thin limb you can brace with a plank, a dead limb to prune, a lookout deck |

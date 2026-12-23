@@ -16,7 +16,7 @@ of its den by the back fence at dusk; an air horn waits on the main platform and
 by the stairs' foot."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from yard import built, BEAM_PILE_X, PLANK_PILE_X
+from yard import built, heart_at, BEAM_PILE_X, PLANK_PILE_X
 from trees import ledger, post, support
 L5 = json.load(open('data/levels/level-05.json'))
 DY, T = 384, 32
@@ -57,7 +57,7 @@ objects += [
     {"type": "lumberPile", "x": 1676, "y": MAIN_Y, "material": "plank", "count": 2, "w": 40},
     {"type": "pickup", "kind": "hat", "x": 610, "y": PLATEAU_Y},
     {"type": "pickup", "kind": "horn", "x": HORN_X, "y": MAIN_Y, "note": "the air horn: J blasts it at a coyote in range (it bolts; the neighbor hears it)"},
-    {"type": "pickup", "kind": "heart", "x": 1500, "y": NEST_Y, "note": "up in the crow's nest"},
+    heart_at("bridge", MAIN_Y), heart_at("nest", NEST_Y),
     {"type": "item", "kind": "cable", "x": 1800, "y": MAIN_Y},
     {"type": "item", "kind": "winch", "x": 1860, "y": MAIN_Y},
     {"type": "item", "kind": "cooler", "x": COOLER_X, "y": GY, "note": "Luke's lunch: walk into it for a lunch break (once a day); the coyote drags it off"},

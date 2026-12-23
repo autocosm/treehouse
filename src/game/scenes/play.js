@@ -101,7 +101,7 @@ export function createPlayScene(game) {
       dm?.attach(s);
       s.events.on('gameOver', () => (dm ? game.scenes.go('title') : game.scenes.push('gameOver', { level: levelId })));
       if (!dm) s.events.on('levelComplete', ({ applied }) => writeSave(recordLevel(loadSave(), levelId, applied, nextLevel(levelId))));
-      if (!dm) s.events.on('heartContainer', ({ level: at }) => writeSave(recordHeart(loadSave(), at)));
+      if (!dm) s.events.on('heartContainer', ({ id }) => writeSave(recordHeart(loadSave(), id)));
       if (LEVEL_ORDER.includes(levelId) && !dm) { const sv = loadSave(); sv.current = levelId; writeSave(sv); } // Continue resumes here
       // M6 rendering: theme sky + plates, lighting, particles, foreground, HUD
       const theme = await loadTheme(game.themeId ?? level.def.theme ?? 'afternoon', game.assets);
