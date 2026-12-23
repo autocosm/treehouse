@@ -74,8 +74,18 @@ export function createTextFont({ family, size, weight = 400, height, baseline, t
   };
 }
 
-/** Break `text` at spaces into lines no wider than `max` px. */
+/** Break `text` at spaces into as few lines as fit in `max` px, of even length (no lone last word). */
 export function wrapText(font, text, max) {
+  const lines = fill(font, text, max);
+  for (let w = max - 10; w > 0; w -= 10) {
+    const even = fill(font, text, w);
+    if (even.length > lines.length || even.some((l) => font.measure(l) > w)) break;
+    lines.splice(0, lines.length, ...even);
+  }
+  return lines;
+}
+
+function fill(font, text, max) {
   const lines = [];
   for (const word of String(text).split(' ')) {
     const last = lines.at(-1);

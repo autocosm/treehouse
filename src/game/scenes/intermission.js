@@ -24,6 +24,7 @@ export function createIntermissionScene(game) {
       if (!lines.length) return finish();
       game.camera = { x: 0, y: 0 };
       fonts = await loadFonts(game);
+      lines = lines.map((l) => wrapText(fonts.big, l, 560));
       vig = await addVignette(game, { theme: 'dusk', stage: 0 });
       hud = game.renderer.addLayer({ order: LAYER.HUD, parallax: 0, draw });
       ready = true;
@@ -49,7 +50,7 @@ export function createIntermissionScene(game) {
     const a = Math.min(1, t / 0.5, (CARD_TIME - t) / 0.4);
     ctx.fillStyle = 'rgba(10,8,16,0.35)'; ctx.fillRect(0, 0, 640, 110);
     ctx.globalAlpha = Math.max(0, a);
-    const rows = wrapText(fonts.big, lines[i] ?? '', 560), step = 24;
+    const rows = lines[i] ?? [], step = 24;
     rows.forEach((row, n) => fonts.big.draw(ctx, row, 320, 46 + (n - (rows.length - 1) / 2) * step, INK, 'center'));
     ctx.globalAlpha = 1;
     fonts.body.draw(ctx, demo ? 'DEMO   any key: title' : 'K skips   Esc skips all', 320, 346, DIM, 'center');

@@ -67,7 +67,7 @@ export function createLevelCompleteScene(game) {
     fonts.big.draw(ctx, info.title.toUpperCase(), 320, 70, GOLD, 'center');
     let y = 100;
     fonts.body.draw(ctx, 'BUILT', 320, y, DIM, 'center'); y += 12;
-    for (const b of info.built.slice(0, 6)) { fonts.body.draw(ctx, b, 320, y, INK, 'center'); y += 10; }
+    for (const b of info.built.slice(0, 6)) { fonts.body.draw(ctx, b, 320, y, INK, 'center'); y += 12; }
     if (info.rewards.length) { y += 4; fonts.body.draw(ctx, 'EARNED', 320, y, DIM, 'center'); y += 12; fonts.body.draw(ctx, info.rewards.join(' / '), 320, y, INK, 'center'); y += 10; }
     if (info.beat) { y += 8; fonts.body.draw(ctx, `"${info.beat.replace(/^\.\.\.\s*/, '')}"`, 320, y, WARM, 'center'); y += 10; }
     if (info.teaser) { y += 6; fonts.big.draw(ctx, info.teaser, 320, y, GOLD, 'center'); }
