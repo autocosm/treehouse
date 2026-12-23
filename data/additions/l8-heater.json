@@ -1,0 +1,15 @@
+{
+  "level": 8,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "heater",
+      "x": 1880,
+      "y": 832
+    }
+  ],
+  "id": "l8-heater",
+  "name": "space heater",
+  "load": 0,
+  "requires": []
+}

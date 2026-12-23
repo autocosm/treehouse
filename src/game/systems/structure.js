@@ -7,10 +7,13 @@
 // M10: an addition that lays a stair flight is a node too: Luke's weight counts while he is on the
 // flight, a rushed flight wears while he carries a heavy load on it, and a collapse takes the flight out.
 // M12: a lumber rack's contents are extra load on its platform; hoisting wears the pulley's rope by stack weight.
+// M17: snow loads the roof, rain wears what lies open to it; an addition that `fallsWith` another comes down with it.
 
 import { createStructure, updateIntegrity, collapseNode, stepDebris, FLAG } from '../engine.js';
 import { rackLoads } from '../entities/rack.js';
 import { stackWeight } from './loads.js';
+import { snowLoads } from './cabin.js';
+import { rainWear } from './weather.js';
 
 export function createStructureGlue(sim) {
   const S = createStructure();
@@ -25,7 +28,7 @@ export function createStructureGlue(sim) {
     if (def.span) rects.push({ ...def.span, tile: null, loose: true }); // no tiles (a rope bridge): a px rect for weight + markers
     for (const r of ramps) rects.push({ x: Math.min(r.x0, r.x1), y: (r.y0 + r.y1) / 2, w: Math.abs(r.x1 - r.x0), h: 8, tile: null, ramp: r }); // M10: marker mid-flight
     S.addNode(def.id, { load: def.load, capacity: def.capacity ?? def.load * 3, supports: def.requires ?? [], integrity: quality ?? 1,
-      meta: { rects, quality: quality ?? 1, name: def.name ?? def.id, ramps } });
+      meta: { rects, quality: quality ?? 1, name: def.name ?? def.id, ramps, fallsWith: def.fallsWith ?? [], metal: !!def.metal } });
   });
   sim.events.on('structure:collapse', ({ id }) => collapse(id));
 
@@ -33,6 +36,7 @@ export function createStructureGlue(sim) {
     const n = S.get(id);
     if (!n) return;
     for (const d of S.dependents(id)) collapse(d.id);   // what rests on it goes too
+    for (const d of [...S.nodes()]) if (d.meta.fallsWith.includes(id)) collapse(d.id);
     sim.level.map.unpatch(n.meta.rects.filter((r) => r.tile).map((r) => r.tile));
     for (const r of n.meta.ramps ?? []) { const i = sim.level.ramps.indexOf(r); if (i >= 0) sim.level.ramps.splice(i, 1); } // M10: the flight goes
     if (sim.player.ramp && n.meta.ramps?.includes(sim.player.ramp)) sim.player.fsm.go('fall');
@@ -55,14 +59,15 @@ export function createStructureGlue(sim) {
       const p = sim.player;
       // Luke's weight on the piece he stands on
       const fx = p.body.x + p.body.w / 2, fy = p.body.y + p.body.h;
-      const racked = rackLoads(sim), c = sim.pulley; // M12: rack contents load their platform; hoisting wears the pulley rope
+      const racked = rackLoads(sim), snow = snowLoads(sim), c = sim.pulley; // M12: rack contents load their platform; hoisting wears the pulley rope
       for (const n of S.nodes()) {
         const onFlight = !!p.ramp && !!n.meta.ramps?.includes(p.ramp);
         const on = onFlight || (p.onGround && n.meta.rects.some((r) => !r.ramp && fx >= r.x && fx <= r.x + r.w && (r.loose ? fy >= r.y - 4 && fy <= r.y + 80 : Math.abs(fy - r.y) < 2)));
-        S.setExtra(n.id, (on ? T.structure.playerLoad * (1 + (p.carry?.weight ?? 0)) : 0) + (racked[n.id] ?? 0));
+        S.setExtra(n.id, (on ? T.structure.playerLoad * (1 + (p.carry?.weight ?? 0)) : 0) + (racked[n.id] ?? 0) + (snow[n.id] ?? 0));
         const w = (sim.wear[n.id] ??= {});
         w.rope = c && c.node === n.id && c.hoisting ? T.load.ropeWear * stackWeight(T, c.stack) : 0;
         w.rushed = n.meta.quality < 1 ? T.haste.rushedWear * (1 - n.meta.quality) * 0.1 : 0;
+        w.rain = rainWear(sim, n);
         // M10 (Q1.2): a rushed flight wears under a heavy load (beam traffic)
         w.rushedLoad = onFlight && n.meta.quality < 1 && (p.carry?.weight ?? 0) >= T.structure.heavyLoad ? T.structure.rushedStairWear * (1 - n.meta.quality) : 0;
       }
@@ -86,7 +91,7 @@ export function weakSpots(sim) {
   for (const n of sim.structure.nodes()) {
     if (n.integrity >= sim.T.structure.weakAt || !n.meta.rects.length) continue;
     const r = n.meta.rects[0];
-    out.push({ id: n.id, x: r.x + r.w / 2, y: r.y, integrity: n.integrity });
+    out.push({ id: n.id, x: r.x + r.w / 2, y: r.y + Math.max(0, r.h - (r.tile ? sim.level.map.tileSize : r.h)), integrity: n.integrity }); // a wall is mended from its foot
   }
   return out;
 }

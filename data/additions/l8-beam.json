@@ -1,0 +1,18 @@
+{
+  "level": 8,
+  "tiles": [],
+  "spawns": [],
+  "id": "l8-beam",
+  "name": "cabin roof beam",
+  "load": 1,
+  "capacity": 24,
+  "requires": [
+    "l8-posts"
+  ],
+  "span": {
+    "x": 1728,
+    "y": 712,
+    "w": 192,
+    "h": 8
+  }
+}

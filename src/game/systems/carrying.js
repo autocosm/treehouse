@@ -45,7 +45,7 @@ export function dropCarried(sim, toss = 0) {
 function setMods(p, T) {
   const C = T.carry;
   const w = (p.carry?.weight ?? 0) * Math.max(0, 1 - T.strength.mitigationPerStep * (p.strength - 1)); // strength softens the load
-  p.mods.speed = Math.pow(C.speedMult, w) * (p.exhausted ? T.stamina.exhaustedSpeed : 1) * (p.slow?.foot ?? 1); // M16: mud
+  p.mods.speed = Math.pow(C.speedMult, w) * (p.exhausted ? T.stamina.exhaustedSpeed : 1) * (p.slow?.foot ?? 1) * (p.iceMult ?? 1); // M16: mud; M17: icy stairs
   p.mods.jump = Math.pow(C.jumpMult, w);
   p.mods.climb = Math.pow(C.climbMult, w);
   p.mods.accel = Math.pow(C.accelMult, w);
@@ -150,6 +150,7 @@ export const carryingSystem = {
           if (near(fx, fy, b.x, b.x + b.w, b.y + b.h, T.carry.reach) && boardInteract(sim, id, head)) return;
         }
       }
+      if (p.carry.kind === 'panel' && grounded && sim.wind.gust > sim.T.panel.warnGust && p.sail > 1) { sim.prompts.show('S', 'Hold it flat', head); return; } // M17
       if (p.ladderBlocked) { sim.prompts.show('W', 'Too heavy', head, true); return; }
       if (grounded && Math.abs(p.body.vx) < 10) sim.prompts.show('L', 'Drop', head);
       if (I.pressed('interact') && grounded) { dropCarried(sim); sim.prompts.used('Drop'); }

@@ -1,0 +1,26 @@
+{
+  "level": 8,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "ladder",
+      "x": 53,
+      "y": 22,
+      "h": 4
+    }
+  ],
+  "id": "l8-posts",
+  "name": "cabin posts and ladder",
+  "load": 1,
+  "capacity": 30,
+  "requires": [],
+  "fallsWith": [
+    "l5-storey"
+  ],
+  "span": {
+    "x": 1728,
+    "y": 824,
+    "w": 192,
+    "h": 8
+  }
+}

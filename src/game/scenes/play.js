@@ -8,6 +8,7 @@
 // Level 4: shed, generator, cables, breaker, lamp, fridge, frays and squirrels (art/draw-power.js), power debug.
 // M15: the coyote, the winch, stair gates, the floodlight, the nest's fittings, the horn (art/draw-night.js); coyote and nest debug.
 // M16: the sycamore, alley, truck, mud, board track, tower framing, zip line and the lumber cart (art/draw-express.js); express debug.
+// M17: the cabin, the snow, the rain and the lightning (art/draw-storm.js); weather and cabin debug.
 // M9: the support debug view (key 5) over everything but the HUD; supports readout in the overlay.
 // Demo mode (params.demo, game/demo/): the autopilot drives its own input, nothing is saved, any key returns to the title.
 
@@ -32,6 +33,9 @@ import { debugCarts } from '../entities/cart.js';
 import { debugZip } from '../entities/zipline.js';
 import { debugDeliveries } from '../systems/deliveries.js';
 import { drawCoyotesArt, drawWinchArt, drawGatesArt, drawFloodlightArt, drawNestArt } from '../art/draw-night.js';
+import { drawCabin, drawStormFittings, drawLyingSnow, drawStormSky, drawFlash } from '../art/draw-storm.js';
+import { debugWeather } from '../systems/weather.js';
+import { debugCabin } from '../systems/cabin.js';
 import { drawCrowsArt, drawLootArt, drawTackleArt, drawLeaves } from '../art/draw-autumn.js';
 import { drawRacks } from '../entities/rack.js';
 import { drawBucket } from '../entities/bucket.js';
@@ -64,7 +68,7 @@ import { VIEW } from '../tunables.js';
 import { loadDemo, exitPressed } from '../demo/demo-mode.js';
 
 const T_COMPLETE = 2.5; // s of banner before the level-complete screen (UI timing, not feel)
-const TILE_COLOURS = { solid: '#5a4a3a', oneway: '#b08a5a', ladder: '#c8a070', hazard: '#d05a4a', shelter: '#3a4a3a', frame: 'rgba(0,0,0,0)' }; // M16: bare joists draw as framing (art/draw-express.js)
+const TILE_COLOURS = { solid: '#5a4a3a', oneway: '#b08a5a', ladder: '#c8a070', hazard: '#d05a4a', shelter: '#3a4a3a', frame: 'rgba(0,0,0,0)', wall: 'rgba(0,0,0,0)' }; // M16: bare joists draw as framing (art/draw-express.js); M17: the cabin's walls (art/draw-storm.js)
 
 export function createPlayScene(game) {
   let sim = null, layers = [], levelId = null, fx = null, shownComplete = false, demo = null;
@@ -117,13 +121,17 @@ export function createPlayScene(game) {
       } else addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => { drawStations(c, s.world, v, 'back', s); drawShed(c, null, s.world, v); drawNeighbor(c, s.neighbor, v); drawExpressBack(c, s, v); } });
       addLayer(createTileRenderer(level.map, { colors: TILE_COLOURS, order: LAYER.TILES, paint: kit?.paint ?? null, density: VIEW.density }));
       addLayer({ order: LAYER.ADDITIONS, parallax: 1, draw: kit
-        ? (c, v) => { ART.drawRampsArt(c, kit, level.ramps, v); drawExpressAdditions(c, s, v); ART.drawBridgeArt(c, kit, s, v); ART.drawPulleyArt(c, kit, s, v); drawTackleArt(c, kit, s, v); drawWinchArt(c, kit, s, v, ITEM_COLOURS); drawGatesArt(c, s, v); drawFloodlightArt(c, s, v); drawNestArt(c, kit, s, v, s.t); ART.drawRackArt(c, kit, s, v); drawBucket(c, s, v, kit); ART.drawDebrisArt(c, kit, s, v); ART.drawBranchesArt(c, kit, s, v); drawPower(c, kit, s, v, s.t); drawStructure(c, s, v, s.t, true); drawSockets(c, s.world, v, s.t, s.player.carry); }
-        : (c, v) => { drawRamps(c, level.ramps, v); drawExpressAdditions(c, s, v); drawBridge(c, s, v); drawPulley(c, s, v, ITEM_COLOURS); drawWinchArt(c, null, s, v, ITEM_COLOURS); drawGatesArt(c, s, v); drawFloodlightArt(c, s, v); drawNestArt(c, null, s, v, s.t); drawRacks(c, s, v, ITEM_COLOURS); drawBucket(c, s, v); drawBranches(c, s, v); drawPower(c, null, s, v, s.t); drawStructure(c, s, v, s.t); drawSockets(c, s.world, v, s.t, s.player.carry); } });
+        ? (c, v) => { ART.drawRampsArt(c, kit, level.ramps, v); drawExpressAdditions(c, s, v); drawCabin(c, kit, s, v); ART.drawBridgeArt(c, kit, s, v); ART.drawPulleyArt(c, kit, s, v); drawTackleArt(c, kit, s, v); drawWinchArt(c, kit, s, v, ITEM_COLOURS); drawGatesArt(c, s, v); drawFloodlightArt(c, s, v); drawNestArt(c, kit, s, v, s.t); ART.drawRackArt(c, kit, s, v); drawBucket(c, s, v, kit); ART.drawDebrisArt(c, kit, s, v); ART.drawBranchesArt(c, kit, s, v); drawPower(c, kit, s, v, s.t); drawStormFittings(c, kit, s, v, s.t); drawLyingSnow(c, s, v); drawStructure(c, s, v, s.t, true); drawSockets(c, s.world, v, s.t, s.player.carry); }
+        : (c, v) => { drawRamps(c, level.ramps, v); drawExpressAdditions(c, s, v); drawCabin(c, null, s, v); drawBridge(c, s, v); drawPulley(c, s, v, ITEM_COLOURS); drawWinchArt(c, null, s, v, ITEM_COLOURS); drawGatesArt(c, s, v); drawFloodlightArt(c, s, v); drawNestArt(c, null, s, v, s.t); drawRacks(c, s, v, ITEM_COLOURS); drawBucket(c, s, v); drawBranches(c, s, v); drawPower(c, null, s, v, s.t); drawStormFittings(c, null, s, v, s.t); drawLyingSnow(c, s, v); drawStructure(c, s, v, s.t); drawSockets(c, s.world, v, s.t, s.player.carry); } });
       addLayer({ order: LAYER.ENTITIES, parallax: 1, draw: kit
         ? (c, v, a) => { ART.drawStationsArt(c, kit, s.world, v); ART.drawPickupsArt(c, kit, s.world, v, s.t); ART.drawItemsArt(c, kit, s.world, v, ITEM_COLOURS); drawCartsArt(c, s, v); ART.drawRaccoonsArt(c, kit, s.world, v, s.t); drawSquirrelsArt(c, kit, s, v, s.t); drawLootArt(c, s, v, s.t); drawCrowsArt(c, kit, s, v, s.t); drawCoyotesArt(c, kit, s, v, s.t); if (lukeView) lukeView.draw(c, s.player, v, a, kit); else drawPlayer(c, s.player, v, a); }
         : (c, v, a) => { drawStations(c, s.world, v, 'front'); drawPickups(c, s.world, v, s.t); drawItems(c, s.world, v); drawCartsArt(c, s, v); drawRaccoons(c, s.world, v); drawSquirrels(c, s, v); drawCrows(c, s, v); drawCoyotes(c, s, v); drawPlayer(c, s.player, v, a); } });
       addLayer(particles);
       addLayer({ order: LAYER.FOREGROUND, parallax: 1, draw: (c, v) => { drawForeground(c, s, v, VIEW, kit?.bushes); drawLeaves(c, s, VIEW, v, s.t); } });
+      if (s.weather) { // M17: the flash behind the land, the rain and snow in front of everything but the dark
+        addLayer({ order: LAYER.SKY + 0.7, parallax: 0, draw: (c) => drawFlash(c, VIEW, lighting.flashT, effects.nearBolt, s.weather.sky.bolts) });
+        addLayer({ order: LAYER.FOREGROUND + 0.5, parallax: 1, draw: (c, v) => drawStormSky(c, s, v, VIEW, s.t) });
+      }
       addLayer(lighting);
       addLayer({ order: LAYER.HUD - 0.5, parallax: 1, draw: (c, v) => { if (game.showSupports) drawSupportsDebug(c, s, v); } }); // M9 debug: key 5
       addLayer({ order: LAYER.HUD, parallax: 0, draw: (c, v) => { s.prompts.draw(c, v); hud.draw(c, v); dm?.draw(c, font, VIEW); } });
@@ -138,7 +146,7 @@ export function createPlayScene(game) {
       sim.step(dt);
       if (fx) {
         const v = game.camera.viewAt(1);
-        fx.backdrop.update(sim.values.light, sim.clock.t, sim.T.backdrop);
+        fx.backdrop.update(sim.values.light, sim.clock.t, sim.T.backdrop, sim.weather?.outage);
         fx.effects.update(dt, v, fx.backdrop); fx.hud.update(dt);
         const steps = fx.lukeView ? fx.lukeView.update(sim.player, dt, sim.T) : [];
         fx.sound?.update(dt, steps);
@@ -181,6 +189,7 @@ function debugSim(sim, overlay) {
   debugCoyotes(sim, overlay);
   debugNest(sim, overlay);
   debugTrack(sim, overlay); debugCarts(sim, overlay); debugDeliveries(sim, overlay); debugZip(sim, overlay); // M16
+  debugWeather(sim, overlay); debugCabin(sim, overlay); // M17
   debugPower(sim, overlay);
   debugStructure(sim, overlay);
   debugSupports(sim, overlay);

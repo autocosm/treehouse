@@ -10,7 +10,8 @@ const INK = '#f4ead2', DIM = '#cfc8dc';
 // 7x7 pixel heart, drawn at 2x: k outline, r fill, w shine (from the prototype)
 const HEART = ['.kk.kk.', 'krrkrrk', 'krwrrrk', 'krrrrrk', '.krrrk.', '..krk..', '...k...'];
 const WORN = [['hat', 'hard hat'], ['gloves', 'gloves'], ['rubber', 'rubber gloves']];
-const NAMES = { beam: 'beam', plank: 'plank', board: 'the board', toolbox: 'toolbox', gascan: 'gas can', lights: 'string lights' };
+const NAMES = { beam: 'beam', plank: 'plank', board: 'the board', toolbox: 'toolbox', gascan: 'gas can', lights: 'string lights',
+  panel: 'steel roofing', door: 'pink door', tarp: 'tarp', gutter: 'gutter', heater: 'space heater', shovel: 'snow shovel', lantern: 'her lantern', battery: 'battery bank' };
 
 /** One heart with `q` quarters (0..4) filled from the left. */
 export function drawHeart(ctx, x, y, q) {

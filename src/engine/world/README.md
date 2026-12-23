@@ -1,6 +1,6 @@
 # engine/world/ · Tilemap, collision, physics, verlet (engines 4-7)
 
-Units are pixels at 640x360 with 32 px tiles. **Status:** tilemap, collision, slopes, bodies, verlet chains, wind, flexing surfaces and rides done.
+Units are pixels at 640x360 with 32 px tiles. **Status:** tilemap, collision, slopes, bodies, verlet chains, wind, weather, flexing surfaces and rides done.
 
 | File | Job | Status |
 | --- | --- | --- |
@@ -12,5 +12,6 @@ Units are pixels at 640x360 with 32 px tiles. **Status:** tilemap, collision, sl
 | [`flex.js`](flex.js) | A flexing walkable segment (M13): dips with the moment of its loads (`give`, `stiffness`), sways with wind, wears when the stress passes 1 and breaks; `heightAt` makes it walkable, null once broken | done (M13) |
 | [`ride.js`](ride.js) | Rides (M16): a line between two anchors that sags (`createLine`, `lineY`, `lineSlope`), a rider sliding along it under gravity, friction and drag up to a top speed (`stepAlong`), and `surfaceY`, the ground under a wheeled thing (terrain ramps and tile tops) | done (M16) |
 | [`wind.js`](wind.js) | Wind value 0..1 from base + seeded value noise + scripted gusts; `force(exposure, base, gustMax)` | done (M5) |
+| [`weather.js`](weather.js) | Weather field (M17): fronts (intensity, cold, lightning) the sky eases toward; rain and snow with squalls, wetness, ice, lying cover, seeded flashes, the push along the wind, and a sampled history for graphs | done (M17) |
 
 Import from [`index.js`](index.js) (game code goes through `src/game/engine.js`).

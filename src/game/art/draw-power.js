@@ -54,7 +54,7 @@ export function drawPower(ctx, kit, sim, view, t) {
   }
   if (P.breaker) drawBreaker(ctx, kit, P, view, t);
   for (const d of P.devices) {
-    if (d.kind === 'lamp') drawLamp(ctx, kit, d, P.live, view, t);
+    if (d.kind === 'lamp') drawLamp(ctx, kit, d, P.live || P.backup, view, t); // M17: or on the battery bank
     else if (d.kind === 'fridge') {
       if (kit) stand(ctx, kit.sprites.fridge, X(d.x, view), Y(d.y + 1, view) + (P.surge > 0 ? Math.floor(t * 20) % 2 : 0));
       else { ctx.fillStyle = '#e8ecf0'; ctx.fillRect(X(d.x - 13, view), Y(d.y - 34, view), 26, 34); }

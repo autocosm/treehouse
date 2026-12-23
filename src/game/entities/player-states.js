@@ -39,6 +39,7 @@ export function physicsStep(p, dt) {
     const fx = p.body.x + p.body.w / 2;
     p.terrainHit = terrainUnder(p.ramps, fx, p.body.y + p.body.h, prevFeet, T.slope.terrainSnap, (p.bailT ?? 0) > 0); // off a ladder: stairs are surfaces too
     if (p.terrainHit && p.onGround && c.groundFlags & FLAG.SOLID && rampHeightAt(p.terrainHit, fx) > p.body.y + p.body.h + 0.5) p.terrainHit = null; // solid floor above the slope wins
+    if (p.terrainHit?.kind === 'flex' && p.onGround) p.terrainHit = null; // M17: a deck laid on a limb wins over the limb swaying up through it (Luke sank through the second storey)
   }
   return c;
 }
