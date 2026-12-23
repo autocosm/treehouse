@@ -56,14 +56,20 @@
     "level-02": [
       "l2-platform-1",
       "l2-platform-2",
-      "l2-platform-3"
+      "l2-platform-3",
+      "l2-board-lane",
+      "l2-keep-out-sign"
     ],
     "level-03": [
+      "l3-board-lane",
       "l3-bridge-anchor",
       "l3-bridge-planks",
       "l3-bridge-railing",
       "l3-pulley",
-      "l3-second-platform"
+      "l3-second-platform",
+      "l3-hammock",
+      "l3-lumber-rack",
+      "l3-workbench"
     ]
   },
   "power": {

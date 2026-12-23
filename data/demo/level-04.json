@@ -1,6 +1,6 @@
 {
   "level": "level-04",
-  "notes": "Happy path for Level 4 on top of Levels 1 and 2: restock (tape is new), hard hat for the squirrel's acorns, two planks up for the loft frame (a raccoon that comes for a plank gets thwacked), a plank ladder to the loft, gas can into the generator, rubber gloves, pull start, three cable runs (ground, up the second oak, along the bridge), breaker on the main platform, work lamp in the loft, switch on. Reflexes shoo the squirrel, tape live frays and reset a tripped breaker.",
+  "notes": "Happy path for Level 4 on top of Levels 1 and 2: restock (tape is new), hard hat for the squirrel's acorns, two planks up for the loft frame (a raccoon that comes for a plank gets thwacked), a plank ladder to the loft, gas can into the generator, rubber gloves, pull start, three cable runs (ground, up the second oak, along the bridge), breaker on the main platform, work lamp in the loft, switch on; the mini fridge goes up in the crate and the bucket rope off the main platform on the way. Reflexes shoo the squirrel, tape live frays and reset a tripped breaker.",
   "floors": {
     "ground": {
       "y": [
@@ -261,12 +261,20 @@
       "build": "l4-cable-2"
     },
     {
+      "caption": "demo.l4.fridge",
+      "build": "l4-fridge"
+    },
+    {
       "caption": "demo.l4.cable3",
       "build": "l4-cable-3"
     },
     {
       "caption": "demo.l4.breaker",
       "build": "l4-breaker"
+    },
+    {
+      "caption": "demo.l4.bucket",
+      "build": "l4-bucket-rope"
     },
     {
       "caption": "demo.l4.lamp",

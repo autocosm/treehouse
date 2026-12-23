@@ -2,7 +2,7 @@
 // Listens to sim events (hurt, socket filled, swing, collapse, level complete, stumble) and watches
 // the player for jumps, landings, pickups and the saw. Never changes the simulation. Footsteps come
 // from Luke's animation frame events. Level 4: thwack, zap (shock, short), breaker trip, the
-// generator's engine thrum near it. Milestone: M7, Level 4.
+// generator's engine thrum near it. Workday: the evening chime and the late bell. Milestone: M7, Level 4.
 
 /**
  * @param {object} sim
@@ -25,6 +25,11 @@ export function createSound(sim, sfx) {
   ev.on('hurt', ({ kind }) => { if (kind === 'shock') play('zap'); });
   ev.on('power:short', () => play('zap', { pitch: 0.8 }));
   ev.on('power:trip', () => play('trip'));
+  // Mike (2026-12-23): the hour strikes: two soft chimes when bed opens (8 PM), four harder bells at the warning hour (10 PM)
+  const bells = []; // { t: s from now, name, opts }
+  const strike = (name, n, gap, pitches) => { for (let i = 0; i < n; i++) bells.push({ t: i * gap, name, opts: { pitch: pitches[i % pitches.length] } }); };
+  ev.on('evening', () => strike('chime', 2, 0.45, [1.25, 1]));
+  ev.on('lateHour', () => strike('bell', 4, 0.4, [1.2, 1]));
   let engineT = 0;
 
   return {
@@ -32,6 +37,8 @@ export function createSound(sim, sfx) {
     /** Once per rendered step, after sim.step. `events` are Luke's animation frame events. */
     update(dt, events = []) {
       const p = sim.player, st = p.fsm.state;
+      for (const b of bells) b.t -= dt;
+      while (bells.length && bells[0].t <= 0) { const b = bells.shift(); play(b.name, b.opts); }
       if (st === 'air' && prev.state !== 'air' && p.body.vy < 0) play('jump');
       if ((prev.state === 'fall' || prev.state === 'air') && st !== 'fall' && st !== 'air' && st !== 'climb') play('land', { volume: Math.min(1, Math.max(0.3, prev.vy / 600)) });
       if (p.carry && !prev.carry) play('pickup');

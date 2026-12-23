@@ -22,6 +22,8 @@ Settled Dec 18-19, 2026 across seven question tracks. The spec (docs/SPEC.md, "V
 - Dropped items and the board persist where set.
 - A day clock drives light; night means bold raccoons and an angry neighbor.
 - Workday (Mike, 2026-12-19): building ends at 11:00 PM, a hard stop. Luke sleeps and wakes the next day (7 AM) to resume; nothing wears overnight. New lumber arrives at 11 AM each new day. This is the seed of a later time and score element.
+- The whole list (Mike, 2026-12-23): every objective shown in the top left must be done before a level ends, extras included, in play and in the demos. Levels may take several days.
+- Bedtime (Mike, 2026-12-23): Luke goes to bed himself, with the 11 PM hard stop as a cutoff. From 8 PM, L at the house door ends the day: rested, and healed a heart if the neighbor had no reason to complain. Miss 11 PM and he nods off on the job, oversleeps to 9 AM, wakes tired, and the neighbor complains. The clock turns yellow at 8 PM and red at 10 PM, each with a sound.
 - Early builds should be sturdy (Mike, 2026-12-19): ropes and decks must not fail quickly this early in the game. An untended raccoon now takes more than a full day to chew through the bridge anchor.
 - Lives: hearts 0 -> -1 life, checkpoint, small cost; lives 0 -> game over. No score; functional rewards.
 - Level 1 has an intermediate platform and no hidden path. In Level 2 Luke builds a crate pulley. Level 3 (electrification) is teased on the Level 2 complete screen.

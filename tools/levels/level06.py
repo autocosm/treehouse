@@ -16,7 +16,7 @@ of its den by the back fence at dusk; an air horn waits on the main platform and
 by the stairs' foot."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from yard import BEAM_PILE_X, PLANK_PILE_X
+from yard import built, BEAM_PILE_X, PLANK_PILE_X
 from trees import ledger, post, support
 L5 = json.load(open('data/levels/level-05.json'))
 DY, T = 384, 32
@@ -89,9 +89,8 @@ objects += [
     {"type": "socket", "id": "l6-flood", "x": 1536, "y": MAIN_Y, "w": 32, "accepts": None, "cost": {"nails": 1}, "addition": "l6-floodlight",
      "requires": [], "required": False, "verb": "Mount light", "note": "a motion floodlight on the stair tree over the stairs' foot (breaker load while lit)"},
 ]
-L5_DEFAULT = [f"l5-{k}-{i}" for k in ('flight', 'treads') for i in (1, 2, 3, 4)] + ["l5-tackle", "l5-brace-1", "l5-brace-2", "l5-storey"]
 lvl = {"id": "level-06", "name": "Crow's Nest", "theme": "autumn",
-  "clock": {"start": 0.72, "rate": 0.4, "cloud": 0.3},
+  "clock": {"start": 0.72, "rate": 0.5, "cloud": 0.3},  # rate 0.4 -> 0.5 (2026-12-23): the build runs into a second day
   "wind": {"seed": 6, "base": 0.4, "gusts": [{"at": 60, "strength": 0.75, "duration": 3}, {"at": 150, "strength": 0.8, "duration": 3},
                                                {"at": 240, "strength": 0.8, "duration": 3}]},
   "supplies": {"rope": True, "tape": True},
@@ -99,7 +98,7 @@ lvl = {"id": "level-06", "name": "Crow's Nest", "theme": "autumn",
   "tileSize": T, "width": W, "height": H, "left": L5['left'], "spawn": lower(L5['spawn']),
   "raise": {"5": 320, "6": DY},
   "inherits": ["level-01", "level-02", "level-03", "level-04", "level-05"],
-  "defaultInherited": {**L5['defaultInherited'], "level-05": L5_DEFAULT},
+  "defaultInherited": {**L5['defaultInherited'], "level-05": built(L5)},
   "power": L5['power'],
   "leaves": {"rate": 0.005},
   "litter": [{**lower(s)} for s in L5['litter']] + [{"x0": 1408, "x1": 1568, "y": NEST_Y, "amount": 0, "max": 0.8}],

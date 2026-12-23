@@ -47,9 +47,9 @@ test('Level 3 demo: bridge, railing, pulley, beams hoisted in the crate, before 
   ok(seen.crate, 'beams went up in the crate'); ok(seen.bridge, 'walked the bridge');
   eq(seen.nights, 0, 'done on day 1'); eq(bot.skipped, 0);
 });
-test('Level 3 demo started at 10:30 PM: sleeps through lights out, finishes on day 2', () => {
+test('Level 3 demo started at 10:30 PM: goes home to bed, finishes on day 2', () => {
   const { sim, bot, seen } = play(L3, D2, { start: 22.5 });
-  eq(seen.nights, 1); eq(sim.day, 2);
+  eq(seen.nights, 1); eq(sim.day, 2); ok(sim.lastNight.home, 'in bed before 11');
   ok(sim.complete, 'complete'); eq(bot.skipped, 0);
 });
 test('the ladder under the bridge end (second oak) can be climbed down from the bridge', () => {
@@ -75,7 +75,15 @@ test('Level 4 demo: loft built up, a plank thwack, generator, 3 cable runs, brea
   ok(sim.power.live, 'power on'); eq(Object.keys(sim.power.runs).length, 3);
   ok(sim.applied.includes('l4-loft-ladder'), 'loft ladder'); eq(bot.skipped, 0);
 });
-test('Level 4 demo started at 9 PM: sleeps through lights out and still powers up', () => {
+test('Level 4 demo started at 9 PM: home to bed in time and still powers up', () => {
   const { sim, bot, seen } = play(L4, D3, { start: 21, secs: 600 });
-  ok(seen.nights >= 1, 'slept'); ok(sim.complete, 'complete'); eq(bot.skipped, 0);
+  ok(seen.nights >= 1, 'slept'); ok(sim.lastNight.home, 'in his own bed'); ok(sim.complete, 'complete'); eq(bot.skipped, 0);
+});
+
+test('every demo script builds every objective its level lists', async () => {
+  for (let n = 1; n <= 6; n++) {
+    const demo = await readJson(`data/demo/level-0${n}.json`), def = await readJson(`data/levels/level-0${n}.json`), steps = new Set(demo.steps.map((s) => s.build));
+    const missed = def.objects.filter((o) => o.type === 'socket' && !steps.has(o.id)).map((o) => o.id);
+    eq(missed.join(), '', `level ${n}`);
+  }
 });

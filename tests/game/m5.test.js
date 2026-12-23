@@ -13,7 +13,7 @@ const bridge = (sim) => { for (const id of ['l3-bridge-anchor', 'l3-bridge-plank
 
 test('Level 3 starts on top of Level 2: default platforms, or what the save recorded', () => {
   const sim = makeSim(L3, calm);
-  eq(sim.applied.filter((id) => id.startsWith('l2-')).join(), 'l2-platform-1,l2-platform-2,l2-platform-3');
+  eq(sim.applied.filter((id) => id.startsWith('l2-')).join(), 'l2-platform-1,l2-platform-2,l2-platform-3,l2-board-lane,l2-keep-out-sign', 'everything on Level 2\'s list');
   ok(sim.applied.includes('l1-top-deck'), 'and Breaking Ground under it');
   sim.put(1930, 384); sim.run(20); eq(sim.player.fsm.state, 'ground', 'standing on inherited platform 3');
   const save = { additions: { 'level-01': ['l1-landing-1'], 'level-02': ['l2-platform-1', 'l2-platform-2', 'l2-platform-3', 'l2-keep-out-sign'] } };
@@ -136,15 +136,16 @@ test('save: record, write, load round trip; bad data gives a fresh save', () => 
   mem.d['treehouse.save'] = '{nope'; eq(loadSave(mem).unlocked.join(), 'level-01');
   resetSave(mem); eq(loadSave(mem).additions['level-02'], undefined);
 });
-test('Level 3 completes when every required socket is filled', () => {
+test('Level 3 completes when every socket is filled, not just the main goal\'s', () => {
   const sim = makeSim(L3, calm);
   let done = false; sim.events.on('levelComplete', () => (done = true));
   for (const id of sim.world.query('socket')) { const s = sim.world.get(id, 'socket'); if (s.required) s.filled = true; }
+  sim.run(2); ok(!done, 'four lines left');
+  for (const id of sim.world.query('socket')) sim.world.get(id, 'socket').filled = true;
   sim.run(2); ok(done);
 });
-test('Level 3 is completable through its sockets: anchor, planks, railing, pulley, two hoisted beams', () => {
+test('Level 3\'s main goal is buildable through its sockets: anchor, planks, railing, pulley, two hoisted beams', () => {
   const sim = makeSim(L3, calm);
-  let done = false; sim.events.on('levelComplete', () => (done = true));
   const p = sim.player;
   p.inv.rope = 4; p.inv.nails = 8;
   sim.put(1920, 384); sim.run(10); buildHere(sim);
@@ -160,7 +161,7 @@ test('Level 3 is completable through its sockets: anchor, planks, railing, pulle
     p.stamina = 1; p.exhausted = false;
     sim.put(2550, 384); sim.run(10); buildHere(sim);
   }
-  ok(done, `complete (${sim.progress.filled}/${sim.progress.required})`);
+  sim.run(1); eq(sim.progress.filled, sim.progress.required, 'main goal done');
 });
 
 const ride = (sim, x, feetY) => { spawnBoard(sim.world, x, feetY); sim.put(x, feetY); sim.run(10); sim.tap({ interact: true }); eq(sim.player.fsm.state, 'ride'); };

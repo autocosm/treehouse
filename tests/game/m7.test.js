@@ -41,6 +41,15 @@ test('Luke picks the right clip for what he is doing', () => {
   eq(lukeClip(P(), { landT: 0, hurtT: 0.2 }), 'hurt'); eq(lukeClip(P({ quarters: 0 }), s), 'ko');
 });
 
+test('sound: two chimes when the evening starts, four bells at the late hour', async () => {
+  const { createSound } = await import('../../src/game/systems/sound.js');
+  const played = [], on = {}, sim = { events: { on: (k, f) => (on[k] = f) }, player: { fsm: { state: 'ground' }, body: { vy: 0, x: 0, w: 24 } } };
+  const snd = createSound(sim, { play: (n) => { played.push(n); return true; } });
+  on.evening(); for (let i = 0; i < 180; i++) snd.update(1 / 60);
+  eq(played.join(), 'chime,chime');
+  on.lateHour(); for (let i = 0; i < 180; i++) snd.update(1 / 60);
+  eq(played.slice(2).join(), 'bell,bell,bell,bell');
+});
 test('sound: jumps, landings, pickups and sim events play presets; the sim is unchanged by it', async () => {
   const L2 = await loadDefs('level-02');
   const played = [];

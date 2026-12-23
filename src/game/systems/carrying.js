@@ -17,6 +17,7 @@ import { powerInteract, powerReady, finishPull } from './power.js';
 import { rackInteract } from '../entities/rack.js';
 import { bucketInteract } from '../entities/bucket.js';
 import { spawnStation } from '../entities/stations.js';
+import { bedInteract } from './workday.js';
 
 const near = (fx, fy, x0, x1, y, reach) => fx >= x0 - reach && fx <= x1 + reach && Math.abs(fy - y) <= 40;
 
@@ -150,6 +151,7 @@ export const carryingSystem = {
     }
 
     if (!grounded) return;
+    if (bedInteract(sim, head, fx, fy)) return; // evenings, at the house door
     const S = T.supplies, rope = !!sim.level.def.supplies?.rope, tape = !!sim.level.def.supplies?.tape; // L3 on: rope; L4 on: electrical tape
     const full = p.inv.nails >= S.nailsMax && (!rope || p.inv.rope >= S.ropeMax) && (!tape || p.inv.tape >= S.tapeMax);
     if (tool?.type === 'toolbox' && (!full || I.held('down'))) { // full and not carrying it off: items beside it come first

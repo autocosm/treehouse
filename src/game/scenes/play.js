@@ -32,6 +32,7 @@ import { drawBucket } from '../entities/bucket.js';
 import { debugLoads } from '../systems/loads.js';
 import { debugBoard } from '../entities/board.js';
 import { debugWorkday } from '../systems/workday.js';
+import { debugObjectives } from '../systems/objectives.js';
 import { debugPower } from '../systems/power.js';
 import { debugLimbs, drawBranches } from '../entities/limb.js';
 import { debugGrip } from '../systems/grip.js';
@@ -176,6 +177,7 @@ function debugSim(sim, overlay) {
   debugSupports(sim, overlay);
   debugLimbs(sim, overlay);
   debugGrip(sim, overlay);
+  debugObjectives(sim, overlay);
   debugWorkday(sim, overlay);
   const { world } = sim;
   for (const id of world.query('socket')) { const s = world.get(id, 'socket'); overlay.box(s.x, s.y - 40, s.w, 40, s.filled ? '#888' : '#9fd0ff'); overlay.label(s.x, s.y - 50, `${s.id} ${s.have}/${s.need}`); }

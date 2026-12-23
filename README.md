@@ -43,7 +43,7 @@ All keys can be remapped in Settings. Sound starts after your first key press.
 
 ### Levels
 
-Each level starts on top of what you built in the levels before it.
+Each level starts on top of what you built in the levels before it. A level ends only when everything on the list in the top left is done, the extras below included.
 
 | Level | Goal | What it adds |
 | --- | --- | --- |
@@ -65,13 +65,13 @@ When a level is done, the level-complete screen lists what you built and what yo
 - **The coyote** (Level 6) comes out of its den by the back fence at dusk. It gets bolder in the dark, stalks Luke on the ground and up the stairs (never ladders), lunges for 3/4 of a heart and drags off anything left in the yard, the lunch cooler too. A swing scares it off half the time, the board outruns it, a stair gate keeps it off the stairs, a motion floodlight sends it running, and the air horn (J near it) always does, though the neighbor hears.
 - **Wear.** Pieces wear under load and collapse at 0 integrity. Repair weak spots with J.
 - **Live wires** (Level 4) shock you when they are frayed. Rubber gloves stop the shock, and tape fixes the fray. Too much load, or a dead short, trips the breaker.
-- **Lights out** at 11 PM. Luke sleeps and goes back to work the next morning, and lumber arrives at the curb at 11 AM.
+- **Bedtime.** A level can take several days. At 8 PM the clock turns yellow and chimes: from then on, L at the house door sends Luke to bed. He's up at 7 AM, rested, with a heart back if the neighbor never had to complain. At 10 PM the clock turns red, a bell rings and a red arrow points home. At 11 PM he nods off wherever he is, sleeps in to 9 AM, starts the day tired, and the neighbor has a word. Lumber arrives at the curb at 11 AM from day 2.
 - **Loads.** The crate holds 3 planks or 1 beam (S + L unloads); load it in a rush and something may slip out. A lumber rack holds 6 items up high (raccoons raid it at night). S + L picks up the toolbox; set it down anywhere and L restocks from it again (nails never run out, 10 a restock). The tool bucket hauls nails up by rope. The block and tackle (Level 5) takes two beams at once, at half the crate's speed.
 - **The board** by the house: L rides it and S + L carries it. Lean with A/D to drive and lean back to brake. It charges at the outlet. With a plank in hand, L rides with it (beams are too heavy). Hold W at a flight's foot to ride up it, and S at its top to ride down; stall on the climb and you're on foot. Treads rattle; a board lane (1 plank) makes a flight smooth.
 
 ## Demo mode
 
-Watch demo on the title screen, `?demo`, or 30 s of idling on the title plays each level's happy path by itself, with a caption per objective. The autopilot presses the same actions a player would, nothing is saved, and any key returns to the title. Scripts live in [data/demo/](data/demo/README.md).
+Watch demo on the title screen, `?demo`, or 30 s of idling on the title plays each level's happy path by itself, every objective on the list, with a caption for each. In Level 6 Luke goes home to bed and finishes on day 2. The autopilot presses the same actions a player would, nothing is saved, and any key returns to the title. Scripts live in [data/demo/](data/demo/README.md).
 
 ## Debug tools
 
@@ -110,6 +110,7 @@ The toolbar's Level button jumps straight to any level, any level on the default
 | 12 | Loads and stations | Done: crate stacks, lumber rack, portable toolbox, tool bucket |
 | 13 | Taller world, live limbs | Done: flexing limbs (active, braced, dead), pruning and falling branches, grip and leaf litter, vertical camera look, the limb room (debug Level list) |
 | 14 | Level 5: Going Up | Done: the taller world, spiral stair, block and tackle, crows, falling leaves, second storey, demo |
+| - | Whole list, bedtime | Done: every objective is needed to finish a level (demos too), go to bed at the house door from 8 PM, evening clock colors and chimes |
 | 15 | Level 6: Crow's Nest | Done: the coyote and its counters, the electric winch, the tower frame and crow's nest, telescope, weather vane, lunch cooler, demo |
 
 Details and checks are in [docs/MILESTONES.md](docs/MILESTONES.md). Per-engine status is in [src/engine/README.md](src/engine/README.md).

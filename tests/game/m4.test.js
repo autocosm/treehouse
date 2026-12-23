@@ -52,7 +52,7 @@ test('a raccoon knocks a carried beam out of your hands, and a swing scares it o
 });
 test('additions become structure nodes; load flows down', () => {
   const sim = makeSim(L2, calm); for (let i = 0; i < 3; i++) build(sim, i);
-  ok(sim.complete);
+  eq(sim.progress.filled, 3);
   const s = sim.structure;
   eq([...s.nodes()].map((n) => n.id).filter((id) => id.startsWith('l2-')), ['l2-platform-1', 'l2-platform-2', 'l2-platform-3']);
   ok(s.loadOn('l2-platform-1') >= 12, `piece 1 carries ${s.loadOn('l2-platform-1')}`);

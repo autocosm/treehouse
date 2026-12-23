@@ -1,6 +1,6 @@
 {
   "level": "level-03",
-  "notes": "Happy path for Level 3 on top of Level 2's platform: rope and nails (the hard hat sits next to the board, so the demo leaves it), anchor ropes, two planks up the ladder for the deck, gloves and a rope top-up at the far toolbox, the railing, the crate pulley, two beams hoisted to frame the second platform (the planner picks the pulley over carrying beams round by the stairs and bridge).",
+  "notes": "Happy path for Level 3 on top of Level 2's platform: rope and nails (the hard hat sits next to the board, so the demo leaves it), anchor ropes, two planks up the ladder for the deck, gloves and a rope top-up at the far toolbox, the railing, the crate pulley, two beams hoisted to frame the second platform and the rest of the list: the lumber rack, a board lane on flight B, the toolbox up to the workbench, the hammock (the planner picks the pulley over carrying beams round by the stairs and bridge).",
   "floors": {
     "ground": { "y": [ 596, 700 ], "x": [ 0, 3200 ] },
     "landing1": { "y": [ 536, 552 ], "x": [ 1630, 1762 ] },
@@ -32,6 +32,10 @@
     { "caption": "demo.l3.railing", "build": "l3-railing" },
     { "caption": "demo.l3.pulley", "build": "l3-pulley" },
     { "caption": "demo.l3.frame", "build": "l3-frame" },
+    {"caption": "demo.l3.rack", "build": "l3-rack"},
+    {"caption": "demo.l3.lane", "build": "l3-board-lane"},
+    {"caption": "demo.l3.bench", "build": "l3-bench"},
+    {"caption": "demo.l3.hammock", "build": "l3-hammock"},
     { "caption": "demo.l3.done", "wait": 3 }
   ]
 }

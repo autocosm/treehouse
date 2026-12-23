@@ -1,6 +1,6 @@
 {
  "level": "level-06",
- "notes": "Happy path for Level 6 on top of Levels 1-5 (everything 384 px lower: the level is 12 rows taller). Restock, hard hat, the stair gate (the coyote's counter), the air horn on the way up, cable and winch on the main platform, then the tower's beams go up on the winch two at a time, the nest's planks up the tower ladder, the telescope. Rides the board on long yard runs. `hoistCost` 100 (default demo.pulleyCost 300): the winch takes two beams at once, so it beats carrying them up the spiral one by one.",
+ "notes": "Happy path for Level 6 on top of Levels 1-5 (everything 384 px lower: the level is 12 rows taller). Restock, hard hat, the stair gate (the coyote's counter), the air horn on the way up, cable and winch on the main platform, then the tower's beams go up on the winch two at a time, the nest's planks up the tower ladder, the telescope. Rides the board on long yard runs. `hoistCost` 100 (default demo.pulleyCost 300): the winch takes two beams at once, so it beats carrying them up the spiral one by one. The floodlight goes up on the way to the cable. With the nest decked it is past 8 PM, so Luke goes home to bed and mounts the telescope and the vane in the morning.",
  "boardHops": true,
  "floors": {
   "ground": {
@@ -395,6 +395,11 @@
    }
   },
   {
+   "caption": "demo.l6.flood",
+   "build": "l6-flood",
+   "at": 1556
+  },
+  {
    "caption": "demo.l6.cable",
    "build": "l6-cable"
   },
@@ -422,9 +427,16 @@
    "at": 1552
   },
   {
+   "bed": true
+  },
+  {
    "caption": "demo.l6.scope",
    "build": "l6-telescope",
    "at": 1440
+  },
+  {
+   "caption": "demo.l6.vane",
+   "build": "l6-vane"
   },
   {
    "caption": "demo.l6.done",

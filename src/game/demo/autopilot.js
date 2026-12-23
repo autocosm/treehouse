@@ -1,6 +1,6 @@
 // Demo autopilot: plays a level's happy path by pressing the same actions a player would. The
 // level's demo JSON (data/demo/<level>.json) lists goal steps (restock, take, build, cut, goto,
-// wait, wear), each with an optional caption that explains the objective on screen. Every step is
+// wait, wear, bed), each with an optional caption that explains the objective on screen. Every step is
 // re-checked against the sim each frame, so losing a beam to a raccoon, a wind stumble, a respawn
 // or the 11 PM lights-out just sends Luke to fetch it again. Reflexes run before the goal: wait
 // while asleep, brace on the bridge in a gust, set a load down and shoo a raccoon that comes for it, patch a
@@ -12,7 +12,7 @@
 // {prune: limb id, at: [x, y]} saws off a marked limb; a crow swooping in gets a swing.
 // M15: the electric winch is hauled from the motor end when Luke is down there (a tripped breaker
 // gets reset first); a coyote after Luke gets the air horn if he has one, else it is shooed like a
-// raccoon. Feel values: tunables.demo. Milestone: demo.
+// raccoon. Evenings, Luke goes home to bed before lights out (demo/bedtime.js). Feel values: tunables.demo. Milestone: demo.
 
 import { createNav, navigate, floorAt, planRoute, floorOf } from './navigate.js';
 import { onBridge } from '../entities/bridge.js';
@@ -20,6 +20,8 @@ import { weakSpots } from '../systems/structure.js';
 import { spareOf } from '../systems/objectives.js';
 import { fraySpots, powerReady } from '../systems/power.js';
 import { rideStep } from './ride.js';
+import { bedtime, goHome } from './bedtime.js';
+import { bedOpen } from '../systems/workday.js';
 import { hoists, winchPowered } from '../entities/pulley.js';
 import { fits } from '../systems/loads.js';
 
@@ -103,6 +105,11 @@ function fetch(bot, sim, kind, keys, dt, want = 1) {
   }
   const piles = [];
   for (const e of sim.world.query('pile')) { const pl = sim.world.get(e, 'pile'); if (pl.kind === kind && pl.count > 0) piles.push({ x: pl.x + pl.w / 2, y: pl.y }); }
+  if (kind === 'toolbox') { // S + L lifts one off its spot
+    const box = nearest(toolboxes(sim), fx); bot.goal = 'pick up the toolbox';
+    if (box && goTo(bot, sim, box.x, box.y, keys, dt) === 'arrived') { keys.down = true; if (bot.last.down) tap(bot, keys, 'interact'); }
+    return box ? 'moving' : 'blocked';
+  }
   const src = nearest(loose, fx) ?? nearest(piles, fx);
   if (!src) { bot.goal = `no ${kind} left`; return 'blocked'; }
   bot.goal = `take a ${kind}`;
@@ -173,6 +180,12 @@ const STEPS = {
     if (p.carry) { bot.goal = `put down the ${p.carry.kind}`; if (p.onGround) tap(bot, keys, 'interact'); return 'moving'; }
     bot.goal = `prune ${s.prune}`;
     if (goTo(bot, sim, s.at[0], s.at[1], keys, dt) === 'arrived') tap(bot, keys, 'tool'); // the reflex keeps J held while sawing
+    return 'moving';
+  },
+  bed(bot, sim, keys, dt, s) { // turn in as soon as bed is open; before that, or once he has slept, carry on (demo/bedtime.js)
+    s.day0 ??= sim.day;
+    if (sim.day > s.day0 || !bedOpen(sim)) return 'done';
+    goHome(bot, sim);
     return 'moving';
   },
   take(bot, sim, keys, dt, s) { return sim.player.carry?.kind === s.take ? 'done' : fetch(bot, sim, s.take, keys, dt); },
@@ -294,7 +307,7 @@ function tick(bot, sim, dt) {
   }
   const s = bot.st, kind = kindOf(s);
   bot.reflex = reflex(bot, sim, keys, dt);
-  if (bot.reflex) { bot.last = keys; return keys; }
+  if (bot.reflex || bedtime(bot, sim, keys, dt)) { bot.last = keys; return keys; }
   bot.t += dt;
   const r = kind === 'caption' ? 'done' : STEPS[kind](bot, sim, keys, dt, s);
   if (r === 'done') bot.st = null;
