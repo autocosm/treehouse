@@ -9,6 +9,7 @@ import { respawn } from './checkpoints.js';
 import { spawnItem } from '../entities/material.js';
 import { truckLine } from './deliveries.js';
 import { stormLine } from './weather.js';
+import { neighborLine } from '../entities/neighbor-yard.js';
 import { boardsLeft, frameLine } from './frame.js';
 
 /** Fail the objective: back to the checkpoint, no life lost. */
@@ -22,6 +23,9 @@ export function failObjective(sim, reason) {
 /** Does this socket hold the level open? Main-goal sockets always; the others in any level that lists objectives (not the test rooms). */
 export const counts = (sim, s) => s.required || !!sim.level.def.objectives;
 
+/** M19: what a crow is flying off with is not lost. */
+function crowLoot(sim) { const out = []; for (const id of sim.world.query('crow')) { const kind = sim.world.get(id, 'crow').loot?.item; if (kind) out.push({ kind }); } return out; }
+
 /** Material still needed by the open objectives, and what is left (piles, loose, carried, crate). */
 function materialCounts(sim) {
   const need = {}, have = {};
@@ -34,7 +38,7 @@ function materialCounts(sim) {
   for (const id of world.query('item')) { const it = world.get(id, 'item'); have[it.kind] = (have[it.kind] ?? 0) + 1; }
   for (const id of world.query('station')) if (world.get(id, 'station').type === 'toolbox') have.toolbox = (have.toolbox ?? 0) + 1; // the workbench takes one
   if (p.carry) have[p.carry.kind] = (have[p.carry.kind] ?? 0) + 1;
-  for (const it of [...(sim.pulley?.stack ?? []), ...(sim.tackle?.stack ?? []), ...(sim.winch?.stack ?? []), ...(sim.racks ?? []).flatMap((r) => r.items), ...(sim.carts ?? []).flatMap((c) => c.stack), ...(sim.truck?.stack ?? [])]) have[it.kind] = (have[it.kind] ?? 0) + 1; // M12: crate stack and racks; M14 tackle, M15 winch
+  for (const it of [...(sim.pulley?.stack ?? []), ...(sim.tackle?.stack ?? []), ...(sim.winch?.stack ?? []), ...(sim.racks ?? []).flatMap((r) => r.items), ...(sim.carts ?? []).flatMap((c) => c.stack), ...(sim.truck?.stack ?? []), ...crowLoot(sim)]) have[it.kind] = (have[it.kind] ?? 0) + 1; // M12: crate stack and racks; M14 tackle, M15 winch
   return { need, have };
 }
 
@@ -102,6 +106,8 @@ export function objectiveLines(sim) {
   if (storm) lines.push({ ...storm, extra: true, timer: !storm.done });
   const boards = frameLine(sim); // M18
   if (boards) lines.push({ ...boards, extra: true });
+  const nap = neighborLine(sim); // M19
+  if (nap) lines.push({ ...nap, extra: true, timer: true });
   for (const id of sim.world.query('socket')) {
     const s = sim.world.get(id, 'socket');
     if (!s.required) lines.push({ text: sim.strings.get(s.id), done: s.filled, extra: true });

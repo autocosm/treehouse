@@ -1,0 +1,16 @@
+{
+  "level": 10,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "boltBench",
+      "x": 2588,
+      "y": 1344,
+      "w": 74
+    }
+  ],
+  "id": "l10-bench",
+  "name": "workbench",
+  "load": 0,
+  "requires": []
+}

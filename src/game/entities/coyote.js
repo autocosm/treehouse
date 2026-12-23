@@ -42,7 +42,7 @@ function onSwing(sim, c, s) {
   if (st === 'den' || st === 'flee' || st === 'thwacked') return;
   const dx = mid(c.body) - s.x, dy = Math.abs(feet(c.body) - s.y);
   if (p.inv.horn > 0 && Math.abs(dx) <= C.hornRange && dy < 120) {
-    p.inv.horn--; sim.noise(C.hornNoise); sim.events.emit('word', { word: 'honk', x: s.x, y: p.body.y });
+    p.inv.horn--; sim.noise(C.hornNoise, { what: 'horn' }); sim.events.emit('word', { word: 'honk', x: s.x, y: p.body.y });
     sim.events.emit('airHorn', { x: s.x, y: s.y, left: p.inv.horn });
     scareRaccoons(sim, s.x, s.y, C.hornRange);
     return scare(sim, c, 'horn');
@@ -53,6 +53,10 @@ function onSwing(sim, c, s) {
   if (how) { c.knock = s.facing; c.blow = how; struck(sim, c, 'coyote', how, at); } else shoo(sim, at);
   scare(sim, c, how ? (how === 'plank' ? 'thwack' : 'hammer') : 'swing', how ? 'thwacked' : 'flee');
 }
+
+/** Frighten it off (M19: the drums do too). */
+export const scareCoyote = (sim, c, why) => { if (!OFF.has(c.fsm.state)) scare(sim, c, why); };
+const OFF = new Set(['den', 'flee', 'thwacked']);
 
 function scare(sim, c, why, then = 'flee') {
   c.bold = Math.max(c.brave, c.bold - sim.T.coyote.scareDrop);
@@ -74,7 +78,7 @@ function scareRaccoons(sim, x, y, range) {
 
 function howl(sim, c) {
   c.howlT = 0;
-  sim.noise(sim.T.coyote.howlNoise);
+  sim.noise(sim.T.coyote.howlNoise, { x: mid(c.body), what: 'howl' });
   sim.texts.push({ text: 'Awoooooo!', x: mid(c.body), y: c.body.y - 14, t: 1.8 });
   sim.events.emit('howl', { x: mid(c.body), y: c.body.y });
 }

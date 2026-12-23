@@ -1,0 +1,16 @@
+{
+  "level": 10,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "shedOutlet",
+      "x": 2482,
+      "y": 1344,
+      "dock": true
+    }
+  ],
+  "id": "l10-dock",
+  "name": "one-wheel dock",
+  "load": 0,
+  "requires": []
+}

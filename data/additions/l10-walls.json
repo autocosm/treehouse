@@ -1,0 +1,48 @@
+{
+  "level": 10,
+  "tiles": [
+    {
+      "layer": "geometry",
+      "x": 75,
+      "y": 35,
+      "w": 7,
+      "h": 3,
+      "type": "wall"
+    },
+    {
+      "layer": "geometry",
+      "x": 75,
+      "y": 39,
+      "w": 7,
+      "h": 3,
+      "type": "wall"
+    }
+  ],
+  "spawns": [
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 2612,
+      "y0": 1133,
+      "x1": 2612,
+      "y1": 1216,
+      "owner": "l10-walls"
+    },
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 2612,
+      "y0": 1261,
+      "x1": 2612,
+      "y1": 1344,
+      "owner": "l10-walls"
+    }
+  ],
+  "id": "l10-walls",
+  "name": "workshop walls",
+  "load": 3,
+  "capacity": 16,
+  "requires": [
+    "l10-floor"
+  ]
+}

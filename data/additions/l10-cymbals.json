@@ -1,0 +1,26 @@
+{
+  "level": 10,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "drums",
+      "part": "cymbals",
+      "x": 2486,
+      "y": 1216,
+      "seat": 2426
+    }
+  ],
+  "id": "l10-cymbals",
+  "name": "cymbals",
+  "load": 1,
+  "capacity": 6,
+  "requires": [
+    "l10-floor"
+  ],
+  "span": {
+    "x": 2500,
+    "y": 1216,
+    "w": 24,
+    "h": 8
+  }
+}

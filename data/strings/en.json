@@ -254,7 +254,11 @@
   "workday.bedNoisySub": "The neighbor had words. Day {day} is done.",
   "workday.wakeRested": "Day {day}. Slept like a log.",
   "workday.wakeLate": "Day {day}. Slept in the yard. Ow.",
-  "neighbor.late": ["You slept in the YARD, Luke.", "I nearly called somebody, Luke.", "You snore, you know."],
+  "neighbor.late": [
+    "You slept in the YARD, Luke.",
+    "I nearly called somebody, Luke.",
+    "You snore, you know."
+  ],
   "demo.bed": "Getting late: home to bed before 11. The list can wait for morning.",
   "demo.l3.lane": "The list has more: a plank smooths flight B for the board.",
   "demo.l3.rack": "A third beam makes a lumber rack.",
@@ -269,6 +273,8 @@
   "level-08.complete": "The treehouse has a room!",
   "level-09.name": "Level 9: Full House",
   "level-09.complete": "The treehouse is full!",
+  "level-10.name": "Level 10: Sound Check",
+  "level-10.complete": "The neighbor slept right through it!",
   "l8.title": "Level 8: Storm Season",
   "l8-main": "Build a cabin, ride out the storm",
   "l8-gutters": "Hang gutters",
@@ -289,7 +295,9 @@
   "l8.snowed": "A foot of snow. That roof!",
   "l8.clear": "Roof's clear.",
   "l8.slip": "Whoa! Ice!",
-  "l8.beat.storm": ["Power's out on the whole street, Luke. Is that thing... taking guests?"],
+  "l8.beat.storm": [
+    "Power's out on the whole street, Luke. Is that thing... taking guests?"
+  ],
   "l9.teaser.house": "Next: Full House",
   "l9.title": "Level 9: Full House",
   "l9-main": "Brace the old frame, then fill it in",
@@ -299,9 +307,42 @@
   "l9.brake": "Power's out. Down she creeps.",
   "l9.gave": "Too much on the old frame! The new room came down.",
   "l9.sagging": "That old deck is barely holding.",
-  "l9.beat.house": ["An elevator. In a tree. Luke, you know it's meant to be for children?"],
-  "l10.teaser.more": "Next: there's always one more thing",
-  "intermission.level-08": ["She's sixteen. She did her homework up there, by lantern, in the blackout.", "The pink door still squeaks. Nobody is allowed to oil it.", "The squirrel pays no rent."],
+  "l9.beat.house": [
+    "An elevator. In a tree. Luke, you know it's meant to be for children?"
+  ],
+  "l10.teaser.house": "Next: Sound Check",
+  "l10.title": "Level 10: Sound Check",
+  "l10-main": "Build a drum loft the neighbor can sleep through",
+  "l10-dock": "Wire a dock for the one-wheel",
+  "l10-lemonade": "Take the neighbor a lemonade",
+  "l10.line.nap": "Neighbor asleep: keep it down",
+  "l10.line.stir": "The neighbor is stirring!",
+  "l10.line.up": "The neighbor is coming for the generator",
+  "neighbor.yard": [
+    "LUKE! I was ASLEEP!",
+    "Was that a DRUM?",
+    "That's IT. Off it goes."
+  ],
+  "neighbor.switch": [
+    "There. Peace and quiet.",
+    "Try it with the power OFF.",
+    "Goodnight, Luke."
+  ],
+  "neighbor.thanks": [
+    "Well. That's neighborly.",
+    "Ooh, lemonade. Carry on.",
+    "You're all right, Luke."
+  ],
+  "drums.heard": "They heard that. From the top.",
+  "l10.beat.house": [
+    "Dad? Was that you? That was... actually good."
+  ],
+  "l11.teaser.pizza": "Next: pizza and a movie",
+  "intermission.level-08": [
+    "She's sixteen. She did her homework up there, by lantern, in the blackout.",
+    "The pink door still squeaks. Nobody is allowed to oil it.",
+    "The squirrel pays no rent."
+  ],
   "demo.l8.intro": "Level 8: storm season. Rain at 5 PM, and there's no roof up there.",
   "demo.l8.tarp": "First the generator: a wet one trips. Tie the tarp over it.",
   "demo.l8.battery": "A battery bank and a bigger breaker: more load, and no trip at the first surge.",
@@ -317,7 +358,16 @@
   "demo.l8.shovel": "Morning. Snow is heavy: shovel the roof before it caves in.",
   "demo.l8.lantern": "Her lantern goes on the porch.",
   "demo.l8.done": "One night, one storm, one dry room.",
-  "intermission.level-09": ["She's seventeen. Six of her friends slept over. The frame didn't so much as creak.", "Everybody takes the elevator up. Nobody takes it down.", "The mail carrier asks for the crow's nest by name."],
+  "intermission.level-09": [
+    "She's seventeen. Six of her friends slept over. The frame didn't so much as creak.",
+    "Everybody takes the elevator up. Nobody takes it down.",
+    "The mail carrier asks for the crow's nest by name."
+  ],
+  "intermission.level-10": [
+    "The band is Luke, two raccoons, and a crow on cymbals.",
+    "The neighbor says it's fine before nine. The neighbor hums along.",
+    "She's eighteen in the fall. She wants a movie night first."
+  ],
   "demo.l9.intro": "Level 9: spring. No taller, no wider: just fuller. The old frame comes first.",
   "demo.l9.hitch": "The elevator kit is on the lumber cart. Hitch it and let the board tow it down the hill.",
   "demo.l9.rails": "Two guide rails up the front of the stair tree, all the way to the crow's nest.",
@@ -334,5 +384,24 @@
   "demo.l9.nest": "One for the crow's nest.",
   "demo.l9.roof": "And the cabin roof is a deck now.",
   "demo.l9.flowers": "Flower boxes for the bunk room. They ride along on the board.",
-  "demo.l9.done": "Same tree, same yard. Full house."
+  "demo.l9.done": "Same tree, same yard. Full house.",
+  "demo.l10.intro": "Level 10: summer. Eight empty tiles under the second platform. Room for a workshop, and a drum loft on top.",
+  "demo.l10.hitch": "The kick drum rides on the lumber cart. Down the hill behind the board, straight in under the platform.",
+  "demo.l10.posts": "Two rooms, in Luke's order. Posts first.",
+  "demo.l10.beam": "Then the beam.",
+  "demo.l10.floor": "Joists on the beam, flooring on the joists.",
+  "demo.l10.walls": "Walls round both rooms, and double doors wide enough for the cart.",
+  "demo.l10.bench": "A workbench.",
+  "demo.l10.bolt": "It turns a beam into a lag bolt, one a day. Sawing is loud: better before the neighbor's nap at 1.",
+  "demo.l10.hoist": "The crate pulley comes indoors as a chain hoist. It stops at the loft too.",
+  "demo.l10.cable": "A cable from the generator next door, and a light.",
+  "demo.l10.kick": "The kick drum is too heavy for a ladder. The chain hoist lifts it.",
+  "demo.l10.toms": "The toms are back at the house. They ride along on the board.",
+  "demo.l10.cymbals": "So do the cymbals. No hops: they crash at every bump.",
+  "demo.l10.dock": "A dock for the one-wheel, out of the rain.",
+  "demo.l10.quilts": "Quilts from the shed on the walls: the neighbor hears less.",
+  "demo.l10.mattress": "The old mattress from the cabin, down the fire pole with Luke.",
+  "demo.l10.lemonade": "A cold lemonade for the neighbor goes a long way.",
+  "demo.l10.play": "One song through, with the light on. Hold L at the stool.",
+  "demo.l10.done": "Not a peep from over the fence."
 }

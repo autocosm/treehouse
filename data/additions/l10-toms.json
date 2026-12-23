@@ -1,0 +1,26 @@
+{
+  "level": 10,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "drums",
+      "part": "toms",
+      "x": 2486,
+      "y": 1216,
+      "seat": 2426
+    }
+  ],
+  "id": "l10-toms",
+  "name": "toms",
+  "load": 1,
+  "capacity": 6,
+  "requires": [
+    "l10-floor"
+  ],
+  "span": {
+    "x": 2452,
+    "y": 1216,
+    "w": 36,
+    "h": 8
+  }
+}

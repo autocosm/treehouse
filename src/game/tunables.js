@@ -33,7 +33,8 @@ export const tunables = {
     reach: 30, dropToss: 60 },
   // weight per material, in "units" that scale the carry penalties (multiplier ^ weight)
   materials: { beam: 1.0, plank: 0.4, lights: 0.2, sign: 0.3, hammock: 0.5, gascan: 0.5, cable: 0.6, breaker: 0.3, lamp: 0.3, fridge: 1.2, toolbox: 1.2, bucket: 0.3, winch: 1.2, cooler: 0.5, trolley: 0.4,
-    panel: 0.7, door: 0.9, tarp: 0.4, gutter: 0.4, heater: 0.6, shovel: 0.3, lantern: 0.2, battery: 0.7, motor: 0.9, window: 0.5, pole: 0.5, flowers: 0.3 }, // M12: the toolbox is too heavy for ladders and the board // L4: the fridge is too heavy for ladders
+    panel: 0.7, door: 0.9, tarp: 0.4, gutter: 0.4, heater: 0.6, shovel: 0.3, lantern: 0.2, battery: 0.7, motor: 0.9, window: 0.5, pole: 0.5, flowers: 0.3,
+    kick: 1.2, toms: 0.5, cymbals: 0.4, quilts: 0.5, mattress: 0.8, dock: 0.4, hoist: 0.7, lemonade: 0.2 }, // M19: the kick drum is too heavy for ladders, the mattress only just isn't // M12: the toolbox is too heavy for ladders and the board // L4: the fridge is too heavy for ladders
   supplies: { toolboxReach: 12, nailsStart: 4, nailsMax: 10, ropeStart: 0, ropeMax: 4, tapeStart: 0, tapeMax: 4 },
   bolt: { holdStart: 0.2, time: 1.4 }, // lag bolts: s S + J is held before the job starts (a tap still swings), and s to drive one in
   stamina: { carryDrain: 0.04, uphillDrain: 0.06, // 0.10 / 0.40 before 15° switchbacks (longer climbs)
@@ -70,7 +71,8 @@ export const tunables = {
   // full crate), a rushed load (haste over spillHaste) is loose with chance haste * spillChance and slips out halfway up,
   // and how close to its old spot a set-down toolbox becomes a restock point again
   load: { weight: { plank: 1, beam: 3, toolbox: 3, gascan: 2, fridge: 3, cable: 1, lights: 1, sign: 1, hammock: 1, breaker: 1, lamp: 1, bucket: 1, winch: 3, cooler: 1, trolley: 1,
-    panel: 1, door: 2, tarp: 1, gutter: 1, heater: 1, shovel: 1, lantern: 1, battery: 2, motor: 3, window: 1, pole: 1, flowers: 1 },
+    panel: 1, door: 2, tarp: 1, gutter: 1, heater: 1, shovel: 1, lantern: 1, battery: 2, motor: 3, window: 1, pole: 1, flowers: 1,
+    kick: 3, toms: 2, cymbals: 1, quilts: 1, mattress: 2, dock: 1, hoist: 2, lemonade: 1 },
     crateCapacity: 3, hoistSlow: 0.25, hoistStamina: 0.25, ropeWear: 0.002, windSwing: 6, swingRate: 2.2, spillHaste: 0.5, spillChance: 0.6, homeReach: 40 },
   rack: { slots: 6, reach: 10, loadPerWeight: 0.3, nightLight: 0.35, raccoonReach: 40, knockEvery: 6, holds: { plank: 1, beam: 1, cable: 1, gascan: 1 } },
   bucket: { nails: 6, reach: 24, haulSpeed: 90, staminaDrain: 0.05, lowerSpeed: 160 },
@@ -114,7 +116,7 @@ export const tunables = {
     pivotSpeed: 40, pivotTime: 0.22, slopeGain: 0.5, leapCarry: 0.6, boardKeep: 0.8, rollFriction: 240,
     // M11 hauling: which items ride along (1 yes, 0 too heavy; Q3.1 default: planks only), balance cost per s at full speed with a plank (scaled by weight),
     // charge drain on a climb, and the stall: slower than stallSpeed up a flight after stallGrace s puts Luke on foot
-    haul: { plank: 1, beam: 0, flowers: 1, window: 1, pole: 1 }, carryPlankBalance: 0.25, climbChargeMult: 2.5, stallSpeed: 40, stallGrace: 0.6 },
+    haul: { plank: 1, beam: 0, flowers: 1, window: 1, pole: 1, toms: 1, cymbals: 1, quilts: 1, dock: 1, lemonade: 1 }, carryPlankBalance: 0.25, climbChargeMult: 2.5, stallSpeed: 40, stallGrace: 0.6 },
 
   // the backdrop: light levels where the day, the low sun and night take over; how far each land plate sinks as the camera climbs; windows light up;
   // the time of day (0..1) a level drawn for sunset turns from its morning (up to noon) to its own light (from about 2:10 PM)
@@ -126,7 +128,17 @@ export const tunables = {
   // warnHour 22.5 -> 22: the walk home from the far oak takes most of an hour on the fastest clock
   workday: { bedHour: 20, warnHour: 22, quitHour: 23, wakeHour: 7, lateWakeHour: 9, lateStamina: 0.5, restQuarters: 4, doorReach: 14,
     deliveryHour: 11, sleepTime: 3, delivery: { plank: 2, beam: 1 } },
-  neighbor: { quietBelowLight: 0.35, hammerNoise: 0.12, buildNoise: 0.15, sawNoise: 0.45, decay: 0.02, appearAt: 0.6 },
+  neighbor: { quietBelowLight: 0.35, hammerNoise: 0.12, buildNoise: 0.15, sawNoise: 0.45, decay: 0.02, appearAt: 0.6,
+    // M19, the neighbor in the yard: hours they nap and sleep, px a noise carries (it fades with distance), share they hear after a lemonade, anger
+    // that makes a napper stir; px/s on foot, s a jolt, a shaken fist, at the switch and a line lasts, s between sips and a sip; noise per s of a bare stair at a run or on the board
+    nap: [13, 15], night: [21, 7], earshot: 2600, lemonade: 0.6, stirAt: 0.3, walk: 90, joltTime: 1, fistTime: 1.6, switchTime: 1, lineTime: 3.5, sipEvery: 9, sipTime: 1.6, stairNoise: 0.12 },
+  // M19 drums: noise per s of playing (heard at any hour), shares the quilts and the mattress let out; s a song (the sound check); px from the stool for L;
+  // pests within range px bolt, every scareEvery s; decks within shakeRange px wear shakeWear per s; noise of crashing cymbals and a dropped drum,
+  // px/s a landing takes to set them off (setting one down is slower), s between crashes on a stair at a run
+  drums: { noise: 0.32, quilts: 0.45, mattress: 0.45, song: 8, reach: 16, range: 420, scareEvery: 0.8, shakeRange: 160, shakeWear: 0.012, crash: 0.35, thump: 0.2, crashSpeed: 400, jangleEvery: 0.6 },
+  // M19 workshop: s at the bench to make a lag bolt out of a beam, bolts a day; the chain hoist: load capacity, rope speed and stamina as shares of the crate pulley's
+  workshop: { boltTime: 2.5, perDay: 1 },
+  chain: { capacity: 8, speed: 1, stamina: 0.5 },
   raccoon: { speed: 130, fleeSpeed: 230, scareReach: 52, bigReach: 96, biteCooldown: 2.2,
     // the leap: s it crouches first, from how far px, px/s along and up, nails it takes; on Luke's back: s between scratches, s it holds on, his speed
     windup: 0.4, leapReach: 88, leap: 270, leapUp: 480, nails: 2, clingEvery: 1.1, clingTime: 4, clingSlow: 0.6,
@@ -145,7 +157,7 @@ export const tunables = {
   // Level 4 power: capacity in load units; fuel 0..1 drains at fuelDrain x (idleFuel + load) per s;
   // over capacity for tripAfter s trips; frays past frayAt spark (sparkLoad each, shock within shockReach px)
   power: { capacity: 1, fuelDrain: 0.0025, idleFuel: 0.2, tripAfter: 0.8, sparkLoad: 0.15, frayAt: 0.6, shockReach: 26,
-    rushedFray: 1.5, loads: { lamp: 0.3, lights: 0.15, fridge: 0.25, winch: 0.3, floodlight: 0.2, outlet: 0.2, heater: 0.25, elevator: 0.3 }, surgeEvery: 18, surgeLoad: 0.25, surgeTime: 1.5,
+    rushedFray: 1.5, loads: { lamp: 0.3, lights: 0.15, fridge: 0.25, winch: 0.3, floodlight: 0.2, outlet: 0.2, heater: 0.25, elevator: 0.3, loftLight: 0.1 }, surgeEvery: 18, surgeLoad: 0.25, surgeTime: 1.5,
     reach: 36, refuelBelow: 0.9, pullTime: 1.2, pullStamina: 0.15, genNoise: 0.01, tapeTime: 1.0, tape: 1 },
   // squirrel (Level 4): runs its deck, chews cable (fray per s), hides up the trunk; throws volleys of acorns at Luke within throwRange px aside and
   // throwDrop px below: every s, s it winds up, acorns a volley and s between them, px they scatter, s of his run it leads by

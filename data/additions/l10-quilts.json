@@ -1,0 +1,16 @@
+{
+  "level": 10,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "soundproof",
+      "kind": "quilts"
+    }
+  ],
+  "id": "l10-quilts",
+  "name": "quilts",
+  "load": 0,
+  "requires": [
+    "l10-walls"
+  ]
+}

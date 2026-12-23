@@ -14,7 +14,7 @@ export function spawnSocket(world, def) {
       id: def.id, accepts: def.accepts, need: def.count ?? 1, have: 0, filled: false,
       addition: def.addition, required: def.required !== false, requires: def.requires ?? [],
       cost: def.cost ?? {}, x: def.x, y: def.y, w: def.w ?? 64, quality: 1, ghost: def.ghost ?? null,
-      verb: def.verb ?? 'Build', time: def.time ?? null, needsPower: !!def.needsPower,
+      verb: def.verb ?? 'Build', time: def.time ?? null, needsPower: !!def.needsPower, play: !!def.play, // M19: played at the drums, not built
     },
   }, ['socket']);
 }

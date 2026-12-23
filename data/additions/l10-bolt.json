@@ -1,0 +1,16 @@
+{
+  "level": 10,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "madeBolt",
+      "id": "bolt-10b"
+    }
+  ],
+  "id": "l10-bolt",
+  "name": "home-made lag bolt",
+  "load": 0,
+  "requires": [
+    "l10-bench"
+  ]
+}

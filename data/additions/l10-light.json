@@ -1,0 +1,31 @@
+{
+  "level": 10,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "loftLight",
+      "x": 2476,
+      "y": 1118,
+      "wire": [
+        [
+          2628,
+          1208
+        ],
+        [
+          2628,
+          1110
+        ],
+        [
+          2476,
+          1106
+        ]
+      ]
+    }
+  ],
+  "id": "l10-light",
+  "name": "loft light",
+  "load": 0,
+  "requires": [
+    "l10-cable"
+  ]
+}

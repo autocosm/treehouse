@@ -56,6 +56,7 @@ export function drawPower(ctx, kit, sim, view, t) {
   if (P.breaker) drawBreaker(ctx, kit, P, view, t);
   for (const d of P.devices) {
     if (d.kind === 'lamp') drawLamp(ctx, kit, d, P.live || P.backup, view, t); // M17: or on the battery bank
+    else if (d.kind === 'loftLight') drawBulb(ctx, d, P.live, view); // M19
     else if (d.kind === 'fridge') {
       if (kit) stand(ctx, kit.sprites.fridge, X(d.x, view), Y(d.y + 1, view) + (P.surge > 0 ? Math.floor(t * 20) % 2 : 0));
       else { ctx.fillStyle = '#e8ecf0'; ctx.fillRect(X(d.x - 13, view), Y(d.y - 34, view), 26, 34); }
@@ -90,6 +91,16 @@ function drawLamp(ctx, kit, d, live, view, t) {
   }
   if (kit) stand(ctx, kit.sprites.lamp, x, y + 17); else { ctx.fillStyle = '#c0c8d0'; ctx.fillRect(x - 7, y + 4, 14, 8); }
   ctx.fillStyle = live ? '#fff8d0' : '#6a6a60'; ctx.fillRect(x - 3, y + 13, 6, 2);
+}
+
+/** M19: the drum loft's shaded bulb on its wire. */
+function drawBulb(ctx, d, live, view) {
+  if (d.wire) cord(ctx, [...d.wire, [d.x, d.y - 8]].map(([x, y]) => [x - view.x, y - view.y]), 1, '#e08a2a', '#241410');
+  const x = X(d.x, view), y = Y(d.y, view);
+  if (live) { ctx.fillStyle = 'rgba(255,230,150,0.16)'; ctx.beginPath(); ctx.moveTo(x - 8, y); ctx.lineTo(x + 8, y); ctx.lineTo(x + 52, y + 80); ctx.lineTo(x - 52, y + 80); ctx.closePath(); ctx.fill(); }
+  ctx.fillStyle = '#1c1a20'; ctx.beginPath(); ctx.moveTo(x - 4, y - 9); ctx.lineTo(x + 4, y - 9); ctx.lineTo(x + 12, y + 1); ctx.lineTo(x - 12, y + 1); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#3f8f62'; ctx.beginPath(); ctx.moveTo(x - 3, y - 8); ctx.lineTo(x + 3, y - 8); ctx.lineTo(x + 10, y); ctx.lineTo(x - 10, y); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = live ? '#fff8d0' : '#6a6a60'; ctx.fillRect(x - 3, y, 6, 3);
 }
 
 /** Frayed runs: sparks while energized, bare copper otherwise. */

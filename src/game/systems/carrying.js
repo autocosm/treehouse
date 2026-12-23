@@ -5,7 +5,7 @@
 // pulley crate and the board (ride / carry). M11: a plank in hand rides the board (board.haul).
 // M12: the crate stacks (entities/pulley.js), lumber racks and the tool bucket hook in here; S + L
 // at a toolbox picks it up (heavy: no ladders, no board); it restocks again once set on a workbench
-// socket or back down where it started. M16: the lumber cart, the truck's tailgate and the zip line's top hook in too. M18: so do the elevator and the fire pole.
+// socket or back down where it started. M16: the lumber cart, the truck's tailgate and the zip line's top hook in too. M18: so do the elevator and the fire pole. M19: the drums and the bolt bench.
 
 import { socketOpen } from '../entities/socket.js';
 import { spawnItem } from '../entities/material.js';
@@ -23,6 +23,8 @@ import { zipInteract } from '../entities/zipline.js';
 import { elevatorInteract } from '../entities/elevator.js';
 import { poleInteract } from '../entities/firepole.js';
 import { truckInteract } from './deliveries.js';
+import { drumsInteract } from '../entities/drums.js';
+import { benchInteract, finishBenchBolt } from './workshop.js';
 
 const HANDS_BUSY = new Set(['ride', 'zip', 'lift', 'pole']); // player states with nothing to interact with
 const near = (fx, fy, x0, x1, y, reach) => fx >= x0 - reach && fx <= x1 + reach && Math.abs(fy - y) <= 40;
@@ -72,6 +74,8 @@ function finishAction(sim, a) {
     }
   } else if (a.type === 'pull') {
     finishPull(sim);
+  } else if (a.type === 'bolt') {
+    finishBenchBolt(sim); // M19
   } else if (a.type === 'saw') {
     p.carry = null;
     const st = a.target;
@@ -87,6 +91,7 @@ export const carryingSystem = {
   update(sim, dt) {
     const { player: p, T, input: I, world } = sim;
     setMods(p, T);
+    p.drumming = false;
     p.cranking = null; // the hoist Luke is winding this step (pulley.js)
     if (HANDS_BUSY.has(p.fsm.state) || p.offBoard) { p.locked = false; p.offBoard = false; return; }
     const fx = p.body.x + p.body.w / 2, fy = p.body.y + p.body.h;
@@ -99,7 +104,7 @@ export const carryingSystem = {
       const key = a.type === 'saw' ? 'tool' : 'interact';
       if (!I.held(key)) { p.action = null; p.locked = false; return; }
       a.t += dt;
-      sim.noise?.(a.type === 'saw' ? T.neighbor.sawNoise * dt : T.neighbor.buildNoise * dt);
+      sim.noise?.(a.type === 'saw' || a.type === 'bolt' ? T.neighbor.sawNoise * dt : T.neighbor.buildNoise * dt);
       if (a.t >= a.dur) { p.action = null; p.locked = false; finishAction(sim, a); }
       return;
     }
@@ -111,7 +116,7 @@ export const carryingSystem = {
     let sock = null;
     for (const id of world.query('socket')) {
       const s = world.get(id, 'socket');
-      if (!socketOpen(world, s) || !near(fx, fy, s.x, s.x + s.w, s.y, T.build.socketReach)) continue;
+      if (s.play || !socketOpen(world, s) || !near(fx, fy, s.x, s.x + s.w, s.y, T.build.socketReach)) continue;
       const fits = s.accepts ? s.accepts === p.carry?.kind : !p.carry;
       if (!sock || fits) sock = s; // prefer the socket that takes what's in hand (sockets can be side by side)
       if (fits) break;
@@ -121,6 +126,7 @@ export const carryingSystem = {
     for (const id of world.query('station')) { const s = world.get(id, 'station'); if (near(fx, fy, s.x, s.x + s.w, s.y, T.supplies.toolboxReach)) tool = s; }
     if (tool?.type === 'toolbox') p.nearSupplies = true;
 
+    if (drumsInteract(sim, head, fx, fy, grounded, dt)) return; // M19
     if (sim.power?.tripped && powerInteract(sim, head, fx, fy, grounded)) return; // a tripped breaker comes before the dead winch beside it
     if (pulleyInteract(sim, head, fx, fy, grounded, dt)) return;
     if (powerInteract(sim, head, fx, fy, grounded)) return;
@@ -140,6 +146,7 @@ export const carryingSystem = {
       }
       return;
     }
+    if (benchInteract(sim, head, fx, fy, grounded)) return; // M19
     if (zipInteract(sim, head, fx, fy, grounded)) return; // M16
     if (elevatorInteract(sim, head, fx, fy, grounded)) return; // M18
     if (poleInteract(sim, head, fx, fy, grounded)) return;

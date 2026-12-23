@@ -1,0 +1,13 @@
+{
+  "level": 10,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "lemonade"
+    }
+  ],
+  "id": "l10-lemonade",
+  "name": "lemonade",
+  "load": 0,
+  "requires": []
+}

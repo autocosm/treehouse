@@ -11,7 +11,7 @@
 // motion in its cone at night (Luke, or the coyote, which it scares off), drawing loads.floodlight.
 // M17 (Level 8): the space heater draws power.loads.heater all the time but in eco mode, so hauling on the
 // winch beside it trips the breaker. The battery bank (Mike, 2026-12-23) comes with a bigger breaker, and covers load over the breaker's capacity
-// until it is flat, charges from what is spare, and keeps the lamp lit while the power is out. M18 (Level 9): the elevator's motor draws power.loads.elevator while it runs. Feel values: tunables.power, battery, flood. Milestone: Level 4, M15.
+// until it is flat, charges from what is spare, and keeps the lamp lit while the power is out. M18 (Level 9): the elevator's motor draws power.loads.elevator while it runs. M19 (Level 10): the drum loft's light (loads.loftLight), and the neighbor who switches the generator off (entities/neighbor-yard.js). Feel values: tunables.power, battery, flood. Milestone: Level 4, M15.
 
 import { hurt } from './damage.js';
 import { elevatorRunning } from '../entities/elevator.js';
@@ -152,7 +152,7 @@ export const powerSystem = {
     const over = runBattery(sim, dt);
     if (P.energized && over) { P.over += dt; if (P.over >= W.tripAfter) trip(sim, 'Overload! Breaker tripped.'); }
     else P.over = 0;
-    if (g.running) { g.fuel = Math.max(0, g.fuel - W.fuelDrain * (W.idleFuel + P.load) * dt); sim.noise(W.genNoise * dt); }
+    if (g.running) { g.fuel = Math.max(0, g.fuel - W.fuelDrain * (W.idleFuel + P.load) * dt); sim.noise(W.genNoise * dt, { x: g.x, what: 'generator' }); }
     // live sparks bite
     const p = sim.player, fx = p.body.x + p.body.w / 2, fy = p.body.y + p.body.h;
     for (const s of sparks) {

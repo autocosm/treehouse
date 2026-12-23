@@ -16,7 +16,8 @@ export function spawnSquirrel(sim, def) {
   const c = { kind: 'squirrel', body: createBody(def.x - Q.w / 2, def.y - Q.h, Q.w, Q.h), face: -1, home: { x: def.home ?? def.x, y: def.y },
     patrol: def.patrol ?? [def.x - 120, def.x + 120], chewCool: 2, acornCool: 2, target: null, sim, tv: 0, hideMult: 1 };
   c.nest = def.nest ?? null; // M17: moves in once this addition stands and the rain drives it inside
-  c.fsm = createFSM(STATES, c.nest ? 'hidden' : 'patrol', c);
+  c.after = def.after ?? null; // M19: moves in once this addition stands (the drum loft's cable)
+  c.fsm = createFSM(STATES, c.nest || c.after ? 'hidden' : 'patrol', c);
   sim.world.spawn({ squirrel: c }, ['squirrel']);
   sim.events.on('swing', (s) => {
     const st = c.fsm.state;
@@ -106,7 +107,7 @@ const STATES = {
   },
   hidden: {
     enter(c) { calm(c); c.body.x = c.home.x - c.body.w / 2; c.body.y = c.home.y - c.body.h; c.body.vx = c.body.vy = 0; c.chewing = false; },
-    update(c, dt, f) { c.tv = 0; if (c.nest && !(c.sim.weather?.phase === 'storm' && c.sim.applied.includes(c.nest))) return; if (f.time > c.sim.T.squirrel.hideTime * c.hideMult) { c.hideMult = 1; c.chewCool = c.sim.T.squirrel.chewCooldown; return 'patrol'; } },
+    update(c, dt, f) { c.tv = 0; if (c.after && !c.sim.applied.includes(c.after)) return; if (c.nest && !(c.sim.weather?.phase === 'storm' && c.sim.applied.includes(c.nest))) return; if (f.time > c.sim.T.squirrel.hideTime * c.hideMult) { c.hideMult = 1; c.chewCool = c.sim.T.squirrel.chewCooldown; return 'patrol'; } },
   },
 };
 

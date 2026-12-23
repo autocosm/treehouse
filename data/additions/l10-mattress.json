@@ -1,0 +1,16 @@
+{
+  "level": 10,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "soundproof",
+      "kind": "mattress"
+    }
+  ],
+  "id": "l10-mattress",
+  "name": "mattress",
+  "load": 0,
+  "requires": [
+    "l10-walls"
+  ]
+}

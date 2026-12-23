@@ -1,4 +1,4 @@
-// The art for Levels 10 to 12 (made before the levels are built, so nothing loads it yet) and the hawk. Mike, 2026-12-23.
+// The art for Levels 10 to 12 (Level 10 loads neighbor, luke_show and soundcheck; the rest waits for its level) and the hawk. Mike, 2026-12-23.
 import { test, eq, ok } from '../harness.js';
 import { readJson } from './helpers.js';
 import { createAtlas } from '../../src/game/engine.js';
@@ -32,7 +32,7 @@ test("Luke's new poses have their gloves", async () => {
 });
 
 test('each level has its things', async () => {
-  const want = { soundcheck: ['drumkit', 'kick', 'toms', 'cymbals', 'workbench', 'hoist', 'quilts', 'mattress', 'lawnchair'],
+  const want = { soundcheck: ['drumkit', 'kick', 'toms', 'cymbals', 'workbench', 'hoist', 'quilts', 'quilt', 'stool', 'dock', 'lemonade', 'mattress', 'lawnchair'],
     movienight: ['tv', 'tvSnow', 'tvCracked', 'tvBox', 'tvBoxDented', 'bracket', 'antenna', 'bench', 'bricks', 'ovenHearth', 'ovenDome', 'oven', 'ovenLit', 'film1', 'film2', 'film3', 'film4'],
     inspection: ['hottub', 'hottubFull', 'hose', 'notice', 'redtag', 'permit', 'plaque', 'groundrod', 'rake', 'leaves', 'brace'] };
   for (const [name, rects] of Object.entries(want)) { const j = await sheet(name); eq(rects.filter((r) => !j.rects[r]), [], name); }

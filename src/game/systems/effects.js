@@ -74,6 +74,7 @@ export function createEffects(sim, { particles, lighting, presets, rand }) {
 function addLights(sim, L, view = null) {
   const seen = (x) => !view || (x > view.x - 40 && x < view.x + 680);
   if (lampLit(sim)) for (const d of sim.power.devices) if (d.kind === 'lamp') { L.addLight(d.x, d.y - 26, 70, 1, '#fff4d0'); L.addLight(d.x, d.y + 10, 170, 0.9, '#ffe0a0'); } // first: the light cap must not crowd it out
+  if (sim.power?.live) for (const d of sim.power.devices) if (d.kind === 'loftLight') L.addLight(d.x, d.y + 40, 130, 1, '#ffe2a8'); // M19
   for (const d of sim.power?.devices ?? []) if (d.kind === 'floodlight' && d.lit > 0) { L.addLight(d.x, d.y, 60, 1, '#fffbe8'); L.addLight((d.x0 + d.x1) / 2, d.groundY - 30, 230, 0.95, '#fff4d0'); } // M15: the motion floodlight
   for (const f of pestsOf(sim)) if (f.c.scared && sim.t - (f.c.spookAt ?? -9) < sim.T.foes.flashTime) L.addLight(f.x, f.y - 12, sim.T.foes.flashGlow, 0.9, '#ffd24a'); // a fright shows in the dark too
   const dark = !!sim.weather?.outage; // M17
