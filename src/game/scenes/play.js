@@ -9,6 +9,7 @@
 // M15: the coyote, the winch, stair gates, the floodlight, the nest's fittings, the horn (art/draw-night.js); coyote and nest debug.
 // M16: the sycamore, alley, truck, mud, board track, tower framing, zip line and the lumber cart (art/draw-express.js); express debug.
 // M17: the cabin, the snow, the rain and the lightning (art/draw-storm.js); weather and cabin debug.
+// Comic words, the red "!" on a threat and the missing-gloves sign (2026-12-23) draw at display size over the dark (art/word-fx.js, foe-alerts.js, luke-hands.js).
 // M9: the support debug view (key 5) over everything but the HUD; supports readout in the overlay.
 // Demo mode (params.demo, game/demo/): the autopilot drives its own input, nothing is saved, any key returns to the title.
 
@@ -59,6 +60,10 @@ import { createSim } from '../sim.js';
 import { createArtKit } from '../art/kit.js';
 import { loadArt } from '../art/sprites.js';
 import { createLukeView } from '../art/luke.js';
+import { glovesOn } from '../art/luke-hands.js';
+import { drawThreats } from '../art/foe-alerts.js';
+import { createWordFx } from '../art/word-fx.js';
+import { debugFoes } from '../systems/foes.js';
 import * as ART from '../art/draw-world.js';
 import { createSound } from '../systems/sound.js';
 import { createStrings } from '../ui/strings.js';
@@ -114,7 +119,7 @@ export function createPlayScene(game) {
       // M7: baked art (greybox if baking fails), Luke's sheet, sound
       const kit = await bakeKit(game, level, theme.def);
       hud.setKit(kit);
-      const lukeView = kit?.luke ? createLukeView(kit.luke) : null;
+      const lukeView = kit?.luke ? createLukeView(kit.luke, s) : null, words = createWordFx(s, kit?.words);
       const sound = game.sfx ? createSound(s, game.sfx) : null;
       if (kit) {
         addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => { ART.drawDecorArt(c, kit, s.world, v, s); drawShed(c, kit, s.world, v); drawExpressBack(c, s, v, kit); } });
@@ -122,10 +127,10 @@ export function createPlayScene(game) {
       } else addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => { drawStations(c, s.world, v, 'back', s); drawShed(c, null, s.world, v); drawNeighbor(c, s.neighbor, v); drawExpressBack(c, s, v); } });
       addLayer(createTileRenderer(level.map, { colors: TILE_COLOURS, order: LAYER.TILES, paint: kit?.paint ?? null, density: VIEW.density }));
       addLayer({ order: LAYER.ADDITIONS, parallax: 1, draw: kit
-        ? (c, v) => { ART.drawRampsArt(c, kit, level.ramps, v); drawExpressAdditions(c, s, v); drawCabin(c, kit, s, v); ART.drawBridgeArt(c, kit, s, v); ART.drawPulleyArt(c, kit, s, v); drawTackleArt(c, kit, s, v); drawWinchArt(c, kit, s, v, ITEM_COLOURS); drawGatesArt(c, s, v); drawFloodlightArt(c, s, v); drawNestArt(c, kit, s, v, s.t); ART.drawRackArt(c, kit, s, v); drawBucket(c, s, v, kit); ART.drawDebrisArt(c, kit, s, v); ART.drawBranchesArt(c, kit, s, v); drawPower(c, kit, s, v, s.t); drawStormFittings(c, kit, s, v, s.t); drawLyingSnow(c, s, v); drawStructure(c, s, v, s.t, true); drawSockets(c, s.world, v, s.t, s.player.carry); }
+        ? (c, v) => { ART.drawRampsArt(c, kit, level.ramps, v); drawExpressAdditions(c, s, v, kit); drawCabin(c, kit, s, v); ART.drawBridgeArt(c, kit, s, v); ART.drawPulleyArt(c, kit, s, v); drawTackleArt(c, kit, s, v); drawWinchArt(c, kit, s, v, ITEM_COLOURS); drawGatesArt(c, s, v, kit); drawFloodlightArt(c, s, v, kit); drawNestArt(c, kit, s, v, s.t); ART.drawRackArt(c, kit, s, v); ART.drawBucketArt(c, kit, s, v); ART.drawDebrisArt(c, kit, s, v); ART.drawBranchesArt(c, kit, s, v); drawPower(c, kit, s, v, s.t); drawStormFittings(c, kit, s, v, s.t); drawLyingSnow(c, s, v); drawStructure(c, s, v, s.t, true); drawSockets(c, s.world, v, s.t, s.player.carry); }
         : (c, v) => { drawRamps(c, level.ramps, v); drawExpressAdditions(c, s, v); drawCabin(c, null, s, v); drawBridge(c, s, v); drawPulley(c, s, v, ITEM_COLOURS); drawWinchArt(c, null, s, v, ITEM_COLOURS); drawGatesArt(c, s, v); drawFloodlightArt(c, s, v); drawNestArt(c, null, s, v, s.t); drawRacks(c, s, v, ITEM_COLOURS); drawBucket(c, s, v); drawBranches(c, s, v); drawPower(c, null, s, v, s.t); drawStormFittings(c, null, s, v, s.t); drawLyingSnow(c, s, v); drawStructure(c, s, v, s.t); drawSockets(c, s.world, v, s.t, s.player.carry); } });
       addLayer({ order: LAYER.ENTITIES, parallax: 1, draw: kit
-        ? (c, v, a) => { ART.drawStationsArt(c, kit, s.world, v); ART.drawPickupsArt(c, kit, s.world, v, s.t); ART.drawItemsArt(c, kit, s.world, v, ITEM_COLOURS); drawCartsArt(c, s, v); ART.drawRaccoonsArt(c, kit, s.world, v, s.t); drawSquirrelsArt(c, kit, s, v, s.t); drawLootArt(c, s, v, s.t); drawCrowsArt(c, kit, s, v, s.t); drawCoyotesArt(c, kit, s, v, s.t); if (lukeView) lukeView.draw(c, s.player, v, a, kit); else drawPlayer(c, s.player, v, a); }
+        ? (c, v, a) => { ART.drawStationsArt(c, kit, s.world, v, s.player.action?.type === 'saw' ? s.player.action.target : null); ART.drawPickupsArt(c, kit, s.world, v, s.t); ART.drawItemsArt(c, kit, s.world, v, ITEM_COLOURS); drawCartsArt(c, s, v, kit); ART.drawRaccoonsArt(c, kit, s, v, s.t); drawSquirrelsArt(c, kit, s, v, s.t); drawLootArt(c, s, v, s.t); drawCrowsArt(c, kit, s, v, s.t); drawCoyotesArt(c, kit, s, v, s.t); if (lukeView) lukeView.draw(c, s.player, v, a, kit); else drawPlayer(c, s.player, v, a); }
         : (c, v, a) => { drawStations(c, s.world, v, 'front'); drawPickups(c, s.world, v, s.t); drawItems(c, s.world, v); drawCartsArt(c, s, v); drawRaccoons(c, s.world, v); drawSquirrels(c, s, v); drawCrows(c, s, v); drawCoyotes(c, s, v); drawPlayer(c, s.player, v, a); } });
       addLayer(particles);
       addLayer({ order: LAYER.FOREGROUND, parallax: 1, draw: (c, v) => { drawForeground(c, s, v, VIEW, kit?.bushes); drawLeaves(c, s, VIEW, v, s.t); } });
@@ -135,8 +140,10 @@ export function createPlayScene(game) {
       }
       addLayer(lighting);
       addLayer({ order: LAYER.HUD - 0.5, parallax: 1, draw: (c, v) => { if (game.showSupports) drawSupportsDebug(c, s, v); } }); // M9 debug: key 5
+      addLayer({ order: LAYER.UI_FROM, parallax: 1, draw: (c, v) => { drawThreats(c, s, v, kit?.words.alert); lukeView?.drawCallout(c, s.player, v, kit); } });
       addLayer({ order: LAYER.HUD, parallax: 0, draw: (c, v) => { s.prompts.draw(c, v); hud.draw(c, v); dm?.draw(c, font, VIEW); } });
-      fx = { effects, backdrop, hud, particles, lighting, lukeView, sound, kit };
+      addLayer({ order: LAYER.HUD + 0.1, parallax: 1, draw: (c, v) => words.draw(c, v, VIEW) }); // over the bubbles, so a blow is never lost among them
+      fx = { effects, backdrop, hud, particles, lighting, lukeView, sound, kit, words };
       demo = dm; sim = s;
     },
     exit() { for (const l of layers) game.renderer.removeLayer(l); layers = []; },
@@ -148,11 +155,11 @@ export function createPlayScene(game) {
       if (fx) {
         const v = game.camera.viewAt(1);
         fx.backdrop.update(sim.values.light, sim.clock.t, sim.T.backdrop, sim.weather?.outage);
-        fx.effects.update(dt, v, fx.backdrop); fx.hud.update(dt);
+        fx.effects.update(dt, v, fx.backdrop); fx.hud.update(dt); fx.words.update(dt);
         const steps = fx.lukeView ? fx.lukeView.update(sim.player, dt, sim.T) : [];
         fx.sound?.update(dt, steps);
       }
-      if (game.overlay.visible) { debugSim(sim, game.overlay); demo?.debug(game.overlay); if (fx) { game.overlay.section('RENDER'); { const b = fx.backdrop.phase; game.overlay.value('backdrop', `${b.from} > ${b.to} ${b.k.toFixed(2)} windows ${fx.backdrop.windows.toFixed(2)}`); } game.overlay.value('anim', fx.lukeView ? `${fx.lukeView.anim.name} ${fx.lukeView.anim.index}` : 'greybox'); game.overlay.value('sound', `${fx.sound?.last ?? 'off'} voices ${game.sfx?.voices ?? 0}${game.mixer?.unlocked ? '' : ' (locked)'}`); if (fx.kit) game.overlay.value('baked', `${fx.kit.stats().count} in ${Math.round(fx.kit.stats().ms)} ms`); game.overlay.value('particles', fx.particles.live()); game.overlay.value('lights', `${fx.lighting.count} ambient ${fx.lighting.ambient.toFixed(2)}`); } }
+      if (game.overlay.visible) { debugSim(sim, game.overlay); demo?.debug(game.overlay); if (fx) { game.overlay.section('RENDER'); { const b = fx.backdrop.phase; game.overlay.value('backdrop', `${b.from} > ${b.to} ${b.k.toFixed(2)} windows ${fx.backdrop.windows.toFixed(2)}`); } game.overlay.value('anim', fx.lukeView ? `${fx.lukeView.anim.name} ${fx.lukeView.anim.index}` : 'greybox'); game.overlay.value('hands', `${glovesOn(sim.player) ?? 'bare'}${fx.lukeView ? ` red ${fx.lukeView.hands.red(sim.player).toFixed(2)}` : ''}`); game.overlay.value('words', fx.words.words.map((w) => w.word).join(' ') || '-'); game.overlay.value('sound', `${fx.sound?.last ?? 'off'} voices ${game.sfx?.voices ?? 0}${game.mixer?.unlocked ? '' : ' (locked)'}`); if (fx.kit) game.overlay.value('baked', `${fx.kit.stats().count} in ${Math.round(fx.kit.stats().ms)} ms`); game.overlay.value('particles', fx.particles.live()); game.overlay.value('lights', `${fx.lighting.count} ambient ${fx.lighting.ambient.toFixed(2)}`); } }
       if (game.input.pressed('pause') && !sim.over && !demo) game.scenes.push('pause', { level: levelId });
       // after the in-level banner has had its moment, the level-complete screen (M8)
       if (sim.complete && !shownComplete && (sim.completeT ?? 0) > T_COMPLETE) { shownComplete = true; sim.completeScreen = true; game.scenes.push('levelComplete', { sim, demo: !!demo }); }
@@ -188,6 +195,7 @@ function debugSim(sim, overlay) {
   debugSquirrels(sim, overlay);
   debugCrows(sim, overlay);
   debugCoyotes(sim, overlay);
+  debugFoes(sim, overlay);
   debugNest(sim, overlay);
   debugTrack(sim, overlay); debugCarts(sim, overlay); debugDeliveries(sim, overlay); debugZip(sim, overlay); // M16
   debugWeather(sim, overlay); debugCabin(sim, overlay); // M17

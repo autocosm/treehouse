@@ -1,1 +1,1 @@
-{"density": 2, "far": {"y": 226, "w": 645, "h": 203}, "town": {"y": 196, "w": 932, "h": 167, "mirror": false, "lit": true}, "near": {"y": 176, "w": 548, "h": 189, "lit": true}}
+{"density": 2, "far": {"y": 226, "w": 645, "h": 203}, "town": {"y": 196, "w": 932, "h": 167, "mirror": false, "lit": true}, "near": {"y": 176, "w": 548, "h": 189, "lit": true}, "morning": true}

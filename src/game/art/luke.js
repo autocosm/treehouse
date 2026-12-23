@@ -2,17 +2,21 @@
 // player's state each rendered step, plays it with the engine animator, and draws the frame at his
 // feet with the lumber behind his shoulder and the hard hat, held item and board on top. Frames carry
 // `head` and `grip` anchors (px from the feet), so what he wears and carries follows the pose. Render-side only; never touches the sim.
-// Frame events (footsteps) are returned for audio. Milestone: M7.
+// Gloves and sore hands go over the frame (luke-hands.js); the crank, starter cord, lumber on the
+// sawhorse and zip trolley fit the hands' anchor (luke-props.js). Frame events (footsteps) are
+// returned for audio. Milestone: M7.
 
 import { createAnimator, drawFrame, lerpPos, stand, imgW, imgH } from '../engine.js';
 import { drawCarried } from './draw-world.js';
+import { createHands } from './luke-hands.js';
+import { crankTurn, standAt, drawPropsBehind, drawPropsFront } from './luke-props.js';
 
 const LUMBER = new Set(['beam', 'plank']);
 
 /**
  * Which clip fits the player right now.
  * @param {object} p player (entities/player.js)
- * @param {{landT: number, hurtT: number}} s view state
+ * @param {{landT: number, hurtT: number, soreT?: number}} s view state
  * @returns {string}
  */
 export function lukeClip(p, s) {
@@ -22,26 +26,38 @@ export function lukeClip(p, s) {
   const lumber = p.carry && LUMBER.has(p.carry.kind);
   if (p.riding) return lumber ? 'carry_idle' : 'balance'; // M11 hauling: the plank stays on his shoulder (Mike)
   if (st === 'climb') return 'climb';
-  if (st === 'zip') return lumber ? 'carry_idle' : 'climb'; // M16: hanging from the zip trolley
+  if (st === 'zip') return 'zip'; // M16: hanging from the zip trolley
   if (lumber && (st === 'air' || st === 'fall' || s.landT > 0)) return 'carry_idle'; // keep the beam on his shoulder
   if (st === 'air') return 'jump';
   if (st === 'fall') return 'fall';
+  if (p.cranking) return 'crank';
+  if (p.action?.type === 'pull') return 'pull';
+  if (p.action?.type === 'saw' || p.repairing?.prune) return 'saw';
   if (p.action?.type === 'build' || p.repairing) return 'hammer';
-  if (p.action) return 'interact';
+  if (p.action || p.bracing) return 'interact'; // braced: both hands on the rope
   if ((p.swingT ?? 0) > 0) return p.swingPlank ? 'interact' : 'hammer'; // plank thwack: arms out, the plank is drawn on top
   if (s.landT > 0) return 'land';
+  if (s.soreT > 0 && !moving && !p.carry) return 'sore'; // shaking a burnt hand
   if (lumber) return moving ? 'carry_run' : 'carry_idle'; // the beam is drawn behind him, at the pose's grip
   return moving ? 'run' : 'idle';
 }
 
+const TUCK = 150, SLIDE = 14; // px/s on the zip line below which he tucks his knees; how fast the picture moves over to a prop (share per s)
+
 /**
- * @param {ReturnType<import('../engine.js').createAtlas>} atlas
+ * @param {ReturnType<import('../engine.js').createAtlas>} atlas @param {object} [sim] for its hurt events
  */
-export function createLukeView(atlas) {
-  const anim = createAnimator(atlas, 'idle');
-  const s = { landT: 0, hurtT: 0, prevState: 'ground', prevIFrames: 0 };
+export function createLukeView(atlas, sim = null) {
+  const anim = createAnimator(atlas, 'idle'), hands = createHands(sim);
+  const s = { landT: 0, hurtT: 0, soreT: 0, prevState: 'ground', prevIFrames: 0, slide: 0 };
+  /** The frame to show: the crank follows the rope and the zip pose his speed, the rest play by the clock. */
+  const pose = (p) => {
+    if (anim.name === 'crank' && p.cranking) return atlas.anim('crank').frames[crankTurn(p.cranking, p.T)] ?? anim.frame();
+    if (anim.name === 'zip' && p.zip) return atlas.anim('zip').frames[Math.abs(p.zip.v) < TUCK ? 1 : 0] ?? anim.frame();
+    return anim.frame();
+  };
   return {
-    anim,
+    anim, hands,
     /** Advance one rendered step. @returns {string[]} frame events, for example 'step' */
     update(p, dt, T) {
       const st = p.fsm.state;
@@ -49,27 +65,36 @@ export function createLukeView(atlas) {
       if (p.iFrames > s.prevIFrames + 0.01) s.hurtT = 0.25;
       s.prevState = st; s.prevIFrames = p.iFrames;
       s.landT = Math.max(0, s.landT - dt); s.hurtT = Math.max(0, s.hurtT - dt);
+      hands.update(dt); s.soreT = hands.sore;
       const clip = lukeClip(p, s);
       anim.play(clip, clip === 'hurt' && s.hurtT > 0.24);
       const run = T?.runSpeed ?? 200;
       if (clip === 'run' || clip === 'carry_run') anim.speed = Math.max(0.5, Math.min(1.6, Math.abs(p.body.vx) / run));
       else if (clip === 'climb') anim.speed = Math.abs(p.body.vy) > 5 ? 1 : 0;
       else anim.speed = 1;
-      return anim.update(dt);
+      const events = anim.update(dt), [to] = p.zip ? [0] : standAt(p, pose(p), p.body.x + p.body.w / 2, p.body.y + p.body.h);
+      s.slide += (to - s.slide) * Math.min(1, SLIDE * dt);
+      return events;
     },
+    /** The missing-gloves sign over his head (UI layer). */
+    drawCallout(ctx, p, view, kit) { hands.callout(ctx, kit, p.T, p.body.x + p.body.w / 2 - view.x, p.body.y - view.y); },
     /** Draw at the interpolated feet position. */
     draw(ctx, p, view, alpha, kit) {
       const [x, y] = lerpPos(p.body, alpha);
       if (p.iFrames > 0 && Math.floor(p.iFrames * 12) % 2 === 0) return; // hurt flicker
-      const fx = x + p.body.w / 2 - view.x, fy = y + p.body.h - view.y, lift = p.riding ? DECK_Y : 0, f = anim.frame(), dir = p.facing < 0 ? -1 : 1;
+      const lift = p.riding ? DECK_Y : 0, f = pose(p), dir = p.facing < 0 ? -1 : 1, wx = x + p.body.w / 2, wy = y + p.body.h;
+      const [mx, my] = p.zip ? standAt(p, f, wx, wy) : [s.slide, 0], fx = wx + mx - view.x, fy = wy + my - view.y;
       const at = (q, dflt) => { const [ax, ay] = f[q] ?? dflt; return [fx + ax * dir, fy - lift + 1 + ay]; };
       if (p.riding) stand(ctx, kit.sprites.board, fx, fy + 1);
-      if (p.carry && LUMBER.has(p.carry.kind) && !((p.swingT ?? 0) > 0)) { // on his shoulder, behind head and hands
+      drawPropsBehind(ctx, kit, p, f, fx, fy + 1, view);
+      if (p.carry && LUMBER.has(p.carry.kind) && !((p.swingT ?? 0) > 0) && p.action?.type !== 'saw') { // on his shoulder, behind head and hands
         const img = kit.items[p.carry.kind], [gx, gy] = at('grip', [0, -54]);
         if (anim.name === 'hammer') stand(ctx, img, fx + 30 * dir, fy + 1); // laid down where he nails it
         else stand(ctx, img, gx + 6 * dir, gy + imgH(img) / 2);
       }
       drawFrame(ctx, atlas, f, fx, fy - lift + 1, p.facing < 0);
+      hands.draw(ctx, atlas, kit.hands, p, f, fx, fy - lift + 1, p.facing < 0);
+      drawPropsFront(ctx, p, f, fx, fy + 1, view);
       const [hx, hy] = at('head', [0, -73]);
       if (p.armor?.hat) stand(ctx, kit.sprites.hat, hx + 2 * dir, hy + 8, p.facing < 0);
       if (p.carry && !LUMBER.has(p.carry.kind)) drawCarried(ctx, kit, p.carry.kind, hx, hy - (p.armor?.hat ? 7 : 1));

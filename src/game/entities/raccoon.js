@@ -8,6 +8,7 @@
 
 import { createBody, integrate, moveAndCollide, terrainUnder, rampHeightAt, approach, createFSM } from '../engine.js';
 import { hurt } from '../systems/damage.js';
+import { blowOf, struck, spook, shoo, calm, held } from '../systems/foes.js';
 
 export function spawnRaccoon(sim, def) {
   const R = sim.T.raccoon;
@@ -20,8 +21,9 @@ export function spawnRaccoon(sim, def) {
     const dx = c.body.x + R.w / 2 - s.x;
     if (c.fsm.state === 'thwacked') return;
     if (Math.sign(dx) !== s.facing || Math.abs(dx) > s.reach || Math.abs(c.body.y + R.h - s.y) >= 40) return;
-    if (s.plank) { c.knock = s.facing; c.fsm.go('thwacked'); sim.say(sim.player, 'THWACK!'); sim.events.emit('thwack', { x: c.body.x + R.w / 2, y: c.body.y, who: 'raccoon' }); return; }
-    c.fsm.go('flee'); sim.say(sim.player, s.big ? 'Shoo!' : 'Scram!');
+    const how = blowOf(sim, s, dx), at = { x: c.body.x + R.w / 2, y: c.body.y };
+    if (how) { c.knock = s.facing; c.blow = how; c.fsm.go('thwacked'); struck(sim, c, 'raccoon', how, at); return; }
+    c.fsm.go('flee'); spook(sim, c, 'raccoon', at); shoo(sim, at);
   });
   return c;
 }
@@ -79,16 +81,22 @@ const STATES = {
     },
   },
   retreat: { update(c, dt, f) { c.tv = -c.face * c.sim.T.raccoon.speed; if (f.time > 0.6) return 'approach'; } },
-  thwacked: { // hit by a swung plank: knocked flying, dazed, then it runs and hides for longer
-    enter(c) { const R = c.sim.T.raccoon; c.face = c.knock; c.body.vx = c.knock * R.thwackKnock; c.body.vy = -R.thwackLift; c.hideMult = R.thwackHide; },
-    update(c, dt, f) { const R = c.sim.T.raccoon; c.tv = c.knock * R.thwackKnock * Math.max(0, 1 - f.time / (R.thwackDaze * 0.6)); if (f.time > R.thwackDaze) return 'flee'; },
+  thwacked: { // hit: held for a beat, knocked flying, dazed, then it runs; a plank hits harder than the hammer and it hides for longer
+    enter(c) { c.face = c.knock; c.launched = false; if (c.blow !== 'hammer') c.hideMult = c.sim.T.raccoon.thwackHide; },
+    update(c, dt, f) {
+      if (held(c, f.time)) return;
+      const R = c.sim.T.raccoon, F = c.sim.T.foes, k = c.blow === 'hammer' ? F.hammerKnock : 1, daze = c.blow === 'hammer' ? F.hammerDaze : R.thwackDaze, t = f.time - F.hitPause;
+      if (!c.launched) { c.launched = true; c.body.vx = c.knock * R.thwackKnock * k; c.body.vy = -R.thwackLift * k; }
+      c.tv = c.knock * R.thwackKnock * k * Math.max(0, 1 - t / (daze * 0.6));
+      if (t > daze) { spook(c.sim, c, 'raccoon', { x: c.body.x + c.body.w / 2, y: c.body.y }); return 'flee'; }
+    },
   },
   flee: {
     enter(c) { c.face = -Math.sign(playerDx(c)) || 1; c.body.vy = -220; },
     update(c, dt, f) { c.tv = c.face * c.sim.T.raccoon.fleeSpeed; if (f.time > 2.5) return 'hidden'; },
   },
   hidden: {
-    enter(c) { c.body.x = c.home.x; c.body.y = c.home.y - c.body.h; c.body.vx = c.body.vy = 0; },
+    enter(c) { calm(c); c.body.x = c.home.x; c.body.y = c.home.y - c.body.h; c.body.vx = c.body.vy = 0; },
     update(c, dt, f) { c.tv = 0; if (away(c)) return; if (f.time > c.sim.T.raccoon.hideTime * (c.hideMult ?? 1)) { c.hideMult = 1; return 'patrol'; } },
   },
 };

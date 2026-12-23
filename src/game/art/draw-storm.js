@@ -4,9 +4,9 @@
 // every deck open to the sky, and the rain and snow in front of it all. With no kit (greybox) the
 // same pieces are plain boxes. What stands is read from sim.applied. Milestone: M17.
 
-import { blit, stand, drawPrecip, FLAG } from '../engine.js';
+import { blit, blitPart, stand, drawPrecip, imgW, imgH, FLAG } from '../engine.js';
 import { box } from './draw-lines.js';
-import { wallImg, doorImg, steelImg, gutterImg, drapeImg } from './bake-storm.js';
+import { wallImg, steelImg } from './bake-storm.js';
 import { heaterOn } from '../systems/cabin.js';
 import { lampLit } from '../systems/power.js';
 
@@ -27,26 +27,40 @@ export function drawCabin(ctx, kit, sim, view) {
     const bx = Math.round((x0 + x1) / 2), lit = lampLit(sim); // a bare bulb on a cord, off the breaker or the battery bank
     ctx.fillStyle = '#1e1418'; ctx.fillRect(bx, top + CEILING, 1, 12); box(ctx, bx - 2, top + CEILING + 12, 5, 6, lit ? '#fff4c0' : '#8a8a80');
   }
-  if (has('l8-door')) { if (kit) blit(ctx, doorImg(DOOR_W - 2, h), x0 + 1, top + CEILING); else box(ctx, x0 + 1, top + CEILING, DOOR_W - 2, h, '#e07aa0'); }
+  if (has('l8-door')) { if (kit) blitPart(ctx, kit.sprites.cabinDoor, 0, 0, DOOR_W - 2, imgH(kit.sprites.cabinDoor), x0 + 1, top + CEILING, DOOR_W - 2, h); else box(ctx, x0 + 1, top + CEILING, DOOR_W - 2, h, '#e07aa0'); }
   if (has('l8-beam') && !has('l8-rafters')) { if (kit) blit(ctx, kit.timber(x1 - x0, 8, 2), x0, top + 9); else box(ctx, x0, top + 9, x1 - x0, 8, '#8a6a44'); }
   if (has('l8-roofing')) { if (kit) blit(ctx, steelImg(x1 - x0 + 12, 7), x0 - 6, top - 1); else box(ctx, x0 - 6, top - 1, x1 - x0 + 12, 6, '#8ea0b0'); }
   if (has('l8-gutters')) {
-    if (kit) blit(ctx, gutterImg(x1 - x0 + 16), x0 - 8, top + 7); else box(ctx, x0 - 8, top + 7, x1 - x0 + 16, 6, '#d8dce0');
-    box(ctx, x1 + 3, top + 13, 4, floor - top - 14, '#d8dce0');
+    if (kit) { downspout(ctx, x1 + 3, top + 13, floor - top - 14); gutterRun(ctx, kit.sprites.gutter, x0 - 8, top + 5, x1 - x0 + 16); }
+    else { box(ctx, x0 - 8, top + 7, x1 - x0 + 16, 6, '#d8dce0'); box(ctx, x1 + 3, top + 13, 4, floor - top - 14, '#d8dce0'); }
   }
   if (has('l8-lantern')) { box(ctx, x0 - 12, top + 38, 13, 2, '#4a4a52'); if (kit) stand(ctx, kit.items.lantern, x0 - 9, top + 60); else box(ctx, x0 - 14, top + 42, 10, 16, '#f0c060'); }
+}
+
+const CAP = 7, GUTTER_H = 9; // px: the gutter picture's end caps, its height on the eave
+/** The gutter at any length: its two ends as drawn, the plain trough between them repeated. */
+function gutterRun(ctx, img, x, y, w) {
+  const W = imgW(img), H = imgH(img), mid = W - CAP * 2;
+  for (let at = CAP; at < w - CAP; at += mid) { const part = Math.min(mid, w - CAP - at); blitPart(ctx, img, CAP, 0, part, H, x + at, y, part, GUTTER_H); }
+  blitPart(ctx, img, 0, 0, CAP, H, x, y, CAP, GUTTER_H); blitPart(ctx, img, W - CAP, 0, CAP, H, x + w - CAP, y, CAP, GUTTER_H);
+}
+/** A round downspout: lit on the left, strapped to the wall, turned out at the foot. */
+function downspout(ctx, x, y, h) {
+  box(ctx, x, y, 5, h, '#dfe2e2'); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 1, y, 1, h); ctx.fillStyle = '#9aa0a8'; ctx.fillRect(x + 3.5, y, 1.5, h);
+  for (let k = 14; k < h - 8; k += 34) box(ctx, x - 1, y + k, 7, 2.5, '#8b929c');
+  box(ctx, x, y + h - 5, 9, 5, '#dfe2e2');
 }
 
 /** Additions layer, over the machines: the tarp, the battery bank, the heater, leaks and wet boards. */
 export function drawStormFittings(ctx, kit, sim, view, t) {
   const W = sim.weather, P = sim.power;
   if (!W) return;
-  if (P?.gen && sim.applied.includes(W.def.tarp)) { const x = X(P.gen.x, view), y = Y(P.gen.y, view); if (kit) blit(ctx, drapeImg(62, 34), x - 31, y - 40); else box(ctx, x - 27, y - 36, 54, 24, '#3a70b0'); }
+  if (P?.gen && sim.applied.includes(W.def.tarp)) { const x = X(P.gen.x, view), y = Y(P.gen.y, view); if (kit) stand(ctx, kit.sprites.tarped, x, y + 1); else box(ctx, x - 27, y - 36, 54, 24, '#3a70b0'); }
   if (P?.battery) drawBattery(ctx, kit, P, view);
   for (const d of P?.devices ?? []) if (d.kind === 'heater') {
     const x = X(d.x, view), y = Y(d.y, view);
     if (kit) stand(ctx, kit.items.heater, x, y + 1); else box(ctx, x - 11, y - 20, 22, 20, '#d06a3a');
-    if (heaterOn(sim)) for (let i = 0; i < 3; i++) { ctx.fillStyle = Math.sin(t * 5 + i) > -0.4 ? '#ff8a3a' : '#e0602a'; ctx.fillRect(x - 7, y - 16 + i * 3, 14, 1.5); }
+    if (heaterOn(sim)) for (let i = 0; i < 3; i++) { ctx.fillStyle = Math.sin(t * 5 + i) > -0.4 ? '#ff8a3a' : '#e0602a'; ctx.fillRect(kit ? x - 9 : x - 7, y - (kit ? 15 : 16) + i * (kit ? 4 : 3), 13, 1.5); }
   }
   const { cabin, roof } = W.def, floor = Y(cabin.floor, view), ceil = Y(roof.y, view) + CEILING;
   if (W.soak > 0.02) { ctx.fillStyle = `rgba(110,160,210,${(0.25 + 0.4 * W.soak).toFixed(2)})`; const w = (roof.x1 - roof.x0) * Math.min(1, 0.15 + W.soak); ctx.fillRect(X((roof.x0 + roof.x1) / 2, view) - Math.round(w / 2), floor - 1, Math.round(w), 2); }

@@ -4,9 +4,9 @@ Nothing is generated at runtime. Everything under `assets/` is a static file; pr
 
 | Folder | Contents | Made by |
 | --- | --- | --- |
-| `assets/plates/<season>/` | `far.png`, `town.png`, `near.png`, `town_lit.png`, `near_lit.png` and `plates.json` (density, and each plate's y, w, h, mirror, lit) for 8 seasons | Figma AI images, processed by `tools/art/plates/process.py` |
-| `assets/plates/skies/` | 12 skies, 1280x720 | the same script |
-| `assets/sprites/` | A sheet + atlas each for Luke, raccoon, coyote, squirrel, crow; `props.png` + `props.json` (named rects) | Figma AI images, processed by `tools/art/sprites/process.py` |
+| `assets/plates/<season>/` | `far.png`, `town.png`, `near.png`, `town_lit.png`, `near_lit.png` (and `*_morning.png` in `dusk` and `lateautumn`) and `plates.json` (density, and each plate's y, w, h, mirror, lit) for 8 seasons | Figma AI images, processed by `tools/art/plates/process.py` |
+| `assets/plates/skies/` | 15 skies, 1280x720 | the same script |
+| `assets/sprites/` | A sheet + atlas each for Luke, raccoon, coyote, squirrel, crow; `luke_hands.png`; `props`, `gear` and `words` sheets with named rects | Figma AI images, processed by `tools/art/sprites/process.py` |
 | `assets/textures/` | `wood.png`, `bark.png`, `leaves.png`, `textures.json` | the same script |
 | `assets/fonts/` | `cabin-500.woff2`, `cabin-700.woff2` (Latin letters), `OFL.txt` | Cabin by Impallari Type, SIL Open Font License, from the `@fontsource/cabin` package. Loaded from the repo, never from a font service |
 
@@ -22,9 +22,11 @@ The backdrop is a sky picture and three land plates, all at 2 image pixels per g
 
 The valley and the town sink more slowly than the street, so climbing opens a view over the roofs.
 
-**Seasons and hours.** A theme (`data/themes/*.json`) names a land set (`plates`) and a sky for each part of the day (`skies`: dawn, day, evening, night; a missing one is the day's). `src/game/art/backdrop.js` blends the two parts of the day nearest to the clock's light. The land is one picture per season: `tint` multiplies it for dawn, evening and night, and `moonlit` lifts the valley and town a little at night. `moon` is where the night sky's moon sits, so the lighting can glow round it. Lit windows are a separate `_lit.png` that fades in after dark. Which level uses which season is in [DESIGN-DECISIONS.md](DESIGN-DECISIONS.md). `?theme=winter` shows any level in another season.
+**Seasons and hours.** A theme (`data/themes/*.json`) names a land set (`plates`) and a sky for each part of the day (`skies`: dawn, morning, day, evening, night; a missing one is the day's). `src/game/art/backdrop.js` blends the two parts of the day nearest to the clock's light. The land is one picture per season: `tint` multiplies it for dawn, evening and night, and `moonlit` lifts the valley and town a little at night. `moon` is where the night sky's moon sits, so the lighting can glow round it. Lit windows are a separate `_lit.png` that fades in after dark. Which level uses which season is in [DESIGN-DECISIONS.md](DESIGN-DECISIONS.md). `?theme=winter` shows any level in another season.
 
 **Seams.** `far` and `near` are drawn next to their mirror image, so the seam always lines up. `town` ships at double width with its mirrored half baked in, because steeples and water towers are erased from that half (`LANDMARKS`).
+
+**Mornings for sunset sets.** `dusk` and `lateautumn` are drawn at sunset, for levels that start in the late afternoon. Luke can sleep and wake there, so each has a `morning` sky and the same land relit by `morning.py` (`*_morning.png`; `"morning": true` in plates.json): it takes the colours of a noon set and puts daylight in the windows. The morning turns into the set's own light from noon to about 2:10 PM (`backdrop.morningUntil`, `dayFrom`). A test fails if a level starts late without one.
 
 **First frost** has no raw pictures of its own: `frost.py` makes it from the late autumn land (less orange, white on roofs, lawns and upper edges) and the autumn sky.
 
@@ -37,10 +39,10 @@ Sheets hold 2 image pixels per game pixel (`meta.density`), which matches the 12
 
 ## Atlas JSON
 ```json
-{ "meta": { "image": "luke.png", "density": 2, "frameSize": [160, 168], "pivot": [74, 165], "facing": "right" },
+{ "meta": { "image": "luke.png", "density": 2, "frameSize": [172, 168], "pivot": [74, 165], "facing": "right" },
   "animations": { "idle": { "loop": true, "frames": [{ "x": 320, "y": 168, "head": [1.2, -73.5], "grip": [-0.5, -55.4], "ms": 620 }] } } }
 ```
-`x`, `y`, `frameSize` and `pivot` are image pixels; the pivot is between the feet. Any other `[x, y]` key on a frame is an anchor in game pixels from the feet, facing the sheet's way: Luke has `head` (hat, overhead items) and `grip` (lumber), the coyote has `eye`. `meta.facing` says which way the frames look; flip for the other. A frame may carry `"event": "step"` (or any name): the animator reports it when the frame starts, for footstep sounds.
+`x`, `y`, `frameSize` and `pivot` are image pixels; the pivot is between the feet. Any other `[x, y]` key on a frame is an anchor in game pixels from the feet, facing the sheet's way: Luke has `head` (hat, overhead items), `grip` (lumber) and `hand` (what he works with), the coyote has `eye`. A key with six numbers is a patch: Luke's `hands` is `[x, y, w, h, dx, dy]`, where his hands are on `luke_hands.png` and their offset from the pivot, all in image pixels; the sheet repeats every `meta.handsStep` pixels for work gloves, rubber gloves and sore hands. `meta.facing` says which way the frames look; flip for the other. A frame may carry `"event": "step"` (or any name): the animator reports it when the frame starts, for footstep sounds.
 
 ## Fallbacks
 Every image load has a coloured-box fallback (`engine/assets/fallback.js`), so a missing file never stops the game, and the game is fully playable in greybox before any art exists.

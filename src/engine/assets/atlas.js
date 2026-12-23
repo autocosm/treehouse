@@ -31,5 +31,5 @@ export function createAtlas(image, json) {
   };
 }
 
-/** The anchor points of a frame: every key holding a pair of numbers. */
-const points = (f) => Object.fromEntries(Object.entries(f).filter(([, v]) => Array.isArray(v) && v.length === 2));
+/** The anchor points of a frame (every key holding a pair of numbers) and its patches (six numbers, see render/sprite.js drawPatch). */
+const points = (f) => Object.fromEntries(Object.entries(f).filter(([, v]) => Array.isArray(v) && (v.length === 2 || v.length === 6)));

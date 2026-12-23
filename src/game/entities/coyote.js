@@ -11,7 +11,7 @@
 
 import { createBody, integrate, moveAndCollide, terrainUnder, rampHeightAt, approach, createFSM } from '../engine.js';
 import { hurt } from '../systems/damage.js';
-
+import { blowOf, struck, spook, shoo, calm, held } from '../systems/foes.js';
 const mid = (b) => b.x + b.w / 2, feet = (b) => b.y + b.h;
 const luke = (sim) => ({ x: mid(sim.player.body), y: feet(sim.player.body) });
 
@@ -36,25 +36,27 @@ export function coyoteSpawners(sim) {
 /** J near the coyote: the air horn if Luke has one (it bolts, the neighbor hears), else a swing it may dodge. */
 function onSwing(sim, c, s) {
   const C = sim.T.coyote, p = sim.player, st = c.fsm.state;
-  if (st === 'den' || st === 'flee') return;
+  if (st === 'den' || st === 'flee' || st === 'thwacked') return;
   const dx = mid(c.body) - s.x, dy = Math.abs(feet(c.body) - s.y);
   if (p.inv.horn > 0 && Math.abs(dx) <= C.hornRange && dy < 120) {
-    p.inv.horn--; sim.noise(C.hornNoise); sim.say(p, 'HONK!');
+    p.inv.horn--; sim.noise(C.hornNoise); sim.events.emit('word', { word: 'honk', x: s.x, y: p.body.y });
     sim.events.emit('airHorn', { x: s.x, y: s.y, left: p.inv.horn });
     scareRaccoons(sim, s.x, s.y, C.hornRange);
     return scare(sim, c, 'horn');
   }
   if (Math.sign(dx) !== s.facing || Math.abs(dx) > s.reach + C.w / 2 || dy >= 40) return;
   if (sim.rng.next() < C.dodge) { c.fsm.go('dodge'); sim.events.emit('coyoteDodge', { x: mid(c.body), y: c.body.y }); return; }
-  sim.say(p, s.plank ? 'THWACK! Git!' : 'Go on! Git!');
-  scare(sim, c, s.plank ? 'thwack' : 'swing');
+  const how = blowOf(sim, s, Math.max(0, Math.abs(dx) - C.w / 2)), at = { x: mid(c.body), y: c.body.y };
+  if (how) { c.knock = s.facing; c.blow = how; struck(sim, c, 'coyote', how, at); } else shoo(sim, at);
+  scare(sim, c, how ? (how === 'plank' ? 'thwack' : 'hammer') : 'swing', how ? 'thwacked' : 'flee');
 }
 
-function scare(sim, c, why) {
+function scare(sim, c, why, then = 'flee') {
   c.bold = Math.max(0, c.bold - sim.T.coyote.scareDrop);
   dropLoot(c);
   c.last = why; c.ramp = null;
-  c.fsm.go('flee');
+  c.fsm.go(then);
+  if (then === 'flee') spook(sim, c, 'coyote', { x: mid(c.body), y: c.body.y });
   sim.events.emit('coyoteScared', { why, x: mid(c.body), y: c.body.y });
 }
 
@@ -62,7 +64,7 @@ function scareRaccoons(sim, x, y, range) {
   for (const id of sim.world.query('raccoon')) {
     const r = sim.world.get(id, 'raccoon'), st = r.fsm.state;
     if (st === 'hidden' || st === 'flee' || st === 'thwacked') continue;
-    if (Math.abs(mid(r.body) - x) <= range && Math.abs(feet(r.body) - y) < 80) r.fsm.go('flee');
+    if (Math.abs(mid(r.body) - x) <= range && Math.abs(feet(r.body) - y) < 80) { r.fsm.go('flee'); spook(sim, r, 'raccoon', { x: mid(r.body), y: r.body.y }); }
   }
 }
 
@@ -140,7 +142,7 @@ const wantsLuke = (c) => {
 
 const STATES = {
   den: { // hidden in the den; out at dusk
-    enter(c) { c.ramp = null; c.tv = 0; const b = c.body; b.x = c.den.x - b.w / 2; b.y = c.den.y - b.h; b.vx = b.vy = 0; },
+    enter(c) { calm(c); c.ramp = null; c.tv = 0; const b = c.body; b.x = c.den.x - b.w / 2; b.y = c.den.y - b.h; b.vx = b.vy = 0; },
     update(c, dt, f) {
       if ((c.sim.values.light ?? 1) < C_(c).arriveLight && f.time >= c.hideFor) {
         if (!c.out) { c.out = true; howl(c.sim, c); }
@@ -205,11 +207,21 @@ const STATES = {
       }
     },
   },
+  thwacked: { // hit: held for a beat, knocked back on its tail, then it runs
+    enter(c) { c.ramp = null; c.tv = 0; c.launched = false; },
+    update(c, dt, f) {
+      if (held(c, f.time)) return;
+      const R = c.sim.T.raccoon, F = c.sim.T.foes, k = F.coyoteKnock * (c.blow === 'hammer' ? F.hammerKnock : 1), t = f.time - F.hitPause;
+      if (!c.launched) { c.launched = true; c.face = -c.knock; c.body.vx = c.knock * R.thwackKnock * k; c.body.vy = -R.thwackLift * k; }
+      c.tv = c.knock * R.thwackKnock * k * Math.max(0, 1 - t / F.hammerDaze);
+      if (t > F.hammerDaze) { spook(c.sim, c, 'coyote', { x: mid(c.body), y: c.body.y }); return 'flee'; }
+    },
+  },
   flee: { // scared: run for the den; hide there a while if it gets home
     update(c, dt, f) {
       const C = C_(c);
       if (goTo(c, c.den.x, C.flee)) { c.hideFor = C.denTime; return 'den'; }
-      if (f.time > C.fleeTime) return 'roam';
+      if (f.time > C.fleeTime) { calm(c); return 'roam'; }
     },
   },
   home: { // daybreak: back to the den
@@ -247,7 +259,7 @@ export const coyoteSystem = {
       c.bold = Math.min(1, Math.max(0, c.bold + dt * (C.darkRise * (1 - light) + (near ? C.groundRise : 0) - C.fall * light)));
       c.fsm.update(dt);
       if (c.fsm.state === 'den') continue;
-      if (c.fsm.state !== 'flee') for (const d of sim.power?.devices ?? []) { // a lit floodlight over it
+      if (c.fsm.state !== 'flee' && c.fsm.state !== 'thwacked') for (const d of sim.power?.devices ?? []) { // a lit floodlight over it
         if (d.kind !== 'floodlight' || !(d.lit > 0) || mid(c.body) < d.x0 || mid(c.body) > d.x1 || Math.abs(feet(c.body) - d.groundY) > 48) continue;
         c.bold = Math.max(0, c.bold - C.floodScare * dt);
         if (c.floodT <= 0) { c.floodT = 3; scare(sim, c, 'light'); }

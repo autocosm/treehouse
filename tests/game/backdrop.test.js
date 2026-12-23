@@ -1,7 +1,7 @@
 import { test, eq, ok, near } from '../harness.js';
 import { readJson } from './helpers.js';
 import { createBackdrop } from '../../src/game/art/backdrop.js';
-import { PHASES, PLATE_ORDER } from '../../src/game/art/themes.js';
+import { PHASES, PLATE_ORDER, dayPhase } from '../../src/game/art/themes.js';
 import { tunables } from '../../src/game/tunables.js';
 
 const LEVELS = ['level-01', 'level-02', 'level-03', 'level-04', 'level-05', 'level-06', 'level-07', 'level-08'];
@@ -16,7 +16,7 @@ for (const id of SETS) {
   const def = themes[id] = await readJson(`data/themes/${id}.json`);
   const place = places[id] = await readJson(`assets/plates/${def.plates}/plates.json`);
   const files = PHASES.filter((p) => def.skies[p]).map((p) => `skies/${def.skies[p]}`);
-  for (const k of PLATE_ORDER) files.push(`${def.plates}/${k}`, ...(place[k].lit ? [`${def.plates}/${k}_lit`] : []));
+  for (const k of PLATE_ORDER) files.push(`${def.plates}/${k}`, ...(place[k].lit ? [`${def.plates}/${k}_lit`] : []), ...(place.morning ? [`${def.plates}/${k}_morning`] : []));
   for (const f of files) if (!(await exists(`assets/plates/${f}.png`))) missing.push(f);
 }
 const levels = [];
@@ -39,7 +39,7 @@ const pic = (name) => ({ name, width: 100, height: 50, density: 2 });
 const theme = () => ({
   def: { moon: [127, 62] },
   plates: Object.fromEntries(PLATE_ORDER.map((k) => [k, { image: pic(k), y: 0, mirror: true, lit: k === 'far' ? null : pic(`${k}_lit`) }])),
-  skies: Object.fromEntries(PHASES.map((p) => [p, pic(p)])),
+  skies: Object.fromEntries(PHASES.filter((p) => p !== 'morning').map((p) => [p, pic(p)])),
 });
 test('backdrop: skies follow the clock, windows light after dark, the moon waits for night', () => {
   const T = tunables.backdrop, B = createBackdrop(theme(), { viewY: 0 }), [sky, far, town] = B.layers;
@@ -52,6 +52,17 @@ test('backdrop: skies follow the clock, windows light after dark, the moon waits
   eq(town.over.at(-1).image.name, 'town_lit'); eq(far.over.length, 0);
   B.update(T.lowAt, 0.28, T);
   eq(sky.image.name, 'dawn'); eq(B.dawn, 1);
+});
+test('backdrop: a level that starts late in the day has a morning for the day after', () => {
+  const T = tunables.backdrop;
+  for (const l of levels) if ((l.clock?.start ?? 0) > T.dayFrom) ok(themes[l.theme].skies.morning && places[l.theme].morning, `${l.id} (${l.theme}) needs a morning sky and morning land`);
+  eq(dayPhase(1, 9 / 24, T, true).from, 'morning'); eq(dayPhase(1, 9 / 24, T).from, 'day', 'only where a set has one');
+  const turn = dayPhase(1, (T.morningUntil + T.dayFrom) / 2, T, true); eq(`${turn.from} ${turn.to}`, 'morning day'); near(turn.k, 0.5, 1e-9);
+  eq(dayPhase(1, 0.68, T, true), { from: 'day', to: 'evening', k: 0 }); eq(dayPhase(0.5, 0.29, T, true).to, 'dawn');
+  const th = theme(); th.skies.morning = pic('morning'); for (const k of PLATE_ORDER) th.plates[k].early = pic(`${k}_early`);
+  const B = createBackdrop(th, { viewY: 0 }), [sky, far] = B.layers;
+  B.update(1, 9 / 24, T); eq(sky.image.name, 'morning'); eq(far.image.name, 'far_early');
+  B.update(1, 0.66, T); eq(sky.image.name, 'day'); eq(far.image.name, 'far');
 });
 test('backdrop: the valley sinks less than the street when the camera climbs', () => {
   const T = tunables.backdrop;

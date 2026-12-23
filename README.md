@@ -60,7 +60,8 @@ When a level is done, the level-complete screen lists what you built and what yo
 
 ### Hazards and helpers
 
-- **Raccoons** knock items out of your hands and bite once it gets dark. A swing scares them off, and a swung plank knocks them flying.
+- **How to read a pest:** a red "!" means it is coming for you. Amber flashes and sweat mean it is spooked and running. A hit bursts in a star and a comic word (THWACK!, BONK!).
+- **Raccoons** knock items out of your hands and bite once it gets dark. A swing scares them off, and a hammer up close or a swung plank knocks them flying.
 - **The squirrel** (Level 4) chews cable runs and drops acorns on you. The hard hat blocks acorns.
 - **Crows** (Level 5) swoop in by day for your nails or tape (or the tool bucket's nails) and drop them somewhere in the yard; walk over the shiny pile to get them back. A swing shoos a crow.
 - **Falling leaves** (Level 5) pile up on the decks again after you sweep them, faster in wind. Low grip makes stops long and can slip a beam out of your hands.
@@ -120,6 +121,7 @@ The toolbar's Level button jumps straight to any level, any level on the default
 | 16 | Level 7: Express Lane | Done: the back lot, the lumber cart and the timed truck, mud and the board track, the kicker, the sycamore tower in framing order, the shed outlet, the zip line and brake board, demo |
 | 17 | Level 8: Storm Season | Done: rain, snow and lightning, the cabin (roof, walls, pink door), leaks and soaking, the battery bank, ice, snow on the roof, pests indoors, demo |
 | - | Art pass 2 | Done: double the pixel detail, larger characters, thicker lumber and limbs, framed decks |
+| - | Actions, alerts, mornings | Done: new work poses and visible gloves for Luke, sore hands, pest alerts and comic-word hits, mornings for the sunset levels, the truck, cart and storm gear redrawn |
 
 Details and checks are in [docs/MILESTONES.md](docs/MILESTONES.md). Per-engine status is in [src/engine/README.md](src/engine/README.md).
 

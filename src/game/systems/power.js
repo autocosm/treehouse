@@ -115,7 +115,7 @@ export function powerInteract(sim, head, fx, fy, grounded) {
   }
   if (!p.carry && !P.gen.running && P.gen.fuel > 0) {
     sim.prompts.show('L', 'Pull start', head);
-    if (I.pressed('interact')) { p.action = { type: 'pull', t: 0, dur: T.power.pullTime, target: P.gen }; p.locked = true; p.body.vx = 0; }
+    if (I.pressed('interact')) { p.action = { type: 'pull', t: 0, dur: T.power.pullTime, target: P.gen }; p.locked = true; p.body.vx = 0; p.facing = Math.sign(P.gen.x - fx) || p.facing; }
     return true;
   }
   return false;

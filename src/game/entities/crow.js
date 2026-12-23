@@ -8,6 +8,7 @@
 // Feel values: tunables.crow. Debug view: state, loot and the drop point. Milestone: M14.
 
 import { FLAG } from '../engine.js';
+import { blowOf, struck, spook, shoo, calm } from '../systems/foes.js';
 
 /** @param {object} sim @param {{x: number, y: number, yard?: number[]}} def */
 export function spawnCrow(sim, def) {
@@ -21,7 +22,8 @@ export function spawnCrow(sim, def) {
     if (Math.sign(dx) !== s.facing || Math.abs(dx) > s.reach + sim.T.crow.shooPad || Math.abs(dy) > sim.T.crow.shooHeight) return;
     if (c.loot) dropLoot(sim, c, c.x);
     c.state = 'shooed'; c.cool = sim.T.crow.sulk; c.mark = null;
-    sim.say(sim.player, 'Shoo! Go on!');
+    const how = blowOf(sim, s, dx);
+    if (how) { struck(sim, c, 'crow', how, c); c.tumble = sim.T.foes.crowTumble; c.knock = s.facing; } else { spook(sim, c, 'crow', c); shoo(sim, c); }
     sim.events.emit('crowShooed', { x: c.x, y: c.y });
   });
   return c;
@@ -90,10 +92,15 @@ export const crowSystem = {
         if (fly(c, at.x, at.y, C.speed, dt, C.grabReach)) { c.state = grab(sim, c) ? 'carry' : 'home'; c.t = 0; }
       } else if (c.state === 'carry') {
         if (fly(c, c.drop.x, c.drop.y - C.dropHeight, C.speed, dt)) { dropLoot(sim, c, c.x); c.state = 'home'; }
+      } else if (c.tumble > 0) { // hit: it drops, tumbling, before it finds its wings
+        const F = sim.T.foes;
+        c.tumble -= dt;
+        if (c.tumble < F.crowTumble - F.hitPause) { c.x += c.knock * F.crowKnock * dt; c.y += F.crowDrop * dt; }
+        if (c.tumble <= 0) spook(sim, c, 'crow', c);
       } else if (c.state === 'home' || c.state === 'shooed') {
         if (fly(c, c.home.x, c.home.y, c.state === 'shooed' ? C.fleeSpeed : C.speed, dt)) {
           c.cool = c.state === 'shooed' ? C.sulk : C.every * (0.6 + 0.8 * sim.rng.next());
-          c.state = 'perch'; c.face = -1;
+          c.state = 'perch'; c.face = -1; calm(c);
         }
       }
     }

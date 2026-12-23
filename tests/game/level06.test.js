@@ -50,7 +50,7 @@ test('a swing in reach: it dodges about half, and the rest of the time it runs f
     const { sim, c } = night((T) => { T.coyote.lungeAt = 2; }, { x: 2560, lx: 2600, state: 'stalk' });
     sim.rng.next = ((n) => () => ((n = (n * 9301 + 49297) % 233280) / 233280))(i * 7919 + 1);
     sim.player.facing = -1; sim.player.inv.horn = 0; sim.run(1); sim.tap({ tool: true });
-    if (c.fsm.state === 'dodge') dodged++; else if (c.fsm.state === 'flee') fled++;
+    if (c.fsm.state === 'dodge') dodged++; else if (c.fsm.state === 'thwacked' || c.fsm.state === 'flee') fled++;
   }
   ok(dodged >= 3 && fled >= 3 && dodged + fled === 12, `dodged ${dodged}, fled ${fled}`);
 });

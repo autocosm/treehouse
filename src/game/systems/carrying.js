@@ -84,6 +84,7 @@ export const carryingSystem = {
   update(sim, dt) {
     const { player: p, T, input: I, world } = sim;
     setMods(p, T);
+    p.cranking = null; // the hoist Luke is winding this step (pulley.js)
     if (p.fsm.state === 'ride' || p.fsm.state === 'zip' || p.offBoard) { p.locked = false; p.offBoard = false; return; }
     const fx = p.body.x + p.body.w / 2, fy = p.body.y + p.body.h;
     const head = { x: fx, y: p.body.y - T.ui.labelRise };
@@ -141,7 +142,7 @@ export const carryingSystem = {
       if (tool?.type === 'saw' && p.carry.kind === 'beam' && grounded) {
         if (spareOf(sim, 'beam') < 1) { sim.prompts.show('J', 'Needed for the build', head, true); return; } // no spare: cutting would strand the goal
         sim.prompts.show('J', 'Cut', head);
-        if (I.pressed('tool')) { p.action = { type: 'saw', t: 0, dur: T.saw.cutTime, target: tool }; p.locked = true; p.body.vx = 0; }
+        if (I.pressed('tool')) { p.action = { type: 'saw', t: 0, dur: T.saw.cutTime, target: tool }; p.locked = true; p.body.vx = 0; p.facing = Math.sign(tool.x + tool.w / 2 - fx) || p.facing; }
         return;
       }
       if (grounded && sim.T.board.haul[p.carry.kind]) { // M11: a plank in hand can ride the board
