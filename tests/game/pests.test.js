@@ -1,9 +1,7 @@
 // Tougher pests (Mike, 2026-12-23): each pest's attacks, what the board and a plank do to the coyote,
-// acorn showers, the fall that takes a life outright, heart containers that last, and the heart meter.
+// acorn showers, the fall that takes a life outright, and the heart meter. Heart containers: hearts.test.js.
 import { test, eq, ok, near } from '../harness.js';
 import { loadDefs, makeSim, readJson, DT } from './helpers.js';
-import { freshSave, recordHeart } from '../../src/game/save.js';
-import { createSim } from '../../src/game/sim.js';
 import { createHeartMeter, quartersIn } from '../../src/game/ui/heart-meter.js';
 import { spawnAcornSpot } from '../../src/game/entities/acorns.js';
 import { hurt } from '../../src/game/systems/damage.js';
@@ -11,7 +9,7 @@ import { threatens, pestsOf } from '../../src/game/systems/foes.js';
 import { spawnBoard } from '../../src/game/entities/board.js';
 import { startRide } from '../../src/game/entities/board-ride.js';
 
-const L2 = await loadDefs('level-02'), L4 = await loadDefs('level-04'), L5 = await loadDefs('level-05'), L6 = await loadDefs('level-06'), L7 = await loadDefs('level-07');
+const L2 = await loadDefs('level-02'), L5 = await loadDefs('level-05'), L6 = await loadDefs('level-06'), L7 = await loadDefs('level-07');
 const calm = (T) => { T.raccoon.aggroRange = 0; T.raccoon.gnawRate = 0; T.crow.firstDelay = 1e6; T.wind.pushScale = 0; T.squirrel.throwRange = 0; T.squirrel.chewRate = 0; };
 const one = (sim, kind) => sim.world.get([...sim.world.query(kind)][0], kind);
 const feet = (b) => b.y + b.h, mid = (b) => b.x + b.w / 2, G = 1344;
@@ -136,15 +134,6 @@ test('a fall of a whole screen takes a life however many hearts he has; a shorte
     if (!dead) { eq(p.lives, 3); continue; }
     eq(p.lives, 3, 'he lies there first'); ok(p.koT > 0 && p.locked); sim.run(Math.ceil(sim.T.lives.koTime * 60)); eq(p.lives, 2); eq(p.koT, 0); eq(p.quarters, 32);
   }
-});
-
-test('a heart container is his for good: one more heart in every later level, once per level', () => {
-  const save = freshSave(); eq(save.hearts.length, 0); recordHeart(save, 'level-04'); recordHeart(save, 'level-04'); eq(save.hearts.length, 1);
-  const build = (hearts) => { const s = makeSim(L5, calm); return createSim({ level: s.level, T: s.T, input: s.input, rng: s.rng, strings: s.strings, additions: L5.additions, inherited: [], hearts }); };
-  eq(build([]).player.maxQuarters, 12); const p = build(['level-04']).player; eq(p.maxQuarters, 16); eq(p.quarters, 16);
-  const take = (sim) => { const q = [...sim.world.query('pickup')].map((e) => sim.world.get(e, 'pickup')).find((k) => k.kind === 'heart'); sim.put(q.x, q.y); sim.run(3); return q; };
-  const a = makeSim(L4, calm); let got = null; a.events.on('heartContainer', (e) => { got = e; }); take(a); eq(got?.level, 'level-04'); eq(a.player.maxQuarters, 16);
-  const b = makeSim(L4, calm); b.heartsHad = ['level-04']; b.player.maxQuarters = 16; b.player.quarters = 5; ok(take(b).taken); eq(b.player.maxQuarters, 16, 'no second one'); eq(b.player.quarters, 16, 'it still heals');
 });
 
 test('the heart meter shows quarters and reacts to a loss, a heal and a new container', () => {

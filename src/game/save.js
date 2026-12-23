@@ -19,8 +19,11 @@ export function migrate(s) {
   if ((out.version ?? 1) < 2) out = { ...out, version: 2, current: out.unlocked?.at(-1) ?? null, settings: freshSettings() };
   if (out.version === 2) out = renumberV2(out);
   if (out.version !== SAVE_VERSION) return freshSave(); // from the future: start clean
-  return { ...freshSave(), ...out, settings: { ...freshSettings(), ...(out.settings ?? {}) } };
+  return { ...freshSave(), ...out, hearts: heartIds(out.hearts), settings: { ...freshSettings(), ...(out.settings ?? {}) } };
 }
+// For a few hours on 2026-12-23 hearts were saved by level, five of them; now there are three, by place.
+const HEARTS = { 'level-04': 'bridge', 'level-06': 'nest', 'level-07': 'sycamore', 'level-08': 'nest', bridge: 'bridge', nest: 'nest', sycamore: 'sycamore' };
+const heartIds = (list) => [...new Set((Array.isArray(list) ? list : []).map((h) => HEARTS[h]).filter(Boolean))];
 const upLevel = (id) => id?.replace(/^level-0([1-3])$/, (_, n) => `level-0${+n + 1}`) ?? null;
 const upAddition = (id) => id.replace(/^l([1-3])-/, (_, n) => `l${+n + 1}-`);
 
@@ -70,9 +73,9 @@ export function recordLevel(save, levelId, applied, next) {
   return save;
 }
 
-/** Luke found this level's heart container: it is his from now on. */
-export function recordHeart(save, levelId) {
-  if (!save.hearts.includes(levelId)) save.hearts.push(levelId);
+/** Luke took a heart container (`bridge`, `nest` or `sycamore`): it is his from now on. */
+export function recordHeart(save, id) {
+  if (!save.hearts.includes(id)) save.hearts.push(id);
   return save;
 }
 

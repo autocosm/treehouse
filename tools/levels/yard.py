@@ -25,6 +25,14 @@ def at(x, **k):
     return {"x": x, "y": HILL_Y, **k}
 
 
+def heart_at(id, y):
+    """One of the game's three heart containers (Mike, 2026-12-23). A level places each one whose spot it has, and the
+    game leaves out those Luke already took (save.hearts), so one he missed still hangs there in the next level."""
+    x, where = {"bridge": (2510, "at the second oak's end of the rope bridge"), "nest": (1500, "up in the crow's nest"),
+                "sycamore": (3300, "on the sycamore's landing, at the top of the express lane")}[id]
+    return {"type": "pickup", "kind": "heart", "id": id, "x": x, "y": y, "note": where}
+
+
 def built(level):
     """Everything a finished level hands on: every socket's build (the whole list has to be done, Mike 2026-12-23)."""
     return [o["addition"] for o in level["objects"] if o["type"] == "socket"]
