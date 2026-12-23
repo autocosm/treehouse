@@ -602,12 +602,17 @@
       "note": "the haul between the gate and the generator"
     },
     {
-      "type": "crowSpawn",
+      "type": "hawkSpawn",
       "x": 2060,
-      "y": 804,
+      "y": 804
+    },
+    {
+      "type": "crowSpawn",
+      "x": 2720,
+      "y": 1024,
       "yard": [
-        1180,
-        3420
+        1700,
+        3000
       ]
     },
     {

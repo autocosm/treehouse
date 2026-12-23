@@ -93,7 +93,7 @@ objects += [
     {"type": "acornSpot", "x": 1830, "y": 262, "w": 100, "note": "over the second storey he builds"},
     {"type": "limb", "id": "acorn-bough-2", "x0": 2660, "y0": 562, "x1": 2466, "y1": 524, "r": 5, "state": "dormant"},
     {"type": "acornSpot", "x": 2512, "y": 534, "w": 80, "note": "where the bridge lands"},
-    {"type": "crowSpawn", "x": 2060, "y": 420, "yard": [1180, 2300]},
+    {"type": "hawkSpawn", "x": 2060, "y": 420},
     {"type": "crowSpawn", "x": 2720, "y": 640, "yard": [1700, 3000]},
     {"type": "raccoonSpawn", "x": 2300, "y": GY, "patrol": [2100, 2500]},
 ]

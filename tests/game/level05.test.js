@@ -10,7 +10,8 @@ const L5 = await loadDefs('level-05'), D5 = await readJson('data/demo/level-05.j
 const sock = (sim, id) => { for (const e of sim.world.query('socket')) { const s = sim.world.get(e, 'socket'); if (s.id === id) return s; } return null; };
 const build = (sim, id) => { const s = sock(sim, id); s.filled = true; s.have = s.need; sim.applyAddition(s.addition); };
 const crows = (sim) => [...sim.world.query('crow')].map((e) => sim.world.get(e, 'crow'));
-const calm = (T) => { T.raccoon.aggroRange = 0; T.crow.firstDelay = 1e6; T.wind.pushScale = 0; };
+const hawks = (sim) => [...sim.world.query('hawk')].map((e) => sim.world.get(e, 'hawk'));
+const calm = (T) => { T.raccoon.aggroRange = 0; T.crow.firstDelay = T.hawk.firstDelay = 1e6; T.wind.pushScale = 0; };
 
 test('raise: an addition from before level n moves down by its px, ladders and tiles in rows', () => {
   eq(raiseOf({ raise: { 5: 320 } }, 4), 320); eq(raiseOf({ raise: { 5: 320 } }, 5), 0); eq(raiseOf({ raise: { 5: 320, 6: 384 } }, 3), 704);
@@ -61,7 +62,7 @@ test('block and tackle: three beams on the hook, hauled from W1 at half the crat
 
 test('a crow steals 2 nails, drops them in the yard, and walking over the loot gives them back', () => {
   const sim = makeSim(L5, (T) => { calm(T); T.crow.firstDelay = 0.5; });
-  sim.clock.t = 0.5; sim.player.inv.nails = 8; sim.put(1700, 704); sim.run(10);
+  sim.clock.t = 0.5; sim.player.inv.nails = 8; sim.put(2520, 704); sim.run(10);
   let drop = null; sim.events.on('crowDrop', (d) => { drop = d; });
   ok(sim.until(() => drop, 60 * 40), 'stole and dropped');
   eq(sim.player.inv.nails, 6); eq(drop.nails, 2);
@@ -70,20 +71,20 @@ test('a crow steals 2 nails, drops them in the yard, and walking over the loot g
   eq(sim.player.inv.nails, 8, 'got them back');
 });
 
-test('a swing shoos a crow diving in; it sulks and Luke keeps his nails', () => {
+test('a swing shoos a crow swooping in; it sulks and Luke keeps his nails', () => {
   const sim = makeSim(L5, (T) => { calm(T); T.crow.firstDelay = 0.5; });
-  sim.clock.t = 0.5; sim.player.inv.nails = 8; sim.put(1700, 704); sim.run(10);
-  let shooed = 0; sim.events.on('crowShooed', () => shooed++);
+  sim.clock.t = 0.5; sim.player.inv.nails = 8; sim.put(2520, 704); sim.run(10);
+  let shooed = 0; sim.events.on('birdShooed', (e) => { if (e.who === 'crow') shooed++; });
   const c = crows(sim)[0];
-  ok(sim.until(() => (c.state === 'hover' || c.state === 'dive') && Math.abs(c.x - (sim.player.body.x + 12)) < 70 && Math.abs(c.y - (sim.player.body.y + sim.player.body.h - 34)) < 50, 60 * 20), 'diving in');
+  ok(sim.until(() => c.state === 'swoop' && Math.abs(c.x - (sim.player.body.x + 12)) < 70 && Math.abs(c.y - (sim.player.body.y + sim.player.body.h - 34)) < 50, 60 * 20), 'swooping in');
   sim.player.facing = Math.sign(c.x - sim.player.body.x - 12) || 1; sim.tap({ tool: true });
   eq(shooed, 1); eq(c.state, 'shooed'); eq(sim.player.inv.nails, 8);
 });
 
-test('crows roost at night', () => {
-  const sim = makeSim(L5, (T) => { calm(T); T.crow.firstDelay = 0.5; });
+test('crows and hawks roost at night', () => {
+  const sim = makeSim(L5, (T) => { calm(T); T.crow.firstDelay = T.hawk.firstDelay = 0.5; });
   sim.clock.t = 0.9; sim.player.inv.nails = 8; sim.run(60 * 8);
-  ok(crows(sim).every((c) => c.state === 'perch'), 'all perched'); eq(sim.player.inv.nails, 8);
+  ok([...crows(sim), ...hawks(sim)].every((c) => c.state === 'perch'), 'all perched'); eq(sim.player.inv.nails, 8);
 });
 
 test('falling leaves slick a swept deck again, faster in wind', () => {

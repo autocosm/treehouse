@@ -68,7 +68,8 @@ objects += [
     {"type": "acornSpot", "x": 1830, "y": 646, "w": 100, "note": "over the second storey, on the way to the tower"},
     {"type": "limb", "id": "acorn-bough-2", "x0": 2664, "y0": 1216, "x1": 2540, "y1": 1180, "r": 5, "state": "dormant"},
     {"type": "acornSpot", "x": 2600, "y": 1190, "w": 110, "note": "the yard under the second oak, coyote country"},
-    {"type": "crowSpawn", "x": 2060, "y": 420 + DY, "yard": [1180, 2300]},
+    {"type": "hawkSpawn", "x": 2060, "y": 420 + DY},
+    {"type": "crowSpawn", "x": 2720, "y": 640 + DY, "yard": [1700, 3000]},
     {"type": "raccoonSpawn", "x": 2300, "y": GY, "patrol": [2100, 2500]},
     # required: cable, winch, the tower frame (3 beams), the nest deck (2 planks), the telescope
     {"type": "socket", "id": "l6-cable", "x": 1848, "y": MAIN_Y, "w": 40, "accepts": "cable", "cost": {"tape": 1}, "addition": "l6-cable",

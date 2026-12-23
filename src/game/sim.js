@@ -1,6 +1,6 @@
 // The simulation for one level: all state plus the systems, in a fixed order. No DOM and no fetch,
 // so tests drive exactly the code the game runs. Step order:
-//   player -> items -> raccoons -> squirrels -> acorns -> crows -> coyotes -> clock -> workday -> weather -> wind -> values -> bridge -> stamina -> haste -> carrying ->
+//   player -> items -> raccoons -> squirrels -> acorns -> crows -> hawks -> coyotes -> clock -> workday -> weather -> wind -> values -> bridge -> stamina -> haste -> carrying ->
 //   precarity -> grip -> board -> cart -> zip -> elevator -> limbs -> pulley -> loads -> rack -> bucket -> power -> repair -> pickups -> nest -> deliveries -> guard rails -> damage ->
 //   frame -> structure -> checkpoints ->
 //   objectives -> neighbor -> texts -> camera
@@ -52,6 +52,7 @@ import { createGrip } from './systems/grip.js';
 import { lookBias } from './systems/look.js';
 import { createAcorns, spawnAcornSpot, acornSystem } from './entities/acorns.js';
 import { spawnCrow, crowSystem } from './entities/crow.js';
+import { spawnHawk, hawkSystem } from './entities/hawk.js';
 import { raiseAdditions } from './raise.js';
 import { spawnCoyote, coyoteSpawners, coyoteSystem } from './entities/coyote.js';
 import { nestSpawners, nestSystem } from './entities/nest.js';
@@ -119,6 +120,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
     else if (o.type === 'squirrelSpawn') spawnSquirrel(sim, o);
     else if (o.type === 'acornSpot') spawnAcornSpot(sim, o);
     else if (o.type === 'crowSpawn') spawnCrow(sim, o);
+    else if (o.type === 'hawkSpawn') spawnHawk(sim, o);
     else if (o.type === 'coyoteSpawn') spawnCoyote(sim, o); // M15
     else if (o.type === 'cart') spawnCart(sim, o);           // M16
     else if (o.type === 'truck') spawnTruck(sim, o);
@@ -152,6 +154,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
   systems.add(squirrelSystem);
   systems.add(acornSystem);   // thrown and falling acorns
   systems.add(crowSystem);    // M14
+  systems.add(hawkSystem);
   systems.add(coyoteSystem);  // M15
   systems.add(clockSystem);
   const workday = createWorkday(sim);

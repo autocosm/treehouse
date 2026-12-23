@@ -1,6 +1,6 @@
 # game/systems/
 
-Systems run in the order game/sim.js registers them: player, items, raccoons, squirrels, acorns, crows, coyote, clock, workday, wind, values, bridge, stamina, haste, carrying, precarity, board, pulley, loads, rack, bucket, power, repair, pickups, damage, structure, checkpoints, objectives, neighbor, texts, camera.
+Systems run in the order game/sim.js registers them: player, items, raccoons, squirrels, acorns, crows, hawks, coyote, clock, workday, wind, values, bridge, stamina, haste, carrying, precarity, board, pulley, loads, rack, bucket, power, repair, pickups, damage, structure, checkpoints, objectives, neighbor, texts, camera.
 
 | File | Job | Status |
 | --- | --- | --- |

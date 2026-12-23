@@ -9,7 +9,7 @@ import { LEVEL_ORDER } from '../../src/game/progression.js';
 const defs = {};
 for (const id of LEVEL_ORDER) defs[id] = await loadDefs(id);
 const PLACES = ['bridge', 'nest', 'sycamore'];
-const calm = (T) => { T.raccoon.aggroRange = 0; T.crow.firstDelay = 1e6; T.wind.pushScale = 0; T.squirrel.throwRange = 0; T.coyote.arriveLight = 0; };
+const calm = (T) => { T.raccoon.aggroRange = 0; T.crow.firstDelay = T.hawk.firstDelay = 1e6; T.wind.pushScale = 0; T.squirrel.throwRange = 0; T.coyote.arriveLight = 0; };
 /** A level started with these containers already Luke's, as play.js does from the save. */
 const start = (id, hearts) => { const s = makeSim(defs[id], calm); return createSim({ level: s.level, T: s.T, input: s.input, rng: s.rng, strings: s.strings, additions: defs[id].additions, inherited: [], hearts }); };
 const containers = (sim) => [...sim.world.query('pickup')].map((e) => sim.world.get(e, 'pickup')).filter((q) => q.kind === 'heart');

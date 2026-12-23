@@ -1,6 +1,6 @@
 // What every pest shares when Luke swings: is it a hit or only a scare, the pause and shake of a hit,
 // the spooked state the art flashes, and the comic word that pops up (events `word`, drawn by
-// art/word-fx.js, instead of a speech bubble). Raccoon, squirrel, coyote and crow call these from
+// art/word-fx.js, instead of a speech bubble). Raccoon, squirrel, coyote, crow and hawk call these from
 // their own FSMs. The words go round in order, not at random, so play stays deterministic.
 // Feel values: tunables.foes. Debug view: debugFoes. Mike's ask, 2026-12-23.
 
@@ -64,7 +64,7 @@ export function held(c, t) {
   return true;
 }
 
-const PESTS = ['raccoon', 'squirrel', 'coyote', 'crow'];
+const PESTS = ['raccoon', 'squirrel', 'coyote', 'crow', 'hawk'];
 /** Every pest in the level that is out: {c, kind, state, x, y (feet), top}. */
 export function pestsOf(sim) {
   const out = [];

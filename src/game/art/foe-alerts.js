@@ -57,7 +57,7 @@ function sweat(ctx, x, y, t) {
 export function drawThreats(ctx, sim, view, mark) {
   for (const f of pestsOf(sim)) {
     if (!threatens(f)) continue;
-    const beat = 1 + 0.12 * Math.sin(sim.t * 14), h = MARK_H * beat, x = f.x - view.x, y = f.top - view.y - sim.T.foes.markRise;
+    const beat = 1 + 0.12 * Math.sin(sim.t * 14), h = MARK_H * beat, x = f.x - view.x, y = Math.max(h + 2, f.top - view.y - sim.T.foes.markRise); // on screen even when the pest is at its top edge
     if (mark) { const w = (h * imgW(mark)) / imgH(mark); blitPart(ctx, mark, 0, 0, imgW(mark), imgH(mark), x - w / 2, y - h, w, h); continue; }
     ctx.fillStyle = '#e3202a'; ctx.fillRect(x - 2, y - h, 4, h * 0.65); ctx.fillRect(x - 2, y - 5, 4, 4);
   }

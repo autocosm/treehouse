@@ -6,7 +6,7 @@
 import { createAtlas } from '../engine.js';
 import { loadTextures, ready } from './textures.js';
 
-const SHEETS = ['luke', 'raccoon', 'coyote', 'squirrel', 'crow'];
+const SHEETS = ['luke', 'raccoon', 'coyote', 'squirrel', 'crow', 'hawk'];
 let art = null;
 
 /**

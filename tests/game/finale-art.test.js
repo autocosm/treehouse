@@ -1,4 +1,4 @@
-// The art for Levels 10 to 12 and the hawk (Mike, 2026-12-23): made before the levels are built, so nothing loads it yet.
+// The art for Levels 10 to 12 (made before the levels are built, so nothing loads it yet) and the hawk. Mike, 2026-12-23.
 import { test, eq, ok } from '../harness.js';
 import { readJson } from './helpers.js';
 import { createAtlas } from '../../src/game/engine.js';
@@ -11,7 +11,7 @@ const PEOPLE = {
   luke_show: ['drum', 'cheer', 'munch', 'peel', 'rake', 'proud'],
 };
 
-test('the hawk has every clip the crow has, so either sheet can fly the same bird', async () => {
+test('the hawk has every clip the crow has, so one draw function serves both', async () => {
   const crow = await sheet('crow'), hawk = await sheet('hawk');
   eq(Object.keys(crow.animations).filter((c) => !hawk.animations[c]), []);
   eq([hawk.meta.facing, hawk.meta.density], [crow.meta.facing, crow.meta.density]);

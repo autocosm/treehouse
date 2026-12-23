@@ -74,13 +74,16 @@ export const tunables = {
     crateCapacity: 3, hoistSlow: 0.25, hoistStamina: 0.25, ropeWear: 0.002, windSwing: 6, swingRate: 2.2, spillHaste: 0.5, spillChance: 0.6, homeReach: 40 },
   rack: { slots: 6, reach: 10, loadPerWeight: 0.3, nightLight: 0.35, raccoonReach: 40, knockEvery: 6, holds: { plank: 1, beam: 1, cable: 1, gascan: 1 } },
   bucket: { nails: 6, reach: 24, haulSpeed: 90, staminaDrain: 0.05, lowerSpeed: 160 },
-  // M14 crows: flight speeds px/s, first and repeat attack delays s (jittered), range from the perch, nails stolen,
-  // grab distance, give up after s, sulk s after a shoo, light below which they roost, shoo reach padding and height, drop height
-  crow: { speed: 150, fleeSpeed: 260, firstDelay: 9, every: 13, range: 700, steal: 2, grabReach: 12, giveUp: 6, sulk: 22, dayLight: 0.35,
-    shooPad: 24, shooHeight: 60, dropHeight: 30,
-    // the dive (Mike, 2026-12-23): how far up and out to the side it starts (px, least..most: 35 to 60 degrees), s it hovers first, speed px/s,
-    // s of Luke's run it leads by, s to pull out, passes before it goes home, quarters a peck, share of the usual knockback
-    diveUp: 170, diveOut: [100, 230], hover: 0.55, diveSpeed: 430, lead: 0.2, pullTime: 0.5, passes: 2, peck: 2, knock: 0.6 },
+  // birds (crow and hawk): speed px/s of one that was shooed, light below which they roost, extra reach and height of a swing that shoos
+  birds: { fleeSpeed: 260, dayLight: 0.35, shooPad: 24, shooHeight: 60 },
+  // M14 crows steal: flight speed px/s, first and repeat raid delays s (jittered), range from the perch, nails stolen,
+  // grab distance, give up after s, sulk s after a shoo, drop height
+  crow: { speed: 150, firstDelay: 9, every: 20, range: 700, steal: 2, grabReach: 12, giveUp: 6, sulk: 22, dropHeight: 30 },
+  // the hawk dives (Mike, 2026-12-23): speed px/s home and up to its place, first and repeat attack delays s, range from the perch, sulk s, give up after s,
+  hawk: { speed: 170, stageSpeed: 220, firstDelay: 14, every: 15, range: 700, sulk: 22, giveUp: 6,
+    // the dive: how far up and out to the side it starts (px, least..most: 35 to 60 degrees), s it hovers first (low enough to stay on screen beside Luke), speed px/s,
+    // s of Luke's run it leads by, s to pull out, passes before it goes home, touching distance px, quarters its talons cost, share of the usual knockback
+    diveUp: 92, diveOut: [66, 130], hover: 0.7, diveSpeed: 430, lead: 0.2, pullTime: 0.5, passes: 2, reach: 12, talons: 2, knock: 0.6 },
   // M14 block and tackle: load capacity, rope speed and stamina as shares of the crate pulley's
   tackle: { capacity: 9, speed: 0.5, stamina: 0.5 },
   // M15 electric winch: load capacity, rope speed as a share of the crate's; no stamina, it runs off the breaker (power.loads.winch while it hauls)
@@ -130,10 +133,10 @@ export const tunables = {
     gnawRate: 0.004, pullDamage: 0.35, boldAt: 0.45, aggroRange: 220, hideTime: 8, knockToss: 140, w: 28, h: 20,
     thwackKnock: 420, thwackLift: 300, thwackDaze: 0.7, thwackHide: 1.5 }, // plank thwack: px/s back and up, s dazed, hideTime multiplier
   // what pests share when Luke swings (systems/foes.js): a swing that lands within hitReach px is a hit, beyond it only a scare; a hit holds
-  // still for hitPause s, then knocks back (the hammer and the coyote: share of raccoon.thwackKnock); camera shake; the crow's tumble s and px/s.
+  // still for hitPause s, then knocks back (the hammer and the coyote: share of raccoon.thwackKnock); camera shake; a bird's tumble s and px/s.
   // Drawing: flash s and times per s, its glow in the dark px, spin rad/s while knocked, the threat mark's rise px
   // the board bowls over a ground pest from boardHit px/s, keeps boardSlow of its speed and costs boardBalance
-  foes: { boardHit: 170, boardSlow: 0.7, boardBalance: 0.3, hitReach: 44, hitPause: 0.08, hammerKnock: 0.6, hammerDaze: 0.4, coyoteKnock: 0.7, shake: 0.3, crowTumble: 0.55, crowKnock: 160, crowDrop: 70,
+  foes: { boardHit: 170, boardSlow: 0.7, boardBalance: 0.3, hitReach: 44, hitPause: 0.08, hammerKnock: 0.6, hammerDaze: 0.4, coyoteKnock: 0.7, shake: 0.3, birdTumble: 0.55, birdKnock: 160, birdDrop: 70,
     flashTime: 0.8, flashRate: 9, flashGlow: 48, spin: 9, markRise: 20 },
   // comic words (art/word-fx.js): s on screen, s to pop in, how far past full size, px above the spot and to the side away from Luke, px drift, tilt rad, shout size, the impact star's s and size
   words: { time: 0.95, pop: 0.08, over: 1.35, above: 40, aside: 24, rise: 12, tilt: 0.1, small: 0.8, starTime: 0.18, starSize: 0.85 },
@@ -199,8 +202,8 @@ export const tunables = {
   frame: { shed: 0.35 },
   // demo mode autopilot (src/game/demo/): title idle s before the demo starts (0 = off), s on the
   // level-complete card, walk / link tolerances, give-up times (linkKnocked: s before standing at a link's start again means he was knocked off it), the crate pulley's
-  // route cost in px of walking (pulleyCost), bedMargin: s to spare when it heads home to bed, bedPace: trip time over a flat run; rest at a ladder foot below climbRest stamina, brace above this sway, set a load down when a raccoon is this close
-  demo: { attractAfter: 30, completeHold: 5, arriveTol: 4, settleSpeed: 60, linkTimeout: 30, linkKnocked: 1.5, stepTimeout: 150, pulleyCost: 300, climbRest: 0.75, braceSway: 0.45, guardRange: 110, repair: 1, seed: 1,
+  // route cost in px of walking (pulleyCost), bedMargin: s to spare when it heads home to bed, bedPace: trip time over a flat run; rest at a ladder foot below climbRest stamina, brace above this sway, spanReach: px off the rope bridge's planks that still count as lying on it, set a load down when a raccoon is this close
+  demo: { attractAfter: 30, completeHold: 5, arriveTol: 4, settleSpeed: 60, linkTimeout: 30, linkKnocked: 1.5, stepTimeout: 150, pulleyCost: 300, climbRest: 0.75, braceSway: 0.45, spanReach: 14, guardRange: 110, repair: 1, seed: 1,
     bedMargin: 12, bedPace: 1.5, hopMin: 220, hopNear: 90, hopTol: 20, hopShort: 56, stormNails: 2 }, // Mike (2026-12-22, demos with boardHops): ride the board for runs over hopMin px when it is within hopNear; step off hopShort px early; M17: restock in a storm below stormNails
 
   // M13: look up while climbing, down while holding S / descending (px); the sky deepens as the view climbs skyRange px above the ground view

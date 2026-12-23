@@ -8,7 +8,7 @@ import { createAutopilot } from '../../src/game/demo/autopilot.js';
 import { gustWarning } from '../../src/game/entities/nest.js';
 
 const L6 = await loadDefs('level-06'), D6 = await readJson('data/demo/level-06.json');
-const calm = (T) => { T.raccoon.aggroRange = 0; T.crow.firstDelay = 1e6; T.wind.pushScale = 0; };
+const calm = (T) => { T.raccoon.aggroRange = 0; T.crow.firstDelay = T.hawk.firstDelay = 1e6; T.wind.pushScale = 0; };
 const coyoteOf = (sim) => sim.world.get([...sim.world.query('coyote')][0], 'coyote');
 const feet = (b) => b.y + b.h, mid = (b) => b.x + b.w / 2;
 /** Night, the coyote out at x and bold, Luke at (lx, ly). */
@@ -125,6 +125,12 @@ test('electric winch: 2 beams and 2 planks (capacity 8), no stamina, hauled from
   const load0 = sim.power.load, stam = (sim.player.stamina = 0.5); sim.run(30, { interact: true });
   ok(w.y < y0 - 20, 'hauls from the motor end'); ok(sim.power.load >= load0 + 0.29, 'the motor loads the breaker'); eq(sim.player.stamina >= stam, true, 'no stamina');
   ok(sim.until(() => w.y <= w.top + 0.5, 60 * 20, { interact: true }), 'all the way up');
+});
+
+test('a tripped breaker beside the winch: L resets it, the dead winch does not get in the way', () => {
+  const sim = makeSim(L6, calm);
+  sim.applyAddition('l6-cable'); sim.applyAddition('l6-winch'); sim.winch.y = 990; sim.power.tripped = true;
+  sim.put(1908, 1088); sim.run(5); sim.tap({ interact: true }); eq(sim.power.tripped, false);
 });
 
 test('the crow\'s nest: the tower frame raises a ladder and a top step, the telescope talks, the vane warns of gusts', () => {

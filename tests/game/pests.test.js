@@ -10,7 +10,7 @@ import { spawnBoard } from '../../src/game/entities/board.js';
 import { startRide } from '../../src/game/entities/board-ride.js';
 
 const L2 = await loadDefs('level-02'), L5 = await loadDefs('level-05'), L6 = await loadDefs('level-06'), L7 = await loadDefs('level-07');
-const calm = (T) => { T.raccoon.aggroRange = 0; T.raccoon.gnawRate = 0; T.crow.firstDelay = 1e6; T.wind.pushScale = 0; T.squirrel.throwRange = 0; T.squirrel.chewRate = 0; };
+const calm = (T) => { T.raccoon.aggroRange = 0; T.raccoon.gnawRate = 0; T.crow.firstDelay = T.hawk.firstDelay = 1e6; T.wind.pushScale = 0; T.squirrel.throwRange = 0; T.squirrel.chewRate = 0; };
 const one = (sim, kind) => sim.world.get([...sim.world.query(kind)][0], kind);
 const feet = (b) => b.y + b.h, mid = (b) => b.x + b.w / 2, G = 1344;
 /** Level 6 yard, the coyote out and bold at x, Luke at lx. */
@@ -91,16 +91,24 @@ test('by day a raccoon scratches and runs with his nails; hit it and he gets the
   c.body.x = p.body.x + 30; p.facing = 1; p.stun = 0; sim.run(1); c.fsm.go('thwacked'); eq(p.inv.nails, 6);
 });
 
-test('crows dive along slants, from both sides, and a peck is half a heart', () => {
-  const sim = makeSim(L5, (T) => { calm(T); T.crow.firstDelay = 0.5; T.crow.every = 1; T.crow.grabReach = -40; }), p = sim.player;
+test('the hawk dives along slants, from both sides; its talons cost half a heart and take nothing', () => {
+  const sim = makeSim(L5, (T) => { calm(T); T.hawk.firstDelay = 0.5; T.hawk.every = 1; T.hawk.reach = -40; }), p = sim.player;
   sim.acornSpots.length = 0; sim.clock.t = 0.4; const slants = [], sides = new Set();
-  sim.events.on('crowDive', ({ x, y, tx, ty }) => { slants.push((Math.atan2(ty - y, Math.abs(tx - x)) * 180) / Math.PI); sides.add(Math.sign(tx - x)); });
+  sim.events.on('hawkDive', ({ x, y, tx, ty }) => { slants.push((Math.atan2(ty - y, Math.abs(tx - x)) * 180) / Math.PI); sides.add(Math.sign(tx - x)); });
   for (let i = 0; i < 60 * 60 && slants.length < 6; i++) { sim.put(1560, 640); sim.run(1); sim.clock.t = 0.4; }
   ok(slants.length >= 6, `${slants.length} dives`); ok(slants.every((a) => a > 25 && a < 75), slants.map(Math.round).join(' '));
   ok(Math.max(...slants) - Math.min(...slants) > 4, 'not all the same'); eq(sides.size, 2, 'from both sides');
-  sim.T.crow.grabReach = 12; p.inv.nails = 0; p.inv.tape = 0; const q = p.quarters; let pecked = 0; sim.events.on('hurt', (h) => { if (h.kind === 'peck') pecked = h.quarters; });
-  for (let i = 0; i < 60 * 30 && !pecked; i++) { sim.put(1560, 640); sim.run(1); sim.clock.t = 0.4; }
-  eq(pecked, 2, 'even with nothing to steal'); ok(p.quarters < q);
+  sim.T.hawk.reach = 12; p.inv.nails = 6; const q = p.quarters; let cost = 0; sim.events.on('hurt', (h) => { if (h.kind === 'talons') cost = h.quarters; });
+  for (let i = 0; i < 60 * 30 && !cost; i++) { sim.put(1560, 640); sim.run(1); sim.clock.t = 0.4; }
+  eq(cost, 2); ok(p.quarters < q); eq(p.inv.nails, 6, 'the crow is the thief');
+});
+
+test('the crow only steals: no harm to Luke, and it leaves him be with an empty pouch', () => {
+  const sim = makeSim(L5, (T) => { calm(T); T.crow.firstDelay = 0.5; T.crow.every = 1; }), p = sim.player;
+  sim.acornSpots.length = 0; sim.clock.t = 0.4; p.inv.nails = 2; p.inv.tape = 0; let stole = 0, raids = 0, hurts = 0; sim.events.on('hurt', () => hurts++);
+  sim.events.on('crowSteal', () => stole++); sim.events.on('caw', () => raids++);
+  for (let i = 0; i < 60 * 40; i++) { sim.put(2520, 704); p.inv.nails = stole ? 0 : 2; sim.run(1); sim.clock.t = 0.4; }
+  eq([stole, raids, hurts], [1, 1, 0]);
 });
 
 test('an acorn twig shakes, showers whoever stops under it, then stays bare for a while', () => {

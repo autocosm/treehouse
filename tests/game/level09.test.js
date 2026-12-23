@@ -14,7 +14,7 @@ const defs = {}, demos = {};
 for (const id of LEVEL_ORDER) { defs[id] = await loadDefs(id); demos[id] = await readJson(`data/demo/${id}.json`); }
 const GROUND = 1344, MID = 896, NEST = 512, STOREY = 832, SHAFT = 1344;
 const LIFT = ['l9-rails', 'l9-car', 'l9-motor'], ROOM = ['l9-walls', 'l9-window', 'l9-bunks'];
-const calm = (T) => { T.raccoon.aggroRange = 0; T.raccoon.gnawRate = 0; T.crow.firstDelay = 1e6; T.squirrel.aggroRange = 0; T.squirrel.throwRange = 0; T.squirrel.chewRate = 0; T.coyote.aggroRange = 0; T.wind.pushScale = 0; };
+const calm = (T) => { T.raccoon.aggroRange = 0; T.raccoon.gnawRate = 0; T.crow.firstDelay = T.hawk.firstDelay = 1e6; T.squirrel.aggroRange = 0; T.squirrel.throwRange = 0; T.squirrel.chewRate = 0; T.coyote.aggroRange = 0; T.wind.pushScale = 0; };
 const socket = (sim, id) => [...sim.world.query('socket')].map((e) => sim.world.get(e, 'socket')).find((s) => s.id === id);
 const build = (sim, ids) => { for (const id of ids) { const s = socket(sim, id); s.filled = true; s.have = s.need; sim.applyAddition(id); } };
 const count = (sim, name) => { const c = { n: 0, ids: [] }; sim.events.on(name, (e) => { c.n++; c.ids.push(e?.id); }); return c; };
