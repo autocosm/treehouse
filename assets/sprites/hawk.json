@@ -1,0 +1,14 @@
+{ "meta": {"image": "hawk.png", "density": 2, "frameSize": [112, 112], "pivot": [54, 80], "name": "hawk", "facing": "right"},
+"animations": {
+  "perch": {"loop": true, "frames": [{"x": 0, "y": 0, "ms": 400}]},
+  "fly": {"loop": true, "frames": [{"x": 112, "y": 0, "ms": 110}, {"x": 224, "y": 0, "ms": 90}, {"x": 336, "y": 0, "ms": 110}, {"x": 224, "y": 0, "ms": 90}]},
+  "scared": {"loop": true, "frames": [{"x": 0, "y": 112, "ms": 100}, {"x": 112, "y": 0, "ms": 90}]},
+  "hit": {"loop": true, "frames": [{"x": 112, "y": 112, "ms": 300}]},
+  "hover": {"loop": true, "frames": [{"x": 224, "y": 112, "ms": 120}, {"x": 112, "y": 0, "ms": 90}]},
+  "dive": {"loop": true, "frames": [{"x": 336, "y": 112, "ms": 300}]},
+  "strike": {"loop": true, "frames": [{"x": 0, "y": 224, "ms": 300}]},
+  "glide": {"loop": true, "frames": [{"x": 224, "y": 0, "ms": 400}]},
+  "carry": {"loop": true, "frames": [{"x": 112, "y": 224, "ms": 300}]},
+  "scream": {"loop": false, "frames": [{"x": 224, "y": 224, "ms": 700}]},
+  "peck": {"loop": true, "frames": [{"x": 336, "y": 224, "ms": 200}, {"x": 0, "y": 0, "ms": 200}]}
+} }

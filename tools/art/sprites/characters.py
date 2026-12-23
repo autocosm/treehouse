@@ -3,19 +3,24 @@
 LUKE = 0.335  # raw px to sheet px: 446 px tall in the raws, about 149 px (74 px on screen) in the sheet
 
 
+def luke_pose(P, poses, hands, name, src, box, f=1.0, mode='torso', lift=0, flip=False):
+    """Cut one Luke pose, paint his gloves for it, and mark where his head, grip and hand are."""
+    im = P.cut(src, box, LUKE * f)
+    at = im.info['at']; gloves = P.P_HANDS.paint(im, name, at)
+    hx, hy = P.P_HANDS.HANDS[name][0][:2]
+    hand = ((hx - at[0]) * at[2] - at[3], (hy - at[1]) * at[2] - at[4])
+    if flip:
+        im, gloves, hand = P.mirror(im), [P.mirror(g) for g in gloves], (im.width - hand[0], hand[1])
+    hands[name] = gloves
+    px = P.centre_x(im, 0.12, 0.45) if mode == 'torso' else P.centre_x(im, 0.93, 1) if mode == 'feet' else mode * im.width
+    poses[name] = (im, px, lift, {'head': P.crown(im), 'grip': (P.centre_x(im, 0.18, 0.3), im.height * 0.245), 'hand': hand})
+
+
 def luke(P, out):
     poses, hands = {}, {}
 
     def add(name, src, box, f=1.0, mode='torso', lift=0, flip=False):
-        im = P.cut(src, box, LUKE * f)
-        at = im.info['at']; gloves = P.P_HANDS.paint(im, name, at)
-        hx, hy = P.P_HANDS.HANDS[name][0][:2]
-        hand = ((hx - at[0]) * at[2] - at[3], (hy - at[1]) * at[2] - at[4])
-        if flip:
-            im, gloves, hand = P.mirror(im), [P.mirror(g) for g in gloves], (im.width - hand[0], hand[1])
-        hands[name] = gloves
-        px = P.centre_x(im, 0.12, 0.45) if mode == 'torso' else P.centre_x(im, 0.93, 1) if mode == 'feet' else mode * im.width
-        poses[name] = (im, px, lift, {'head': P.crown(im), 'grip': (P.centre_x(im, 0.18, 0.3), im.height * 0.245), 'hand': hand})
+        luke_pose(P, poses, hands, name, src, box, f, mode, lift, flip)
 
     for i, b in enumerate([(62, 30, 404, 478), (592, 28, 822, 480), (1090, 28, 1358, 480)]):
         add(f'run{i}', 'luke_run', b)
