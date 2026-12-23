@@ -24,6 +24,7 @@ const time = createTime();
 const screen = createScreen(document.getElementById('screen'), { width: VIEW.w, height: VIEW.h, density: VIEW.density });
 const game = {
   debug,
+  themeId: params.get('theme'), // ?theme=winter: any level against another season's backdrop
   time,
   tunables,
   events: createEvents(),

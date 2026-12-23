@@ -25,7 +25,8 @@ export function createEffects(sim, { particles, lighting, presets, rand }) {
 
   return {
     /** Call once per rendered step (after sim.step). */
-    update(dt, view) {
+    /** @param {ReturnType<import('../art/backdrop.js').createBackdrop>|null} [backdrop] its moon lights the sky round it, its sunrise lifts the dark */
+    update(dt, view, backdrop = null) {
       const p = sim.player, fx = p.body.x + p.body.w / 2, fy = p.body.y + p.body.h;
       if (p.action?.type === 'saw' && rand() < 0.6) P('sawdust', fx + p.facing * 14, fy - 24);
       if (p.action?.type === 'build' && rand() < 0.15) P('sawdust', fx + p.facing * 10, fy - 6, 1);
@@ -46,7 +47,9 @@ export function createEffects(sim, { particles, lighting, presets, rand }) {
       }
       particles.update(dt);
       lighting.update(dt);
-      lighting.ambient = Math.max(0, Math.min(0.75, (0.8 - sim.values.light) * 1.1)); // capped so night still reads
+      lighting.ambient = Math.max(0, Math.min(0.75, (0.8 - sim.values.light) * 1.1)) * (1 - (backdrop?.dawn ?? 0) * sim.T.backdrop.dawnLift); // capped so night still reads
+      const moon = backdrop?.moon();
+      if (lighting.ambient > 0.01 && moon) { lighting.addLight(view.x + moon.x, view.y + moon.y, sim.T.backdrop.moonGlow * 0.3, moon.k, '#ffffff'); lighting.addLight(view.x + moon.x, view.y + moon.y, sim.T.backdrop.moonGlow, moon.k * 0.6, '#c0ccff'); }
       if (lighting.ambient > 0.01) addLights(sim, lighting, view);
     },
   };

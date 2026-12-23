@@ -1,5 +1,5 @@
 // Layer helpers: solid colour or gradient sky, tiled parallax plate (mirror-tiled so seams always
-// match), cached static canvas, and the spec's layer order constants.
+// match), and the spec's layer order constants.
 // Milestone: M6. See docs/MILESTONES.md.
 
 /** Spec draw order (docs/SPEC.md, "Graphics layering"). */
@@ -9,25 +9,36 @@ export const LAYER = Object.freeze({
 });
 
 /**
- * A background plate that scrolls with `parallax`, tiled sideways with every other copy mirrored so
- * seams always match. `y` is the plate's top on screen when the camera's top is at `viewY`; the
- * plate moves up / down by parallax as the camera does. The mirrored strip is built once.
- * @param {CanvasImageSource & {width: number, height: number}} image
- * @param {{order: number, parallax: number, y: number, viewY?: number, mirror?: boolean, alpha?: number}} opts
+ * A background plate that scrolls with `parallax`, tiled sideways with every other copy mirrored so seams
+ * always match (`mirror: false` for a strip whose own ends meet). `y` is the plate's top on screen
+ * when the camera's top is at `viewY`; the plate moves up / down by `parallaxY` as the camera does.
+ * All sizes are game px; an image may hold `density` pixels per game pixel.
+ * The layer's `image`, `alpha`, `parallaxY` and `over` may change at any time. `over` is a list of
+ * { image, alpha } drawn on the plate in the same place: a second time of day fading in, lit windows.
+ * @param {CanvasImageSource & {width: number, height: number, density?: number}} image
+ * @param {{order: number, parallax: number, parallaxY?: number, y: number, viewY?: number, mirror?: boolean, alpha?: number}} opts
  */
-export function plateLayer(image, { order, parallax, y, viewY = 0, mirror = true, alpha = 1 }) {
-  let strip = null;
+export function plateLayer(image, { order, parallax, parallaxY = parallax, y, viewY = 0, mirror = true, alpha = 1 }) {
   const layer = {
-    order, parallax: 0, alpha, // parallax handled here, so the renderer passes the raw view
+    order, parallax: 0, alpha, image, parallaxY, over: [], // parallax handled here, so the renderer passes the raw view
     draw(ctx, view, a, stats) {
-      if (!image?.width) return;
-      if (!strip) strip = buildStrip(image, mirror);
-      const w = strip.width;
-      const off = ((Math.round(view.x * parallax) % w) + w) % w;
-      const top = Math.round(y - (view.y - viewY) * parallax);
+      if (!layer.image?.width) return;
+      const d = layer.image.density ?? 1, w = layer.image.width / d, period = mirror ? w * 2 : w;
+      const snap = (v) => Math.round(v * d) / d;
+      const off = snap((((view.x * parallax) % period) + period) % period);
+      const top = snap(y - (view.y - viewY) * layer.parallaxY), V = viewSize(ctx), end = V.w;
+      if (top >= V.h) return;
       ctx.save();
-      ctx.globalAlpha = layer.alpha;
-      for (let x = -off, end = viewSize(ctx).w; x < end; x += w) { ctx.drawImage(strip, x, top); if (stats) stats.drawCalls++; }
+      for (const p of [{ image: layer.image, alpha: layer.alpha }, ...layer.over]) {
+        if (!p.image?.width || p.alpha <= 0.004) continue;
+        ctx.globalAlpha = p.alpha;
+        for (let x = -off, flip = false; x < end; x += w, flip = mirror && !flip) {
+          if (x + w <= 0) continue;
+          if (stats) stats.drawCalls++;
+          if (!flip) { ctx.drawImage(p.image, x, top, w, p.image.height / d); continue; }
+          ctx.save(); ctx.translate(x + w, top); ctx.scale(-1, 1); ctx.drawImage(p.image, 0, 0, w, p.image.height / d); ctx.restore();
+        }
+      }
       ctx.restore();
     },
   };
@@ -36,16 +47,6 @@ export function plateLayer(image, { order, parallax, y, viewY = 0, mirror = true
 
 /** Size of the drawing buffer in game pixels (the renderer scales the context by the screen's density). */
 function viewSize(ctx) { const s = ctx.getTransform().a || 1; return { w: ctx.canvas.width / s, h: ctx.canvas.height / s }; }
-
-function buildStrip(image, mirror) {
-  const c = document.createElement('canvas');
-  c.width = image.width * (mirror ? 2 : 1); c.height = image.height;
-  const g = c.getContext('2d');
-  g.imageSmoothingEnabled = false;
-  g.drawImage(image, 0, 0);
-  if (mirror) { g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(image, 0, 0); }
-  return c;
-}
 
 /** Linear blend of two '#rrggbb' colours (t 0..1). */
 export function mixColor(a, b, t) {

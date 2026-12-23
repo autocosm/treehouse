@@ -304,10 +304,10 @@ The game draws a 640×360 view into an offscreen canvas that holds 2 image pixel
 
 | Order | Layer | Parallax | Source | Notes |
 | --- | --- | --- | --- | --- |
-| 1 | Sky gradient | 0 | Code | Colour stops per level and time of day |
-| 2 | Distant background | 0.1 | Plate | Hills, clouds; clouds may drift |
-| 3 | Midground trees | 0.3 | Plate | Large silhouettes |
-| 4 | Neighborhood | 0.5 | Plate + sprites | Houses, poles, water tower, lit windows |
+| 1 | Sky | 0 | Plate | A picture per season and part of the day, blended by the clock; a code gradient is the fallback |
+| 2 | Valley | 0.1 (0.02 up and down) | Plate | Fields and hills from the ridge down |
+| 3 | Town | 0.3 (0.12 up and down) | Plate | Skyline, steeples, water tower, lit windows |
+| 4 | Neighborhood | 0.5 | Plate | Houses, poles, yards, lit windows |
 | 5 | Tree trunks and canopy behind | 0.85 | Plate or tiles | The oaks the treehouse hangs from |
 | 6 | Tilemap geometry | 1 | Tiles | Collision layer and its art |
 | 7 | Additions and dynamic structures | 1 | Sprites + verlet | Built platforms, rope bridge, moving parts |
@@ -338,7 +338,7 @@ The frame is 1280×720 image pixels (921,600, four times the first version’s 6
 | Draw calls | ≤ 1,500 drawImage | Static tile layers pre-drawn into 512 px chunk canvases (4–6 draws instead of \~720 tiles); sprites from one atlas |
 | Particles | ≤ 400 live | Fixed pool, no allocation per frame; rain switches to a scrolling texture past the cap |
 | Lighting | ≤ 1 ms | Built at half resolution (320×180), at most 24 lights on screen |
-| Image memory | ≤ 96 MB decoded (was 64 at 1× density) | Baked canvases: 36 MB in Level 1, 50 MB in Level 4, 72 MB in Level 6 (44 tiles tall); sprite sheets, textures and plates are on top. Tile chunks are cut to the tiles they hold and empty ones are skipped |
+| Image memory | ≤ 96 MB decoded (was 64 at 1× density) | Baked canvases: 36 MB in Level 1, 50 MB in Level 4, 72 MB in Level 6 (44 tiles tall); tinted backdrop copies add up to 13 MB from sunset on (two parts of the day are kept at most); sprite sheets, textures and the backdrop pictures (about 23 MB decoded) are on top. Tile chunks are cut to the tiles they hold and empty ones are skipped |
 | Load time | ≤ 2 s | Under 8 MB of PNG per level; plates load per level, not up front |
 
 **Rules that keep it there**

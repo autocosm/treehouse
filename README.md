@@ -21,6 +21,7 @@ Useful URL flags:
 | `?debug` | Debug toolbar and keys (see [Debug tools](#debug-tools)) |
 | `?level=level-04` | Skip the title and start a level (with the save's earlier builds, or the defaults) |
 | `?level=test-room` | The movement test room |
+| `?theme=winter` | Show the level in another season (`afternoon`, `dusk`, `overcast`, `autumn`, `lateautumn`, `morning`, `winter`, `spring`) |
 | `?demo` | Start the autoplay demo |
 | `?mute` | Start muted |
 | `?scene=boot` | The M1 engine smoke test |
@@ -132,7 +133,7 @@ There is no compile step. `dist/` is a checked copy of `index.html`, `styles.css
 | `src/engine/` | The 14 game-agnostic engines, one folder each with an `index.js` public API |
 | `src/game/` | Everything specific to Luke's Treehouse: tunables, scenes, entities, systems, HUD layout, procedural art, the demo autopilot |
 | `data/` | Levels, additions, demo scripts, themes, sound presets and strings, all JSON |
-| `assets/` | Shipped static files: AI background plates, sprite sheets, tiles, pixel fonts |
+| `assets/` | Shipped static files: AI background pictures per season and time of day, sprite sheets, tiles, pixel fonts |
 | `tools/` | Checks, build, local server notes, and the dev-time art and level generators |
 | `tests/` | Zero-dependency tests that run in Node and in the browser |
 | `docs/` | The spec, architecture, milestones, design decisions, asset pipeline |

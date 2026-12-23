@@ -3,8 +3,9 @@
 // idling on his sheet. Built from the same bakers as the levels. `stage` 0..2 grows the treehouse for
 // the intermission. Milestone: M8.
 
-import { LAYER, gradientLayer, plateLayer, createAnimator, drawFrame, blit, stand, blitPart } from '../engine.js';
-import { loadTheme, PLATE_ORDER, PLATE_PARALLAX } from '../art/themes.js';
+import { LAYER, gradientLayer, createAnimator, drawFrame, blit, stand, blitPart } from '../engine.js';
+import { loadTheme } from '../art/themes.js';
+import { createBackdrop } from '../art/backdrop.js';
 import { bakeGroundTex, bakeTileArt, drawDeck, DECK } from '../art/bake-ground.js';
 import { bakeOak } from '../art/bake-trees.js';
 import { timberImg } from '../art/bake-props.js';
@@ -21,9 +22,8 @@ export async function addVignette(game, { theme: themeId = 'dusk', stage = 2 } =
   const A = theme.def.art ?? {};
   const layers = [];
   const add = (l) => { layers.push(game.renderer.addLayer(l)); return l; };
-  add(gradientLayer(theme.def.sky, LAYER.SKY));
-  if (theme.sky) add(plateLayer(theme.sky.image, { order: LAYER.SKY + 0.5, parallax: 0, y: theme.sky.y, viewY: 0 }));
-  PLATE_ORDER.forEach((k, i) => { const p = theme.plates[k]; if (p) add(plateLayer(p.image, { order: LAYER.DISTANT + i, parallax: PLATE_PARALLAX[k], y: p.y, viewY: 0 })); });
+  if (!theme.skies.day) add(gradientLayer(theme.def.sky, LAYER.SKY));
+  createBackdrop(theme).layers.forEach(add);
   let yard = null, atlas = null, anim = null;
   try {
     const art = await loadArt(game.assets);

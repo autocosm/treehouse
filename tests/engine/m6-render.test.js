@@ -2,7 +2,7 @@ import { test, eq, ok, near } from '../harness.js';
 import { createRng } from '../../src/engine/core/index.js';
 import { createParticles, createPixelFont, mixColor } from '../../src/engine/render/index.js';
 import { createHud, createBubbles } from '../../src/engine/ui/index.js';
-import { skyAt, sampleStops, plateAlpha } from '../../src/game/art/themes.js';
+import { skyAt, sampleStops, dayPhase } from '../../src/game/art/themes.js';
 import { readJson } from '../game/helpers.js';
 
 test('particles: fixed pool, emits drop when full, they age out, same seed same result', () => {
@@ -38,11 +38,19 @@ test('HUD slots ease in and out; bubbles time out', () => {
   const b = createBubbles({ measure: () => 10, height: 9 }, { w: 640, h: 360 });
   b.say({ x: 0, y: 0 }, 'hi', 1); eq(b.count, 1); b.update(1.1); eq(b.count, 0);
 });
-test('sky blends toward night as light falls; plates fade but stay faintly visible', () => {
+test('sky blends toward night as light falls', () => {
   eq(mixColor('#000000', '#ffffff', 0.5), '#808080');
   const day = [[0, '#5a9ad8'], [1, '#cfe6f4']], night = [[0, '#0a0c1e'], [1, '#2a2a4a']];
   eq(skyAt(day, night, 1)[0][1], '#5a9ad8');
   eq(skyAt(day, night, 0)[2][1], '#2a2a4a');
   eq(sampleStops(day, 0.5), mixColor('#5a9ad8', '#cfe6f4', 0.5));
-  eq(plateAlpha(1), 1); eq(plateAlpha(0), 0.25);
+});
+test('dayPhase: day, then dawn or evening by the clock, then night', () => {
+  const B = { dayAt: 0.7, lowAt: 0.4, nightAt: 0.2 };
+  eq(JSON.stringify(dayPhase(1, 0.5, B)), '{"from":"day","to":"evening","k":0}');
+  eq(dayPhase(0.55, 0.3, B).to, 'dawn'); near(dayPhase(0.55, 0.3, B).k, 0.5, 1e-9);
+  eq(dayPhase(0.55, 0.7, B).to, 'evening');
+  const n = dayPhase(0.1, 0.9, B); eq(n.from, 'evening'); eq(n.to, 'night'); eq(n.k, 1);
+  // no jump where the two halves meet
+  eq(dayPhase(0.4, 0.8, B).k, 1); near(dayPhase(0.3999, 0.8, B).k, 0, 1e-2);
 });

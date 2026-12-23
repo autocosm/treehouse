@@ -21,6 +21,7 @@ Drawn sizes are looks only: collision boxes, walk lines and levels don't depend 
 | [`draw-world.js`](draw-world.js) | Sprite versions of the world draws (decor, stations, items, pickups, raccoons, neighbor, ramps, bridge, pulley, debris). M9: the stair tree and limbs draw first, supports and hung lights via draw-trees.js; M15: Level 6 items via draw-night.js | done (M7, M9)  |
 | [`draw-lines.js`](draw-lines.js) | Ropes, cables and pulley wheels drawn in place with an ink edge | done (art pass 2) |
 | [`luke.js`](luke.js) | Luke on his sheet: clip choice from player state, animator, lumber behind his shoulder at the frame's `grip`, hard hat and overhead items at its `head`, the board under his feet, the plank swing arc (Level 4), footstep events for sound | done (M7, Level 4, art pass 2) |
-| [`themes.js`](themes.js) | Theme loader (data/themes + assets/plates/<theme>/), sky blended toward night by light, plate alpha by light, plate parallax | done (M6) |
+| [`backdrop.js`](backdrop.js) | `createBackdrop(theme)`: the sky and the valley, town and street plates, changing with the clock (skies blended, land tinted, windows lit after dark), slower up-and-down parallax in the distance, where the moon is. The debug overlay's `backdrop` line shows the phase and window level | done |
+| [`themes.js`](themes.js) | Theme loader (data/themes + assets/plates/), `dayPhase` (which two parts of the day to blend, by light and time), the fallback gradient sky, plate parallax | done (M6, backdrops) |
 
 Bake time and count show in the debug overlay (`baked`). If baking throws, the play scene logs a warning and draws the greybox instead.
