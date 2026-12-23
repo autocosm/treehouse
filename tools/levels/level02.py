@@ -35,9 +35,9 @@ objects += [
     {"type": "neighborFence", "x": 2180, "y": GY},
     {"type": "pickup", "kind": "hat", **at(HOUSE["x"] + 26)},
     {"type": "pickup", "kind": "gloves", "x": 1255, "y": GY},
-    {"type": "pickup", "kind": "token", "x": 1080, "y": 624},
-    {"type": "pickup", "kind": "token", "x": 1392, "y": 448},
-    {"type": "pickup", "kind": "token", "x": 1480, "y": GY},
+    {"type": "pickup", "kind": "bolt", "id": "bolt-2a", "x": 1080, "y": 624},
+    {"type": "pickup", "kind": "bolt", "id": "bolt-2b", "x": 1392, "y": 448},
+    {"type": "pickup", "kind": "bolt", "id": "bolt-2c", "x": 1480, "y": GY},
 ]
 lvl = {"id": "level-02", "name": "Ground Work", "theme": "dusk", "clock": {"start": 0.64, "rate": 0.5, "cloud": 0},
        "tileSize": T, "width": W, "height": H, "left": LEFT, "spawn": SPAWN,

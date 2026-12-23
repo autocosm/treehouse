@@ -355,19 +355,22 @@
     },
     {
       "type": "pickup",
-      "kind": "token",
+      "kind": "bolt",
+      "id": "bolt-2a",
       "x": 1080,
       "y": 624
     },
     {
       "type": "pickup",
-      "kind": "token",
+      "kind": "bolt",
+      "id": "bolt-2b",
       "x": 1392,
       "y": 448
     },
     {
       "type": "pickup",
-      "kind": "token",
+      "kind": "bolt",
+      "id": "bolt-2c",
       "x": 1480,
       "y": 640
     }

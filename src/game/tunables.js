@@ -34,8 +34,8 @@ export const tunables = {
   // weight per material, in "units" that scale the carry penalties (multiplier ^ weight)
   materials: { beam: 1.0, plank: 0.4, lights: 0.2, sign: 0.3, hammock: 0.5, gascan: 0.5, cable: 0.6, breaker: 0.3, lamp: 0.3, fridge: 1.2, toolbox: 1.2, bucket: 0.3, winch: 1.2, cooler: 0.5, trolley: 0.4,
     panel: 0.7, door: 0.9, tarp: 0.4, gutter: 0.4, heater: 0.6, shovel: 0.3, lantern: 0.2, battery: 0.7 }, // M12: the toolbox is too heavy for ladders and the board // L4: the fridge is too heavy for ladders
-  supplies: { toolboxReach: 12, nailsStart: 4, nailsMax: 10, boltsStart: 0, boltsMax: 4, ropeStart: 0, ropeMax: 4, tapeStart: 0, tapeMax: 4 },
-  strength: { steps: 5, tokensPerStep: 3, mitigationPerStep: 0.12 },
+  supplies: { toolboxReach: 12, nailsStart: 4, nailsMax: 10, ropeStart: 0, ropeMax: 4, tapeStart: 0, tapeMax: 4 },
+  bolt: { holdStart: 0.2, time: 1.4 }, // lag bolts: s S + J is held before the job starts (a tap still swings), and s to drive one in
   stamina: { carryDrain: 0.04, uphillDrain: 0.06, // 0.10 / 0.40 before 15° switchbacks (longer climbs)
      climbDrain: 0.12, regen: 0.30, restDelay: 0.4,
     recoverAt: 0.35, bigSwing: 0.22, smallSwing: 0.03, plankSwing: 0.08, exhaustedSpeed: 0.5 },
@@ -103,7 +103,7 @@ export const tunables = {
   flood: { hold: 6, nightBelow: 0.4 },
   cooler: { quarters: 4, stamina: 1, reach: 20 },
   nest: { vaneWarn: 5, scopeReach: 28, scopeEvery: 12 },
-  pulley: { hoistSpeed: 60, strengthBonus: 0.25, staminaDrain: 0.12, rope: 2, reach: 36, lowerSpeed: 160,
+  pulley: { hoistSpeed: 60, staminaDrain: 0.12, rope: 2, reach: 36, lowerSpeed: 160,
     crankX: 24, crankTravel: 36 }, // the windlass: px left of the crate, px of rope per turn of its crank (drawing)
   board: { maxSpeed: 440, accel: 520, brake: 900, coast: 220, hop: 0.55, balanceRecover: 0.45,
     landImpact: 520, roughness: 0.5, chargeDrain: 0.035, idleDrain: 0.004, chargeRate: 0.12,

@@ -8,12 +8,14 @@
 // flight, a rushed flight wears while he carries a heavy load on it, and a collapse takes the flight out.
 // M12: a lumber rack's contents are extra load on its platform; hoisting wears the pulley's rope by stack weight.
 // M17: snow loads the roof, rain wears what lies open to it; an addition that `fallsWith` another comes down with it.
+// A lag bolt (bolts.js) stops a piece wearing for good.
 
 import { createStructure, updateIntegrity, collapseNode, stepDebris, FLAG } from '../engine.js';
 import { rackLoads } from '../entities/rack.js';
 import { stackWeight } from './loads.js';
 import { snowLoads } from './cabin.js';
 import { rainWear } from './weather.js';
+import { drawBolts, returnBolt } from './bolts.js';
 
 export function createStructureGlue(sim) {
   const S = createStructure();
@@ -28,7 +30,8 @@ export function createStructureGlue(sim) {
     if (def.span) rects.push({ ...def.span, tile: null, loose: true }); // no tiles (a rope bridge): a px rect for weight + markers
     for (const r of ramps) rects.push({ x: Math.min(r.x0, r.x1), y: (r.y0 + r.y1) / 2, w: Math.abs(r.x1 - r.x0), h: 8, tile: null, ramp: r }); // M10: marker mid-flight
     S.addNode(def.id, { load: def.load, capacity: def.capacity ?? def.load * 3, supports: def.requires ?? [], integrity: quality ?? 1,
-      meta: { rects, quality: quality ?? 1, name: def.name ?? def.id, ramps, fallsWith: def.fallsWith ?? [], metal: !!def.metal } });
+      meta: { rects, quality: quality ?? 1, name: def.name ?? def.id, ramps, fallsWith: def.fallsWith ?? [], metal: !!def.metal, underfoot: false } });
+    S.get(def.id).fixed = sim.bolts.set.has(def.id); // a lag bolt from earlier (bolts.js)
   });
   sim.events.on('structure:collapse', ({ id }) => collapse(id));
 
@@ -42,6 +45,7 @@ export function createStructureGlue(sim) {
     if (sim.player.ramp && n.meta.ramps?.includes(sim.player.ramp)) sim.player.fsm.go('fall');
     sim.debris.push(...collapseNode(n.meta.rects, sim.rng).debris);
     S.removeNode(id);
+    returnBolt(sim, id);
     sim.applied = sim.applied.filter((a) => a !== id);
     for (const sid of sim.world.query('socket')) {
       const s = sim.world.get(sid, 'socket');
@@ -63,6 +67,7 @@ export function createStructureGlue(sim) {
       for (const n of S.nodes()) {
         const onFlight = !!p.ramp && !!n.meta.ramps?.includes(p.ramp);
         const on = onFlight || (p.onGround && n.meta.rects.some((r) => !r.ramp && fx >= r.x && fx <= r.x + r.w && (r.loose ? fy >= r.y - 4 && fy <= r.y + 80 : Math.abs(fy - r.y) < 2)));
+        n.meta.underfoot = on;
         S.setExtra(n.id, (on ? T.structure.playerLoad * (1 + (p.carry?.weight ?? 0)) : 0) + (racked[n.id] ?? 0) + (snow[n.id] ?? 0));
         const w = (sim.wear[n.id] ??= {});
         w.rope = c && c.node === n.id && c.hoisting ? T.load.ropeWear * stackWeight(T, c.stack) : 0;
@@ -113,6 +118,7 @@ export function drawStructure(ctx, sim, view, t, artDebris = false) {
     ctx.fillStyle = `rgba(40,20,10,${(dmg * 0.6).toFixed(2)})`;
     for (const r of n.meta.rects) if (!r.ramp) ctx.fillRect(Math.round(r.x - view.x), Math.round(r.y - view.y), r.w, r.tile && artDebris ? DECK_H : 6);
   }
+  drawBolts(ctx, sim, view);
   const on = Math.floor(t * 2.5) % 2 === 0;
   for (const w of weakSpots(sim)) {
     const x = Math.round(w.x - view.x), y = Math.round(w.y - view.y);

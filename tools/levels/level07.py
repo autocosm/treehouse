@@ -45,6 +45,7 @@ objects += [
     {"type": "lumberPile", "x": 968, "y": 1312, "material": "beam", "count": 1, "w": 56},
     {"type": "lumberPile", "x": 904, "y": 1312, "material": "plank", "count": 2, "w": 40},
     {"type": "pickup", "kind": "hat", "x": 610, "y": 1312},
+    {"type": "pickup", "kind": "bolt", "id": "bolt-7a", "x": 1544, "y": 512, "note": "up in the crow's nest"},
     {"type": "pickup", "kind": "horn", "x": 2240, "y": GY},
     {"type": "pickup", "kind": "heart", "x": 3300, "y": DECK_Y, "note": "up in the sycamore"},
     {"type": "cart", "x": 840, "y": 1312, "note": "the lumber cart, by the house: S + L hitches it"},

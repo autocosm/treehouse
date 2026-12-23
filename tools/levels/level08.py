@@ -32,6 +32,7 @@ objects += [
     {"type": "lumberPile", "x": 1724, "y": MAIN_Y, "material": "panel", "count": 2, "w": 44, "note": "steel roofing: a sail in the wind"},
     {"type": "toolbox", "x": 1664, "y": FLOOR_Y},
     {"type": "pickup", "kind": "hat", "x": 610, "y": PLATEAU},
+    {"type": "pickup", "kind": "bolt", "id": "bolt-8a", "x": 3350, "y": 832, "note": "up in the sycamore, out in the storm"},
     {"type": "pickup", "kind": "rubber", "x": 1850, "y": MAIN_Y},
     {"type": "pickup", "kind": "heart", "x": 1500, "y": 512, "note": "up in the crow's nest"},
     {"type": "item", "kind": "tarp", "x": 3024, "y": GY, "note": "by the shed"},

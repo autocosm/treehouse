@@ -24,13 +24,14 @@ export async function loadDefs(levelId) {
 
 /**
  * @param {{def: object, additions: object, table: object}} defs @param {(T: object) => void} [tune]
+ * @param {object} [extra] more createSim options (bolts, hearts)
  * @param {object} [save] a save to inherit earlier levels' additions from (default: the level's defaults)
  */
-export function makeSim(defs, tune, save = null) {
+export function makeSim(defs, tune, save = null, extra = {}) {
   const rng = createRng(1);
   const T = structuredClone(tunables);
   tune?.(T);
-  const sim = createSim({ level: buildLevel(structuredClone(defs.def)), T, input: createInput(), rng, events: createEvents(), strings: createStrings(defs.table, rng), additions: defs.additions, inherited: inheritedFor(defs.def, save) });
+  const sim = createSim({ level: buildLevel(structuredClone(defs.def)), T, input: createInput(), rng, events: createEvents(), strings: createStrings(defs.table, rng), additions: defs.additions, inherited: inheritedFor(defs.def, save), ...extra });
   sim.run = (frames, held = {}) => { for (let i = 0; i < frames; i++) { sim.input.setScript(held); sim.input.sample(DT); sim.step(DT); } };
   sim.until = (pred, max, held) => { for (let i = 0; i < max && !pred(); i++) sim.run(1, held); return pred(); };
   sim.put = (x, y) => { const b = sim.player.body; b.x = x - b.w / 2; b.y = y - b.h; b.px = b.x; b.py = b.y; b.vx = b.vy = 0; sim.player.airTop = null; sim.player.fsm.go('fall'); };

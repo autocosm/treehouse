@@ -6,7 +6,7 @@ Settled Dec 18-19, 2026 across seven question tracks. The spec (docs/SPEC.md, "V
 
 ## Values
 - Hearts are discrete, in quarter steps; armor and defense subtract quarters; heart containers raise the max.
-- Continuous 0..1 values with derived bands: wind, light, integrity (per structure), sway, precarity, stamina, haste, neighbor anger, board balance and charge. Strength is steps 1-5 (3 tokens = 1 step, gated by level).
+- Continuous 0..1 values with derived bands: wind, light, integrity (per structure), sway, precarity, stamina, haste, neighbor anger, board balance and charge. (Strength, steps 1-5 from tokens, was dropped 2026-12-23 for lag bolts.)
 - Values couple: wind -> sway -> integrity, light -> raccoon boldness, night noise -> anger, haste -> build quality and stumbles.
 - The HUD shows few values; the debug panel shows all. Felt when slight, shown near critical.
 
@@ -25,6 +25,7 @@ Settled Dec 18-19, 2026 across seven question tracks. The spec (docs/SPEC.md, "V
 - The whole list (Mike, 2026-12-23): every objective shown in the top left must be done before a level ends, extras included, in play and in the demos. Levels may take several days.
 - Bedtime (Mike, 2026-12-23): Luke goes to bed himself, with the 11 PM hard stop as a cutoff. From 8 PM, L at the house door ends the day: rested, and healed a heart if the neighbor had no reason to complain. Miss 11 PM and he nods off on the job, oversleeps to 9 AM, wakes tired, and the neighbor complains. The clock turns yellow at 8 PM and red at 10 PM, each with a sound.
 - Early builds should be sturdy (Mike, 2026-12-19): ropes and decks must not fail quickly this early in the game. An untended raccoon now takes more than a full day to chew through the bridge anchor.
+- Lag bolts (Mike, 2026-12-23, picked from three options): the screw-shaped tokens no longer add strength, they are lag bolts. S + J held on a built piece makes it good and stops it wearing for good, in every level. Bolts and bolted pieces are saved; 11 bolts over 8 levels, so each is a choice. A bolted piece still falls if what holds it up falls, and then the bolt comes back.
 - Lives: hearts 0 -> -1 life, checkpoint, small cost; lives 0 -> game over. No score; functional rewards.
 - Level 1 has an intermediate platform and no hidden path. In Level 2 Luke builds a crate pulley. Level 3 (electrification) is teased on the Level 2 complete screen.
 - Levels build upward (Mike, 2026-12-19): each level should add height. Level 3 adds a loft above the main platform.

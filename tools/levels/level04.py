@@ -70,7 +70,7 @@ objects = [
   {"type": "pickup", "kind": "hat", **at(HOUSE["x"] + 26)},
   {"type": "pickup", "kind": "gloves", "x": 2120, "y": GY},
   {"type": "pickup", "kind": "rubber", "x": 2975, "y": GY},
-  {"type": "pickup", "kind": "token", "x": 1880, "y": LOFT_Y},
+  {"type": "pickup", "kind": "bolt", "id": "bolt-4a", "x": 1880, "y": LOFT_Y},
   {"type": "pickup", "kind": "heart", "x": 2680, "y": MAIN_Y},
 ]
 lvl = {"id": "level-04", "name": "Electrification", "theme": "dusk",

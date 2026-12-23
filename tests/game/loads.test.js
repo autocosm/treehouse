@@ -48,7 +48,7 @@ test('a heavier load hoists slower and wears the pulley rope; one beam hoists as
   const one = time(['plank']), three = time(['plank', 'plank', 'plank']), beam = time(['beam']);
   ok(three.f > one.f, `3 planks ${three.f} frames, 1 plank ${one.f}`);
   eq(beam.f, three.f, 'a beam weighs as much as 3 planks');
-  const T = tunables.pulley, expect = Math.ceil((GY - TOP) / (T.hoistSpeed * (1 + T.strengthBonus * 0)) / DT);
+  const T = tunables.pulley, expect = Math.ceil((GY - TOP) / T.hoistSpeed / DT);
   ok(Math.abs(beam.f - expect) <= 3, `one beam: ${beam.f} frames, M5 speed ~${expect}`);
   ok(three.integrity < one.integrity && one.integrity < 1, `rope wear ${one.integrity.toFixed(4)} -> ${three.integrity.toFixed(4)}`);
 });

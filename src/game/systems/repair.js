@@ -6,11 +6,13 @@
 // longer). Luke keeps the plank. Milestone: M4, Level 4 (plank thwack). M13: at a limb marked for
 // pruning, hold J (empty hands) to saw it off; it falls as a branch. M17: under a leak, hold J to patch it
 // (not in the dark); with the snow shovel in hand, J shovels (and shoos).
+// S + J held on a built piece drives in a lag bolt (bolts.js).
 
 import { repair } from '../engine.js';
 import { weakSpots } from './structure.js';
 import { fraySpots, tapeFray } from './power.js';
 import { prunableNear, dropLimb } from '../entities/limb.js';
+import { boltInteract, boltsInHand, finishBolt } from './bolts.js';
 import { leakNear, patchLeak, shovelAt, tooDark } from './cabin.js';
 
 export const repairSystem = {
@@ -31,6 +33,11 @@ export const repairSystem = {
         if (r.t >= T.cabin.patchTime) { p.inv.nails -= T.repair.nails; patchLeak(sim, r.leak); p.repairing = null; p.locked = false; sim.prompts.used('Patch leak'); sim.say(p, 'Patched.'); }
         return;
       }
+      if (r.bolt) { // a lag bolt into a built piece
+        sim.noise(T.neighbor.hammerNoise * dt);
+        if (r.t >= T.bolt.time) { p.repairing = null; p.locked = false; finishBolt(sim, r.bolt); }
+        return;
+      }
       if (r.fray) { // taping a frayed cable run (Level 4)
         if (r.t >= T.power.tapeTime) { p.inv.tape -= T.power.tape; tapeFray(sim, r.fray); p.repairing = null; p.locked = false; sim.prompts.used('Tape'); sim.say(p, 'Taped.'); }
         return;
@@ -39,7 +46,7 @@ export const repairSystem = {
       if (r.t >= T.build.repairTime) {
         p.inv.nails -= T.repair.nails;
         repair(sim.structure, r.id, T.build.repairRestore, T.structure.weakAt, sim.events);
-        p.repairing = null; p.locked = false; sim.prompts.used('Repair'); sim.say(p, 'Patched.');
+        p.repairing = null; p.locked = false; sim.prompts.used('Repair'); sim.prompts.used('Repair (S+J bolt)'); sim.say(p, 'Patched.');
       }
       return;
     }
@@ -68,11 +75,13 @@ export const repairSystem = {
       if (!why && I.pressed('tool')) { p.repairing = { leak, t: 0 }; p.locked = true; p.body.vx = 0; }
       return;
     }
+    if (boltInteract(sim, head, dt)) return;
     const spot = weakSpots(sim).find((w) => Math.abs(w.x - fx) < T.repair.reach + 40 && Math.abs(w.y - fy) < T.repair.reach);
     if (spot) {
+      p.toolHold = 0;
       const ok = p.inv.nails >= T.repair.nails;
-      sim.prompts.show('J', ok ? 'Repair' : `Need ${T.repair.nails} nails`, head, !ok);
-      if (ok && I.pressed('tool')) { p.repairing = { id: spot.id, t: 0 }; p.locked = true; p.body.vx = 0; }
+      sim.prompts.show('J', ok ? (boltsInHand(sim) ? 'Repair (S+J bolt)' : 'Repair') : `Need ${T.repair.nails} nails`, head, !ok);
+      if (ok && I.pressed('tool')) { p.toolHold = 0; p.repairing = { id: spot.id, t: 0 }; p.locked = true; p.body.vx = 0; }
       return;
     }
     const fray = fraySpots(sim).find((w) => Math.abs(w.x - fx) < T.repair.reach && Math.abs(w.y - fy) < 30);

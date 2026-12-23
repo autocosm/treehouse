@@ -44,6 +44,7 @@ import { drawBucket } from '../entities/bucket.js';
 import { debugLoads } from '../systems/loads.js';
 import { debugBoard } from '../entities/board.js';
 import { debugWorkday } from '../systems/workday.js';
+import { debugBolts } from '../systems/bolts.js';
 import { debugObjectives } from '../systems/objectives.js';
 import { debugPower } from '../systems/power.js';
 import { debugLimbs, drawBranches } from '../entities/limb.js';
@@ -56,7 +57,7 @@ import { createEffects, drawForeground } from '../systems/effects.js';
 import { loadTheme, skyAt, skyHigh } from '../art/themes.js';
 import { createBackdrop } from '../art/backdrop.js';
 import { additionsFor, inheritedFor, nextLevel, LEVEL_ORDER } from '../progression.js';
-import { loadSave, writeSave, recordLevel, recordHeart } from '../save.js';
+import { loadSave, writeSave, recordLevel, recordHeart, recordBolt } from '../save.js';
 import { createSim } from '../sim.js';
 import { createArtKit } from '../art/kit.js';
 import { loadArt } from '../art/sprites.js';
@@ -97,11 +98,12 @@ export function createPlayScene(game) {
       const camera = createCamera(VIEW, level.bounds);
       camera.snapTo(level.spawn.x, level.spawn.y - 60);
       game.camera = camera;
-      const s = createSim({ level, T: game.tunables, input: dm?.input ?? game.input, rng: dm?.rng ?? game.rng, strings: createStrings(table, game.rng), additions, camera, inherited, hearts: params.fresh ? [] : save.hearts });
+      const s = createSim({ level, T: game.tunables, input: dm?.input ?? game.input, rng: dm?.rng ?? game.rng, strings: createStrings(table, game.rng), additions, camera, inherited, hearts: params.fresh ? [] : save.hearts, bolts: params.fresh ? {} : save.bolts });
       dm?.attach(s);
       s.events.on('gameOver', () => (dm ? game.scenes.go('title') : game.scenes.push('gameOver', { level: levelId })));
       if (!dm) s.events.on('levelComplete', ({ applied }) => writeSave(recordLevel(loadSave(), levelId, applied, nextLevel(levelId))));
       if (!dm) s.events.on('heartContainer', ({ level: at }) => writeSave(recordHeart(loadSave(), at)));
+      if (!dm) for (const [ev, what] of [['boltFound', 'found'], ['boltSet', 'set'], ['boltBack', 'back']]) s.events.on(ev, ({ id }) => writeSave(recordBolt(loadSave(), what, id)));
       if (LEVEL_ORDER.includes(levelId) && !dm) { const sv = loadSave(); sv.current = levelId; writeSave(sv); } // Continue resumes here
       // M6 rendering: theme sky + plates, lighting, particles, foreground, HUD
       const theme = await loadTheme(game.themeId ?? level.def.theme ?? 'afternoon', game.assets);
@@ -206,6 +208,7 @@ function debugSim(sim, overlay) {
   debugWeather(sim, overlay); debugCabin(sim, overlay); // M17
   debugPower(sim, overlay);
   debugStructure(sim, overlay);
+  debugBolts(sim, overlay);
   debugSupports(sim, overlay);
   debugLimbs(sim, overlay);
   debugGrip(sim, overlay);

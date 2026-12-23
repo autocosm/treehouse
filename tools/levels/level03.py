@@ -56,7 +56,7 @@ objects = [
   {"type": "neighborFence", "x": 3100, "y": GY},
   {"type": "pickup", "kind": "hat", **at(HOUSE["x"] + 26)},
   {"type": "pickup", "kind": "gloves", "x": 2120, "y": GY},
-  {"type": "pickup", "kind": "token", "x": 2470, "y": 384},
+  {"type": "pickup", "kind": "bolt", "id": "bolt-3a", "x": 2470, "y": 384},
 ]
 lvl = {"id": "level-03", "name": "Expansion Phase", "theme": "overcast",
   "clock": {"start": 0.45, "rate": 1, "cloud": 0.4},

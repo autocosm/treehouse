@@ -13,7 +13,7 @@ import { outdoors } from './weather.js';
  * @returns {{update(dt: number, events?: string[]): void, readonly last: string}}
  */
 export function createSound(sim, sfx) {
-  let prev = { state: 'ground', vy: 0, carry: null, tokens: 0, action: null, quarters: 0 }, sawT = 0, creakT = 2, last = '-';
+  let prev = { state: 'ground', vy: 0, carry: null, bolts: 0, action: null, quarters: 0 }, sawT = 0, creakT = 2, last = '-';
   const play = (name, opts) => { if (sfx.play(name, opts)) last = name; };
   const ev = sim.events;
   ev.on('hurt', () => play('hurt'));
@@ -65,9 +65,10 @@ export function createSound(sim, sfx) {
       if ((prev.state === 'fall' || prev.state === 'air') && st !== 'fall' && st !== 'air' && st !== 'climb') play('land', { volume: Math.min(1, Math.max(0.3, prev.vy / 600)) });
       if (p.carry && !prev.carry) play('pickup');
       if (!p.carry && prev.carry && !p.action) play('drop');
-      if ((p.tokens ?? 0) > prev.tokens || p.quarters > prev.quarters) play('pickup', { pitch: 1.5 });
+      if ((sim.bolts?.got ?? 0) > prev.bolts || p.quarters > prev.quarters) play('pickup', { pitch: 1.5 });
       if (p.action?.type === 'saw') { sawT -= dt; if (sawT <= 0) { play('saw'); sawT = 0.38; } } else sawT = 0;
       if (p.action?.type === 'build' && prev.action?.type !== 'build') play('hammer', { volume: 0.6 });
+      if (p.repairing?.bolt && !prev.bolting) play('hammer', { volume: 0.6 });
       for (const e of events) if (e === 'step' && (st === 'ground' || st === 'ramp')) play('step', { volume: p.running ? 0.9 : 0.6 });
       const g = sim.power?.gen; // the generator thrums when Luke is near it
       if (g?.running) { engineT -= dt; const d = Math.abs(g.x - (p.body.x + p.body.w / 2)); if (engineT <= 0 && d < 400) { play('engine', { volume: 1 - d / 400 }); engineT = 0.55; } }
@@ -80,7 +81,7 @@ export function createSound(sim, sfx) {
         const weak = sim.structure?.nodes?.().some((n) => n.integrity < 0.35);
         if (weak) play('creak');
       }
-      prev = { state: st, vy: p.body.vy, carry: p.carry, tokens: p.tokens ?? 0, action: p.action, quarters: p.quarters };
+      prev = { state: st, vy: p.body.vy, carry: p.carry, bolts: (sim.bolts?.got ?? 0), action: p.action, quarters: p.quarters, bolting: !!p.repairing?.bolt };
     },
   };
 }

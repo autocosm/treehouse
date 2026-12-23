@@ -56,6 +56,7 @@ objects += [
      "note": "the tower kit, sent up the crate pulley before the light went: straight onto the winch"},
     {"type": "lumberPile", "x": 1676, "y": MAIN_Y, "material": "plank", "count": 2, "w": 40},
     {"type": "pickup", "kind": "hat", "x": 610, "y": PLATEAU_Y},
+    {"type": "pickup", "kind": "bolt", "id": "bolt-6a", "x": 1960, "y": 832, "note": "the far end of the second storey"},
     {"type": "pickup", "kind": "horn", "x": HORN_X, "y": MAIN_Y, "note": "the air horn: J blasts it at a coyote in range (it bolts; the neighbor hears it)"},
     {"type": "pickup", "kind": "heart", "x": 1500, "y": NEST_Y, "note": "up in the crow's nest"},
     {"type": "item", "kind": "cable", "x": 1800, "y": MAIN_Y},

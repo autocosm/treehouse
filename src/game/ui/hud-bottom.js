@@ -1,10 +1,11 @@
 // The bottom HUD in the HTML prototype's layout (Mike, 2026-12-22): Luke's portrait with lives,
 // his hearts (ui/heart-meter.js), what he is wearing (hard hat, gloves, rubber gloves)
-// as icons, and a CARRYING panel with the item's picture and name. Uses the baked art kit when it
+// as icons, the lag bolts in his pocket, and a CARRYING panel with the item's picture and name. Uses the baked art kit when it
 // has loaded, greybox shapes before that. Drawn by ui/hud-layout.js in screen space.
 
 import { widgets, blit, imgW, imgH } from '../engine.js';
 import { HEART_STEP } from './heart-meter.js';
+import { boltsInHand } from '../systems/bolts.js';
 
 const { panel } = widgets;
 const INK = '#f4ead2', DIM = '#cfc8dc';
@@ -53,6 +54,14 @@ export function drawBottomHud(ctx, sim, font, VIEW, kit, colours, hearts) {
     font.draw(ctx, 'worn', x + 4, y + 2, DIM);
     worn.forEach(([k], i) => itemIcon(ctx, kit, k, x + 13 + i * 18, y + 18, 16, 10, colours));
     x += pw + 4;
+  }
+  const bolts = boltsInHand(sim);
+  if (bolts) {
+    panel(ctx, x, y, 34, 26, { bg: 'rgba(26,20,34,0.82)' });
+    font.draw(ctx, 'bolts', x + 4, y + 2, DIM);
+    itemIcon(ctx, kit, 'bolt', x + 10, y + 18, 10, 12, colours);
+    font.draw(ctx, `x${bolts}`, x + 18, y + 13, INK);
+    x += 38;
   }
   if (p.carry) {
     const name = itemName(p.carry.kind), pw = Math.max(70, font.measure(name) + 44);

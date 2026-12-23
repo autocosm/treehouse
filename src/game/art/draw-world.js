@@ -101,7 +101,7 @@ export function drawPickupsArt(ctx, kit, world, view, t) {
   for (const id of world.query('pickup')) {
     const q = world.get(id, 'pickup');
     if (q.taken || q.kind === 'loot') continue; // M14: crow loot is drawn in draw-autumn.js
-    stand(ctx, kit.sprites[q.kind] ?? kit.sprites.token, X(q.x, view), Y(q.y - 4, view) + Math.round(Math.sin(t * 3 + q.x) * 2));
+    stand(ctx, kit.sprites[q.kind] ?? kit.sprites.bolt, X(q.x, view), Y(q.y - 4, view) + Math.round(Math.sin(t * 3 + q.x) * 2));
   }
 }
 

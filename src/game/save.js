@@ -9,8 +9,8 @@ const KEY = 'treehouse.save';
 
 /** @returns {{master: number, sfx: number, music: number, muted: boolean, bindings: Record<string, string[]>}} */
 export const freshSettings = () => ({ master: 0.8, sfx: 1, music: 0.6, muted: false, bindings: {} });
-/** @returns {{version: number, unlocked: string[], additions: Record<string, string[]>, hearts: string[], current: string|null, settings: ReturnType<typeof freshSettings>}} */
-export const freshSave = () => ({ version: SAVE_VERSION, unlocked: ['level-01'], additions: {}, hearts: [], current: null, settings: freshSettings() });
+/** @returns {{version: number, unlocked: string[], additions: Record<string, string[]>, hearts: string[], bolts: {found: string[], set: string[]}, current: string|null, settings: ReturnType<typeof freshSettings>}} */
+export const freshSave = () => ({ version: SAVE_VERSION, unlocked: ['level-01'], additions: {}, hearts: [], bolts: { found: [], set: [] }, current: null, settings: freshSettings() });
 
 /** Old saves are upgraded, never wiped. v1 had levels and additions only. */
 export function migrate(s) {
@@ -73,6 +73,14 @@ export function recordLevel(save, levelId, applied, next) {
 /** Luke found this level's heart container: it is his from now on. */
 export function recordHeart(save, levelId) {
   if (!save.hearts.includes(levelId)) save.hearts.push(levelId);
+  return save;
+}
+
+/** A lag bolt was found (its pickup id), set (the addition it holds) or came back. @param {'found'|'set'|'back'} what */
+export function recordBolt(save, what, id) {
+  const list = what === 'found' ? save.bolts.found : save.bolts.set;
+  if (what === 'back') save.bolts.set = list.filter((a) => a !== id);
+  else if (!list.includes(id)) list.push(id);
   return save;
 }
 

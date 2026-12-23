@@ -97,7 +97,7 @@ function hoistInteract(sim, c, head, fx, fy, grounded, dt) {
   return false;
 }
 
-/** Hold L to haul a loaded hoist up: speed from strength and the load's weight, stamina (not for the winch, which needs the power). */
+/** Hold L to haul a loaded hoist up: speed from the load's weight, stamina (not for the winch, which needs the power). */
 function haul(sim, c, K, head, dt, verb) {
   const p = sim.player, T = sim.T, I = sim.input;
   if (c.y <= c.top + 0.5) return false;
@@ -106,7 +106,7 @@ function haul(sim, c, K, head, dt, verb) {
   sim.prompts.show('L', verb, head);
   if (I.held('interact')) {
     const heavy = stackWeight(T, c.stack) / T.load.weight.beam - 1; // M12: relative to one beam (the M5 feel): lighter hoists faster, heavier slower
-    const speed = K.speed * T.pulley.hoistSpeed * (c.winch ? 1 : 1 + T.pulley.strengthBonus * (p.strength - 1)) / (1 + T.load.hoistSlow * heavy);
+    const speed = K.speed * T.pulley.hoistSpeed / (1 + T.load.hoistSlow * heavy);
     c.y = Math.max(c.top, c.y - speed * dt);
     c.hoisting = true;
     if (!c.winch) { p.cranking = c; p.facing = Math.sign(c.x - T.pulley.crankX - (p.body.x + p.body.w / 2)) || p.facing; } // at the windlass by the hoist's post

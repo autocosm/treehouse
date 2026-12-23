@@ -32,12 +32,12 @@ The MVP is two short linear levels in one front yard, about 3–5 minutes each, 
 
 - Player movement: walk, run (Shift or double-tap), jump, ladders, one-way platforms, 15° stairs in switchback flights (Castlevania-style: up at the foot, down at the top), terrain hills and dips (always followed), carrying one item at a time.
 - Fixed build sockets that turn delivered materials into new level geometry.
-- Repair loop: weak spots, consumable supplies (nails, bolts, rope), toolbox restock, saw station.
+- Repair loop: weak spots, consumable supplies (nails, rope, tape), toolbox restock, saw station.
 - Day clock driving sunlight; haste (rushing causes drops, worse builds, more wear); neighbor anger from night noise.
 - The board (one-wheel style): momentum, balance, charge, ground outlet.
 - Buildable crate pulley (Level 2) for loads too heavy for ladders.
 - Collapse with physics when an addition’s integrity hits 0; the socket reopens for a rebuild.
-- Functional rewards (heart containers, defense, battery) and strength tokens; no score.
+- Functional rewards (heart containers, defense, battery) and lag bolts; no score.
 - Structural integrity meter (simple load budget).
 - Rope bridge with verlet physics and a sway meter (Level 2).
 - Wind as a force on the player and on loose objects (Level 2).
@@ -66,7 +66,7 @@ Keys map to named actions in `input/bindings.js`. Game code only ever asks about
 | Move left / right | A / D | ← / → | Analog-ready: value is -1 to 1 |
 | Run | Shift (hold) | Double-tap a direction | Faster, drains stamina, raises haste |
 | Up: ramp / climb | W | ↑ | Hold at a ramp’s foot to take it (otherwise you walk past on level ground); climbs ladders |
-| Down | S | ↓ | Climb down; S + jump drops through one-way platforms; S + interact carries the board |
+| Down | S | ↓ | Climb down; S + jump drops through one-way platforms; S + interact carries the board; S + tool (hold) drives in a lag bolt |
 | Jump | K | Space, Z | Buffered 100 ms; coyote time 80 ms; hold for higher jump |
 | Interact | L | X | One verb per context: take, drop, build (hold), load, hoist (hold), ride, restock, wear |
 | Use tool | J | C | Tap = quick swing; hold and release = big swing (costs stamina); hold at a weak spot = repair; hold at the saw = cut |
@@ -136,7 +136,7 @@ Every state is a number, usually 0 to 1, with named bands derived from it for HU
 | Health | Hearts in quarter steps | Damage in ¼–1 heart steps; armor and defense subtract quarters | 0 hearts: −1 life, checkpoint, small cost |
 | Heart containers | Count | Functional rewards | Max hearts, kept for every later level |
 | Stamina | 0–1 | Carrying, uphill, climbing, running, big swings, hoisting; rests on solid ground | At 0: no jump or climb, half speed until 0.35 |
-| Strength | Steps 1–5 | Strength tokens (3 make a step), gated by level | Softens the carry penalty, hoists faster |
+| Lag bolts | Count, kept across levels | Found once each, at least one a level | Hold S + J on a built piece: it never wears again, in any level |
 | Haste | 0–1 | Running, running with a load, racing the sunset | Stumbles drop the item where it falls; rushed builds are faster but start weaker and wear fast |
 | Precarity | 0–1 | Height above ground | Less control, more wind, camera sway (never on the HUD) |
 | Wind | 0–1 | Noise + scripted gusts | Pushes Luke (more when exposed), sways the bridge, wears structures; brace on the bridge (rope burn without gloves) |
@@ -146,13 +146,13 @@ Every state is a number, usually 0 to 1, with named bands derived from it for HU
 | Sway | 0–1 | Bridge verlet motion, footing tilt, gusts | Wears the bridge above 0.55 |
 | Board balance / charge | 0–1 each | Landings, rough planks, slope changes / riding | Balance 0 = bail; low charge = pushback; charge at a ground outlet |
 
-**Repair loop.** Luke builds and also reinforces and patches. Weak spots show a world marker with what they need; off-screen weak spots show an arrow at the screen edge. Supplies (nails, bolts, rope) are consumables restocked at the toolbox; the right one is used automatically with one control (hold the tool key), no menus. Older additions wear as new ones load them, which pulls Luke back to earlier areas.
+**Repair loop.** Luke builds and also reinforces and patches. Weak spots show a world marker with what they need; off-screen weak spots show an arrow at the screen edge. Supplies (nails, rope, tape) are consumables restocked at the toolbox; the right one is used automatically with one control (hold the tool key), no menus. Older additions wear as new ones load them, which pulls Luke back to earlier areas.
 
 **Free roam.** Luke can walk back to earlier parts of a level whenever he likes: the toolbox, the saw (one beam becomes two planks), the lumber pile.
 
 **Time.** A day clock moves the sun. Night makes raccoons bolder and the neighbor angrier. Later levels add a longer time scale (ordering deliveries, seasons, weather).
 
-**Rewards.** No score. Hard achievements give functional upgrades: an extra heart container, defense, longer board battery. Strength tokens are hidden or optional pickups.
+**Rewards.** No score. Hard achievements give functional upgrades: an extra heart container, defense, longer board battery. Lag bolts are optional pickups, scarce on purpose: each makes one built piece permanent, so the choice is which piece deserves it.
 
 **Failure.** Hearts at 0: −1 life, back to the last checkpoint, carried item returns to its pile, −2 nails. Lives at 0: game over, the level restarts, earlier levels’ additions are kept. An addition whose integrity hits 0 collapses with physics and its socket reopens.
 
