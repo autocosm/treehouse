@@ -1,0 +1,29 @@
+{
+  "level": 7,
+  "tiles": [
+    {
+      "layer": "geometry",
+      "x": 116,
+      "y": 26,
+      "w": 5,
+      "h": 1,
+      "type": "frame"
+    }
+  ],
+  "id": "l7-syc-joists",
+  "name": "sycamore joists",
+  "load": 1,
+  "capacity": 12,
+  "requires": [
+    "l7-syc-beam"
+  ],
+  "spawns": [
+    {
+      "type": "framing",
+      "stage": "joists",
+      "x0": 3712,
+      "x1": 3910,
+      "y": 832
+    }
+  ]
+}

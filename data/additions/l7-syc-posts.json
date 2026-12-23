@@ -1,0 +1,57 @@
+{
+  "level": 7,
+  "tiles": [
+    {
+      "layer": "geometry",
+      "x": 121,
+      "y": 26,
+      "w": 1,
+      "h": 1,
+      "type": "oneway"
+    }
+  ],
+  "id": "l7-syc-posts",
+  "name": "sycamore posts and ladder",
+  "load": 1,
+  "capacity": 12,
+  "requires": [],
+  "span": {
+    "x": 3712,
+    "y": 848,
+    "w": 192,
+    "h": 8
+  },
+  "spawns": [
+    {
+      "type": "ladder",
+      "x": 122,
+      "y": 26,
+      "h": 16
+    },
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 3722,
+      "y0": 849,
+      "x1": 3722,
+      "y1": 1344,
+      "owner": "l7-syc-posts"
+    },
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 3900,
+      "y0": 849,
+      "x1": 3900,
+      "y1": 1344,
+      "owner": "l7-syc-posts"
+    },
+    {
+      "type": "framing",
+      "stage": "posts",
+      "x0": 3712,
+      "x1": 3910,
+      "y": 832
+    }
+  ]
+}

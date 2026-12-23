@@ -45,7 +45,7 @@ export function supportGraph(sim) {
   const deco = [...sim.world.query('deco')].map((id) => sim.world.get(id, 'deco'));
   for (const d of deco) {
     if (d.type === 'poplar') nodes.push({ id: `tree:${d.id ?? d.x}`, root: true, rect: { x: d.x - d.trunkW / 2, y: -4000, w: d.trunkW, h: d.y + 4000 } });
-    else if (d.type === 'oak') nodes.push({ id: `tree:oak@${d.x}`, root: true, rect: { x: d.x - d.trunkW / 2, y: d.canopyY, w: d.trunkW, h: d.y - d.canopyY } });
+    else if (d.type === 'oak' || d.type === 'sycamore') nodes.push({ id: `tree:${d.type}@${d.x}`, root: true, rect: { x: d.x - d.trunkW / 2, y: d.canopyY, w: d.trunkW, h: d.y - d.canopyY } }); // M16: the sycamore
     else if (d.type === 'house') nodes.push({ id: 'house', root: true, rect: { x: d.x - 14, y: d.y - d.h - 70, w: d.w + 28, h: d.h + 70 } });
   }
   // pieces: base landings (one-way runs in the level's own rows), built additions' tiles

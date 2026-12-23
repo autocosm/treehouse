@@ -21,6 +21,7 @@ export function lukeClip(p, s) {
   const lumber = p.carry && LUMBER.has(p.carry.kind);
   if (p.riding) return lumber ? 'carry_idle' : 'balance'; // M11 hauling: the plank stays on his shoulder (Mike)
   if (st === 'climb') return 'climb';
+  if (st === 'zip') return lumber ? 'carry_idle' : 'climb'; // M16: hanging from the zip trolley
   if (lumber && (st === 'air' || st === 'fall' || s.landT > 0)) return 'carry_idle'; // keep the beam on his shoulder
   if (st === 'air') return 'jump';
   if (st === 'fall') return 'fall';

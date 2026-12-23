@@ -1,0 +1,501 @@
+{
+  "level": "level-07",
+  "notes": "Happy path for Level 7 on top of Levels 1-6. Hitch the cart at the house, ride the board out to the truck at the far curb before 8 AM (the driver loads the cart only), ride back to the sycamore and park the cart. Unloads in stack order: the beams first (posts, then the beam on top: Luke's deck-framing order), then the trolley (set down), then the planks: both track berms, joists, flooring, the zip line. Restock at the shed and wire its outlet on the way, and take a plank up the sycamore and down the zip to build the brake board on the second platform. Rides the board on long ground runs (boardHops).",
+  "boardHops": true,
+  "hoistCost": 100,
+  "floors": {
+    "ground": {
+      "y": [
+        1300,
+        1404
+      ],
+      "x": [
+        0,
+        4440
+      ]
+    },
+    "landing1": {
+      "y": [
+        1240,
+        1256
+      ],
+      "x": [
+        1630,
+        1762
+      ]
+    },
+    "landing2": {
+      "y": [
+        1144,
+        1160
+      ],
+      "x": [
+        1340,
+        1442
+      ]
+    },
+    "top": {
+      "y": [
+        1080,
+        1096
+      ],
+      "x": [
+        1530,
+        1956
+      ]
+    },
+    "top2": {
+      "y": [
+        1080,
+        1096
+      ],
+      "x": [
+        2362,
+        2700
+      ]
+    },
+    "loft": {
+      "y": [
+        952,
+        968
+      ],
+      "x": [
+        1760,
+        1920
+      ]
+    },
+    "w1": {
+      "y": [
+        1016,
+        1032
+      ],
+      "x": [
+        1204,
+        1484
+      ]
+    },
+    "e1": {
+      "y": [
+        952,
+        968
+      ],
+      "x": [
+        1526,
+        1740
+      ]
+    },
+    "w2": {
+      "y": [
+        888,
+        904
+      ],
+      "x": [
+        1268,
+        1484
+      ]
+    },
+    "storey": {
+      "y": [
+        822,
+        846
+      ],
+      "x": [
+        1526,
+        1996
+      ]
+    },
+    "nest": {
+      "y": [
+        504,
+        520
+      ],
+      "x": [
+        1404,
+        1604
+      ]
+    },
+    "syc": {
+      "y": [
+        824,
+        840
+      ],
+      "x": [
+        3712,
+        3936
+      ]
+    }
+  },
+  "links": [
+    {
+      "from": "ground",
+      "to": "landing1",
+      "kind": "stair",
+      "at": 1284,
+      "exit": 1640,
+      "hold": [
+        "up"
+      ]
+    },
+    {
+      "from": "landing1",
+      "to": "landing2",
+      "kind": "stair",
+      "at": 1740,
+      "exit": 1386,
+      "hold": [
+        "up"
+      ]
+    },
+    {
+      "from": "landing2",
+      "to": "top",
+      "kind": "stair",
+      "at": 1364,
+      "exit": 1599,
+      "hold": [
+        "up"
+      ]
+    },
+    {
+      "from": "top",
+      "to": "landing2",
+      "kind": "stair",
+      "at": 1595,
+      "exit": 1360,
+      "hold": [
+        "down"
+      ]
+    },
+    {
+      "from": "landing2",
+      "to": "landing1",
+      "kind": "stair",
+      "at": 1389,
+      "exit": 1744,
+      "hold": [
+        "down"
+      ]
+    },
+    {
+      "from": "landing1",
+      "to": "ground",
+      "kind": "stair",
+      "at": 1635,
+      "exit": 1280,
+      "hold": [
+        "down"
+      ]
+    },
+    {
+      "from": "ground",
+      "to": "top",
+      "kind": "ladder",
+      "at": 1552,
+      "exit": 1552,
+      "hold": [
+        "up"
+      ]
+    },
+    {
+      "from": "top",
+      "to": "ground",
+      "kind": "ladder",
+      "at": 1552,
+      "exit": 1552,
+      "hold": [
+        "down"
+      ]
+    },
+    {
+      "from": "top",
+      "to": "top2",
+      "kind": "bridge",
+      "at": 1946,
+      "exit": 2404,
+      "hold": [
+        "right"
+      ],
+      "needs": "bridge"
+    },
+    {
+      "from": "top2",
+      "to": "top",
+      "kind": "bridge",
+      "at": 2404,
+      "exit": 1946,
+      "hold": [
+        "left"
+      ],
+      "needs": "bridge"
+    },
+    {
+      "from": "ground",
+      "to": "top2",
+      "kind": "ladder",
+      "at": 2384,
+      "exit": 2384,
+      "hold": [
+        "up"
+      ]
+    },
+    {
+      "from": "top2",
+      "to": "ground",
+      "kind": "ladder",
+      "at": 2384,
+      "exit": 2384,
+      "hold": [
+        "down"
+      ]
+    },
+    {
+      "from": "top",
+      "to": "loft",
+      "kind": "ladder",
+      "at": 1776,
+      "exit": 1776,
+      "hold": [
+        "up"
+      ],
+      "needs": "l4-loft-ladder"
+    },
+    {
+      "from": "loft",
+      "to": "top",
+      "kind": "ladder",
+      "at": 1776,
+      "exit": 1776,
+      "hold": [
+        "down"
+      ],
+      "needs": "l4-loft-ladder"
+    },
+    {
+      "from": "top",
+      "to": "w1",
+      "kind": "stair",
+      "at": 1637,
+      "exit": 1402,
+      "hold": [
+        "up"
+      ],
+      "needs": "l5-flight-1"
+    },
+    {
+      "from": "w1",
+      "to": "top",
+      "kind": "stair",
+      "at": 1405,
+      "exit": 1641,
+      "hold": [
+        "down"
+      ],
+      "needs": "l5-flight-1"
+    },
+    {
+      "from": "w1",
+      "to": "e1",
+      "kind": "stair",
+      "at": 1371,
+      "exit": 1607,
+      "hold": [
+        "up"
+      ],
+      "needs": "l5-flight-2"
+    },
+    {
+      "from": "e1",
+      "to": "w1",
+      "kind": "stair",
+      "at": 1602,
+      "exit": 1367,
+      "hold": [
+        "down"
+      ],
+      "needs": "l5-flight-2"
+    },
+    {
+      "from": "e1",
+      "to": "w2",
+      "kind": "stair",
+      "at": 1637,
+      "exit": 1402,
+      "hold": [
+        "up"
+      ],
+      "needs": "l5-flight-3"
+    },
+    {
+      "from": "w2",
+      "to": "e1",
+      "kind": "stair",
+      "at": 1405,
+      "exit": 1641,
+      "hold": [
+        "down"
+      ],
+      "needs": "l5-flight-3"
+    },
+    {
+      "from": "w2",
+      "to": "storey",
+      "kind": "stair",
+      "at": 1371,
+      "exit": 1607,
+      "hold": [
+        "up"
+      ],
+      "needs": "l5-flight-4"
+    },
+    {
+      "from": "storey",
+      "to": "w2",
+      "kind": "stair",
+      "at": 1602,
+      "exit": 1367,
+      "hold": [
+        "down"
+      ],
+      "needs": "l5-flight-4"
+    },
+    {
+      "from": "storey",
+      "to": "nest",
+      "kind": "ladder",
+      "at": 1584,
+      "exit": 1584,
+      "hold": [
+        "up"
+      ],
+      "needs": "l6-tower-3"
+    },
+    {
+      "from": "nest",
+      "to": "storey",
+      "kind": "ladder",
+      "at": 1584,
+      "exit": 1584,
+      "hold": [
+        "down"
+      ],
+      "needs": "l6-tower-3"
+    },
+    {
+      "from": "ground",
+      "to": "syc",
+      "kind": "ladder",
+      "at": 3920,
+      "exit": 3900,
+      "hold": [
+        "up"
+      ],
+      "needs": "l7-syc-posts"
+    },
+    {
+      "from": "syc",
+      "to": "ground",
+      "kind": "ladder",
+      "at": 3920,
+      "exit": 3920,
+      "hold": [
+        "down"
+      ],
+      "needs": "l7-syc-posts"
+    },
+    {
+      "from": "syc",
+      "to": "top2",
+      "kind": "zip",
+      "at": 3730,
+      "exit": 2650,
+      "hold": [
+        "interact"
+      ],
+      "needs": "l7-zip",
+      "cost": 100
+    }
+  ],
+  "steps": [
+    {
+      "caption": "demo.l7.intro",
+      "wait": 2.5
+    },
+    {
+      "caption": "demo.l7.hitch",
+      "hitch": true
+    },
+    {
+      "caption": "demo.l7.ride",
+      "ride": {
+        "x": 4248,
+        "floor": "ground",
+        "tol": 10
+      }
+    },
+    {
+      "caption": "demo.l7.load",
+      "load": true
+    },
+    {
+      "caption": "demo.l7.ride",
+      "ride": {
+        "x": 3790,
+        "floor": "ground",
+        "tol": 16
+      }
+    },
+    {
+      "unhitch": true
+    },
+    {
+      "caption": "demo.l7.supplies",
+      "restock": true
+    },
+    {
+      "caption": "demo.l7.outlet",
+      "build": "l7-outlet"
+    },
+    {
+      "caption": "demo.l7.posts",
+      "build": "l7-syc-posts"
+    },
+    {
+      "caption": "demo.l7.beam",
+      "build": "l7-syc-beam"
+    },
+    {
+      "caption": "demo.l7.track",
+      "build": "l7-track-2"
+    },
+    {
+      "build": "l7-track-1"
+    },
+    {
+      "caption": "demo.l7.joists",
+      "build": "l7-syc-joists",
+      "at": 3888
+    },
+    {
+      "caption": "demo.l7.floor",
+      "build": "l7-syc-floor",
+      "at": 3888
+    },
+    {
+      "caption": "demo.l7.zip",
+      "build": "l7-zip",
+      "at": 3740
+    },
+    {
+      "caption": "demo.l7.ridezip",
+      "take": "plank"
+    },
+    {
+      "caption": "demo.l7.landing",
+      "build": "l7-landing"
+    },
+    {
+      "caption": "demo.l7.done",
+      "wait": 3
+    }
+  ]
+}
