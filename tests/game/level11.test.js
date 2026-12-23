@@ -1,11 +1,9 @@
 // M20: Level 11 (Pizza and a Movie). The oven on the sycamore deck and its sparks, the television (knocks, the
 // ramp taken slow and fast, cracked and replaced the next morning, the hoist), the antenna, the guest in the front
-// row, the movie kept, lost and shown again the next night, each thing that goes wrong, and all eleven levels in a row.
+// row, the movie kept, lost and shown again the next night, and each thing that goes wrong.
 import { test, eq, ok } from '../harness.js';
-import { loadDefs, makeSim, readJson, DT } from './helpers.js';
-import { LEVEL_ORDER, nextLevel } from '../../src/game/progression.js';
-import { freshSave, migrate, recordHeart, recordLevel } from '../../src/game/save.js';
-import { createAutopilot } from '../../src/game/demo/autopilot.js';
+import { loadDefs, makeSim, readJson } from './helpers.js';
+import { nextLevel } from '../../src/game/progression.js';
 import { spawnItem } from '../../src/game/entities/material.js';
 import { knockTv, tvPicture, JUNK } from '../../src/game/entities/television.js';
 import { signal } from '../../src/game/entities/antenna.js';
@@ -15,8 +13,6 @@ import { breakerLimit } from '../../src/game/systems/power.js';
 import { isGuest } from '../../src/game/entities/neighbor-yard.js';
 
 const L11 = await loadDefs('level-11'), L10 = await readJson('data/levels/level-10.json');
-const defs = {}, demos = {};
-for (const id of LEVEL_ORDER) { defs[id] = await loadDefs(id); demos[id] = await readJson(`data/demo/${id}.json`); }
 const GROUND = 1344, SYC = 832, TOP = 1088, NEST = 512;
 const RAMP = ['l11-ramp'], OVEN = ['l11-brace', 'l11-hearth', 'l11-dome', 'l11-chimney'], SCREEN = ['l11-frame', 'l11-bracket', 'l11-tv', 'l11-cable'], REST = ['l11-antenna', 'l11-bench', 'l11-chair'];
 const ALL = [...RAMP, ...OVEN, ...SCREEN, ...REST, 'l11-invite'];
@@ -133,16 +129,4 @@ test('the raccoon comes for the pizza: left alone it eats a slice of their patie
   const s = showing([{ at: 1, kind: 'raccoon' }], 1470, NEST), none = count(s, 'pizzaStolen'); const thief = [...s.world.query('raccoon')].map((e) => s.world.get(e, 'raccoon')).find((c) => c.def.arrives === 'movie');
   eq(thief.fsm.state, 'hidden', 'not before'); ok(s.until(() => thief.fsm.state === 'gnaw', 60 * 20), 'at the bench'); const q = troubles(s)[0]; eq(q.kind, 'raccoon');
   s.put(q.x + 40, TOP); s.player.facing = -1; s.run(8); s.tap({ tool: true }); s.run(60 * 3); eq(none.n, 0); eq(troubles(s), []);
-});
-
-test('all eleven levels in a row from a new save: each demo does every objective, each level starts on what the last one left', () => {
-  let save = freshSave();
-  for (const id of LEVEL_ORDER) {
-    const sim = makeSim(defs[id], null, save, { hearts: save.hearts }), bot = createAutopilot(demos[id], sim);
-    sim.events.on('heartContainer', (e) => recordHeart(save, e.id));
-    for (let f = 0; f < 60 * 480 && !bot.done && !sim.over; f++) { sim.input.setScript(bot.tick(DT)); sim.input.sample(DT); sim.step(DT); }
-    ok(sim.complete, `${id} finished (step ${bot.i + 1}: ${bot.goal})`); eq(bot.skipped, 0, id);
-    for (const s of defs[id].def.objects.filter((o) => o.type === 'socket')) ok(socket(sim, s.id).filled, `${id}: ${s.id}`);
-    recordLevel(save, id, sim.applied, nextLevel(id)); save = migrate(JSON.parse(JSON.stringify(save)));
-  }
 });

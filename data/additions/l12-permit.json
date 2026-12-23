@@ -1,0 +1,15 @@
+{
+  "level": 12,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "permit",
+      "x": 1508,
+      "y": 1252
+    }
+  ],
+  "id": "l12-permit",
+  "name": "the permit",
+  "load": 0,
+  "requires": []
+}

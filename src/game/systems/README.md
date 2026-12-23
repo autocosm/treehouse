@@ -1,6 +1,6 @@
 # game/systems/
 
-Systems run in the order game/sim.js registers them: player, items, raccoons, squirrels, acorns, crows, hawks, coyote, clock, workday, wind, values, bridge, stamina, haste, carrying, precarity, board, pulley, loads, rack, bucket, power, repair, pickups, damage, structure, checkpoints, objectives, neighbor, texts, camera. `drums` (M19) runs right after power; `television`, `oven` and `movie` (M20) run between the two.
+Systems run in the order game/sim.js registers them: player, items, raccoons, squirrels, acorns, crows, hawks, coyote, clock, workday, wind, values, bridge, stamina, haste, carrying, precarity, board, pulley, loads, rack, bucket, power, repair, pickups, damage, structure, checkpoints, objectives, neighbor, texts, camera. `drums` (M19) runs right after power; `television`, `oven` and `movie` (M20) run between the two; `leaves` (M21) runs after grip, before the board, `hottub` and `inspection` (M21) run after the movie.
 
 | File | Job | Status |
 | --- | --- | --- |
@@ -24,6 +24,8 @@ Systems run in the order game/sim.js registers them: player, items, raccoons, sq
 | [`guardrails.js`](guardrails.js) | M18: `guardrail` spawns that stop Luke at a deck's edge unless he jumps; debug view | done (M18) |
 | [`workshop.js`](workshop.js) | M19: the bench that makes a lag bolt out of a beam (`boltBench`, once a day), the level's first bolt (`madeBolt`), the light over both rooms (`loftLight`); debug view | done (M19) |
 | [`movie.js`](movie.js) | M20: movie night: when it starts, the clock hurrying to it, patience, the problems and when each is dealt with (`troubles`), handing out pizza, the end; `debugMovie` | done (M20) |
+| [`inspection.js`](inspection.js) | M21: the inspector's visit: what each stop would fail on right now (`faults`, `openFaults`), red tags and second looks, what breaks along the way, the pulse, signing, coming back the next day, the clock hurrying to 1 PM; `inspectionLine`, `debugInspection` | done (M21) |
+| [`leaves.js`](leaves.js) | M21: the rake's stroke, and the job of raking every landing; `debugLeaves` | done (M21) |
 | [`clock.js`](clock.js) | Day clock, light from sun and cloud cover, clock label | done (M4) |
 | [`workday.js`](workday.js) | Days: from 8 PM L at the house door (`houseDoor`, `bedInteract`) sends Luke to bed (up at 7 AM at the door, rested, healed a heart after a night with no complaints). Lights out at 11 PM is the hard stop: he nods off where he is and wakes at 9 AM at the checkpoint, tired, with a word from the neighbor. The world freezes while he sleeps. `hourBand` (day / evening / late) colors the HUD clock; `evening` and `lateHour` events ring the chimes. From day 2, lumber is delivered at 11 AM (level `delivery`), M11: to the curb piles in front of the house when the level has them. Debug shows day, time left, bed, complaints, last night, delivery and a box on the door. Levels opt out with `"workday": false`; a load carried mid-climb, mid-stair or mid-bridge at lights out is set down at the checkpoint next morning | done |
 | [`neighborAnger.js`](neighborAnger.js) | Night noise raises anger; the neighbor appears at the threshold; M19: `sim.noise(amount, {x, loud, what})`: with a neighbor in the yard a noise fades with distance and counts while they sleep, `loud` ones at any hour; `debugNoise` | done (M4) |

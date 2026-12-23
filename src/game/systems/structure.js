@@ -8,6 +8,7 @@
 // flight, a rushed flight wears while he carries a heavy load on it, and a collapse takes the flight out.
 // M12: a lumber rack's contents are extra load on its platform; hoisting wears the pulley's rope by stack weight.
 // M17: snow loads the roof, rain wears what lies open to it; an addition that `fallsWith` another comes down with it.
+// M21: so does the water in the hot tub.
 // A lag bolt (bolts.js) stops a piece wearing for good.
 
 import { createStructure, updateIntegrity, collapseNode, stepDebris, FLAG } from '../engine.js';
@@ -16,6 +17,7 @@ import { stackWeight } from './loads.js';
 import { snowLoads } from './cabin.js';
 import { rainWear } from './weather.js';
 import { shedLoad } from './frame.js';
+import { waterLoad } from '../entities/hottub.js';
 import { drawBolts, returnBolt } from './bolts.js';
 
 export function createStructureGlue(sim) {
@@ -64,12 +66,12 @@ export function createStructureGlue(sim) {
       const p = sim.player;
       // Luke's weight on the piece he stands on
       const fx = p.body.x + p.body.w / 2, fy = p.body.y + p.body.h;
-      const racked = rackLoads(sim), snow = snowLoads(sim), c = sim.pulley; // M12: rack contents load their platform; hoisting wears the pulley rope
+      const racked = rackLoads(sim), snow = snowLoads(sim), water = waterLoad(sim), c = sim.pulley; // M12: rack contents load their platform; hoisting wears the pulley rope
       for (const n of S.nodes()) {
         const onFlight = !!p.ramp && !!n.meta.ramps?.includes(p.ramp);
         const on = onFlight || (p.onGround && n.meta.rects.some((r) => !r.ramp && fx >= r.x && fx <= r.x + r.w && (r.loose ? fy >= r.y - 4 && fy <= r.y + 80 : Math.abs(fy - r.y) < 2)));
         n.meta.underfoot = on;
-        S.setExtra(n.id, (on ? T.structure.playerLoad * (1 + (p.carry?.weight ?? 0)) : 0) + (racked[n.id] ?? 0) + (snow[n.id] ?? 0));
+        S.setExtra(n.id, (on ? T.structure.playerLoad * (1 + (p.carry?.weight ?? 0)) : 0) + (racked[n.id] ?? 0) + (snow[n.id] ?? 0) + (water[n.id] ?? 0));
         const w = (sim.wear[n.id] ??= {});
         w.rope = c && c.node === n.id && c.hoisting ? T.load.ropeWear * stackWeight(T, c.stack) : 0;
         w.rushed = n.meta.quality < 1 ? T.haste.rushedWear * (1 - n.meta.quality) * 0.1 : 0;
@@ -97,6 +99,7 @@ export function weakSpots(sim) {
   for (const n of sim.structure.nodes()) {
     if (n.integrity >= sim.T.structure.weakAt || !n.meta.rects.length) continue;
     const r = n.meta.rects[0];
+    if (n.id === sim.bridge?.node) { const x = r.x + r.w / 2; out.push({ id: n.id, x, y: sim.bridge.surface.heightAt(x), integrity: n.integrity }); continue; } // M21: on the planks where they hang, or no one could reach it
     out.push({ id: n.id, x: r.x + r.w / 2, y: r.y + Math.max(0, r.h - (r.tile ? sim.level.map.tileSize : r.h)), integrity: n.integrity }); // a wall is mended from its foot
   }
   return out;

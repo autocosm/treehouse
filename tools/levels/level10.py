@@ -78,7 +78,7 @@ objects += [
 lvl = {"id": "level-10", "name": "Sound Check", "theme": "afternoon",
   "clock": {"start": 8 / 24, "rate": 0.55, "cloud": 0.05},
   "wind": {"seed": 10, "base": 0.12, "gusts": [{"at": 80, "strength": 0.5, "duration": 3}, {"at": 220, "strength": 0.6, "duration": 3}]},
-  "weather": L9['weather'], "frame": {},
+  "weather": L9['weather'], "frame": {"tired": {"l5-flight-4": 18}},
   "supplies": {"rope": True, "tape": True},
   "delivery": {"plank": 1, "beam": 1},
   "tileSize": T, "width": L9['width'], "height": L9['height'], "left": L9['left'], "spawn": L9['spawn'],

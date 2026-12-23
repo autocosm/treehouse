@@ -76,7 +76,7 @@ objects += [
 lvl = {"id": "level-11", "name": "Pizza and a Movie", "theme": "dusk",
   "clock": {"start": 7 / 24, "rate": 0.45, "cloud": 0.05},
   "wind": {"seed": 11, "base": 0.12, "gusts": [{"at": 95, "strength": 0.6, "duration": 3}, {"at": 230, "strength": 0.6, "duration": 3}]},
-  "weather": L10['weather'], "frame": {},
+  "weather": L10['weather'], "frame": {"tired": {"l5-flight-4": 18}},
   "supplies": {"rope": True, "tape": True},
   "delivery": {"plank": 1, "beam": 1},
   # hours the movie runs, and what goes wrong (at: s into it; `kind` with several: one of them)

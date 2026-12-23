@@ -20,6 +20,7 @@ import { workdayOn, hourBand, bedOpen, houseDoor } from '../systems/workday.js';
 import { drawBottomHud } from './hud-bottom.js';
 import { createHeartMeter } from './heart-meter.js';
 import { drawTroubles } from './hud-movie.js';
+import { drawVisit } from './hud-inspection.js';
 import { breakerLimit } from '../systems/power.js';
 import { ITEM_COLOURS } from '../entities/player.js';
 
@@ -164,6 +165,7 @@ function drawWorldAnchored(ctx, sim, view, font) {
   for (const w of weakSpots(sim)) edgeArrow(ctx, w.x - view.x, w.y - view.y, WARN, (x, y) => font.draw(ctx, '!', x - 1, y - 4, '#2a2236'));
   if (sim.weather) stormArrows(ctx, sim, view, font);
   drawTroubles(ctx, sim, view, font, edgeArrow); // M20
+  drawVisit(ctx, sim, view, font, edgeArrow); // M21
   if (p.carry) for (const s of targetsFor(sim.world, p.carry)) edgeArrow(ctx, s.x + s.w / 2 - view.x, s.y - view.y, '#ffd24a');
   if (!p.carry || !targetsFor(sim.world, p.carry).length) for (const s of goalSockets(sim.world)) edgeArrow(ctx, s.x + s.w / 2 - view.x, s.y - view.y, '#ffffff'); // where the objective is built
   if (bedOpen(sim)) bedMarker(ctx, sim, view, font);

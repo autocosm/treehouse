@@ -10,7 +10,7 @@ import { cord, box } from './draw-lines.js';
 const X = (x, v) => Math.round(x - v.x), Y = (y, v) => Math.round(y - v.y);
 const POST = 9; // px, a 4x4 seen side on
 const BED = { x: 6, w: 136, floor: 29 }; // px: the truck's bed on its sprite: from the tail, its length, floor above the wheels' line
-const HEIGHT = { beam: 12, plank: 9, tv: 70, bricks: 31 }, LENGTH = { beam: 76, plank: 44, tv: 113, bricks: 42 };
+const HEIGHT = { beam: 12, plank: 9, tv: 70, bricks: 31, hottub: 60 }, LENGTH = { beam: 76, plank: 44, tv: 113, bricks: 42, hottub: 97 };
 
 /** Weathered pickets up to the gate, and the gate standing open, edge on. */
 export function backFenceArt(ctx, kit, d, view) {

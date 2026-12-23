@@ -1,0 +1,27 @@
+{
+  "level": 12,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "guardrail",
+      "x": 2688,
+      "y": 1088,
+      "side": 1,
+      "x0": 2440,
+      "x1": 2560
+    }
+  ],
+  "id": "l12-rail",
+  "name": "platform rail",
+  "load": 1,
+  "capacity": 6,
+  "requires": [
+    "l3-second-platform"
+  ],
+  "span": {
+    "x": 2452,
+    "y": 1088,
+    "w": 56,
+    "h": 8
+  }
+}

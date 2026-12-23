@@ -90,13 +90,17 @@ export function navigate(nav, sim, target, keys, dt) {
   if (nav.link) { // riding a link: keep its keys until Luke stands on the far floor
     nav.linkT += dt;
     if (floor === nav.link.to && p.onGround && p.fsm.state === 'ground') nav.link = null;
-    else if (nav.linkT > D.linkKnocked && nav.link.kind !== 'lift' && floor === nav.link.from && p.onGround && p.fsm.state === 'ground') { nav.status = `knocked off the ${nav.link.kind}`; nav.link = null; } // back at its foot: walk to it again
+    else if (nav.linkT > D.linkKnocked && nav.link.kind !== 'lift' && floor && p.onGround && p.fsm.state === 'ground') { nav.status = `knocked off the ${nav.link.kind}`; nav.link = null; } // back at its foot, or M21 down on some other floor: plan again
     else if (nav.linkT > D.linkTimeout) { nav.status = `gave up on ${nav.link.kind}`; nav.link = null; }
     else if (nav.link.kind === 'lift') { nav.status = `elevator to ${nav.link.to}`; if (!liftKeys(nav.link, sim, nav.linkT, keys)) nav.link = null; return 'moving'; } // M18
     else { for (const k of nav.link.hold) keys[k] = true; nav.status = `${nav.link.kind} to ${nav.link.to}`; return 'moving'; }
   }
   if (!floor && onBridge(sim) && (nav.link = wayOff(nav, sim, fx, target.floor))) { nav.linkT = 0; return 'moving'; } // stepped or knocked onto the bridge: off by the end that leads there
   if (!floor && p.fsm.state === 'ramp' && p.ramp?.walkable) { nav.status = 'along the bridge'; return walkTo(sim, target.x, keys, D.arriveTol) ? 'arrived' : 'moving'; } // on the bridge with no link (woke on it): walk to the target along it
+  if (!floor && p.onGround && p.fsm.state === 'ground') { // M21: knocked to the very edge of a deck, just past where its floor ends: step back on
+    const back = Object.values(nav.floors).find((f) => feet >= f.y[0] && feet <= f.y[1] && fx >= f.x[0] - D.edgeReach && fx <= f.x[1] + D.edgeReach);
+    if (back) { nav.status = 'back from the edge'; keys[fx < back.x[0] ? 'right' : 'left'] = true; return 'moving'; }
+  }
   if (!floor) { nav.status = 'in transit'; return 'moving'; } // falling, climbing out, mid-bridge: wait
   const route = planRoute(nav, sim, floor, fx, target.floor);
   nav.route = route ?? [];

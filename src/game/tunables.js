@@ -35,7 +35,8 @@ export const tunables = {
   materials: { beam: 1.0, plank: 0.4, lights: 0.2, sign: 0.3, hammock: 0.5, gascan: 0.5, cable: 0.6, breaker: 0.3, lamp: 0.3, fridge: 1.2, toolbox: 1.2, bucket: 0.3, winch: 1.2, cooler: 0.5, trolley: 0.4,
     panel: 0.7, door: 0.9, tarp: 0.4, gutter: 0.4, heater: 0.6, shovel: 0.3, lantern: 0.2, battery: 0.7, motor: 0.9, window: 0.5, pole: 0.5, flowers: 0.3,
     kick: 1.2, toms: 0.5, cymbals: 0.4, quilts: 0.5, mattress: 0.8, dock: 0.4, hoist: 0.7, lemonade: 0.2,
-    tv: 3, tvCracked: 3, bricks: 0.7, bracket: 0.4, antenna: 0.4, chair: 0.4, pizza: 0.2 }, // M20: the TV is a crawl, and no ladder takes it // M19: the kick drum is too heavy for ladders, the mattress only just isn't // M12: the toolbox is too heavy for ladders and the board // L4: the fridge is too heavy for ladders
+    tv: 3, tvCracked: 3, bricks: 0.7, bracket: 0.4, antenna: 0.4, chair: 0.4, pizza: 0.2,
+    hottub: 3, hose: 0.4, plaque: 0.2, groundrod: 0.5, rake: 0.3, permit: 0.1 }, // M21: the hot tub is a crawl too // M20: the TV is a crawl, and no ladder takes it // M19: the kick drum is too heavy for ladders, the mattress only just isn't // M12: the toolbox is too heavy for ladders and the board // L4: the fridge is too heavy for ladders
   supplies: { toolboxReach: 12, nailsStart: 4, nailsMax: 10, ropeStart: 0, ropeMax: 4, tapeStart: 0, tapeMax: 4 },
   bolt: { holdStart: 0.2, time: 1.4 }, // lag bolts: s S + J is held before the job starts (a tap still swings), and s to drive one in
   stamina: { carryDrain: 0.04, uphillDrain: 0.06, // 0.10 / 0.40 before 15° switchbacks (longer climbs)
@@ -74,7 +75,8 @@ export const tunables = {
   load: { weight: { plank: 1, beam: 3, toolbox: 3, gascan: 2, fridge: 3, cable: 1, lights: 1, sign: 1, hammock: 1, breaker: 1, lamp: 1, bucket: 1, winch: 3, cooler: 1, trolley: 1,
     panel: 1, door: 2, tarp: 1, gutter: 1, heater: 1, shovel: 1, lantern: 1, battery: 2, motor: 3, window: 1, pole: 1, flowers: 1,
     kick: 3, toms: 2, cymbals: 1, quilts: 1, mattress: 2, dock: 1, hoist: 2, lemonade: 1,
-    tv: 7, tvCracked: 7, bricks: 2, bracket: 1, antenna: 1, chair: 1, pizza: 1 }, // M20: the TV and three loads of bricks just fill the cart
+    tv: 7, tvCracked: 7, bricks: 2, bracket: 1, antenna: 1, chair: 1, pizza: 1,
+    hottub: 7, hose: 1, plaque: 1, groundrod: 1, rake: 1, permit: 1 }, // M20: the TV and three loads of bricks just fill the cart
     crateCapacity: 3, hoistSlow: 0.25, hoistStamina: 0.25, ropeWear: 0.002, windSwing: 6, swingRate: 2.2, spillHaste: 0.5, spillChance: 0.6, homeReach: 40 },
   rack: { slots: 6, reach: 10, loadPerWeight: 0.3, nightLight: 0.35, raccoonReach: 40, knockEvery: 6, holds: { plank: 1, beam: 1, cable: 1, gascan: 1 } },
   bucket: { nails: 6, reach: 24, haulSpeed: 90, staminaDrain: 0.05, lowerSpeed: 160 },
@@ -118,7 +120,7 @@ export const tunables = {
     pivotSpeed: 40, pivotTime: 0.22, slopeGain: 0.5, leapCarry: 0.6, boardKeep: 0.8, rollFriction: 240,
     // M11 hauling: which items ride along (1 yes, 0 too heavy; Q3.1 default: planks only), balance cost per s at full speed with a plank (scaled by weight),
     // charge drain on a climb, and the stall: slower than stallSpeed up a flight after stallGrace s puts Luke on foot
-    haul: { plank: 1, beam: 0, flowers: 1, window: 1, pole: 1, toms: 1, cymbals: 1, quilts: 1, dock: 1, lemonade: 1, antenna: 1, chair: 1, pizza: 1 }, carryPlankBalance: 0.25, climbChargeMult: 2.5, stallSpeed: 40, stallGrace: 0.6 },
+    haul: { plank: 1, beam: 0, flowers: 1, window: 1, pole: 1, toms: 1, cymbals: 1, quilts: 1, dock: 1, lemonade: 1, antenna: 1, chair: 1, pizza: 1, hose: 1, plaque: 1, groundrod: 1, rake: 1, permit: 1 }, carryPlankBalance: 0.25, climbChargeMult: 2.5, stallSpeed: 40, stallGrace: 0.6 },
 
   // the backdrop: light levels where the day, the low sun and night take over; how far each land plate sinks as the camera climbs; windows light up;
   // the time of day (0..1) a level drawn for sunset turns from its morning (up to noon) to its own light (from about 2:10 PM)
@@ -154,6 +156,15 @@ export const tunables = {
   // clock x hurry once there is nothing left to do, hours late it may still start; the generator's fuel when it runs low; the gust that turns
   // the antenna and its s; reach px of the bench; the hour his daughter takes her seat
   movie: { seatedAt: 20, patience: 34, recover: 0.02, burnt: 0.25, stolen: 0.25, eatTime: 5, hurry: 12, late: 0.25, lowFuel: 0.05, gust: 0.8, gustTime: 2.5, serveReach: 48 },
+  // M21 the hot tub: s to fill it, load units of water in it (it rests on four decks), reach px for L, s between creaks
+  hottub: { fillTime: 36, water: 48, reach: 44, creakEvery: 4 },
+  // M21 the rake: leaves a stroke clears, below clean a landing counts as raked, reach px, s and stamina a stroke
+  rake: { sweep: 1, clean: 0.08, reach: 56, time: 0.45, stamina: 0.04 },
+  // M21 the inspector: px/s on foot and up a ladder; s they look at a stop, s a verdict takes, s to look again from the crow's nest; clock x hurry
+  // while there is nothing left to do; how loose a board and how frayed a cable that goes during the walk is; leaves (0..1) they slip on and s
+  // they lie there; s in the tub, eating and signing; px beside the tub the permit lies; the pulse's px/s, s between the last one's, s a line lasts
+  inspector: { speed: 110, climb: 110, look: 2.6, verdict: 1.4, again: 1.5, hurry: 12, loose: 0.5, fray: 0.7, slipAt: 0.3, slipTime: 2.4,
+    soak: 5, eat: 3, sign: 3, permitOut: 62, pulseSpeed: 420, pulseGap: 0.45, lineTime: 3.5 },
   raccoon: { speed: 130, fleeSpeed: 230, scareReach: 52, bigReach: 96, biteCooldown: 2.2,
     // the leap: s it crouches first, from how far px, px/s along and up, nails it takes; on Luke's back: s between scratches, s it holds on, his speed
     windup: 0.4, leapReach: 88, leap: 270, leapUp: 480, nails: 2, clingEvery: 1.1, clingTime: 4, clingSlow: 0.6,
@@ -229,8 +240,8 @@ export const tunables = {
   frame: { shed: 0.35 },
   // demo mode autopilot (src/game/demo/): title idle s before the demo starts (0 = off), s on the
   // level-complete card, walk / link tolerances, give-up times (linkKnocked: s before standing at a link's start again means he was knocked off it), the crate pulley's
-  // route cost in px of walking (pulleyCost), bedMargin: s to spare when it heads home to bed, bedPace: trip time over a flat run; rest at a ladder foot below climbRest stamina, brace above this sway, spanReach: px off the rope bridge's planks that still count as lying on it, set a load down when a raccoon is this close
-  demo: { attractAfter: 30, completeHold: 5, arriveTol: 4, settleSpeed: 60, linkTimeout: 30, linkKnocked: 1.5, stepTimeout: 150, pulleyCost: 300, climbRest: 0.75, braceSway: 0.45, spanReach: 14, guardRange: 110, repair: 1, seed: 1,
+  // route cost in px of walking (pulleyCost), bedMargin: s to spare when it heads home to bed, bedPace: trip time over a flat run; rest at a ladder foot below climbRest stamina, brace above this sway, spanReach: px off the rope bridge's planks that still count as lying on it, edgeReach: px past a floor's end a thing can lie and be taken from the end, set a load down when a raccoon is this close
+  demo: { attractAfter: 30, completeHold: 5, arriveTol: 4, settleSpeed: 60, linkTimeout: 30, linkKnocked: 1.5, stepTimeout: 150, pulleyCost: 300, climbRest: 0.75, braceSway: 0.45, spanReach: 14, edgeReach: 16, guardRange: 110, repair: 1, seed: 1,
     bedMargin: 12, bedPace: 1.5, hopMin: 220, hopNear: 90, hopTol: 20, hopShort: 56, stormNails: 2 }, // Mike (2026-12-22, demos with boardHops): ride the board for runs over hopMin px when it is within hopNear; step off hopShort px early; M17: restock in a storm below stormNails
 
   // M13: look up while climbing, down while holding S / descending (px); the sky deepens as the view climbs skyRange px above the ground view

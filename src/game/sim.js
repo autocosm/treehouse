@@ -1,7 +1,7 @@
 // The simulation for one level: all state plus the systems, in a fixed order. No DOM and no fetch,
 // so tests drive exactly the code the game runs. Step order:
 //   player -> items -> raccoons -> squirrels -> acorns -> crows -> hawks -> coyotes -> clock -> workday -> weather -> wind -> values -> bridge -> stamina -> haste -> carrying ->
-//   precarity -> grip -> board -> cart -> zip -> elevator -> limbs -> pulley -> loads -> rack -> bucket -> power -> television -> oven -> movie -> drums -> repair -> pickups -> nest -> deliveries -> guard rails -> damage ->
+//   precarity -> grip -> leaves -> board -> cart -> zip -> elevator -> limbs -> pulley -> loads -> rack -> bucket -> power -> television -> oven -> movie -> hot tub -> inspection -> drums -> repair -> pickups -> nest -> deliveries -> guard rails -> damage ->
 //   frame -> structure -> checkpoints ->
 //   objectives -> neighbor -> texts -> camera
 // Milestone: M3 (carrying), M4 (raccoons, health, structure, clock, neighbor), M5 (wind, bridge,
@@ -13,7 +13,7 @@
 // electric winch, the floodlight, the crow's nest's telescope and vane, the lunch cooler), M16 (the
 // lumber cart, the truck at the far curb, mud and the board track, the zip line, the shed outlet), M17 (the
 // storm: weather, the cabin's leaks and snow load), M18 (the elevator, the fire pole, guard rails, the old
-// frame's worn boards and reinforcements), M19 (the neighbor in the yard, the drums, the workshop's bench and chain hoist), M20 (the television, the antenna, the pizza oven, movie night).
+// frame's worn boards and reinforcements), M19 (the neighbor in the yard, the drums, the workshop's bench and chain hoist), M20 (the television, the antenna, the pizza oven, movie night), M21 (the hot tub, raking, the inspection).
 
 import { createWorld, createSystems, createPrompts, createEvents } from './engine.js';
 import { createPlayer, updatePlayer, centre } from './entities/player.js';
@@ -72,6 +72,10 @@ import { createTelevision, televisionSystem } from './entities/television.js';
 import { antennaSpawners } from './entities/antenna.js';
 import { ovenSpawners, ovenSystem } from './entities/oven.js';
 import { createMovie, movieSystem } from './systems/movie.js';
+import { hottubSpawners, hottubSystem } from './entities/hottub.js';
+import { fittingSpawners } from './entities/fittings.js';
+import { createInspection, inspectionSystem } from './systems/inspection.js';
+import { leavesSystem } from './systems/leaves.js';
 
 /**
  * @param {{level: object, T: object, input: object, rng: object, strings: object, additions: Record<string, object>, events?: object, camera?: object, inherited?: string[], hearts?: string[], bolts?: {found: string[], set: string[]}}} o
@@ -122,6 +126,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
   const structure = createStructureGlue(sim);
   createStorm(sim); // M17
   createTelevision(sim); createMovie(sim); Object.assign(sim.spawners, antennaSpawners(sim), ovenSpawners(sim)); // M20
+  createInspection(sim); Object.assign(sim.spawners, hottubSpawners(sim), fittingSpawners(sim)); // M21
   for (const o of level.def.objects ?? []) {
     if (o.type === 'socket') spawnSocket(world, o);
     else if (o.type === 'item') spawnItem(world, o.kind, o.x, o.y);
@@ -178,6 +183,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
   systems.add(carryingSystem);
   systems.add(precaritySystem);
   systems.add(createGrip(sim));
+  systems.add(leavesSystem); // M21
   systems.add(boardSystem);
   systems.add(cartSystem);   // M16: the lumber cart, mud and the tow (sets player.slow)
   systems.add(zipSystem);
@@ -191,6 +197,8 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
   systems.add(televisionSystem); // M20: knocks, before the drums clear his landing speed
   systems.add(ovenSystem);
   systems.add(movieSystem);
+  systems.add(hottubSystem); // M21
+  systems.add(inspectionSystem);
   systems.add(drumsSystem);   // M19: crashes, the kit shaking the decks
   systems.add(repairSystem);
   systems.add(pickupsSystem);

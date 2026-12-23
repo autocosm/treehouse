@@ -1,10 +1,12 @@
 // The old frame (Level 9, M18). A level's `frame` block says what winter left of earlier levels' decks:
 // `tired` lowers a piece's capacity, `worn` starts it with loose boards that have to be fixed before the
-// level ends (its line in the objectives). An addition spawn {type: 'reinforce', pieces: {id: capacity}}
+// level ends (its line in the objectives, `line` for other words). An addition spawn {type: 'reinforce', pieces: {id: capacity}}
 // makes pieces stronger for as long as it stands. New rooms rest on the old pieces, so one filled in
 // before its frame is reinforced overloads it: it wears, and at 0 the new rooms on it come down while the
 // old deck itself stays up, barely (frame.shed): there is no socket here to build it again. Feel values:
 // tunables.frame. Debug: load against capacity before and after reinforcing. Milestone: M18.
+
+import { underTub } from '../entities/hottub.js';
 
 /** Frame state on the sim (null in a level without a `frame` block), and its addition spawner. Call before inherited additions go in. */
 export function createFrame(sim) {
@@ -50,6 +52,7 @@ export function shedLoad(sim, id, collapse) {
   if (!sim.frame || ownSocket(sim, id)) return false;
   const n = sim.structure.get(id);
   n.integrity = sim.T.frame.shed; n.weak = true; sim.frame.sheds++;
+  if (sim.tub && underTub(sim).includes(n)) { collapse(sim.tub.node); return true; } // M21: the tub's weight went through it: that comes off, the rest stays
   const own = sim.structure.dependents(id).filter((d) => ownSocket(sim, d.id));
   for (const d of own) collapse(d.id);
   sim.say(sim.player, sim.strings.get(own.length ? 'l9.gave' : 'l9.sagging'));
@@ -73,7 +76,7 @@ export const frameSystem = {
 export function frameLine(sim) {
   const total = Object.keys(sim.frame?.def.worn ?? {}).length;
   if (!total) return null;
-  return { text: sim.strings.get('l9.line.boards').replace('{n}', sim.frame.mended.size).replace('{m}', total), done: boardsLeft(sim) === 0 };
+  return { text: sim.strings.get(sim.frame.def.line ?? 'l9.line.boards').replace('{n}', sim.frame.mended.size).replace('{m}', total), done: boardsLeft(sim) === 0 };
 }
 
 /** Debug view: each tired or reinforced piece's load over its capacity, boxed green, amber (wearing) or red (weak). */

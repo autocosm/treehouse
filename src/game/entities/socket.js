@@ -14,7 +14,7 @@ export function spawnSocket(world, def) {
       id: def.id, accepts: def.accepts, need: def.count ?? 1, have: 0, filled: false,
       addition: def.addition, required: def.required !== false, requires: def.requires ?? [],
       cost: def.cost ?? {}, x: def.x, y: def.y, w: def.w ?? 64, quality: 1, ghost: def.ghost ?? null,
-      verb: def.verb ?? 'Build', time: def.time ?? null, needsPower: !!def.needsPower, play: def.play ?? false, // not built by hand: M19 played at the drums (true), M20 the movie ('movie')
+      verb: def.verb ?? 'Build', time: def.time ?? null, needsPower: !!def.needsPower, play: def.play ?? false, // not built by hand: M19 played at the drums (true), M20 the movie ('movie'), M21 the hot tub's water ('tub') and the leaves ('leaves')
     },
   }, ['socket']);
 }
@@ -23,7 +23,7 @@ export function spawnSocket(world, def) {
 export function socketOpen(world, s) {
   if (s.filled) return false;
   return s.requires.every((rid) => {
-    if (rid.startsWith('prune:') || rid.startsWith('weather:')) return false; // M14: that limb is still in the way; M17: the storm isn't through (systems/weather.js)
+    if (rid.startsWith('prune:') || rid.startsWith('weather:') || rid.startsWith('inspection:')) return false; // M14: that limb is still in the way; M17: the storm isn't through (systems/weather.js); M21: nothing is signed yet (systems/inspection.js)
     for (const id of world.query('socket')) { const o = world.get(id, 'socket'); if (o.id === rid) return o.filled; }
     return true;
   });
@@ -61,7 +61,7 @@ export function drawSockets(ctx, world, view, t, carry = null) {
   const goals = goalSockets(world);
   for (const id of world.query('socket')) {
     const s = world.get(id, 'socket');
-    if (s.filled || s.play === 'movie') continue; // M20: nothing gets built there
+    if (s.filled || typeof s.play === 'string') continue; // M20: nothing gets built there
     const open = socketOpen(world, s), wanted = carry && s.accepts === carry.kind, goal = goals.includes(s);
     if (!open && !wanted) continue;
     const x = Math.round(s.x - view.x), y = Math.round(s.y - view.y);

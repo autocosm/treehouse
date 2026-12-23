@@ -131,7 +131,7 @@ export function hourBand(sim) {
 export const hoursLeft = (sim) => Math.max(0, sim.T.workday.quitHour - hourOf(sim.clock.t));
 
 /** Real seconds left before lights out (the demo's trip home). */
-export const secondsLeft = (sim) => (hoursLeft(sim) / 24) * (sim.T.clock.dayLengthSec / (sim.movie?.hurry ? sim.movie.rate : sim.clock.rate)); // M20: it won't hurry past the movie
+export const secondsLeft = (sim) => (hoursLeft(sim) / 24) * (sim.T.clock.dayLengthSec / (sim.movie?.hurry ? sim.movie.rate : sim.inspection?.hurry ? sim.inspection.rate : sim.clock.rate)); // M20: it won't hurry past the movie; M21: nor the inspector
 
 /** Debug view: day, hours to lights out, bed, complaints, delivery state, and a box on the door. */
 export function debugWorkday(sim, overlay) {
