@@ -8,5 +8,5 @@ export { createAnimator } from './animation.js';
 export { createTileRenderer } from './tiles.js';
 export { createLighting } from './lighting.js';
 export { createParticles } from './particles.js';
+export { createTextFont, wrapText } from './textfont.js';
 export { drawPrecip } from './precip.js';
-export { createPixelFont } from './pixelfont.js';

@@ -1,6 +1,8 @@
 // The neighbor over the fence: pops up when anger peaks (neighborAnger.js) and says a one-liner,
 // then ducks back down. Pure comic relief; the HOA comes later. Milestone: M4.
 
+import { FONTS } from '../ui/fonts.js';
+
 export function spawnNeighbor(sim, def) {
   const n = { x: def.x, y: def.y, up: 0, line: '' };
   sim.neighbor = n;
@@ -20,9 +22,8 @@ export function drawNeighbor(ctx, n, view) {
   ctx.fillStyle = '#e0b090'; ctx.fillRect(x - 10, y - 56 - Math.round(22 * rise), 20, 22);
   ctx.fillStyle = '#4a3a2a'; ctx.fillRect(x - 10, y - 56 - Math.round(22 * rise), 20, 5);
   if (rise > 0.9) {
-    ctx.font = '8px monospace';
-    const w = ctx.measureText(n.line).width + 8;
+    const w = FONTS.body.measure(n.line) + 8;
     ctx.fillStyle = '#ffffff'; ctx.fillRect(x - w / 2, y - 100, w, 14);
-    ctx.fillStyle = '#2a2236'; ctx.fillText(n.line, x - w / 2 + 4, y - 90);
+    FONTS.body.draw(ctx, n.line, x - w / 2 + 4, y - 97, '#2a2236');
   }
 }

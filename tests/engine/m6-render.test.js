@@ -1,9 +1,8 @@
 import { test, eq, ok, near } from '../harness.js';
 import { createRng } from '../../src/engine/core/index.js';
-import { createParticles, createPixelFont, createLighting, mixColor } from '../../src/engine/render/index.js';
+import { createParticles, createTextFont, wrapText, createLighting, mixColor } from '../../src/engine/render/index.js';
 import { createHud, createBubbles } from '../../src/engine/ui/index.js';
 import { skyAt, sampleStops, dayPhase } from '../../src/game/art/themes.js';
-import { readJson } from '../game/helpers.js';
 
 test('particles: fixed pool, emits drop when full, they age out, same seed same result', () => {
   const run = () => {
@@ -22,12 +21,16 @@ test('particles: wind pushes only presets with wind', () => {
   for (let i = 0; i < 30; i++) P.update(1 / 60);
   eq(P.live(), 1);
 });
-test('pixel font: measure uses glyph widths and gaps, lowercase falls back', async () => {
-  const f = createPixelFont(await readJson('assets/fonts/pixel-5x7.json'));
-  ok(f.measure('Hello') > 20 && f.measure('Hello') < 40, `${f.measure('Hello')}`);
+test('text font: measures without a canvas, wraps at spaces, digits share a width when tabular', () => {
+  const o = { family: 'sans-serif', size: 10, height: 9, baseline: 7 }, f = createTextFont(o);
   eq(f.measure(''), 0);
-  const small = createPixelFont(await readJson('assets/fonts/pixel-3x5.json'));
-  eq(small.measure('abc'), small.measure('ABC'));
+  ok(f.measure('Hello') > 20 && f.measure('Hello') < 40, `${f.measure('Hello')}`);
+  ok(f.measure('✓ Hello') > f.measure('Hello'));
+  const lines = wrapText(f, 'one two three four five six', 60);
+  ok(lines.length > 1 && lines.every((l) => f.measure(l) <= 60), lines.join('|'));
+  eq(lines.join(' '), 'one two three four five six');
+  const clock = createTextFont({ ...o, tabular: true });
+  eq(clock.measure('11:11'), clock.measure('08:48'));
 });
 test('HUD slots ease in and out; bubbles time out', () => {
   const h = createHud({ rate: 5 });

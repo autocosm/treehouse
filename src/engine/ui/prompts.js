@@ -1,7 +1,7 @@
 // Context prompts: a key glyph plus one verb next to an anchor (usually the player). Each verb fades
 // after `fadeAfter` uses and hides after `hideAfter`, so the screen stays clean once you know it.
 // The game calls show() each step it wants the prompt, and used() when the action happens.
-// Draws with a pixel font when opts.font is set (M6), else the canvas system font. Milestone: M3, M6.
+// Draws with a text font when opts.font is set (M6), else the canvas system font. Milestone: M3, M6.
 
 /** @param {{fadeAfter: number, hideAfter: number, font?: object}} opts read each frame, so tunables apply live */
 export function createPrompts(opts) {

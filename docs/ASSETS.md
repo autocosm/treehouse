@@ -8,7 +8,7 @@ Nothing is generated at runtime. Everything under `assets/` is a static file; pr
 | `assets/plates/skies/` | 12 skies, 1280x720 | the same script |
 | `assets/sprites/` | A sheet + atlas each for Luke, raccoon, coyote, squirrel, crow; `props.png` + `props.json` (named rects) | Figma AI images, processed by `tools/art/sprites/process.py` |
 | `assets/textures/` | `wood.png`, `bark.png`, `leaves.png`, `textures.json` | the same script |
-| `assets/fonts/` | `pixel-5x7.json`, `pixel-3x5.json` glyph rows | extracted from the sandbox v4 fonts |
+| `assets/fonts/` | `cabin-500.woff2`, `cabin-700.woff2` (Latin letters), `OFL.txt` | Cabin by Impallari Type, SIL Open Font License, from the `@fontsource/cabin` package. Loaded from the repo, never from a font service |
 
 ## Plates
 The backdrop is a sky picture and three land plates, all at 2 image pixels per game pixel:

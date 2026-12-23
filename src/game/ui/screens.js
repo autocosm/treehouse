@@ -1,19 +1,11 @@
-// Shared bits for the menu screens (title, pause, settings, level complete, intermission): the pixel
-// fonts, a card panel, menu sounds, and applying saved settings (volume, mute, key remaps) to the
-// mixer and input. Milestone: M8.
+// Shared bits for the menu screens (title, pause, settings, level complete, intermission): a card
+// panel, menu sounds, and applying saved settings (volume, mute, key remaps) to the
+// mixer and input. Text styles are in fonts.js. Milestone: M8.
 
-import { createPixelFont, widgets } from '../engine.js';
+import { widgets } from '../engine.js';
 import { loadSave, writeSave } from '../save.js';
 
 export const INK = '#e8e0d0', DIM = '#8f87a0', GOLD = '#ffe25a', WARM = '#ffe9a8';
-
-/** Fonts: body 5x7, and the same at 2x and 3x for headings. Loaded once per game. */
-export async function uiFonts(game) {
-  if (game.uiFonts) return game.uiFonts;
-  const def = await game.assets.json('font:5x7', 'assets/fonts/pixel-5x7.json');
-  game.uiFonts = { body: createPixelFont(def), big: createPixelFont(def, { scale: 2 }), huge: createPixelFont(def, { scale: 3 }) };
-  return game.uiFonts;
-}
 
 /** A dark card centred on x. */
 export function card(ctx, x, y, w, h) {

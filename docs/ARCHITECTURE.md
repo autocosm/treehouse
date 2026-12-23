@@ -30,7 +30,7 @@ Built in this order; each one only depends on engines above it.
 | 8 | Entities | `engine/ecs/entities.js`, `components.js`, `systems.js` | `createWorld`, `components`, `createSystems` | M3 |
 | 9 | State machines | `engine/ecs/fsm.js` | `createFSM` | M2 |
 | 10 | Structure | `engine/structure/` | `createStructure`, `updateIntegrity`, `repair`, `collapseNode`, `stepDebris` | M4 |
-| 11 | Renderer | `engine/render/` | `createScreen`, `createRenderer`, `LAYER`, `plateLayer`, `gradientLayer`, `createCamera`, `drawFrame`, `createAnimator`, `createTileRenderer`, `createPixelFont` | M1 (screen, stack), M2, M6, M7 |
+| 11 | Renderer | `engine/render/` | `createScreen`, `createRenderer`, `LAYER`, `plateLayer`, `gradientLayer`, `createCamera`, `drawFrame`, `createAnimator`, `createTileRenderer`, `createTextFont`, `wrapText` | M1 (screen, stack), M2, M6, M7 |
 | 12 | Lighting and particles | `engine/render/lighting.js`, `particles.js` | `createLighting`, `createParticles` | M6 |
 | 13 | Audio | `engine/audio/` | `createMixer`, `createSfx` | M7 |
 | 14 | UI and debug | `engine/ui/`, `engine/debug/` | `widgets`, `createHud`, `createBubbles`, `createPrompts`, `createMenu`; `createOverlay`, `createTunablesPanel`, `createProfiler`, `createDebugToolbar` | M1 (overlay), M2 (panel), M3, M6, M8 |
@@ -68,8 +68,8 @@ There is no compile step; the repo root runs as-is from any static server. `tool
 treehouse/
 ├── assets/
 │   ├── fonts/
-│   │   ├── pixel-3x5.json
-│   │   └── pixel-5x7.json
+│   │   ├── OFL.txt
+│   │   └── cabin-500.woff2, cabin-700.woff2
 │   ├── plates/   one folder per season: far, town, near, town_lit, near_lit .png + plates.json; skies/
 │   ├── sprites/
 │   │   └── luke, raccoon, coyote, squirrel, crow, props: .png + .json
@@ -160,7 +160,7 @@ treehouse/
 │   │   │   ├── layers.js
 │   │   │   ├── lighting.js
 │   │   │   ├── particles.js
-│   │   │   ├── pixelfont.js
+│   │   │   ├── textfont.js
 │   │   │   ├── renderer.js
 │   │   │   ├── screen.js
 │   │   │   ├── sprite.js

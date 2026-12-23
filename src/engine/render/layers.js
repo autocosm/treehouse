@@ -5,7 +5,7 @@
 /** Spec draw order (docs/SPEC.md, "Graphics layering"). */
 export const LAYER = Object.freeze({
   SKY: 1, DISTANT: 2, MIDGROUND: 3, NEIGHBORHOOD: 4, TREES: 5, TILES: 6, ADDITIONS: 7,
-  ENTITIES: 8, PARTICLES: 9, FOREGROUND: 10, LIGHTING: 11, HUD: 12, DEBUG: 13,
+  ENTITIES: 8, PARTICLES: 9, FOREGROUND: 10, LIGHTING: 11, UI_FROM: 11.5, HUD: 12, DEBUG: 13, // from UI_FROM up, layers draw at display resolution (renderer.drawUi)
 });
 
 /**

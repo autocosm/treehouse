@@ -103,7 +103,7 @@ The toolbar's Level button jumps straight to any level, any level on the default
 | 3 | Carrying and sockets | Done: Level 2 completable in greybox |
 | 4 | Raccoon, health, failure | Done |
 | 5 | Level 3 systems | Done: Level 3 completable in greybox on top of Level 2 |
-| 6 | Rendering pass | Done: plates, lighting, particles, pixel-font HUD |
+| 6 | Rendering pass | Done: plates, lighting, particles, HUD |
 | 7 | Art and audio | Done: baked pixel art for the world, Luke animated, procedural sound |
 | 8 | MVP wrap | Done: title, pause, settings and key remap, level complete, intermission, save v2 |
 | - | Level 3 tuning | Done: 4 lumber needed, slower wear, 11 PM lights out, sleep, 11 AM delivery |
@@ -140,7 +140,7 @@ There is no compile step. `dist/` is a checked copy of `index.html`, `styles.css
 | `src/engine/` | The 14 game-agnostic engines, one folder each with an `index.js` public API |
 | `src/game/` | Everything specific to Luke's Treehouse: tunables, scenes, entities, systems, HUD layout, procedural art, the demo autopilot |
 | `data/` | Levels, additions, demo scripts, themes, sound presets and strings, all JSON |
-| `assets/` | Shipped static files: AI background pictures per season and time of day, sprite sheets, tiles, pixel fonts |
+| `assets/` | Shipped static files: AI background pictures per season and time of day, sprite sheets, tiles, the text font |
 | `tools/` | Checks, build, local server notes, and the dev-time art and level generators |
 | `tests/` | Zero-dependency tests that run in Node and in the browser |
 | `docs/` | The spec, architecture, milestones, design decisions, asset pipeline |

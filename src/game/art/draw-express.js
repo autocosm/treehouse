@@ -5,6 +5,7 @@
 // the zip line with its trolley and brake board, and the lumber cart with its load. Milestone: M16.
 
 import { blit, imgW, lineY } from '../engine.js';
+import { FONTS } from '../ui/fonts.js';
 
 const X = (x, v) => Math.round(x - v.x), Y = (y, v) => Math.round(y - v.y);
 const onScreen = (x0, x1, v) => x1 >= v.x - 40 && x0 <= v.x + 680;
@@ -79,7 +80,7 @@ function drawTruck(ctx, tr, view) {
   ctx.fillStyle = '#a8c8e0'; ctx.fillRect(x + 172, y - 54, 22, 16);          // window
   ctx.fillStyle = '#2a2a30'; for (const wx of [24, 120, 176]) { ctx.beginPath(); ctx.arc(x + wx, y - 10, 10, 0, Math.PI * 2); ctx.fill(); }
   ctx.fillStyle = '#e0e0e0'; for (const wx of [24, 120, 176]) ctx.fillRect(x + wx - 3, y - 13, 6, 6);
-  ctx.fillStyle = '#2a2236'; ctx.font = '8px monospace'; ctx.fillText('LUMBER', x + 60, y - 30);
+  FONTS.body.draw(ctx, 'LUMBER', x + 75, y - 38, '#2a2236', 'center');
   for (let i = 0; i < tr.stack.length; i++) { // what's left in the bed
     const it = tr.stack[i];
     ctx.fillStyle = it.kind === 'trolley' ? '#8a96a8' : WOOD[it.kind] ?? WOOD.plank;

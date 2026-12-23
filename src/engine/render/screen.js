@@ -2,6 +2,8 @@
 // visible canvas at the largest whole-number scale that fits the window x devicePixelRatio, less any
 // side insets (debug panels). The buffer can hold `density` buffer pixels per game pixel: game code
 // keeps drawing in game pixels (the renderer scales the context), and finer art shows its detail.
+// UI is drawn after that copy, straight onto the visible canvas (`uiCtx`), so text is as sharp as the
+// display allows.
 
 /**
  * @param {HTMLCanvasElement} visible
@@ -14,7 +16,7 @@ export function createScreen(visible, { width, height, density = 1 }) {
   ctx.imageSmoothingEnabled = false;
   const out = visible.getContext('2d');
   const insets = { left: 0, right: 0 };
-  const screen = { width, height, density, ctx, buffer, scale: 1, resize, present, setInsets };
+  const screen = { width, height, density, ctx, uiCtx: out, buffer, scale: 1, resize, present, setInsets };
 
   /** Keep side panels (debug readout left, tunables right) clear of the game: shrink and re-centre. */
   function setInsets(left = 0, right = 0) {
@@ -31,11 +33,14 @@ export function createScreen(visible, { width, height, density = 1 }) {
     visible.width = width * fit; visible.height = height * fit;
     visible.style.width = `${(width * fit) / dpr}px`;
     visible.style.height = `${(height * fit) / dpr}px`;
-    out.imageSmoothingEnabled = fit % density !== 0; // an uneven step (1.5x) would drop or double pixel rows
-    out.imageSmoothingQuality = 'high';
   }
   /** Copy the buffer to the screen: one scaled drawImage per frame. */
-  function present() { out.drawImage(buffer, 0, 0, visible.width, visible.height); }
+  function present() {
+    out.setTransform(1, 0, 0, 1, 0, 0);
+    out.imageSmoothingEnabled = screen.scale % density !== 0; // an uneven step (1.5x) would drop or double pixel rows
+    out.imageSmoothingQuality = 'high';
+    out.drawImage(buffer, 0, 0, visible.width, visible.height);
+  }
 
   addEventListener('resize', resize);
   resize();

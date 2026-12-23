@@ -32,6 +32,12 @@ export function createLoader({ base = '' } = {}) {
       return track(key, fetch(base + url, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
         .catch((e) => { console.warn(`[assets] could not load ${url} (${e})`); return null; }));
     },
+    /** Load a font file and register it as `family`. @returns {Promise<FontFace|null>} null if missing: text then uses the next family in the CSS list */
+    font(key, family, url, descriptors = {}) {
+      const face = new FontFace(family, `url("${base + url}")`, descriptors);
+      return track(key, face.load().then((f) => { document.fonts.add(f); return f; })
+        .catch((e) => { console.warn(`[assets] could not load font ${url} (${e})`); return null; }));
+    },
     get: (key) => store.get(key),
     has: (key) => store.has(key),
     progress: () => (total ? done / total : 1),

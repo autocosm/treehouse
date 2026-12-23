@@ -3,7 +3,8 @@
 // Milestone: M8.
 
 import { LAYER, createMenu } from '../engine.js';
-import { uiFonts, card, menuSounds, INK, DIM, GOLD } from '../ui/screens.js';
+import { loadFonts } from '../ui/fonts.js';
+import { card, menuSounds, INK, DIM, GOLD } from '../ui/screens.js';
 
 export function createPauseScene(game) {
   let menu = null, fonts = null, layer = null, level = null;
@@ -11,7 +12,7 @@ export function createPauseScene(game) {
     overlay: true,
     async enter(ctx, params = {}) {
       level = params.level ?? 'level-01';
-      fonts = await uiFonts(game);
+      fonts = await loadFonts(game);
       menu = createMenu([
         { label: 'Resume', run: () => game.scenes.pop() },
         { label: 'Settings', run: () => game.scenes.push('settings', { from: 'pause' }) },

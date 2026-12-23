@@ -2,6 +2,7 @@
 // from the start; earlier levels' additions are kept (they live in the save, M5). Milestone: M4.
 
 import { LAYER } from '../engine.js';
+import { FONTS } from '../ui/fonts.js';
 
 export function createGameOverScene(game) {
   let level = null, layer = null;
@@ -20,8 +21,6 @@ export function createGameOverScene(game) {
 
 function draw(ctx) {
   ctx.fillStyle = 'rgba(10,8,16,0.75)'; ctx.fillRect(0, 0, 640, 360);
-  ctx.fillStyle = '#ffffff'; ctx.font = '16px monospace'; ctx.textAlign = 'center';
-  ctx.fillText('GAME OVER', 320, 160);
-  ctx.font = '8px monospace'; ctx.fillText('K or L to restart the level. Your earlier treehouse stays.', 320, 186);
-  ctx.textAlign = 'left';
+  FONTS.big.draw(ctx, 'GAME OVER', 320, 146, '#ffffff', 'center');
+  FONTS.body.draw(ctx, 'K or L to restart the level. Your earlier treehouse stays.', 320, 179, '#ffffff', 'center');
 }

@@ -9,6 +9,7 @@ import { blit, blitPart, stand, drawFrame, imgW, imgH } from '../engine.js';
 import { frameAt } from './sprites.js';
 import { rope, wheel } from './draw-lines.js';
 import { drawPoplarArt, drawPoplarCanopy, drawLimbArt, drawSupportArt, drawLightsArt } from './draw-trees.js';
+import { FONTS } from '../ui/fonts.js';
 export { drawBranchesArt } from './draw-trees.js';
 
 const X = (v, view) => Math.round(v - view.x), Y = (v, view) => Math.round(v - view.y);
@@ -51,10 +52,7 @@ function building(ctx, kit, name, x, bottom, sim) {
 function drawSign(ctx, kit, x, bottom) {
   const img = kit.sprites.sign, top = bottom - imgH(img);
   stand(ctx, img, x, bottom);
-  ctx.save();
-  ctx.fillStyle = '#5a1410'; ctx.textAlign = 'center'; ctx.font = 'bold 8px monospace';
-  ctx.fillText('KEEP OUT', x, top + 13); ctx.fillText('RACCOONS', x, top + 24);
-  ctx.restore();
+  FONTS.small.draw(ctx, 'KEEP OUT', x, top + 7, '#5a1410', 'center'); FONTS.small.draw(ctx, 'RACCOONS', x, top + 18, '#5a1410', 'center');
 }
 
 function drawHammock(ctx, d, view) {
@@ -129,9 +127,8 @@ export function drawNeighborArt(ctx, kit, n, view, anger = 0) {
   blitPart(ctx, kit.fence, 0, 0, w, h, fx, fy);
   if (n.up > 0) { blit(ctx, kit.sprites.handL, X(n.x - 40, view), fy + 2); blit(ctx, kit.sprites.handR, X(n.x + 23, view), fy + 2); }
   if (n.up > 0 && n.line && n.up < 3.3) {
-    ctx.font = '8px monospace';
-    const tw = Math.ceil(ctx.measureText(n.line).width) + 8, bx = X(n.x, view) - Math.round(tw / 2), by = fy - 60;
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(bx, by, tw, 14); ctx.fillStyle = '#2a2236'; ctx.fillText(n.line, bx + 4, by + 10);
+    const tw = FONTS.body.measure(n.line) + 8, bx = X(n.x, view) - Math.round(tw / 2), by = fy - 60;
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(bx, by, tw, 14); FONTS.body.draw(ctx, n.line, bx + 4, by + 3, '#2a2236');
   }
 }
 

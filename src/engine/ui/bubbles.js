@@ -4,7 +4,7 @@
 import { panel } from './widgets.js';
 
 /**
- * @param {ReturnType<import('../render/pixelfont.js').createPixelFont>} font
+ * @param {ReturnType<import('../render/textfont.js').createTextFont>} font
  * @param {{w: number, h: number, max?: number}} view
  */
 export function createBubbles(font, { w: VW, h: VH, max = 6 }) {

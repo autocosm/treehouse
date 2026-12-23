@@ -1,13 +1,13 @@
-// The HUD in the concept-art layout, on the pixel font and engine/ui widgets. Panels live in HUD
+// The HUD in the concept-art layout, in the shared text font and engine/ui widgets. Panels live in HUD
 // slots that fade in only when relevant: objectives (top left), the day and clock at the top right in a
-// 2x font (yellow from 8 PM, red from 10 PM, blinking as it changes), the bottom HUD (ui/hud-bottom.js: portrait, lives, hearts, worn items,
+// larger font (yellow from 8 PM, red from 10 PM, blinking as it changes), the bottom HUD (ui/hud-bottom.js: portrait, lives, hearts, worn items,
 // the carried item), supplies near a toolbox / socket / weak spot, wind above breezy, board charge and
 // balance while riding, the level-complete
 // banner (the level-complete screen takes over after it, M8) and
 // the lights-out card while Luke sleeps. World-anchored: stamina ring under ui.ringBelow, "!!" at critical
 // haste, build / cut progress, weak-spot and carry-target arrows at the screen edge, and one-liners
 // as speech bubbles. Precarity is never shown. Level 4: the power panel (state, fuel, load against
-// capacity) once the generator has started. Milestone: M3, M4, M6 (pixel font, slots, bubbles), Level 4.
+// capacity) once the generator has started. Milestone: M3, M4, M6 (slots, bubbles), Level 4.
 // Mike (2026-12-22): no integrity meter (weak spots keep their markers and edge arrows), no pickup bubbles.
 
 import { gustWarning } from '../entities/nest.js';
@@ -26,21 +26,22 @@ const INK = '#e8e0d0', DIM = '#b8b0c8', GOOD = '#8fe08a', WARN = '#ffb45a', HEAR
 const CLOCK = { day: INK, evening: '#ffd84a', late: '#ff5a4a' }; // Mike (2026-12-23): yellow from 8 PM (bed is open), red from 10 PM
 
 /**
- * @param {object} sim @param {ReturnType<import('../engine.js').createPixelFont>} font
- * @param {{w: number, h: number}} VIEW @param {object} [big] a 2x pixel font for the clock (default: font)
+ * @param {object} sim @param {ReturnType<import('../engine.js').createTextFont>} font
+ * @param {{w: number, h: number}} VIEW @param {object} [big] a larger font for the clock (default: font)
  */
 export function createGameHud(sim, font, VIEW, big = font) {
   const hud = createHud({ rate: 5 });
   const bubbles = createBubbles(font, { w: VIEW.w, h: VIEW.h });
   const seen = new WeakSet();
-  const p = sim.player, T = sim.T, LH = font.height + 2;
-  let view = { x: 0, y: 0 }, completeT = 0, objW = 0, band = hourBand(sim), flashT = 0, kit = null;
+  const p = sim.player, T = sim.T, LH = font.height + 3;
+  let view = { x: 0, y: 0 }, completeT = 0, objRows = 0, band = hourBand(sim), flashT = 0, kit = null;
 
   hud.slot('objectives', (ctx) => {
     const lines = objectiveLines(sim).map((l) => ({
       ...l, s: `${l.done ? '✓' : l.timer ? '·' : '→'} ${l.text}${l.progress && !l.done ? ` (${l.progress.filled}/${l.progress.required})` : ''}`,
     }));
-    objW = Math.max(...lines.map((l) => font.measure(l.s))) + 10;
+    objRows = lines.length;
+    const objW = Math.max(...lines.map((l) => font.measure(l.s))) + 10;
     panel(ctx, 6, 6, objW, 6 + lines.length * LH);
     lines.forEach((l, i) => font.draw(ctx, l.s, 11, 9 + i * LH, l.done ? GOOD : l.timer ? DIM : '#ffffff'));
   });
@@ -57,7 +58,7 @@ export function createGameHud(sim, font, VIEW, big = font) {
     font.draw(ctx, s, 11, VIEW.h - 55, INK);
   }, false);
   hud.slot('wind', (ctx) => {
-    const v = sim.wind.value, n = Math.ceil(v * 5), y = 12 + LH * 4;
+    const v = sim.wind.value, n = Math.ceil(v * 5), y = 16 + LH * Math.max(4, objRows); // under the list, however long
     panel(ctx, 6, y, 72, LH + 4);
     font.draw(ctx, 'wind', 10, y + 3, INK);
     for (let i = 0; i < 5; i++) { ctx.fillStyle = i < n ? (sim.wind.gust > 0.4 ? WARN : '#cfe6f4') : 'rgba(255,255,255,0.2)'; ctx.fillRect(40 + i * 7, y + 3, 5, 8); }

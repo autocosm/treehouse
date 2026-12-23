@@ -119,6 +119,7 @@ function render(alpha) {
   game.renderer.draw(view, alpha);
   game.overlay.draw(screen.ctx, view, game.profiler, game.renderer.stats);
   screen.present();
+  game.renderer.drawUi(view, alpha);
 }
 
 // While paused the fixed step stops, so sample input once per frame for unpause and F3 frame step.
