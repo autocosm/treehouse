@@ -123,7 +123,7 @@ if __name__ == '__main__':
     import importlib.util
     here = os.path.dirname(os.path.abspath(__file__))
     os.makedirs(OUT + '/sprites', exist_ok=True); os.makedirs(OUT + '/textures', exist_ok=True)
-    for part in ('characters', 'props', 'textures', 'words'):
+    for part in ('characters', 'props', 'textures', 'words', 'finale'):
         spec = importlib.util.spec_from_file_location(part, os.path.join(here, part + '.py'))
         mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
         mod.build(sys.modules[__name__], OUT)

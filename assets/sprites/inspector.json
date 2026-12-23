@@ -1,0 +1,14 @@
+{ "meta": {"image": "inspector.png", "density": 2, "frameSize": [128, 156], "pivot": [58, 153], "name": "inspector", "facing": "right"},
+"animations": {
+  "walk": {"loop": true, "frames": [{"x": 0, "y": 0, "ms": 150}, {"x": 128, "y": 0, "ms": 150}, {"x": 256, "y": 0, "ms": 150}, {"x": 384, "y": 0, "ms": 150}]},
+  "stand": {"loop": true, "frames": [{"x": 512, "y": 156, "ms": 600}]},
+  "lookup": {"loop": true, "frames": [{"x": 512, "y": 0, "ms": 700}]},
+  "knock": {"loop": true, "frames": [{"x": 0, "y": 156, "ms": 180}, {"x": 128, "y": 156, "ms": 260}]},
+  "write": {"loop": true, "frames": [{"x": 128, "y": 156, "ms": 600}]},
+  "tag": {"loop": false, "frames": [{"x": 256, "y": 156, "ms": 600}]},
+  "thumbsup": {"loop": false, "frames": [{"x": 384, "y": 156, "ms": 800}]},
+  "stunned": {"loop": false, "frames": [{"x": 512, "y": 156, "ms": 900}]},
+  "tub": {"loop": true, "frames": [{"x": 0, "y": 312, "ms": 900}]},
+  "tub_eat": {"loop": true, "frames": [{"x": 128, "y": 312, "ms": 700}]},
+  "tub_sign": {"loop": true, "frames": [{"x": 256, "y": 312, "ms": 900}]}
+} }

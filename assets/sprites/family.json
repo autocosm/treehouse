@@ -1,0 +1,11 @@
+{ "meta": {"image": "family.png", "density": 2, "frameSize": [112, 144], "pivot": [52, 141], "name": "family", "facing": "right"},
+"animations": {
+  "teen_sit": {"loop": true, "frames": [{"x": 0, "y": 0, "ms": 600}]},
+  "teen_wave": {"loop": true, "frames": [{"x": 112, "y": 0, "ms": 600}]},
+  "teen_walk": {"loop": true, "frames": [{"x": 224, "y": 0, "ms": 600}]},
+  "teen_look": {"loop": true, "frames": [{"x": 336, "y": 0, "ms": 600}]},
+  "grown_point": {"loop": true, "frames": [{"x": 0, "y": 144, "ms": 600}]},
+  "grown_walk": {"loop": true, "frames": [{"x": 112, "y": 144, "ms": 600}]},
+  "child_run": {"loop": true, "frames": [{"x": 224, "y": 144, "ms": 600}]},
+  "child_look": {"loop": true, "frames": [{"x": 336, "y": 144, "ms": 600}]}
+} }
