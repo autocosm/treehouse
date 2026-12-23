@@ -1,0 +1,38 @@
+{
+  "level": 11,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "cable",
+      "run": "l11-cable",
+      "points": [
+        [
+          2664,
+          1082
+        ],
+        [
+          2600,
+          1086
+        ],
+        [
+          2576,
+          1082
+        ],
+        [
+          2570,
+          980
+        ],
+        [
+          2580,
+          976
+        ]
+      ]
+    }
+  ],
+  "id": "l11-cable",
+  "name": "cable: television",
+  "load": 0,
+  "requires": [
+    "l11-tv"
+  ]
+}

@@ -20,12 +20,20 @@ function landingFor(bot, sim, c, x, y) {
   return best;
 }
 
+/** Does a `kind` lie at the foot of a loaded hoist? There L is the hoist's, so what is in it goes up first. */
+function fellBeside(sim, c, kind) {
+  return [...sim.world.query('item', 'body')].some((e) => {
+    const b = sim.world.get(e, 'body');
+    return sim.world.get(e, 'item').kind === kind && Math.abs(centre(b) - c.x) <= sim.T.pulley.reach && Math.abs(b.y + b.h - c.ground) <= 40;
+  });
+}
+
 /** @param {object} h autopilot helpers: { goTo, tap, pressHold, targetOf } */
 export function hoistHelpers(h) {
   /** Work toward taking a `kind` out of a hoist. @returns {'moving'|null} null: none has one, or it should be filled up first */
   function hoistFetch(bot, sim, kind, keys, dt, want) {
     const p = sim.player, F = bot.def.floors, fx = centre(p.body), c = hoists(sim).find((q) => q.load?.kind === kind);
-    if (!c || (c.y >= c.ground - 0.5 && c.stack.filter((it) => it.kind === kind).length < want && fits(sim.T, c.stack, c.capacity, kind))) return null;
+    if (!c || (c.y >= c.ground - 0.5 && c.stack.filter((it) => it.kind === kind).length < want && fits(sim.T, c.stack, c.capacity, kind) && !fellBeside(sim, c, kind))) return null;
     const goal = h.targetOf(bot, sim), top = c.stops?.length && goal ? landingFor(bot, sim, c, goal.x, goal.y).top : c.top;
     if (c.winch && c.y > c.top + 0.5 && !winchPowered(sim) && sim.power?.tripped) { // M15: the winch needs the power back
       const at = sim.power.breaker ?? sim.power.gen; bot.goal = 'reset the breaker for the winch';

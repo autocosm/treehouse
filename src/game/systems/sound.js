@@ -3,9 +3,10 @@
 // the player for jumps, landings, pickups and the saw. Never changes the simulation. Footsteps come
 // from Luke's animation frame events. Level 4: thwack, a spooked pest's yelp, zap (shock, short), breaker trip, the
 // generator's engine thrum near it. Workday: the evening chime and the late bell. M17: rain,
-// thunder after a flash, drips, the shovel. M18: the elevator's hum and bell, the fire pole. Pests: growl, howl, chitter, caw, the hawk's scream, rustle; clonk off the hard hat. M19: the drums (a beat while he plays), crashing cymbals, the neighbor's snore. Milestone: M7, Level 4.
+// thunder after a flash, drips, the shovel. M18: the elevator's hum and bell, the fire pole. Pests: growl, howl, chitter, caw, the hawk's scream, rustle; clonk off the hard hat. M19: the drums (a beat while he plays), crashing cymbals, the neighbor's snore. M20: the TV's knocks and its hiss, the oven's chime. Milestone: M7, Level 4.
 
 import { outdoors } from './weather.js';
+import { signal } from '../entities/antenna.js';
 
 // M19: the song at the drums, two bars of eighths: what sounds on each (layout of a tune, not feel)
 const BEATS = 5.2, SONG = [['kick', 'tss'], ['tss'], ['snare', 'tss'], ['kick', 'tss'], ['kick', 'tss'], ['tss'], ['snare', 'tss'], ['tss'],
@@ -66,6 +67,20 @@ export function createSound(sim, sfx) {
   ev.on('thump', () => play('kick', { pitch: 0.8 }));
   ev.on('neighbor:stir', () => play('grumble', { pitch: 1.3, volume: 0.5 }));
   ev.on('neighbor:switch', () => play('trip', { pitch: 0.8 }));
+  // M20: the TV's knocks and its end, the oven, the audience
+  ev.on('tvKnock', () => { play('clonk', { pitch: 0.6 }); play('land', { pitch: 0.7 }); });
+  ev.on('tvCrack', () => { play('crash', { pitch: 1.4 }); play('zap', { volume: 0.5 }); });
+  ev.on('ovenIn', () => play('slide', { pitch: 1.3, volume: 0.6 }));
+  ev.on('ovenReady', () => play('chime', { pitch: 1.5 }));
+  ev.on('pizzaBurnt', () => play('grumble', { pitch: 0.7, volume: 0.6 }));
+  ev.on('stamp', () => play('land', { pitch: 1.2, volume: 0.6 }));
+  ev.on('pizzaServed', () => play('pickup', { pitch: 1.3 }));
+  ev.on('pizzaStolen', () => play('chitter', { pitch: 0.8 }));
+  ev.on('movieStart', () => strike('chime', 3, 0.3, [1, 1.25, 1.5]));
+  ev.on('movieLost', () => strike('bell', 2, 0.5, [0.8, 0.6]));
+  ev.on('antennaOff', () => play('creak', { pitch: 1.4 }));
+  ev.on('antennaOn', () => play('hammer', { pitch: 1.5 }));
+  let snowT = 0;
   let beatAt = -1, snoreT = 0;
   let humT = 0;
   let rainT = 0, dripT = 0;
@@ -92,6 +107,8 @@ export function createSound(sim, sfx) {
       if (sim.elevator?.to != null && !sim.elevator.braking) { humT -= dt; if (humT <= 0) { const far = Math.abs(sim.elevator.x - (p.body.x + p.body.w / 2)); if (far < 400) play('hum', { volume: 1 - far / 500 }); humT = 0.5; } } else humT = 0.5; // M18
       const kit = sim.drums; // M19: the song, a beat pattern on the sim's own clock
       if (kit?.playing) { const b = Math.floor(kit.t * BEATS); if (b !== beatAt) { beatAt = b; for (const n of SONG[b % SONG.length]) play(n); } } else beatAt = -1;
+      const tv = sim.telly?.hung; // M20: it hisses without a signal
+      if (tv?.on && sim.power.live && !signal(sim)) { snowT -= dt; if (snowT <= 0) { const d = Math.abs(tv.x - (p.body.x + p.body.w / 2)); if (d < 500) play('rain', { volume: 0.5 * (1 - d / 500), pitch: 1.8 }); snowT = 0.45; } } else snowT = 0;
       const yard = sim.neighbor?.yard;
       if (yard?.fsm.state === 'nap') { snoreT -= dt; const d = Math.abs(yard.x - (p.body.x + p.body.w / 2)); if (snoreT <= 0) { if (d < 420) play('snore', { volume: 1 - d / 420 }); snoreT = 2.4; } }
       const sky = sim.weather?.sky;

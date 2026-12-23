@@ -1,0 +1,22 @@
+{
+  "level": 11,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "oven",
+      "part": "dome",
+      "x": 3354,
+      "y": 832,
+      "deck": "l7-syc-floor",
+      "x0": 3206,
+      "x1": 3318
+    }
+  ],
+  "id": "l11-dome",
+  "name": "oven dome",
+  "load": 3,
+  "capacity": 9,
+  "requires": [
+    "l11-hearth"
+  ]
+}

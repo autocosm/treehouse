@@ -1,0 +1,35 @@
+{
+  "level": 11,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "support",
+      "kind": "brace",
+      "x0": 3322,
+      "y0": 936,
+      "x1": 3384,
+      "y1": 844,
+      "owner": "l11-brace"
+    },
+    {
+      "type": "reinforce",
+      "pieces": {
+        "l7-syc-posts": 14,
+        "l7-syc-beam": 14,
+        "l7-syc-joists": 14,
+        "l7-syc-floor": 14
+      }
+    }
+  ],
+  "id": "l11-brace",
+  "name": "hearth brace",
+  "load": 1,
+  "capacity": 16,
+  "requires": [],
+  "span": {
+    "x": 3322,
+    "y": 832,
+    "w": 64,
+    "h": 8
+  }
+}

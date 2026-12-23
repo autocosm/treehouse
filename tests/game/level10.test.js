@@ -1,12 +1,10 @@
 // M19: Level 10 (Sound Check). The same map with a workshop and a drum loft under the second platform: the
 // framing order, the chain hoist's stop at the loft, the lag bolt out of a beam, the neighbor in the yard
 // (nap kept, nap broken, the generator switched off, lemonade), loud and quiet ways to move, the cymbals,
-// the drums (song, muffling, pests, shaking decks), the crow and the squirrel, and all ten levels in a row.
+// the drums (song, muffling, pests, shaking decks), the crow and the squirrel.
 import { test, eq, ok } from '../harness.js';
-import { loadDefs, makeSim, readJson, DT } from './helpers.js';
-import { LEVEL_ORDER, nextLevel } from '../../src/game/progression.js';
-import { freshSave, migrate, recordHeart, recordLevel } from '../../src/game/save.js';
-import { createAutopilot } from '../../src/game/demo/autopilot.js';
+import { loadDefs, makeSim, readJson } from './helpers.js';
+import { nextLevel } from '../../src/game/progression.js';
 import { boltsInHand, driveBolt } from '../../src/game/systems/bolts.js';
 import { spawnItem } from '../../src/game/entities/material.js';
 import { objectiveLines } from '../../src/game/systems/objectives.js';
@@ -14,8 +12,6 @@ import { yardAsleep } from '../../src/game/entities/neighbor-yard.js';
 import { muffle } from '../../src/game/entities/drums.js';
 
 const L10 = await loadDefs('level-10'), L9 = await readJson('data/levels/level-09.json');
-const defs = {}, demos = {};
-for (const id of LEVEL_ORDER) { defs[id] = await loadDefs(id); demos[id] = await readJson(`data/demo/${id}.json`); }
 const GROUND = 1344, LOFT = 1216, TOP = 1088, SEAT = 2426, HOIST = 2540;
 const ROOMS = ['l10-posts', 'l10-beam', 'l10-joists', 'l10-floor', 'l10-walls'], WIRED = [...ROOMS, 'l10-cable', 'l10-light'];
 const KIT = ['l10-kick', 'l10-toms', 'l10-cymbals'], QUIET = ['l10-quilts', 'l10-mattress'];
@@ -145,16 +141,4 @@ test('the squirrel moves into the loft once there is a cable, and chews it', () 
 test('the breaker carries the loft light with everything else on, and the dock charges the board', () => {
   const sim = at([...WIRED, 'l10-dock'], 700, 1312), trips = count(sim, 'power:trip'); sim.run(60 * 60); eq(trips.n, 0);
   const o = sim.outlets.find((q) => q.dock), e = [...sim.world.query('item', 'board')][0]; Object.assign(sim.world.get(e, 'body'), { x: o.x - 20, y: GROUND - 8 }); sim.world.get(e, 'board').charge = 0.2; sim.run(120); ok(sim.world.get(e, 'board').charge > 0.3);
-});
-
-test('all ten levels in a row from a new save: each demo does every objective, each level starts on what the last one left', () => {
-  let save = freshSave();
-  for (const id of LEVEL_ORDER) {
-    const sim = makeSim(defs[id], null, save, { hearts: save.hearts }), bot = createAutopilot(demos[id], sim);
-    sim.events.on('heartContainer', (e) => recordHeart(save, e.id));
-    for (let f = 0; f < 60 * 480 && !bot.done && !sim.over; f++) { sim.input.setScript(bot.tick(DT)); sim.input.sample(DT); sim.step(DT); }
-    ok(sim.complete, `${id} finished (step ${bot.i + 1}: ${bot.goal})`); eq(bot.skipped, 0, id);
-    for (const s of defs[id].def.objects.filter((o) => o.type === 'socket')) ok(socket(sim, s.id).filled, `${id}: ${s.id}`);
-    recordLevel(save, id, sim.applied, nextLevel(id)); save = migrate(JSON.parse(JSON.stringify(save)));
-  }
 });

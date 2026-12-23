@@ -5,7 +5,9 @@
 // It costs time, never hearts. A lemonade (addition spawn {type: 'lemonade'}) calms them and dulls every
 // noise for the rest of the level. The head over the fence (entities/neighbor.js) stays down here. Feel
 // values: tunables.neighbor. Running or riding on a bare stair is a noise too; walking, the elevator and
-// the fire pole are quiet. Debug: debugNoise. Milestone: M19.
+// the fire pole are quiet. M20 (Level 11): with a pizza and an invitation (spawn {type: 'invite'}) and a chair on
+// the platform ({type: 'guestChair', x, y, ladder: x}) they come over at neighbor.comeAt, climb up and watch: then no
+// noise makes them cross. Debug: debugNoise. Milestone: M19.
 
 import { approach, createFSM, surfaceY } from '../engine.js';
 
@@ -20,7 +22,7 @@ export function yardAsleep(sim) {
 
 /** @param {object} sim @param {{x: number, y: number}} def the chair */
 export function spawnYardNeighbor(sim, def) {
-  const n = { sim, chair: { x: def.x, y: def.y }, x: def.x, y: def.y, face: -1, up: false, lemonade: false, line: '', lineT: 0, trips: 0, stirred: false };
+  const n = { sim, chair: { x: def.x, y: def.y }, x: def.x, y: def.y, face: -1, up: false, lemonade: false, invited: false, seat: null, line: '', lineT: 0, trips: 0, stirred: false };
   n.fsm = createFSM(STATES, 'sit', n);
   sim.neighbor ??= { x: def.x, y: def.y, up: 0, line: '' };
   sim.neighbor.yard = n;
@@ -32,8 +34,14 @@ export function spawnYardNeighbor(sim, def) {
 
 /** Addition spawner: a cold drink. */
 export const neighborSpawners = (sim) => ({
+  invite: () => { const n = sim.neighbor?.yard; if (!n || !sim.inherited) return; n.invited = true; sim.values.anger = 0; say(n, sim.strings.get('neighbor.invited')); }, // M20
+  guestChair: (sp) => { const n = sim.neighbor?.yard; if (n) n.seat = { x: sp.x, y: sp.y, ladder: sp.ladder }; },
   lemonade: () => { const n = sim.neighbor?.yard; if (!n || !sim.inherited) return; n.lemonade = true; sim.values.anger = 0; say(n, sim.strings.get('neighbor.thanks')); if (!n.up) n.fsm.go('sip'); },
 });
+
+/** M20: on their way to the movie, or in the front row. */
+export const isGuest = (n) => n?.fsm.state === 'come' || n?.fsm.state === 'watch';
+const movieTime = (n) => n.invited && n.seat && n.sim.clock.t * 24 >= n.sim.T.neighbor.comeAt;
 
 const say = (n, line) => { n.line = line; n.lineT = n.sim.T.neighbor.lineTime; };
 
@@ -47,11 +55,12 @@ function walkTo(n, x, dt) {
 }
 
 const STATES = {
-  sit: { enter(n) { n.up = false; }, update(n, dt, f) { if (yardAsleep(n.sim)) return 'nap'; if (f.time > n.sim.T.neighbor.sipEvery && n.lemonade) return 'sip'; } },
+  sit: { enter(n) { n.up = false; }, update(n, dt, f) { if (movieTime(n)) return 'come'; if (yardAsleep(n.sim)) return 'nap'; if (f.time > n.sim.T.neighbor.sipEvery && n.lemonade) return 'sip'; } },
   sip: { update(n, dt, f) { if (f.time > n.sim.T.neighbor.sipTime) return 'sit'; } },
   nap: {
     enter(n) { n.up = false; },
     update(n) {
+      if (movieTime(n)) return 'come';
       if (!yardAsleep(n.sim)) return 'sit';
       const stir = n.sim.values.anger >= n.sim.T.neighbor.stirAt;
       if (stir && !n.stirred) { n.stirred = true; n.sim.events.emit('neighbor:stir', { x: n.x, y: n.y }); return 'jolt'; }
@@ -79,6 +88,17 @@ const STATES = {
       return 'back';
     },
   },
+  come: { // M20: over the yard, up the ladder, into the front row
+    enter(n) { n.up = false; },
+    update(n, dt) {
+      const s = n.seat, climbing = n.x === s.ladder && n.y > s.y;
+      if (climbing) { n.y = approach(n.y, s.y, n.sim.T.neighbor.walk * dt); return; }
+      if (n.y > s.y) { walkTo(n, s.ladder, dt); return; }
+      n.face = Math.sign(s.x - n.x) || 1; n.x = approach(n.x, s.x, n.sim.T.neighbor.walk * dt);
+      if (n.x === s.x) return 'watch';
+    },
+  },
+  watch: { enter(n) { n.up = false; n.face = 1; } },
   back: { update(n, dt) { if (walkTo(n, n.chair.x, dt)) { n.face = -1; return 'sit'; } } },
 };
 
@@ -92,7 +112,7 @@ export function updateYardNeighbor(n, dt) {
 }
 
 /** The clip that fits: sheet assets/sprites/neighbor.json. */
-export const yardClip = (n) => ({ sit: n.lemonade ? 'sip' : 'sit', sip: 'sip', nap: 'nap', jolt: 'jolt', rise: 'fist', go: 'walk', switch: 'switch', back: 'walk' })[n.fsm.state];
+export const yardClip = (n) => ({ sit: n.lemonade ? 'sip' : 'sit', sip: 'sip', nap: 'nap', jolt: 'jolt', rise: 'fist', go: 'walk', switch: 'switch', back: 'walk', come: 'walk', watch: n.sim.movie?.phase === 'on' && !n.sim.movie.picture ? 'sit' : 'pizza' })[n.fsm.state];
 /** In the chair (so the empty chair isn't drawn). */
 export const inChair = (n) => NAPPING.has(n.fsm.state) || n.fsm.state === 'sit' || n.fsm.state === 'sip';
 

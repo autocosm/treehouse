@@ -97,7 +97,8 @@ export const ITEM_COLOURS = { trolley: '#8a96a8', beam: '#c89a5a', plank: '#e0b8
   gascan: '#d03a2a', cable: '#e08a2a', breaker: '#9aa0a8', lamp: '#f0d040', fridge: '#e8ecf0', winch: '#5a6a7a', cooler: '#3a8ad0',
   panel: '#8ea0b0', door: '#e07aa0', tarp: '#3a70b0', gutter: '#d8dce0', heater: '#d06a3a', shovel: '#c04a3a', lantern: '#f0c060', battery: '#3a8a6a',
   motor: '#5a7a9a', window: '#a8d0e8', pole: '#d8b040', flowers: '#e86a9a',
-  kick: '#b8323a', toms: '#c84a4a', cymbals: '#e8c84a', quilts: '#7a8ad0', mattress: '#d8d0e8', dock: '#4a5a6a', hoist: '#9aa4b0', lemonade: '#f0e070' };
+  kick: '#b8323a', toms: '#c84a4a', cymbals: '#e8c84a', quilts: '#7a8ad0', mattress: '#d8d0e8', dock: '#4a5a6a', hoist: '#9aa4b0', lemonade: '#f0e070',
+  tv: '#c08a50', tvCracked: '#4a4a54', bricks: '#b8503a', bracket: '#4a5060', antenna: '#9aa4b0', chair: '#3f8f62', pizza: '#f0b050' };
 const STATE_COLOURS = { ground: '#e8c070', air: '#f0d890', fall: '#f0d890', climb: '#90c8e8', ramp: '#e8a070', ride: '#a0e0a0', zip: '#c0a0e8', lift: '#8ad0c8', pole: '#e0d070' };
 
 /** Debug view: collision box, feet, state, speeds. */

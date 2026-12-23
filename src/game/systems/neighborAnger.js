@@ -3,10 +3,10 @@
 // one-liner and calms a little. Milestone: M4.
 // M19 (Level 10): with the neighbor sitting in the yard (entities/neighbor-yard.js) a noise has a place
 // and carries only so far (neighbor.earshot px, fading with distance). It counts while they nap and after
-// dark; drums and cymbals (`loud`) count at any hour. A lemonade takes the edge off (neighbor.lemonade).
+// dark; drums and cymbals (`loud`) count at any hour. A lemonade takes the edge off (neighbor.lemonade); once they are Luke's guest at the movies (M20) nothing bothers them.
 // At appearAt they get up. sim.noise(amount, {x, loud, what}): x defaults to Luke. Debug: debugNoise.
 
-import { yardAsleep } from '../entities/neighbor-yard.js';
+import { yardAsleep, isGuest } from '../entities/neighbor-yard.js';
 
 const LOG_FOR = 3; // s a noise stays in the debug list
 
@@ -15,7 +15,7 @@ export function createNoise(sim) {
   return (amount, o = {}) => {
     const n = sim.neighbor?.yard, dark = sim.values.light < sim.T.neighbor.quietBelowLight;
     if (!n) { if (dark) sim.values.anger = Math.min(1, sim.values.anger + amount); return; }
-    const got = o.loud || dark || yardAsleep(sim) ? amount * carries(sim, n, o.x) * (n.lemonade ? sim.T.neighbor.lemonade : 1) : 0, what = o.what ?? 'work';
+    const got = isGuest(n) ? 0 : o.loud || dark || yardAsleep(sim) ? amount * carries(sim, n, o.x) * (n.lemonade ? sim.T.neighbor.lemonade : 1) : 0, what = o.what ?? 'work';
     const h = sim.heard[what], fresh = h && sim.t - h.at < LOG_FOR;
     sim.heard[what] = { made: (fresh ? h.made : 0) + amount, got: (fresh ? h.got : 0) + got, at: sim.t, x: o.x ?? sim.player.body.x };
     sim.values.anger = Math.min(1, sim.values.anger + got);

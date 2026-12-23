@@ -8,7 +8,8 @@ import { ITEM_COLOURS } from './player.js';
 const SIZE = { beam: [72, 8], plank: [40, 6], lights: [20, 10], sign: [24, 16], hammock: [28, 10], board: [44, 8], toolbox: [30, 20], bucket: [14, 14], winch: [28, 18], cooler: [24, 16], trolley: [18, 12],
   panel: [52, 8], door: [34, 10], tarp: [26, 12], gutter: [48, 6], heater: [22, 20], shovel: [36, 8], lantern: [12, 16], battery: [30, 18], // M17
   motor: [30, 22], window: [30, 30], pole: [56, 6], flowers: [34, 18], // M18
-  kick: [36, 34], toms: [26, 34], cymbals: [26, 40], quilts: [38, 30], mattress: [74, 14], dock: [32, 14], hoist: [16, 24], lemonade: [8, 14] }; // M19
+  kick: [36, 34], toms: [26, 34], cymbals: [26, 40], quilts: [38, 30], mattress: [74, 14], dock: [32, 14], hoist: [16, 24], lemonade: [8, 14], // M19
+  tv: [60, 74], tvCracked: [60, 60], bricks: [40, 32], bracket: [40, 28], antenna: [52, 38], chair: [28, 26], pizza: [28, 14] }; // M20
 
 /** @returns {number} entity id */
 export function spawnItem(world, kind, x, feetY, home = null) {

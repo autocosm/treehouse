@@ -6,7 +6,7 @@
 // lip, and its load tips on a spring: landings and hard stops kick it, and past cart.spill rad the
 // load spills. A ladder, a stair, the zip or a big step up leaves it behind. This system also sets
 // p.slow each step (mud from entities/track.js, bare joists (tile type frame), plus the tow), which carrying.js and board-ride.js
-// read. Milestone: M16.
+// read. M20: a ramp that `throws` (Level 11's return ramp) sends a cart off its lip at cart.kick x speed x slope. Milestone: M16.
 
 import { surfaceY, approach, FLAG } from '../engine.js';
 import { spawnItem } from './material.js';
@@ -17,7 +17,7 @@ const share = (sim, c) => cartLoad(sim, c) / sim.T.cart.capacity;
 
 /** @param {object} sim @param {{x: number, y: number, load?: string[]}} def feet position, what is in it (bottom first) */
 export function spawnCart(sim, def) {
-  const c = { x: def.x, y: def.y, vx: 0, vy: 0, air: false, stack: (def.load ?? []).map((kind) => ({ kind })), hitched: false, tip: 0, tipV: 0, w: W, h: H, spills: 0 };
+  const c = { x: def.x, y: def.y, vx: 0, vy: 0, air: false, stack: (def.load ?? []).map((kind) => ({ kind })), hitched: false, tip: 0, tipV: 0, w: W, h: H, spills: 0, hit: 0, ramp: null };
   (sim.carts ??= []).push(c);
   return c;
 }
@@ -92,8 +92,10 @@ function stepCart(sim, c, dt) {
   // wheels on the ground: follow it down small steps, fall off lips, land with a bump
   const g = surfaceY(map, sim.level.ramps, c.x, c.y, 20, 400);
   let bump = 0;
-  if (!c.air && g && g.y >= c.y - 20 && g.y <= c.y + 6) { c.y = g.y; c.vy = 0; }
+  if (!c.air && c.ramp?.throws && c.vx && (!g || g.y > c.y + 6)) c.vy = -Math.abs(c.vx) * Math.abs((c.ramp.y1 - c.ramp.y0) / (c.ramp.x1 - c.ramp.x0)) * C.kick; // M20: off a return ramp's lip it flies
+  if (!c.air && g && g.y >= c.y - 20 && g.y <= c.y + 6) { c.y = g.y; c.vy = 0; c.ramp = g.ramp; }
   else {
+    c.ramp = null;
     c.air = true; c.vy += C.gravity * dt; c.y += c.vy * dt;
     if (g && c.y >= g.y) { bump = c.vy; c.y = g.y; c.vy = 0; c.air = false; }
   }
@@ -103,6 +105,7 @@ function stepCart(sim, c, dt) {
   if (bump) c.tipV += dir * bump * C.bump;
   if (Math.abs(ax) > C.brakeFree) c.tipV -= Math.sign(ax) * (Math.abs(ax) - C.brakeFree) * C.brake * dt;
   c.tip += c.tipV * dt;
+  c.hit = bump; // px/s it came down at this step (entities/television.js)
   c.lastBump = bump || c.lastBump * 0.98;
   if (Math.abs(c.tip) > C.spill) { if (c.stack.length) spill(sim, c); else { c.tip = Math.sign(c.tip) * C.spill; c.tipV = 0; } }
 }

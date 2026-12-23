@@ -12,6 +12,7 @@
 // Comic words, the red "!" on a threat and the missing-gloves sign (2026-12-23) draw at display size over the dark (art/word-fx.js, foe-alerts.js, luke-hands.js).
 // M18: the elevator, the bunk room, guard rails and the fire pole (art/draw-fullhouse.js); elevator and old frame debug.
 // M19: the workshop and the drum loft, the chain hoist, the neighbor in the yard (art/draw-workshop.js); noise, drums and workshop debug.
+// M20: the television, the oven, the antenna and the seats (art/draw-movie.js); movie debug.
 // M9: the support debug view (key 5) over everything but the HUD; supports readout in the overlay.
 // Demo mode (params.demo, game/demo/): the autopilot drives its own input, nothing is saved, any key returns to the title.
 
@@ -40,6 +41,8 @@ import { drawCoyotesArt, drawWinchArt, drawGatesArt, drawFloodlightArt, drawNest
 import { drawCabin, drawStormFittings, drawLyingSnow, drawStormSky, drawFlash } from '../art/draw-storm.js';
 import { drawBunkRoom, drawElevator, drawElevatorGate, drawRailsAndPole } from '../art/draw-fullhouse.js';
 import { drawWorkshop, drawDrums, drawChainHoist, drawYardNeighbor } from '../art/draw-workshop.js';
+import { drawMovieNight } from '../art/draw-movie.js';
+import { debugMovie } from '../systems/movie.js';
 import { debugDrums } from '../entities/drums.js';
 import { debugWorkshop } from '../systems/workshop.js';
 import { debugNoise } from '../systems/neighborAnger.js';
@@ -144,8 +147,8 @@ export function createPlayScene(game) {
       } else addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => { drawStations(c, s.world, v, 'back', s); drawShed(c, null, s.world, v); drawNeighbor(c, s.neighbor, v); drawExpressBack(c, s, v); } });
       addLayer(createTileRenderer(level.map, { colors: TILE_COLOURS, order: LAYER.TILES, paint: kit?.paint ?? null, density: VIEW.density }));
       addLayer({ order: LAYER.ADDITIONS, parallax: 1, draw: kit
-        ? (c, v, a) => { drawWorkshop(c, kit, s, v); ART.drawRampsArt(c, kit, level.ramps, v); drawExpressAdditions(c, s, v, kit); drawDrums(c, kit, s, v); drawCabin(c, kit, s, v); drawFullHouse(c, kit, s, v, a); ART.drawBridgeArt(c, kit, s, v); ART.drawPulleyArt(c, kit, s, v); drawChainHoist(c, kit, s, v); drawTackleArt(c, kit, s, v); drawWinchArt(c, kit, s, v, ITEM_COLOURS); drawGatesArt(c, s, v, kit); drawFloodlightArt(c, s, v, kit); drawNestArt(c, kit, s, v, s.t); ART.drawRackArt(c, kit, s, v); ART.drawBucketArt(c, kit, s, v); ART.drawDebrisArt(c, kit, s, v); ART.drawBranchesArt(c, kit, s, v); drawPower(c, kit, s, v, s.t); drawStormFittings(c, kit, s, v, s.t); drawLyingSnow(c, s, v); drawStructure(c, s, v, s.t, true); drawSockets(c, s.world, v, s.t, s.player.carry); }
-        : (c, v, a) => { drawWorkshop(c, null, s, v); drawRamps(c, level.ramps, v); drawExpressAdditions(c, s, v); drawDrums(c, null, s, v); drawCabin(c, null, s, v); drawFullHouse(c, null, s, v, a); drawBridge(c, s, v); drawPulley(c, s, v, ITEM_COLOURS); drawChainHoist(c, null, s, v); drawWinchArt(c, null, s, v, ITEM_COLOURS); drawGatesArt(c, s, v); drawFloodlightArt(c, s, v); drawNestArt(c, null, s, v, s.t); drawRacks(c, s, v, ITEM_COLOURS); drawBucket(c, s, v); drawBranches(c, s, v); drawPower(c, null, s, v, s.t); drawStormFittings(c, null, s, v, s.t); drawLyingSnow(c, s, v); drawStructure(c, s, v, s.t); drawSockets(c, s.world, v, s.t, s.player.carry); } });
+        ? (c, v, a) => { drawWorkshop(c, kit, s, v); ART.drawRampsArt(c, kit, level.ramps, v); drawExpressAdditions(c, s, v, kit); drawDrums(c, kit, s, v); drawMovieNight(c, kit, s, v, s.t); drawCabin(c, kit, s, v); drawFullHouse(c, kit, s, v, a); ART.drawBridgeArt(c, kit, s, v); ART.drawPulleyArt(c, kit, s, v); drawChainHoist(c, kit, s, v); drawTackleArt(c, kit, s, v); drawWinchArt(c, kit, s, v, ITEM_COLOURS); drawGatesArt(c, s, v, kit); drawFloodlightArt(c, s, v, kit); drawNestArt(c, kit, s, v, s.t); ART.drawRackArt(c, kit, s, v); ART.drawBucketArt(c, kit, s, v); ART.drawDebrisArt(c, kit, s, v); ART.drawBranchesArt(c, kit, s, v); drawPower(c, kit, s, v, s.t); drawStormFittings(c, kit, s, v, s.t); drawLyingSnow(c, s, v); drawStructure(c, s, v, s.t, true); drawSockets(c, s.world, v, s.t, s.player.carry); }
+        : (c, v, a) => { drawWorkshop(c, null, s, v); drawRamps(c, level.ramps, v); drawExpressAdditions(c, s, v); drawDrums(c, null, s, v); drawMovieNight(c, null, s, v, s.t); drawCabin(c, null, s, v); drawFullHouse(c, null, s, v, a); drawBridge(c, s, v); drawPulley(c, s, v, ITEM_COLOURS); drawChainHoist(c, null, s, v); drawWinchArt(c, null, s, v, ITEM_COLOURS); drawGatesArt(c, s, v); drawFloodlightArt(c, s, v); drawNestArt(c, null, s, v, s.t); drawRacks(c, s, v, ITEM_COLOURS); drawBucket(c, s, v); drawBranches(c, s, v); drawPower(c, null, s, v, s.t); drawStormFittings(c, null, s, v, s.t); drawLyingSnow(c, s, v); drawStructure(c, s, v, s.t); drawSockets(c, s.world, v, s.t, s.player.carry); } });
       addLayer({ order: LAYER.ENTITIES, parallax: 1, draw: kit
         ? (c, v, a) => { ART.drawStationsArt(c, kit, s.world, v, s.player.action?.type === 'saw' ? s.player.action.target : null); ART.drawPickupsArt(c, kit, s.world, v, s.t); drawYardNeighbor(c, kit, s, v); ART.drawItemsArt(c, kit, s.world, v, ITEM_COLOURS); drawCartsArt(c, s, v, kit); ART.drawRaccoonsArt(c, kit, s, v, s.t); drawSquirrelsArt(c, kit, s, v, s.t); drawAcorns(c, s, v, kit.icons); drawLootArt(c, s, v, s.t); drawBirdsArt(c, kit, s, v, s.t); drawCoyotesArt(c, kit, s, v, s.t); if (lukeView) lukeView.draw(c, s.player, v, a, kit); else drawPlayer(c, s.player, v, a); drawElevatorGate(c, kit, s, v, a); ART.drawRaccoonsArt(c, kit, s, v, s.t, true); }
         : (c, v, a) => { drawStations(c, s.world, v, 'front'); drawPickups(c, s.world, v, s.t); drawYardNeighbor(c, null, s, v); drawItems(c, s.world, v); drawCartsArt(c, s, v); drawRaccoons(c, s.world, v); drawSquirrels(c, s, v); drawAcorns(c, s, v); drawBirds(c, s, v); drawCoyotes(c, s, v); drawPlayer(c, s.player, v, a); drawElevatorGate(c, null, s, v, a); } });
@@ -222,6 +225,7 @@ function debugSim(sim, overlay) {
   debugWeather(sim, overlay); debugCabin(sim, overlay); // M17
   debugElevator(sim, overlay); debugPole(sim, overlay); debugRails(sim, overlay); debugFrame(sim, overlay); // M18
   debugNoise(sim, overlay); debugDrums(sim, overlay); debugWorkshop(sim, overlay); // M19
+  debugMovie(sim, overlay); // M20
   debugPower(sim, overlay);
   debugStructure(sim, overlay);
   debugBolts(sim, overlay);

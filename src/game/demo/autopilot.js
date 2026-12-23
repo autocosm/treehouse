@@ -30,6 +30,7 @@ import { workshopSteps } from './workshop.js';
 import { expressSteps, cartSource, byCart } from './express.js';
 import { fullhouseSteps } from './fullhouse.js';
 import { stormSteps, panelReflex } from './storm.js';
+import { movieSteps } from './movie.js';
 
 const centre = (b) => b.x + b.w / 2;
 
@@ -217,7 +218,7 @@ const STEPS = {
     return 'moving';
   },
 };
-Object.assign(STEPS, expressSteps({ goTo, tap }), stormSteps({ goTo, tap, restock, fetch }), fullhouseSteps({ goTo, tap, restock }), workshopSteps({ goTo, tap, socketById })); // M16: hitch, unhitch, load (demo/express.js); M17: storm, shovel (demo/storm.js); M18: mend (demo/fullhouse.js); M19: play (demo/workshop.js)
+Object.assign(STEPS, expressSteps({ goTo, tap }), stormSteps({ goTo, tap, restock, fetch }), fullhouseSteps({ goTo, tap, restock }), workshopSteps({ goTo, tap, socketById }), movieSteps({ goTo, tap, restock, fetch })); // M16: hitch, unhitch, load (demo/express.js); M17: storm, shovel (demo/storm.js); M18: mend (demo/fullhouse.js); M19: play (demo/workshop.js); M20: pizza, movie (demo/movie.js)
 const kindOf = (s) => Object.keys(STEPS).find((k) => k in s) ?? 'caption';
 function countItems(sim, kind) { let n = 0; for (const e of sim.world.query('item')) if (sim.world.get(e, 'item').kind === kind) n++; return n; }
 

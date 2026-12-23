@@ -11,7 +11,7 @@
 // motion in its cone at night (Luke, or the coyote, which it scares off), drawing loads.floodlight.
 // M17 (Level 8): the space heater draws power.loads.heater all the time but in eco mode, so hauling on the
 // winch beside it trips the breaker. The battery bank (Mike, 2026-12-23) comes with a bigger breaker, and covers load over the breaker's capacity
-// until it is flat, charges from what is spare, and keeps the lamp lit while the power is out. M18 (Level 9): the elevator's motor draws power.loads.elevator while it runs. M19 (Level 10): the drum loft's light (loads.loftLight), and the neighbor who switches the generator off (entities/neighbor-yard.js). Feel values: tunables.power, battery, flood. Milestone: Level 4, M15.
+// until it is flat, charges from what is spare, and keeps the lamp lit while the power is out. M18 (Level 9): the elevator's motor draws power.loads.elevator while it runs. M19 (Level 10): the drum loft's light (loads.loftLight), and the neighbor who switches the generator off (entities/neighbor-yard.js). M20 (Level 11): the television draws loads.tv while it is on, close to the breaker's limit. Feel values: tunables.power, battery, flood. Milestone: Level 4, M15.
 
 import { hurt } from './damage.js';
 import { elevatorRunning } from '../entities/elevator.js';
@@ -87,7 +87,7 @@ function deviceLoad(sim) {
   const L = sim.T.power.loads;
   let n = 0;
   const eco = sim.power.surge > 0 || sim.power.devices.some((d) => d.kind === 'floodlight' && d.lit > 0); // M17: the heater's eco mode gives way to those two, not to the winch
-  for (const d of sim.power.devices) n += d.kind === 'floodlight' ? (d.lit > 0 ? L.floodlight : 0) : d.kind === 'heater' && eco ? 0 : L[d.kind] ?? 0;
+  for (const d of sim.power.devices) n += d.kind === 'floodlight' ? (d.lit > 0 ? L.floodlight : 0) : (d.kind === 'heater' && eco) || (d.kind === 'tv' && !d.on) ? 0 : L[d.kind] ?? 0;
   if (sim.winch?.hoisting) n += L.winch; // M15: the winch's motor while it hauls
   if (elevatorRunning(sim)) n += L.elevator; // M18
   for (const o of sim.outlets ?? []) if (o.power && o.charging) n += L.outlet; // M16: the shed outlet charging a board

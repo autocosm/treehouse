@@ -19,6 +19,7 @@ import { clockLabel } from '../systems/clock.js';
 import { workdayOn, hourBand, bedOpen, houseDoor } from '../systems/workday.js';
 import { drawBottomHud } from './hud-bottom.js';
 import { createHeartMeter } from './heart-meter.js';
+import { drawTroubles } from './hud-movie.js';
 import { breakerLimit } from '../systems/power.js';
 import { ITEM_COLOURS } from '../entities/player.js';
 
@@ -135,9 +136,9 @@ export function createGameHud(sim, font, VIEW, big = font) {
   };
 }
 
-function edgeArrow(ctx, sx, sy, color, mark) {
+function edgeArrow(ctx, sx, sy, color, mark, top = 40) {
   if (sx >= 0 && sx <= 640 && sy >= 0 && sy <= 360) return;
-  const ax = Math.max(10, Math.min(630, sx)), ay = Math.max(40, Math.min(296, sy));
+  const ax = Math.max(10, Math.min(630, sx)), ay = Math.max(top, Math.min(296, sy));
   ctx.save(); ctx.translate(ax, ay); ctx.rotate(Math.atan2(sy - ay, sx - ax));
   ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-5, -6); ctx.lineTo(-5, 6); ctx.closePath(); ctx.fill();
   ctx.restore();
@@ -162,6 +163,7 @@ function drawWorldAnchored(ctx, sim, view, font) {
   const p = sim.player, T = sim.T;
   for (const w of weakSpots(sim)) edgeArrow(ctx, w.x - view.x, w.y - view.y, WARN, (x, y) => font.draw(ctx, '!', x - 1, y - 4, '#2a2236'));
   if (sim.weather) stormArrows(ctx, sim, view, font);
+  drawTroubles(ctx, sim, view, font, edgeArrow); // M20
   if (p.carry) for (const s of targetsFor(sim.world, p.carry)) edgeArrow(ctx, s.x + s.w / 2 - view.x, s.y - view.y, '#ffd24a');
   if (!p.carry || !targetsFor(sim.world, p.carry).length) for (const s of goalSockets(sim.world)) edgeArrow(ctx, s.x + s.w / 2 - view.x, s.y - view.y, '#ffffff'); // where the objective is built
   if (bedOpen(sim)) bedMarker(ctx, sim, view, font);

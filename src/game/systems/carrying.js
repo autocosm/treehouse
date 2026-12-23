@@ -5,7 +5,7 @@
 // pulley crate and the board (ride / carry). M11: a plank in hand rides the board (board.haul).
 // M12: the crate stacks (entities/pulley.js), lumber racks and the tool bucket hook in here; S + L
 // at a toolbox picks it up (heavy: no ladders, no board); it restocks again once set on a workbench
-// socket or back down where it started. M16: the lumber cart, the truck's tailgate and the zip line's top hook in too. M18: so do the elevator and the fire pole. M19: the drums and the bolt bench.
+// socket or back down where it started. M16: the lumber cart, the truck's tailgate and the zip line's top hook in too. M18: so do the elevator and the fire pole. M19: the drums and the bolt bench. M20: the pizza oven, the bench at the movie and the antenna.
 
 import { socketOpen } from '../entities/socket.js';
 import { spawnItem } from '../entities/material.js';
@@ -25,6 +25,10 @@ import { poleInteract } from '../entities/firepole.js';
 import { truckInteract } from './deliveries.js';
 import { drumsInteract } from '../entities/drums.js';
 import { benchInteract, finishBenchBolt } from './workshop.js';
+import { shortOf, payFor } from './bolts.js';
+import { serveInteract } from './movie.js';
+import { ovenInteract } from '../entities/oven.js';
+import { antennaInteract, finishAntenna } from '../entities/antenna.js';
 
 const HANDS_BUSY = new Set(['ride', 'zip', 'lift', 'pole']); // player states with nothing to interact with
 const near = (fx, fy, x0, x1, y, reach) => fx >= x0 - reach && fx <= x1 + reach && Math.abs(fy - y) <= 40;
@@ -62,7 +66,7 @@ function finishAction(sim, a) {
   const p = sim.player, T = sim.T;
   if (a.type === 'build') {
     const s = a.target;
-    for (const [k, n] of Object.entries(s.cost)) p.inv[k] -= n;
+    payFor(sim, s);
     s.have++;
     s.quality = Math.min(s.quality, a.quality);
     if (s.accepts) p.carry = null; // rope-only sockets (accepts null) are built empty-handed
@@ -76,6 +80,8 @@ function finishAction(sim, a) {
     finishPull(sim);
   } else if (a.type === 'bolt') {
     finishBenchBolt(sim); // M19
+  } else if (a.type === 'antenna') {
+    finishAntenna(sim); // M20
   } else if (a.type === 'saw') {
     p.carry = null;
     const st = a.target;
@@ -134,8 +140,8 @@ export const carryingSystem = {
     if (rackInteract(sim, head, fx, fy, grounded)) return;
     const buildable = sock && grounded && (sock.accepts ? sock.accepts === p.carry?.kind : !p.carry);
     if (buildable) {
-      const short = Object.entries(sock.cost).find(([k, n]) => p.inv[k] < n);
-      if (short) { sim.prompts.show('L', `Need ${short[1]} ${short[0]}`, head, true); return; }
+      const short = shortOf(sim, sock);
+      if (short) { sim.prompts.show('L', short[0] === 'bolts' ? 'Need a lag bolt' : `Need ${short[1]} ${short[0]}`, head, true); return; }
       if (sock.needsPower && !powerReady(sim)) { sim.prompts.show('L', sim.power?.tripped ? 'Breaker tripped' : 'No power yet', head, true); return; }
       sim.prompts.show('L', sock.verb, head);
       if (I.pressed('interact')) {
@@ -147,6 +153,7 @@ export const carryingSystem = {
       return;
     }
     if (benchInteract(sim, head, fx, fy, grounded)) return; // M19
+    if (serveInteract(sim, head, fx, fy, grounded) || ovenInteract(sim, head, fx, fy, grounded) || antennaInteract(sim, head, fx, fy, grounded)) return; // M20
     if (zipInteract(sim, head, fx, fy, grounded)) return; // M16
     if (elevatorInteract(sim, head, fx, fy, grounded)) return; // M18
     if (poleInteract(sim, head, fx, fy, grounded)) return;
