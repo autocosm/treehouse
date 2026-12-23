@@ -5,7 +5,8 @@
 import { LAYER, createMenu } from '../engine.js';
 import { loadSave, writeSave, hasProgress, newGame } from '../save.js';
 import { addVignette } from '../ui/vignette.js';
-import { uiFonts, menuSounds, applySettings, INK, DIM, GOLD } from '../ui/screens.js';
+import { loadFonts } from '../ui/fonts.js';
+import { menuSounds, applySettings, INK, DIM, GOLD } from '../ui/screens.js';
 import { demoParams, exitPressed } from '../demo/demo-mode.js';
 
 export function createTitleScene(game) {
@@ -17,7 +18,7 @@ export function createTitleScene(game) {
       ready = false; t = 0; idle = 0;
       applySettings(game);
       game.camera = { x: 0, y: 0 };
-      fonts = await uiFonts(game);
+      fonts = await loadFonts(game);
       vig = await addVignette(game, { theme: 'dusk', stage: 2 });
       const save = loadSave();
       menu = createMenu([

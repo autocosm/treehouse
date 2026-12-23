@@ -9,6 +9,7 @@ import { blit, stand, drawFrame } from '../engine.js';
 import { frameAt } from './sprites.js';
 import { drawCarried } from './draw-world.js';
 import { rope, wheel, box } from './draw-lines.js';
+import { FONTS } from '../ui/fonts.js';
 
 const X = (x, v) => Math.round(x - v.x), Y = (y, v) => Math.round(y - v.y);
 const px = (ctx, c, x, y, w = 1, h = 1) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
@@ -80,7 +81,7 @@ export function drawNestArt(ctx, kit, sim, view, t) {
     const x = X(N.vane.x, view), y = Y(N.vane.y, view), a = Math.max(-1, Math.min(1, N.vane.angle));
     box(ctx, x - 0.5, y, 2, 86, '#5a5e68');                                                // the mast pole above the nest
     px(ctx, '#3a3a40', x - 8, y + 8, 17, 1); px(ctx, '#3a3a40', x, y + 4, 1, 9);
-    ctx.fillStyle = '#e8e0c8'; ctx.font = '6px monospace'; ctx.fillText('W', x - 13, y + 11); ctx.fillText('E', x + 10, y + 11);
+    FONTS.small.draw(ctx, 'W', x - 11, y + 5, '#e8e0c8', 'center'); FONTS.small.draw(ctx, 'E', x + 12, y + 5, '#e8e0c8', 'center');
     const len = Math.round(9 * Math.abs(a) + 3), dir = a >= 0 ? 1 : -1;
     px(ctx, '#202024', x - len * dir, y - 1, len * 2, 2);                               // the arrow swings with the wind
     px(ctx, '#202024', x + len * dir - (dir > 0 ? 0 : 2), y - 3, 3, 6);                  // its head points downwind

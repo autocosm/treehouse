@@ -5,6 +5,8 @@
 // `time` in s, and `needsPower` (the switch: only once power reaches it). Milestone: M3, Level 4.
 // M14: a `requires` entry "prune:<limb id>" holds the socket shut until that limb is down (limb.js clears it).
 
+import { FONTS } from '../ui/fonts.js';
+
 /** @returns {number} entity id */
 export function spawnSocket(world, def) {
   return world.spawn({
@@ -71,13 +73,13 @@ export function drawSockets(ctx, world, view, t, carry = null) {
     ctx.setLineDash([4, 3]);
     ctx.strokeRect(x + 0.5, y - 7.5, s.w - 1, 8);
     ctx.setLineDash([]);
-    if (s.need > 1) { ctx.fillStyle = '#ffffff'; ctx.font = '8px monospace'; ctx.fillText(`${s.have}/${s.need}`, x + 2, y - 12); }
+    if (s.need > 1) { FONTS.body.draw(ctx, `${s.have}/${s.need}`, x + 2, y - 19); }
     if (wanted || goal) {
       const ax = x + s.w / 2, ay = y - 40 - Math.round(Math.sin(t * 5) * 3);
       ctx.fillStyle = wanted ? (open ? '#ffd24a' : '#9a9aa8') : '#ffffff';
       ctx.beginPath(); ctx.moveTo(ax - 6, ay); ctx.lineTo(ax + 6, ay); ctx.lineTo(ax, ay + 8); ctx.closePath(); ctx.fill();
       ctx.fillRect(ax - 2, ay - 8, 4, 8);
-      if (!open) { ctx.fillStyle = '#e8e0d0'; ctx.font = '8px monospace'; ctx.fillText('later', ax - 10, ay - 12); }
+      if (!open) { FONTS.body.draw(ctx, 'later', ax, ay - 19, '#e8e0d0', 'center'); }
     }
     ctx.restore();
   }

@@ -3,9 +3,10 @@
 // card, Esc skips all. Then the next level starts on top of what was built. Milestone: M8. In the
 // demo (params.demo) the cards run on their own, the next level is the demo, and any key returns to the title.
 
-import { LAYER } from '../engine.js';
+import { LAYER, wrapText } from '../engine.js';
 import { addVignette } from '../ui/vignette.js';
-import { uiFonts, INK, DIM } from '../ui/screens.js';
+import { loadFonts } from '../ui/fonts.js';
+import { INK, DIM } from '../ui/screens.js';
 import { exitPressed, demoParams } from '../demo/demo-mode.js';
 
 const CARD_TIME = 3.2;
@@ -22,7 +23,7 @@ export function createIntermissionScene(game) {
       lines = table?.[`intermission.${params.from ?? 'level-01'}`] ?? [];
       if (!lines.length) return finish();
       game.camera = { x: 0, y: 0 };
-      fonts = await uiFonts(game);
+      fonts = await loadFonts(game);
       vig = await addVignette(game, { theme: 'dusk', stage: 0 });
       hud = game.renderer.addLayer({ order: LAYER.HUD, parallax: 0, draw });
       ready = true;
@@ -48,7 +49,8 @@ export function createIntermissionScene(game) {
     const a = Math.min(1, t / 0.5, (CARD_TIME - t) / 0.4);
     ctx.fillStyle = 'rgba(10,8,16,0.35)'; ctx.fillRect(0, 0, 640, 110);
     ctx.globalAlpha = Math.max(0, a);
-    fonts.big.draw(ctx, lines[i] ?? '', 320, 46, INK, 'center');
+    const rows = wrapText(fonts.big, lines[i] ?? '', 560), step = 24;
+    rows.forEach((row, n) => fonts.big.draw(ctx, row, 320, 46 + (n - (rows.length - 1) / 2) * step, INK, 'center'));
     ctx.globalAlpha = 1;
     fonts.body.draw(ctx, demo ? 'DEMO   any key: title' : 'K skips   Esc skips all', 320, 346, DIM, 'center');
   }

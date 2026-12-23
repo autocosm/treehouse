@@ -4,7 +4,8 @@
 
 import { LAYER, createMenu } from '../engine.js';
 import { loadSave } from '../save.js';
-import { uiFonts, card, menuSounds, updateSettings, INK, DIM, GOLD, WARM } from '../ui/screens.js';
+import { loadFonts } from '../ui/fonts.js';
+import { card, menuSounds, updateSettings, INK, DIM, GOLD, WARM } from '../ui/screens.js';
 
 /** Actions a player can remap, with their labels. */
 export const REMAP = [['left', 'Left'], ['right', 'Right'], ['up', 'Up / climb'], ['down', 'Down'], ['jump', 'Jump'], ['tool', 'Tool'], ['interact', 'Interact'], ['run', 'Run'], ['pause', 'Pause']];
@@ -31,7 +32,7 @@ export function createSettingsScene(game) {
   return {
     overlay: true,
     async enter() {
-      fonts = await uiFonts(game);
+      fonts = await loadFonts(game);
       waiting = null; note = '';
       menu = createMenu([
         { label: 'Volume', value: () => pct(S().master), adjust: vol('master') },

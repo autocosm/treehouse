@@ -6,7 +6,8 @@
 
 import { LAYER, createMenu } from '../engine.js';
 import { nextLevel } from '../progression.js';
-import { uiFonts, card, menuSounds, INK, DIM, GOLD, WARM } from '../ui/screens.js';
+import { loadFonts } from '../ui/fonts.js';
+import { card, menuSounds, INK, DIM, GOLD, WARM } from '../ui/screens.js';
 import { exitPressed } from '../demo/demo-mode.js';
 
 /**
@@ -36,7 +37,7 @@ export function createLevelCompleteScene(game) {
     async enter(ctx, params = {}) {
       t = 0; demo = !!params.demo;
       info = completeSummary(params.sim);
-      fonts = await uiFonts(game);
+      fonts = await loadFonts(game);
       const nextName = info.next ? params.sim.strings.get(`${info.next}.name`) : null;
       menu = createMenu([
         { label: nextName ? `Continue to ${nextName.replace(/^Level \d+: /, '')}` : 'Back to title',

@@ -3,7 +3,7 @@
 // darkness (greybox lighting until M6), prompts and HUD. Lives at 0 pushes the game-over scene.
 // Milestone: M2 (movement), M3 (carrying), M4 (health, raccoons, structure), M5 (bridge, pulley,
 // board, wind, inherited additions from the save), M6 (theme sky and
-// plates with parallax, lighting overlay, particles, foreground, pixel-font HUD and bubbles), M7 (baked
+// plates with parallax, lighting overlay, particles, foreground, HUD and bubbles), M7 (baked
 // art kit for tiles, decor, props and creatures, Luke on his sprite sheet, procedural sound), M8 (Esc pushes the pause menu; level complete pushes its screen).
 // Level 4: shed, generator, cables, breaker, lamp, fridge, frays and squirrels (art/draw-power.js), power debug.
 // M15: the coyote, the winch, stair gates, the floodlight, the nest's fittings, the horn (art/draw-night.js); coyote and nest debug.
@@ -11,7 +11,7 @@
 // M9: the support debug view (key 5) over everything but the HUD; supports readout in the overlay.
 // Demo mode (params.demo, game/demo/): the autopilot drives its own input, nothing is saved, any key returns to the title.
 
-import { LAYER, createCamera, gradientLayer, createTileRenderer, createPixelFont, createParticles, createLighting, createRng } from '../engine.js';
+import { LAYER, createCamera, gradientLayer, createTileRenderer, createParticles, createLighting, createRng } from '../engine.js';
 import { loadLevel } from '../levels.js';
 import { drawPlayer, debugPlayer } from '../entities/player.js';
 import { drawItems } from '../entities/material.js';
@@ -58,6 +58,7 @@ import { createLukeView } from '../art/luke.js';
 import * as ART from '../art/draw-world.js';
 import { createSound } from '../systems/sound.js';
 import { createStrings } from '../ui/strings.js';
+import { loadFonts } from '../ui/fonts.js';
 import { createGameHud } from '../ui/hud-layout.js';
 import { debugValues } from '../values.js';
 import { VIEW } from '../tunables.js';
@@ -89,16 +90,16 @@ export function createPlayScene(game) {
       s.events.on('gameOver', () => (dm ? game.scenes.go('title') : game.scenes.push('gameOver', { level: levelId })));
       if (!dm) s.events.on('levelComplete', ({ applied }) => writeSave(recordLevel(loadSave(), levelId, applied, nextLevel(levelId))));
       if (LEVEL_ORDER.includes(levelId) && !dm) { const sv = loadSave(); sv.current = levelId; writeSave(sv); } // Continue resumes here
-      // M6 rendering: theme sky + plates, lighting, particles, foreground, pixel-font HUD
+      // M6 rendering: theme sky + plates, lighting, particles, foreground, HUD
       const theme = await loadTheme(game.themeId ?? level.def.theme ?? 'afternoon', game.assets);
       const night = await loadTheme('night', game.assets);
-      const fontDef = await game.assets.json('font:5x7', 'assets/fonts/pixel-5x7.json'), font = createPixelFont(fontDef);
+      const fonts = await loadFonts(game), font = fonts.body;
       const presets = (await game.assets.json('fx:particles', 'data/fx/particles.json')) ?? {};
       const fxRng = createRng(0x7ee);
       const particles = createParticles({ capacity: 400, rand: fxRng.next, order: LAYER.PARTICLES });
       const lighting = createLighting({ width: VIEW.w, height: VIEW.h, order: LAYER.LIGHTING, maxLights: 48 });
       const effects = createEffects(s, { particles, lighting, presets, rand: fxRng.next });
-      const hud = createGameHud(s, font, VIEW, createPixelFont(fontDef, { scale: 2 })); // Mike (2026-12-22): a bigger clock
+      const hud = createGameHud(s, font, VIEW, fonts.clock); // Mike (2026-12-22): a bigger clock
       s.promptOpts.font = font;
       const viewY = level.bounds.h - VIEW.h;
       const altitude = () => { const C = s.T.camera; return Math.max(0, Math.min(1, (viewY - game.camera.y) / C.skyRange)); }; // M13: how far up the view is
