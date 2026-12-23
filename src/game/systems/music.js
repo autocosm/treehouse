@@ -43,7 +43,7 @@ export function debugMusic(director, overlay) {
   const s = director.stats();
   overlay.section('MUSIC');
   overlay.value('song', director.id ?? 'none');
-  overlay.meter('position', s.at, { note: s.section === 'baking' ? `baking ${Math.round(s.baked * 100)}%` : s.section, color: '#c86ad8' });
+  overlay.meter('position', s.at, { note: s.section === 'baking' ? `baking ${Math.round(s.baked * 100)}%` : s.section + (s.fill ? ` + ${s.fill}` : ''), color: '#c86ad8' });
   overlay.meter('dynamics', Math.min(1, s.level / 1.1), { note: `volume x${director.duck.toFixed(2)}`, color: '#c86ad8' });
   overlay.value('playing', s.layers.join(' ') || '-');
   overlay.value('notes', `${s.voices} scheduled, ${s.sounds} sounds`);

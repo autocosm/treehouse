@@ -4,6 +4,7 @@
 
 import { bakeDrum } from './drums.js';
 import { ORCHESTRA } from './orchestra.js';
+import { SWEEPS } from './sweeps.js';
 import { filter, fades, midiHz, noiseGen, normalize, pluck, wave, waveTable } from './dsp.js';
 
 const TAU = Math.PI * 2;
@@ -103,7 +104,7 @@ function pad({ notes, dur }, sr, seed) {
 }
 
 /** name -> maker. `drums` is separate (drums.js). */
-export const INSTRUMENTS = { heavy, clean, bass, epiano, lead, bell, pad, ...ORCHESTRA };
+export const INSTRUMENTS = { heavy, clean, bass, epiano, lead, bell, pad, ...ORCHESTRA, ...SWEEPS };
 
 /**
  * Bake the sound one note needs: a drum (`piece`) or an instrument at a pitch, `dur` s long.

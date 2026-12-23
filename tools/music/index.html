@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Treehouse jukebox</title>
-<meta name="claude:search" content="A music player for a pixel-art treehouse game. Pick one of five original songs (prog, J-pop, idol pop, Japanese synth pop, polka), start it, and jump between its quiet and loud parts. A dusk street scene reacts: a man hammers to the beat and a raccoon turns up for the loud parts. Also called a sound test or soundtrack preview.">
+<meta name="claude:search" content="A music player for a pixel-art treehouse game. Pick one of six original songs (prog, J-pop, idol pop, Japanese synth pop, polka, and a mix of three of them), start it, and jump between its quiet and loud parts. A dusk street scene reacts: a man hammers to the beat and a raccoon turns up for the loud parts. Also called a sound test or soundtrack preview.">
 <meta name="viewport" content="width=device-width">
 <link rel="icon" href="data:,">
 <style>
@@ -48,19 +48,20 @@ h2{margin:0;font-size:18px}p{margin:0 0 8px;color:var(--dim);font-size:15px}
 <div id="stage" aria-hidden="true"><div id="far"></div><div id="near"></div><div id="ground"></div><div id="luke" class="actor"></div><div id="pest" class="actor away"></div><h1>Treehouse jukebox</h1></div>
 <main>
 <div id="songs" role="group" aria-label="Song"></div>
-<div class="row"><button id="play" type="button">Play</button><span id="now" role="status">Five songs, played live by the game's own synth.</span></div>
+<div class="row"><button id="play" type="button">Play</button><span id="now" role="status">Six songs, played live by the game's own synth.</span></div>
 <div><h2>Parts of the song</h2><p>Taller is louder. Pick one to jump there.</p><div id="form" role="group" aria-label="Parts of the song"></div></div>
 <div id="layers" aria-label="Instruments playing"></div>
 </main>
 <script type="module">
 import { createMixer, createMusic, layOut } from '../../src/engine/audio/index.js';
-const $ = (id) => document.getElementById(id), HELLO = "Five songs, played live by the game's own synth.";
+const $ = (id) => document.getElementById(id), HELLO = "Six songs, played live by the game's own synth.";
 const blurb = {
   'load-bearing': 'Prog in 7/8: low strings, brass, toms',
   'sunday-carpenter': 'J-pop; the title is Japanese for a weekend DIYer',
   'idol-hands': 'Idol pop over galloping strings',
   kigumi: 'Japanese synth pop with a wandering voice',
   'plumb-bob-polka': 'A lopsided polka and a moody piano',
+  'out-of-square': 'Polka, J-pop and prog in one odd mode',
 }, ids = Object.keys(blurb);
 const mixer = createMixer({ volumes: { master: 0.9, music: 0.8 } }), music = createMusic(mixer), songs = {}, plans = {};
 let pick = ids[0], on = false, beat = 0;

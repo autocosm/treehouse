@@ -21,6 +21,43 @@ test('score notation: pitches, lengths, mutes, chords, repeats, drum tabs', () =
   eq(threw, 4, 'mistakes in a score are errors');
 });
 
+test('score notation: slides, bends and falls, rolls and graded hits', () => {
+  const [a, b, c, d] = parseLine('C4:2 ~E4:2 - ^G4!:4 A4_:4').notes;
+  eq(a.slide, undefined); eq(b.slide, -4, 'from C up to E'); ok(!b.slow); eq(c.slide, -2); ok(c.slow && c.vel > a.vel); ok(d.fall && d.slide === undefined);
+  const roll = parseTab('3=#-', 's').notes;
+  eq(roll.length, 6); eq(roll[0].vel, 0.3); eq(roll[2].step, 1.5); ok(Math.abs(roll[4].step - 7 / 3) < 1e-9);
+  let threw = 0;
+  try { parseLine('~C4'); } catch { threw++; }
+  eq(threw, 1, 'nothing to slide from');
+});
+
+test('a fill takes over its own layers at the end of a part and lands on the next one', () => {
+  const s = { title: 't', bpm: 120, layers: { d: { inst: 'drums' }, a: { inst: 'bass' }, w: { inst: 'swell' } },
+    patterns: { p: { steps: 16, d: { k: 'x---' }, a: 'C2:16' }, q: { steps: 8, a: 'E2:8' } },
+    fills: { roll: { steps: 4, d: { s: 'xxxx' }, w: 'C4:4', dyn: 0.5, to: 1, land: { d: { c: 'X' } } }, stop: { steps: 4, a: 'G2:4' } } };
+  const { events, sections } = layOut({ ...s, form: [{ play: 'p', fill: ['roll', 'stop@8'] }, { play: 'q', up: 2, dyn: 0.5, fill: 'roll' }] }), of = (l) => events.filter((e) => e.layer === l);
+  eq(of('d').map((e) => `${e.piece}${e.step}`).sort().join(), 'c0,c16,k0,k4,k8,s12,s13,s14,s15,s20,s21,s22,s23', 'the beat stops for the roll; the last landing wraps to the top');
+  const [first, last] = [12, 15].map((at) => of('d').find((e) => e.step === at)); ok(last.vel > first.vel, 'grows');
+  eq(of('d').find((e) => e.step === 16).vel, 0.5, 'lands as loud as the next part');
+  eq(of('a').map((e) => `${e.notes}@${e.step}:${e.len}`).join(), '36@0:4,43@4:4,42@16:8', 'a held note lets go for a fill'); eq(of('w').length, 2);
+  eq(sections[0].fills.map((f) => `${f.name}${f.step}`).join(), 'roll12,stop4');
+  let threw = 0;
+  for (const fill of ['nope', 'roll@2', 'roll@20']) try { layOut({ ...s, form: [{ play: 'p', fill }] }); } catch { threw++; }
+  eq(threw, 3);
+});
+
+test('songs join their parts with fills, bend a note now and then, and Out of Square keeps to its mode', () => {
+  for (const [id, s] of Object.entries(songs)) {
+    const { events, sections } = layOut(s), joined = sections.filter((x) => x.fills.some((f) => f.step + f.steps === x.steps));
+    ok(joined.length >= sections.length * 0.9, `${id}: ${joined.length} of ${sections.length} joins`);
+    const pitched = events.filter((e) => !e.piece), bent = pitched.filter((e) => e.slide !== undefined || e.fall);
+    ok(bent.length >= 10 && bent.length < pitched.length * 0.1, `${id}: ${bent.length} of ${pitched.length} notes bend`);
+  }
+  const s = songs['out-of-square'], home = s.form.filter((f) => !f.up), sweeps = new Set(['swell', 'riser', 'washout', 'boom']);
+  const used = new Set(layOut({ ...s, form: home }).events.filter((e) => !e.piece && !sweeps.has(e.inst) && !s.layers[e.layer].voicing).flatMap((e) => e.notes.map((n) => n % 12)));
+  eq([...used].sort((a, b) => a - b).join(), '0,2,4,5,8,9,11', 'E F G# A B C D');
+});
+
 test('every place has a song; every song lays out, keeps to its bars and uses real instruments', () => {
   for (const place of ['title', 'intermission', 'default', ...LEVEL_ORDER]) ok(songs[playlist[place]], place);
   for (const [id, s] of Object.entries(songs)) {
@@ -30,7 +67,7 @@ test('every place has a song; every song lays out, keeps to its bars and uses re
     for (const e of plan.events) ok(e.piece || e.notes.every((n) => n >= 22 && n <= 100), `${id} ${e.layer} ${e.notes}`);
     for (const [p, pat] of Object.entries(s.patterns)) for (const [name, line] of Object.entries(pat)) {
       if (typeof line !== 'string' || !line.includes('|')) continue;
-      const bars = line.split('|').map((b) => parseLine(b, s.chords).steps);
+      const bars = line.split('|').map((b) => parseLine(b.replaceAll('~', ''), s.chords).steps);
       ok(bars.every((b) => b % Math.min(...bars) === 0), `${id} ${p}.${name}: bars ${bars}`);
     }
   }
