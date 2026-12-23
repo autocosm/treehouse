@@ -17,37 +17,53 @@ export function baked(key, fn) {
 /** Total bake time so far, in ms (debug overlay). */
 export const bakeStats = () => ({ ms: bakeMs, count: cache.size });
 
-/**
- * @param {number} w @param {number} h
- */
-export function createPixelBuffer(w, h) { return new PixelBuffer(w, h); }
+/** Canvas pixels per game pixel in baked art. The screen buffer uses the same (tunables VIEW.density). */
+export const DENSITY = 2;
 
+/**
+ * A buffer w x h game pixels in size, holding `density` pixels per game pixel each way.
+ * @param {number} w @param {number} h @param {number} [density]
+ */
+export function createPixelBuffer(w, h, density = DENSITY) { return new PixelBuffer(w, h, density); }
+
+/**
+ * Painters work in game pixels. Shapes (fill, disc, poly, limb, rect) rasterise at full density, and
+ * their colour callbacks get fractional game coordinates; set() and line() paint one game pixel as a
+ * block; put() writes a single buffer pixel.
+ */
 export class PixelBuffer {
-  constructor(w, h) { this.w = w | 0; this.h = h | 0; this.d = new Uint32Array(this.w * this.h); }
-  set(x, y, c) { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.d[y * this.w + x] = typeof c === 'string' ? pack(c) : c; }
-  get(x, y) { x |= 0; y |= 0; return x >= 0 && y >= 0 && x < this.w && y < this.h ? this.d[y * this.w + x] : 0; }
+  constructor(w, h, density = DENSITY) { this.s = density; this.w = w | 0; this.h = h | 0; this.W = this.w * density; this.H = this.h * density; this.d = new Uint32Array(this.W * this.H); }
+  /** One buffer pixel, in buffer coordinates. */
+  put(i, j, c) { if (i >= 0 && j >= 0 && i < this.W && j < this.H) this.d[(j | 0) * this.W + (i | 0)] = typeof c === 'string' ? pack(c) : c; }
+  set(x, y, c) {
+    const s = this.s, p = typeof c === 'string' ? pack(c) : c, i0 = Math.floor(x) * s, j0 = Math.floor(y) * s;
+    for (let j = j0; j < j0 + s; j++) for (let i = i0; i < i0 + s; i++) this.put(i, j, p);
+  }
+  get(x, y) { const i = Math.floor(x * this.s), j = Math.floor(y * this.s); return i >= 0 && j >= 0 && i < this.W && j < this.H ? this.d[j * this.W + i] : 0; }
   has(x, y) { return (this.get(x, y) >>> 24) > 0; }
   rect(x, y, w, h, c) {
-    const p = typeof c === 'string' ? pack(c) : c;
-    for (let j = Math.max(0, y | 0); j < Math.min(this.h, (y + h) | 0); j++) for (let i = Math.max(0, x | 0); i < Math.min(this.w, (x + w) | 0); i++) this.d[j * this.w + i] = p;
+    const s = this.s, p = typeof c === 'string' ? pack(c) : c;
+    for (let j = Math.max(0, Math.round(y * s)); j < Math.min(this.H, Math.round((y + h) * s)); j++) for (let i = Math.max(0, Math.round(x * s)); i < Math.min(this.W, Math.round((x + w) * s)); i++) this.d[j * this.W + i] = p;
   }
   /** Fill a box with a per-pixel colour function (null leaves the pixel). */
   fill(x0, y0, x1, y1, fn) {
-    for (let y = Math.max(0, y0 | 0); y < Math.min(this.h, y1 | 0); y++) for (let x = Math.max(0, x0 | 0); x < Math.min(this.w, x1 | 0); x++) { const c = fn(x, y); if (c != null) this.set(x, y, c); }
+    const s = this.s;
+    for (let j = Math.max(0, Math.floor(y0) * s); j < Math.min(this.H, Math.floor(y1) * s); j++) for (let i = Math.max(0, Math.floor(x0) * s); i < Math.min(this.W, Math.floor(x1) * s); i++) { const c = fn(i / s, j / s); if (c != null) this.put(i, j, c); }
   }
   disc(cx, cy, r, fn) {
+    const o = 0.5 / this.s;
     this.fill(cx - r - 1, cy - r - 1, cx + r + 2, cy + r + 2, (x, y) => {
-      const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy);
+      const dx = x + o - cx, dy = y + o - cy, d = Math.hypot(dx, dy);
       return d <= r ? (typeof fn === 'string' ? fn : fn(x, y, dx / r, dy / r, d / r)) : null;
     });
   }
   poly(pts, fn) {
-    const ys = pts.map((p) => p[1]);
+    const s = this.s, P = pts.map(([x, y]) => [x * s, y * s]), ys = P.map((p) => p[1]);
     for (let y = Math.floor(Math.min(...ys)); y <= Math.ceil(Math.max(...ys)); y++) {
       const cy = y + 0.5, xs = [];
-      for (let i = 0; i < pts.length; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[(i + 1) % pts.length]; if ((y0 <= cy && cy < y1) || (y1 <= cy && cy < y0)) xs.push(x0 + ((cy - y0) / (y1 - y0)) * (x1 - x0)); }
+      for (let i = 0; i < P.length; i++) { const [x0, y0] = P[i], [x1, y1] = P[(i + 1) % P.length]; if ((y0 <= cy && cy < y1) || (y1 <= cy && cy < y0)) xs.push(x0 + ((cy - y0) / (y1 - y0)) * (x1 - x0)); }
       xs.sort((a, b) => a - b);
-      for (let k = 0; k + 1 < xs.length; k += 2) for (let x = Math.ceil(xs[k] - 0.5); x <= Math.floor(xs[k + 1] - 0.5); x++) { const c = typeof fn === 'string' ? fn : fn(x, y); if (c != null) this.set(x, y, c); }
+      for (let k = 0; k + 1 < xs.length; k += 2) for (let x = Math.ceil(xs[k] - 0.5); x <= Math.floor(xs[k + 1] - 0.5); x++) { const c = typeof fn === 'string' ? fn : fn(x / s, y / s); if (c != null) this.put(x, y, c); }
     }
   }
   line(x0, y0, x1, y1, c) {
@@ -60,29 +76,29 @@ export class PixelBuffer {
   limb(ax, ay, bx, by, r0, r1, fn) {
     const m = Math.max(r0, r1), vx = bx - ax, vy = by - ay, L3 = vx * vx + vy * vy || 1e-6, len = Math.sqrt(L3), nx = -vy / len, ny = vx / len;
     this.fill(Math.min(ax, bx) - m - 1, Math.min(ay, by) - m - 1, Math.max(ax, bx) + m + 2, Math.max(ay, by) + m + 2, (x, y) => {
-      const px = x + 0.5 - ax, py = y + 0.5 - ay, u = clamp01((px * vx + py * vy) / L3), cx = px - u * vx, cy = py - u * vy, d = Math.hypot(cx, cy), r = lerp(r0, r1, u);
+      const o = 0.5 / this.s, px = x + o - ax, py = y + o - ay, u = clamp01((px * vx + py * vy) / L3), cx = px - u * vx, cy = py - u * vy, d = Math.hypot(cx, cy), r = lerp(r0, r1, u);
       return d <= r ? fn((cx * nx + cy * ny) / r, u, x, y) : null;
     });
   }
-  /** 1px outline around everything opaque; col is a colour or a function of the neighbour's packed colour. */
+  /** Outline one buffer pixel wide around everything opaque; col is a colour or a function of the neighbour's packed colour. */
   outline(col, onlyBelow = false) {
-    const o = new Uint32Array(this.d), w = this.w, p = typeof col === 'string' ? pack(col) : null;
-    const dirs = onlyBelow ? [[0, -1]] : [[0, -1], [-1, 0], [1, 0], [0, 1]];
-    for (let y = 0; y < this.h; y++) for (let x = 0; x < w; x++) {
-      if (this.d[y * w + x] >>> 24) continue;
-      const n = dirs.find(([dx, dy]) => this.has(x + dx, y + dy));
-      if (n) o[y * w + x] = p !== null ? p : pack(col(this.get(x + n[0], y + n[1])));
+    const o = new Uint32Array(this.d), d = this.d, W = this.W, H = this.H, p = typeof col === 'string' ? pack(col) : null;
+    const at = (i, j) => (i >= 0 && j >= 0 && i < W && j < H ? d[j * W + i] : 0);
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      if (d[j * W + i] >>> 24) continue;
+      const n = at(i, j - 1) || (onlyBelow ? 0 : at(i - 1, j) || at(i + 1, j) || at(i, j + 1));
+      if (n >>> 24) o[j * W + i] = p !== null ? p : pack(col(n));
     }
     this.d = o;
     return this;
   }
-  /** Count of opaque pixels (tests). */
-  opaque() { let n = 0; for (const v of this.d) if (v >>> 24) n++; return n; }
-  /** @returns {HTMLCanvasElement} */
+  /** Opaque area in game pixels (tests). */
+  opaque() { let n = 0; for (const v of this.d) if (v >>> 24) n++; return n / (this.s * this.s); }
+  /** @returns {HTMLCanvasElement & {density: number}} */
   canvas() {
     const c = document.createElement('canvas');
-    c.width = this.w; c.height = this.h;
-    const cx = c.getContext('2d'), id = cx.createImageData(this.w, this.h);
+    c.width = this.W; c.height = this.H; c.density = this.s;
+    const cx = c.getContext('2d'), id = cx.createImageData(this.W, this.H);
     new Uint32Array(id.data.buffer).set(this.d);
     cx.putImageData(id, 0, 0);
     return c;

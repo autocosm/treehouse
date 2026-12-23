@@ -68,7 +68,7 @@ export function dith(rampArr, u, x, y) { const f = clamp01(u) * (rampArr.length 
 /** Shared material ramps (wood, cedar, steel, rust) used by every prop painter. */
 const earthy = (r) => r.map((c, i) => (i < 2 ? mix(c, '#3a2a1e', 0.45 - i * 0.2) : c)); // keep wood shadows brown, not red
 export const MATERIALS = Object.freeze({
-  wood: earthy(ramp('#b98a55', 5, 0.1)),
+  wood: earthy(ramp('#be8546', 5, 0.105)),
   woodGrey: earthy(ramp('#9a8a76', 5, 0.09)),
   cedar: earthy(ramp('#a8643c', 5, 0.1)),
   steel: ramp('#8a96a4', 5, 0.12),

@@ -21,7 +21,7 @@ const params = new URLSearchParams(location.search);
 const debug = params.has('debug');
 
 const time = createTime();
-const screen = createScreen(document.getElementById('screen'), { width: VIEW.w, height: VIEW.h });
+const screen = createScreen(document.getElementById('screen'), { width: VIEW.w, height: VIEW.h, density: VIEW.density });
 const game = {
   debug,
   time,

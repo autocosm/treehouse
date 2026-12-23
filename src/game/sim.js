@@ -64,7 +64,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
     values: createValues(),
     clock: createClock(level.def.clock),
     applied: [], texts: [], complete: false, over: false, progress: { required: 0, filled: 0 }, t: 0,
-    say(p, text) { sim.texts.push({ text, x: p.body.x + p.body.w / 2, y: p.body.y - 26, t: 1.5 }); },
+    say(p, text) { sim.texts.push({ text, x: p.body.x + p.body.w / 2, y: p.body.y - T.ui.bubbleRise, t: 1.5 }); },
     applyAddition(id, quality = 1) { const def = additions[id]; if (def) applyAddition(def, sim, quality); else console.warn(`[sim] missing addition ${id}`); },
     dropCarried: (toss) => dropCarried(sim, toss),
     wind: createLevelWind(level.def.wind),

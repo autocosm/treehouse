@@ -1,9 +1,10 @@
 // Luke on his sprite sheet (assets/sprites/luke.png + luke.json): picks the animation from the
 // player's state each rendered step, plays it with the engine animator, and draws the frame at his
-// feet with the hard hat, held item and board on top. Render-side only; never touches the sim.
+// feet with the lumber behind his shoulder and the hard hat, held item and board on top. Frames carry
+// `head` and `grip` anchors (px from the feet), so what he wears and carries follows the pose. Render-side only; never touches the sim.
 // Frame events (footsteps) are returned for audio. Milestone: M7.
 
-import { createAnimator, drawFrame, lerpPos, blit } from '../engine.js';
+import { createAnimator, drawFrame, lerpPos, stand, imgW, imgH } from '../engine.js';
 import { drawCarried } from './draw-world.js';
 
 const LUMBER = new Set(['beam', 'plank']);
@@ -28,7 +29,7 @@ export function lukeClip(p, s) {
   if (p.action) return 'interact';
   if ((p.swingT ?? 0) > 0) return p.swingPlank ? 'interact' : 'hammer'; // plank thwack: arms out, the plank is drawn on top
   if (s.landT > 0) return 'land';
-  if (lumber) return moving ? 'carry_run' : 'carry_idle'; // the sheet draws the beam
+  if (lumber) return moving ? 'carry_run' : 'carry_idle'; // the beam is drawn behind him, at the pose's grip
   return moving ? 'run' : 'idle';
 }
 
@@ -59,29 +60,36 @@ export function createLukeView(atlas) {
     draw(ctx, p, view, alpha, kit) {
       const [x, y] = lerpPos(p.body, alpha);
       if (p.iFrames > 0 && Math.floor(p.iFrames * 12) % 2 === 0) return; // hurt flicker
-      const fx = x + p.body.w / 2 - view.x, fy = y + p.body.h - view.y;
-      if (p.riding) blit(ctx, kit.sprites.board, fx - kit.sprites.board.width / 2, fy - 2);
-      drawFrame(ctx, atlas, anim.frame(), fx, fy - (p.riding ? 6 : 0) + 1, p.facing < 0);
-      const head = fy - (p.riding ? 6 : 0) - 62; // top of the hair
-      if (p.armor?.hat) blit(ctx, kit.sprites.hat, fx - 10 + 3 * p.facing, head - 4);
-      if (p.carry && !LUMBER.has(p.carry.kind)) drawCarried(ctx, kit, p.carry.kind, fx, head - (p.armor?.hat ? 5 : 1));
+      const fx = x + p.body.w / 2 - view.x, fy = y + p.body.h - view.y, lift = p.riding ? DECK_Y : 0, f = anim.frame(), dir = p.facing < 0 ? -1 : 1;
+      const at = (q, dflt) => { const [ax, ay] = f[q] ?? dflt; return [fx + ax * dir, fy - lift + 1 + ay]; };
+      if (p.riding) stand(ctx, kit.sprites.board, fx, fy + 1);
+      if (p.carry && LUMBER.has(p.carry.kind) && !((p.swingT ?? 0) > 0)) { // on his shoulder, behind head and hands
+        const img = kit.items[p.carry.kind], [gx, gy] = at('grip', [0, -54]);
+        if (anim.name === 'hammer') stand(ctx, img, fx + 30 * dir, fy + 1); // laid down where he nails it
+        else stand(ctx, img, gx + 6 * dir, gy + imgH(img) / 2);
+      }
+      drawFrame(ctx, atlas, f, fx, fy - lift + 1, p.facing < 0);
+      const [hx, hy] = at('head', [0, -73]);
+      if (p.armor?.hat) stand(ctx, kit.sprites.hat, hx + 2 * dir, hy + 8, p.facing < 0);
+      if (p.carry && !LUMBER.has(p.carry.kind)) drawCarried(ctx, kit, p.carry.kind, hx, hy - (p.armor?.hat ? 7 : 1));
       if (p.swingPlank && (p.swingT ?? 0) > 0 && kit.items.plank) drawPlankSwing(ctx, p, kit.items.plank, fx, fy);
     },
   };
 }
+const DECK_Y = 9; // px: the board's deck above the ground line its wheel rolls on
 
 /** Swung plank: rotates from over the shoulder to straight out in front across swing.plankTime, then is held out for the cooldown. */
 function drawPlankSwing(ctx, p, img, fx, fy) {
   const S = p.T.swing, u = Math.max(0, Math.min(1, 1 - (p.swingT - S.cooldown) / S.plankTime));
   const e = 1 - (1 - u) * (1 - u), a = -2.0 + 2.25 * e; // radians: from up and behind to slightly below level
   ctx.save();
-  ctx.translate(Math.round(fx + p.facing * 6), Math.round(fy - 36));
+  ctx.translate(Math.round(fx + p.facing * 6), Math.round(fy - 45));
   if (p.facing < 0) ctx.scale(-1, 1);
   if (u > 0.3 && u < 1) { // whoosh arc
     ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(0, 0, img.width - 4, -1.6, a, false); ctx.stroke(); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(0, 0, imgW(img) - 4, -1.6, a, false); ctx.stroke(); ctx.lineWidth = 1;
   }
   ctx.rotate(a);
-  ctx.drawImage(img, 0, -img.height / 2);
+  ctx.drawImage(img, 0, -imgH(img) / 2, imgW(img), imgH(img));
   ctx.restore();
 }

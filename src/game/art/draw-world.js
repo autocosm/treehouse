@@ -1,14 +1,15 @@
 // Sprite drawing for the world with a baked art kit (kit.js): decor and oaks, stations and piles,
 // loose items, pickups, raccoons, the neighbor and fence, slopes and stairs, the rope bridge, the
-// pulley crate (M12: its stack, swinging), lumber racks, collapse debris, foreground bushes. Same inputs as the greybox draws in entities/.
+// pulley crate (M12: its stack, swinging), lumber racks, collapse debris. Same inputs as the greybox
+// draws in entities/, and the same feet lines and spots: only the size of the art grew (art pass 2).
 // Milestone: M7. M9: the stair tree, limbs, supports and hung lights (draw-trees.js); stair posts
 // reach down to the flight, deck or ground below.
 
-import { drawNightItem } from './draw-night.js';
-import { blit } from '../engine.js';
+import { blit, blitPart, stand, drawFrame, imgW, imgH } from '../engine.js';
+import { frameAt } from './sprites.js';
+import { rope, wheel } from './draw-lines.js';
 import { drawPoplarArt, drawPoplarCanopy, drawLimbArt, drawSupportArt, drawLightsArt } from './draw-trees.js';
 export { drawBranchesArt } from './draw-trees.js';
-import { drawBucketShape } from '../entities/bucket.js';
 
 const X = (v, view) => Math.round(v - view.x), Y = (v, view) => Math.round(v - view.y);
 const onScreen = (x, w, view) => x + w > view.x - 40 && x < view.x + 680;
@@ -24,28 +25,44 @@ export function drawDecorArt(ctx, kit, world, view, sim = null) {
   for (const d of all) if (d.type === 'poplar') drawPoplarCanopy(ctx, kit, d, view);
   for (const d of all) {
     if (d.type === 'support') { if (sim) drawSupportArt(ctx, kit, sim, d, view); }
-    else if (d.type === 'house') { const h = kit.house(d); if (onScreen(h.x, h.img.width, view)) blit(ctx, h.img, h.x - view.x, h.y - view.y); }
+    else if (d.type === 'house') { if (onScreen(d.x - 14, imgW(kit.house), view)) building(ctx, kit, 'house', X(d.x + d.w / 2, view), Y(d.y + 1, view), sim); }
     else if (d.type === 'oak') {
       const o = kit.oak(d);
-      if (!onScreen(o.x, o.trunk.width, view)) continue;
+      if (!onScreen(o.x, imgW(o.trunk), view)) continue;
       blit(ctx, o.trunk, o.x - view.x, o.y - view.y); blit(ctx, o.canopy, o.x - view.x, o.y - view.y);
-    } else if (d.type === 'playhouse') blit(ctx, kit.sprites.playhouse, X(d.x - 6, view), Y(d.y - 113, view));
-    else if (d.type === 'outlet') blit(ctx, kit.sprites.outlet, X(d.x - 7, view), Y(d.y - 20, view));
-    else if (d.type === 'sign') blit(ctx, kit.sprites.sign, X(d.x - 26, view), Y(d.y - 45, view));
+    } else if (d.type === 'playhouse') building(ctx, kit, 'playhouse', X(d.x + 55, view), Y(d.y + 1, view), sim);
+    else if (d.type === 'outlet') stand(ctx, kit.outlet, X(d.x, view), Y(d.y - 4, view));
+    else if (d.type === 'sign') drawSign(ctx, kit, X(d.x, view), Y(d.y + 1, view));
     else if (d.type === 'lights') drawLightsArt(ctx, kit, d, view);
     else if (d.type === 'hammock') drawHammock(ctx, d, view);
-    else if (d.type === 'bench') drawBench(ctx, d, view); // M12 workbench
+    else if (d.type === 'bench') drawBench(ctx, kit, d, view); // M12 workbench
   }
 }
 
+/** A building, with its windows lit as the light goes. */
+function building(ctx, kit, name, x, bottom, sim) {
+  stand(ctx, kit[name], x, bottom);
+  const dusk = Math.min(1, Math.max(0, 1.6 - 2 * (sim?.values.light ?? 1)));
+  if (dusk <= 0) return;
+  ctx.save(); ctx.globalAlpha = dusk; stand(ctx, kit.windows[name], x, bottom); ctx.restore();
+}
+
+/** The Keep Out sign: the blank board from the sheet, with painted lettering. */
+function drawSign(ctx, kit, x, bottom) {
+  const img = kit.sprites.sign, top = bottom - imgH(img);
+  stand(ctx, img, x, bottom);
+  ctx.save();
+  ctx.fillStyle = '#5a1410'; ctx.textAlign = 'center'; ctx.font = 'bold 8px monospace';
+  ctx.fillText('KEEP OUT', x, top + 13); ctx.fillText('RACCOONS', x, top + 24);
+  ctx.restore();
+}
+
 function drawHammock(ctx, d, view) {
-  const x0 = X(d.x, view), x1 = X(d.x + d.w, view), yt = Y(d.y - 40, view), yb = Y(d.y - 6, view);
-  ctx.strokeStyle = '#d8c090'; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(x0, yt - 8); ctx.lineTo(x0, yt); ctx.moveTo(x1, yt - 8); ctx.lineTo(x1, yt); ctx.stroke();
-  for (let k = 0; k < 4; k++) {
-    ctx.strokeStyle = ['#e07a6a', '#f0d070', '#6ab0c8', '#e07a6a'][k]; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(x0, yt + k); ctx.quadraticCurveTo((x0 + x1) / 2, yb + k * 2, x1, yt + k); ctx.stroke();
-  }
+  const x0 = X(d.x, view), x1 = X(d.x + d.w, view), yt = Y(d.y - 40, view), yb = Y(d.y - 4, view), mid = (x0 + x1) / 2;
+  const curve = (dy, w, c) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0 + 6, yt + dy * 0.3); ctx.quadraticCurveTo(mid, yb + dy, x1 - 6, yt + dy * 0.3); ctx.stroke(); };
+  rope(ctx, [[x0, yt - 8], [x0 + 6, yt + 1]], 1.5); rope(ctx, [[x1, yt - 8], [x1 - 6, yt + 1]], 1.5);
+  curve(4, 11, '#3a1c1c');
+  ['#c8503e', '#ecc65a', '#3f93ae', '#ecc65a', '#a83a30'].forEach((c, k) => curve(k * 2, 2, c));
   ctx.lineWidth = 1;
 }
 
@@ -55,12 +72,12 @@ export function drawStationsArt(ctx, kit, world, view) {
     const p = world.get(id, 'pile');
     if (p.count <= 0) continue;
     const img = kit.pile(p);
-    blit(ctx, img, X(p.x, view), Y(p.y - img.height + 1, view));
+    blit(ctx, img, X(p.x, view), Y(p.y - imgH(img) + 1, view));
   }
   for (const id of world.query('station')) {
     const s = world.get(id, 'station');
-    if (s.type === 'toolbox') blit(ctx, kit.sprites.toolbox, X(s.x - 1, view), Y(s.y - 22, view));
-    else { blit(ctx, kit.sprites.sawhorse, X(s.x - 1, view), Y(s.y - 30, view)); blit(ctx, kit.sprites.saw, X(s.x + 13, view), Y(s.y - 50, view)); }
+    if (s.type === 'toolbox') stand(ctx, kit.sprites.toolbox, X(s.x + 15, view), Y(s.y + 1, view));
+    else { stand(ctx, kit.sprites.sawhorse, X(s.x + 30, view), Y(s.y + 1, view)); stand(ctx, kit.sprites.saw, X(s.x + 32, view), Y(s.y - 30, view)); }
   }
 }
 
@@ -72,25 +89,10 @@ export function drawItemsArt(ctx, kit, world, view, colours) {
   }
 }
 
-/**
- * Draw an item centred on x with its bottom at y (screen px); used for loose and held items.
- */
+/** Draw an item centred on x with its bottom at y (screen px); used for loose and held items. */
 export function drawCarried(ctx, kit, kind, x, y, colours = {}) {
-  const img = kit.items[kind];
-  if (img) { blit(ctx, img, x - img.width / 2, y - img.height + (kind === 'sign' ? 0 : 1)); return; }
-  if (kind === 'lights') { // a coil of string lights
-    ctx.fillStyle = '#2a2230'; ctx.fillRect(Math.round(x - 9), Math.round(y - 9), 18, 8);
-    const cols = ['#ffe7a0', '#ff9a8a', '#a0e0ff', '#b8f0a0'];
-    for (let i = 0; i < 4; i++) { ctx.fillStyle = cols[i]; ctx.fillRect(Math.round(x - 8 + i * 4), Math.round(y - 8 + (i % 2) * 3), 3, 3); }
-    return;
-  }
-  if (kind === 'bucket') { drawBucketShape(ctx, Math.round(x), Math.round(y), false); return; } // M12
-  if (drawNightItem(ctx, kind, x, y)) return; // M15: the winch crate, the lunch cooler
-  if (kind === 'hammock') {
-    ctx.fillStyle = '#e07a6a'; ctx.fillRect(Math.round(x - 14), Math.round(y - 9), 28, 8);
-    ctx.fillStyle = '#f0d070'; ctx.fillRect(Math.round(x - 14), Math.round(y - 6), 28, 2);
-    return;
-  }
+  const img = kit?.items[kind];
+  if (img) { stand(ctx, img, x, y + 1); return; }
   ctx.fillStyle = colours[kind] ?? '#c8a070'; ctx.fillRect(Math.round(x - 10), Math.round(y - 10), 20, 10);
 }
 
@@ -98,38 +100,38 @@ export function drawCarried(ctx, kit, kind, x, y, colours = {}) {
 export function drawPickupsArt(ctx, kit, world, view, t) {
   for (const id of world.query('pickup')) {
     const q = world.get(id, 'pickup');
-    if (q.taken || q.kind === 'loot' || q.kind === 'horn') continue; // M14: crow loot is drawn in draw-autumn.js, M15: the horn in draw-night.js
-    const img = kit.sprites[q.kind] ?? kit.sprites.token, bob = Math.round(Math.sin(t * 3 + q.x) * 2);
-    blit(ctx, img, X(q.x - img.width / 2, view), Y(q.y - img.height - 4, view) + bob);
+    if (q.taken || q.kind === 'loot') continue; // M14: crow loot is drawn in draw-autumn.js
+    stand(ctx, kit.sprites[q.kind] ?? kit.sprites.token, X(q.x, view), Y(q.y - 4, view) + Math.round(Math.sin(t * 3 + q.x) * 2));
   }
 }
 
-/** Raccoons: walk cycle while moving, busy frames while gnawing, idle otherwise. */
+/** Raccoons: a bounding run while moving, gnawing frames while busy, startled when thwacked, else sitting. */
 export function drawRaccoonsArt(ctx, kit, world, view, t) {
+  const R = kit.raccoon;
   for (const id of world.query('raccoon')) {
-    const c = world.get(id, 'raccoon');
-    if (c.fsm.state === 'hidden') continue;
-    const moving = Math.abs(c.body.vx) > 5, busy = c.gnawing && c.fsm.state === 'gnaw';
-    const img = busy ? kit.coon('busy', Math.floor(t * 6) % 2) : moving ? kit.coon('walk', Math.floor(t * (c.fsm.state === 'flee' ? 14 : 9)) % 4) : kit.coon('idle', 0);
-    blit(ctx, img, X(c.body.x + c.body.w / 2 - 23, view), Y(c.body.y + c.body.h - 27, view), c.face > 0);
+    const c = world.get(id, 'raccoon'), st = c.fsm.state;
+    if (st === 'hidden') continue;
+    const f = st === 'thwacked' ? frameAt(R, 'startled', 0) : c.gnawing && st === 'gnaw' ? frameAt(R, 'busy', t)
+      : Math.abs(c.body.vx) > 5 ? frameAt(R, 'walk', t, st === 'flee' ? 1.5 : 0.9) : frameAt(R, 'idle', t);
+    drawFrame(ctx, R, f, c.body.x + c.body.w / 2 - view.x, c.body.y + c.body.h - view.y + 1, c.face > 0);
   }
 }
 
+const PICKET = 12.9; // px between the fence sprite's pickets
 /** The neighbor's fence, and the neighbor rising over it when cross. */
 export function drawNeighborArt(ctx, kit, n, view, anger = 0) {
   if (!n) return;
-  const fence = kit.fence(112), fx = X(n.x - 56, view), fy = Y(n.y - fence.height + 1, view);
+  const w = PICKET * 9, h = imgH(kit.fence), fx = X(n.x, view) - Math.round(w / 2), fy = Y(n.y - h + 1, view);
   if (n.up > 0) {
     const rise = Math.min(1, n.up * 3, (3.5 - Math.min(3.5, n.up)) * 6 + 0.01);
-    const img = kit.neighbor(anger > 0.3 ? 2 : 1);
-    blit(ctx, img, X(n.x - 17, view), fy + 10 - Math.round(26 * rise));
+    blit(ctx, kit.sprites[anger > 0.3 ? 'neighbor2' : 'neighbor1'], X(n.x - 21, view), fy + 12 - Math.round(52 * rise));
   }
-  blit(ctx, fence, fx, fy);
-  if (n.up > 0) { blit(ctx, kit.sprites.hand, X(n.x - 20, view), fy + 6); blit(ctx, kit.sprites.hand, X(n.x + 10, view), fy + 6); }
+  blitPart(ctx, kit.fence, 0, 0, w, h, fx, fy);
+  if (n.up > 0) { blit(ctx, kit.sprites.handL, X(n.x - 40, view), fy + 2); blit(ctx, kit.sprites.handR, X(n.x + 23, view), fy + 2); }
   if (n.up > 0 && n.line && n.up < 3.3) {
     ctx.font = '8px monospace';
-    const w = Math.ceil(ctx.measureText(n.line).width) + 8, bx = X(n.x, view) - Math.round(w / 2), by = fy - 44;
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(bx, by, w, 14); ctx.fillStyle = '#2a2236'; ctx.fillText(n.line, bx + 4, by + 10);
+    const tw = Math.ceil(ctx.measureText(n.line).width) + 8, bx = X(n.x, view) - Math.round(tw / 2), by = fy - 60;
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(bx, by, tw, 14); ctx.fillStyle = '#2a2236'; ctx.fillText(n.line, bx + 4, by + 10);
   }
 }
 
@@ -138,7 +140,7 @@ export function drawRampsArt(ctx, kit, ramps, view) {
   for (const r of ramps) {
     if (r.walkable) continue;
     const b = r.kind === 'terrain' ? kit.wedge(r) : kit.stair(r);
-    if (onScreen(b.x, b.img.width, view)) blit(ctx, b.img, b.x - view.x, b.y - view.y);
+    if (onScreen(b.x, imgW(b.img), view)) blit(ctx, b.img, b.x - view.x, b.y - view.y);
   }
 }
 
@@ -146,52 +148,45 @@ export function drawRampsArt(ctx, kit, ramps, view) {
 export function drawBridgeArt(ctx, kit, sim, view) {
   const A = sim.bridgeAnchor;
   if (!A) return;
-  const br = sim.bridge;
-  const pts = br ? br.chain.points : [{ x: A.ax, y: A.ay }, { x: (A.ax + A.bx) / 2, y: (A.ay + A.by) / 2 + 30 }, { x: A.bx, y: A.by }];
-  ctx.strokeStyle = '#c8b080'; ctx.lineWidth = 1;
-  ctx.beginPath(); pts.forEach((q, i) => (i ? ctx.lineTo(X(q.x, view), Y(q.y, view) + 3) : ctx.moveTo(X(q.x, view), Y(q.y, view) + 3))); ctx.stroke();
+  const br = sim.bridge, at = (q, dy) => [X(q.x, view), Y(q.y, view) + dy];
+  const P = br ? br.chain.points : [{ x: A.ax, y: A.ay }, { x: (A.ax + A.bx) / 2, y: (A.ay + A.by) / 2 + 30 }, { x: A.bx, y: A.by }];
+  rope(ctx, P.map((q) => at(q, 6)), 2.5);
   if (A.stake) {
-    ctx.beginPath(); ctx.moveTo(X(A.bx, view), Y(A.by, view)); ctx.lineTo(X(A.stake.x, view), Y(A.stake.y, view) - 10); ctx.stroke();
-    ctx.fillStyle = '#6a4a2a'; ctx.fillRect(X(A.stake.x, view) - 3, Y(A.stake.y, view) - 12, 6, 12); ctx.fillStyle = '#8a6a44'; ctx.fillRect(X(A.stake.x, view) - 3, Y(A.stake.y, view) - 12, 2, 12);
+    const sx = X(A.stake.x, view), sy = Y(A.stake.y, view);
+    rope(ctx, [at({ x: A.bx, y: A.by }, 2), [sx, sy - 12]], 2);
+    blit(ctx, kit.timber(9, 18, 3), sx - 4, sy - 17);
   }
   if (!br) return;
-  const P = br.chain.points;
+  if (br.railing) for (let i = 0; i < P.length; i += 2) rope(ctx, [at(P[i], 2), at(P[i], -34)], 1.5);
   for (let i = 0; i < P.length - 1; i++) {
-    const a = P[i], b = P[i + 1], w = Math.max(4, Math.round(Math.hypot(b.x - a.x, b.y - a.y)) - 1);
+    const a = P[i], b = P[i + 1], w = Math.max(4, Math.round(Math.hypot(b.x - a.x, b.y - a.y)) - 1), img = kit.bridgePlank(w, i % 3);
     ctx.save(); ctx.translate(X((a.x + b.x) / 2, view), Y((a.y + b.y) / 2, view)); ctx.rotate(Math.atan2(b.y - a.y, b.x - a.x));
-    ctx.drawImage(kit.bridgePlank(w, i % 3), -w / 2, -1); ctx.restore();
+    ctx.drawImage(img, -w / 2, -1, w, imgH(img)); ctx.restore();
   }
-  if (br.railing) {
-    ctx.strokeStyle = '#e0cc98';
-    ctx.beginPath(); P.forEach((q, i) => (i ? ctx.lineTo(X(q.x, view), Y(q.y, view) - 34) : ctx.moveTo(X(q.x, view), Y(q.y, view) - 34))); ctx.stroke();
-    ctx.strokeStyle = '#a89068';
-    for (let i = 0; i < P.length; i += 2) { const q = P[i]; ctx.beginPath(); ctx.moveTo(X(q.x, view) + 0.5, Y(q.y, view)); ctx.lineTo(X(q.x, view) + 0.5, Y(q.y, view) - 34); ctx.stroke(); }
-  }
+  if (br.railing) rope(ctx, P.map((q) => at(q, -34)), 2.5);
 }
 
 /** Pulley: post and arm, wheel, rope, the crate and its load. */
 export function drawPulleyArt(ctx, kit, sim, view) {
   const c = sim.pulley;
   if (!c) return;
-  const px = X(c.x - 24, view), top = Y(c.top, view);
-  ctx.fillStyle = '#5a3e2a'; ctx.fillRect(px - 2, top - 64, 5, 64); ctx.fillRect(px - 2, top - 64, 30, 4);
-  ctx.fillStyle = '#8a6a44'; ctx.fillRect(px - 2, top - 64, 2, 64); ctx.fillRect(px - 2, top - 64, 30, 1);
-  ctx.fillStyle = '#9aa4b0'; ctx.fillRect(X(c.x, view) - 4, top - 63, 8, 8); ctx.fillStyle = '#3a3e48'; ctx.fillRect(X(c.x, view) - 1, top - 60, 2, 2);
-  ctx.strokeStyle = '#d8c090';
-  const sx = c.x + (c.sway ?? 0); // M12: a loaded crate swings in the wind; the stack shows above its rim
-  ctx.beginPath(); ctx.moveTo(X(c.x, view) + 0.5, top - 56); ctx.lineTo(X(sx, view) + 0.5, Y(c.y - c.h, view)); ctx.stroke();
-  c.stack.forEach((it, i) => drawCarried(ctx, kit, it.kind, X(sx, view), Y(c.y - c.h, view) + 2 - i * 6));
-  blit(ctx, kit.sprites.crate, X(sx - c.w / 2 - 1, view), Y(c.y - c.h - 1, view));
+  const px = X(c.x - 24, view), top = Y(c.top, view), wx = X(c.x, view), rim = Y(c.y - c.h, view);
+  blit(ctx, kit.timber(9, 68), px - 5, top - 66); blit(ctx, kit.timber(40, 9), px - 7, top - 70);
+  wheel(ctx, wx, top - 56, 5.5);
+  const sx = X(c.x + (c.sway ?? 0), view); // M12: a loaded crate swings in the wind; the stack shows above its rim
+  rope(ctx, [[wx + 0.5, top - 51], [sx + 0.5, rim - 12]], 2);
+  rope(ctx, [[sx - 17, rim - 4], [sx + 0.5, rim - 13], [sx + 17, rim - 4]], 1.5);
+  c.stack.forEach((it, i) => drawCarried(ctx, kit, it.kind, sx, rim + 5 - i * 9));
+  stand(ctx, kit.sprites.crate, sx, Y(c.y + 1, view));
 }
 
 /** Lumber racks (M12): two uprights and three rails, with the racked items on it. */
 export function drawRackArt(ctx, kit, sim, view) {
   for (const r of sim.racks ?? []) {
     const x = X(r.x, view), y = Y(r.y, view);
-    ctx.fillStyle = '#5a3e2a'; ctx.fillRect(x, y - 32, 4, 32); ctx.fillRect(x + r.w - 4, y - 32, 4, 32);
-    ctx.fillStyle = '#8a6a44'; ctx.fillRect(x, y - 32, 1, 32); ctx.fillRect(x + r.w - 4, y - 32, 1, 32);
-    for (let k = 0; k < 3; k++) { ctx.fillStyle = '#6a4a30'; ctx.fillRect(x - 2, y - 10 - k * 10, r.w + 4, 2); }
-    r.items.forEach((it, i) => drawCarried(ctx, kit, it.kind, x + r.w / 2, y - 11 - i * 5));
+    for (const dx of [-1, r.w - 6]) blit(ctx, kit.timber(7, 40), x + dx, y - 40);
+    for (let k = 0; k < 3; k++) blit(ctx, kit.timber(r.w + 8, 5, k), x - 4, y - 11 - k * 12);
+    r.items.forEach((it, i) => drawCarried(ctx, kit, it.kind, x + r.w / 2, y - 11 - i * 9));
   }
 }
 
@@ -202,14 +197,14 @@ export function drawDebrisArt(ctx, kit, sim, view) {
     ctx.globalAlpha = Math.min(1, d.life);
     ctx.translate(Math.round(d.x + d.w / 2 - view.x), Math.round(d.y + d.h / 2 - view.y));
     ctx.rotate(d.a);
-    ctx.drawImage(kit.items.beam, -d.w / 2, -d.h / 2, d.w, d.h);
+    ctx.drawImage(kit.items.beam, -d.w / 2, -d.h * 0.75, d.w, d.h * 1.5);
     ctx.restore();
   }
 }
 
 /** M12 workbench: a plank top on two trestles (the toolbox sits on it). */
-export function drawBench(ctx, d, view) {
+function drawBench(ctx, kit, d, view) {
   const x = X(d.x, view), y = Y(d.y, view), w = d.w ?? 44;
-  ctx.fillStyle = '#5a3e2a'; ctx.fillRect(x + 3, y - 16, 3, 16); ctx.fillRect(x + w - 6, y - 16, 3, 16);
-  ctx.fillStyle = '#a07a4a'; ctx.fillRect(x, y - 19, w, 4); ctx.fillStyle = '#c89a5a'; ctx.fillRect(x, y - 19, w, 1);
+  for (const dx of [3, w - 10]) blit(ctx, kit.timber(7, 18), x + dx, y - 17);
+  blit(ctx, kit.timber(w + 4, 7, 1), x - 2, y - 22);
 }

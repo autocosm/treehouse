@@ -3,7 +3,7 @@
 // as icons, and a CARRYING panel with the item's picture and name. Uses the baked art kit when it
 // has loaded, greybox shapes before that. Drawn by ui/hud-layout.js in screen space.
 
-import { widgets } from '../engine.js';
+import { widgets, blit, imgW, imgH } from '../engine.js';
 
 const { panel } = widgets;
 const INK = '#f4ead2', DIM = '#cfc8dc';
@@ -26,9 +26,10 @@ export function drawHeart(ctx, x, y, q) {
 
 /** Draw `img` scaled down (never up) to fit a w x h box centred at (cx, cy). */
 function fit(ctx, img, cx, cy, w, h) {
-  const s = Math.min(1, w / img.width, h / img.height), dw = Math.max(1, Math.round(img.width * s)), dh = Math.max(1, Math.round(img.height * s));
-  ctx.imageSmoothingEnabled = false;
+  const iw = imgW(img), ih = imgH(img), s = Math.min(1, w / iw, h / ih), dw = Math.max(1, Math.round(iw * s)), dh = Math.max(1, Math.round(ih * s));
+  ctx.save(); ctx.imageSmoothingEnabled = s < 1; ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, Math.round(cx - dw / 2), Math.round(cy - dh / 2), dw, dh);
+  ctx.restore();
 }
 
 /** Item picture for HUD icons: the kit's art, else a coloured chip. */
@@ -50,9 +51,8 @@ export function drawBottomHud(ctx, sim, font, VIEW, kit, colours) {
   const p = sim.player, n = p.maxQuarters / 4, y = VIEW.h - 31;
   const w = 30 + n * 16 + 4;
   panel(ctx, 6, y, w, 26);
-  const pt = kit?.luke?.meta?.portrait;
   ctx.fillStyle = '#2a2436'; ctx.fillRect(8, y + 2, 22, 22);
-  if (pt && kit.luke.image) ctx.drawImage(kit.luke.image, pt.x + 1, pt.y, 22, 22, 8, y + 2, 22, 22);
+  if (kit) blit(ctx, kit.sprites.portrait, 8, y + 2);
   else { ctx.fillStyle = '#e8c070'; ctx.fillRect(13, y + 5, 12, 12); }
   font.draw(ctx, `x${p.lives}`, 22, y + 17, INK);
   for (let i = 0; i < n; i++) drawHeart(ctx, 34 + i * 16, y + 6, Math.max(0, Math.min(4, p.quarters - i * 4)));

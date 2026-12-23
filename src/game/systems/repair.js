@@ -42,7 +42,7 @@ export const repairSystem = {
       return;
     }
     if (p.action || p.carry || !p.onGround) { p.toolHold = 0; return; }
-    const fx = p.body.x + p.body.w / 2, fy = p.body.y + p.body.h, head = { x: fx, y: p.body.y - 18 };
+    const fx = p.body.x + p.body.w / 2, fy = p.body.y + p.body.h, head = { x: fx, y: p.body.y - T.ui.labelRise };
     const limb = prunableNear(sim, fx, fy); // M13: a limb marked for the saw
     if (limb) {
       sim.prompts.show('J', 'Prune (hold)', head);

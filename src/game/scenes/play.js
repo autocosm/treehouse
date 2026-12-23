@@ -25,7 +25,7 @@ import { drawPulley, debugPulley } from '../entities/pulley.js';
 import { drawCrows, debugCrows } from '../entities/crow.js';
 import { drawCoyotes, debugCoyotes } from '../entities/coyote.js';
 import { debugNest } from '../entities/nest.js';
-import { drawCoyotesArt, drawWinchArt, drawGatesArt, drawFloodlightArt, drawNestArt, drawHornArt } from '../art/draw-night.js';
+import { drawCoyotesArt, drawWinchArt, drawGatesArt, drawFloodlightArt, drawNestArt } from '../art/draw-night.js';
 import { drawCrowsArt, drawLootArt, drawTackleArt, drawLeaves } from '../art/draw-autumn.js';
 import { drawRacks } from '../entities/rack.js';
 import { drawBucket } from '../entities/bucket.js';
@@ -45,6 +45,7 @@ import { additionsFor, inheritedFor, nextLevel, LEVEL_ORDER } from '../progressi
 import { loadSave, writeSave, recordLevel } from '../save.js';
 import { createSim } from '../sim.js';
 import { createArtKit } from '../art/kit.js';
+import { loadArt } from '../art/sprites.js';
 import { createLukeView } from '../art/luke.js';
 import * as ART from '../art/draw-world.js';
 import { createSound } from '../systems/sound.js';
@@ -106,12 +107,12 @@ export function createPlayScene(game) {
         addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => { ART.drawDecorArt(c, kit, s.world, v, s); drawShed(c, kit, s.world, v); } });
         addLayer({ order: LAYER.NEIGHBORHOOD + 0.5, parallax: 1, draw: (c, v) => ART.drawNeighborArt(c, kit, s.neighbor, v, s.values.anger) });
       } else addLayer({ order: LAYER.TREES, parallax: 1, draw: (c, v) => { drawStations(c, s.world, v, 'back', s); drawShed(c, null, s.world, v); drawNeighbor(c, s.neighbor, v); } });
-      addLayer(createTileRenderer(level.map, { colors: TILE_COLOURS, order: LAYER.TILES, paint: kit?.paint ?? null }));
+      addLayer(createTileRenderer(level.map, { colors: TILE_COLOURS, order: LAYER.TILES, paint: kit?.paint ?? null, density: VIEW.density }));
       addLayer({ order: LAYER.ADDITIONS, parallax: 1, draw: kit
-        ? (c, v) => { ART.drawRampsArt(c, kit, level.ramps, v); ART.drawBridgeArt(c, kit, s, v); ART.drawPulleyArt(c, kit, s, v); drawTackleArt(c, kit, s, v); drawWinchArt(c, s, v, ITEM_COLOURS); drawGatesArt(c, s, v); drawFloodlightArt(c, s, v); drawNestArt(c, s, v, s.t); ART.drawRackArt(c, kit, s, v); drawBucket(c, s, v); ART.drawDebrisArt(c, kit, s, v); ART.drawBranchesArt(c, kit, s, v); drawPower(c, kit, s, v, s.t); drawStructure(c, s, v, s.t, true); drawSockets(c, s.world, v, s.t, s.player.carry); }
-        : (c, v) => { drawRamps(c, level.ramps, v); drawBridge(c, s, v); drawPulley(c, s, v, ITEM_COLOURS); drawWinchArt(c, s, v, ITEM_COLOURS); drawGatesArt(c, s, v); drawFloodlightArt(c, s, v); drawNestArt(c, s, v, s.t); drawRacks(c, s, v, ITEM_COLOURS); drawBucket(c, s, v); drawBranches(c, s, v); drawPower(c, null, s, v, s.t); drawStructure(c, s, v, s.t); drawSockets(c, s.world, v, s.t, s.player.carry); } });
+        ? (c, v) => { ART.drawRampsArt(c, kit, level.ramps, v); ART.drawBridgeArt(c, kit, s, v); ART.drawPulleyArt(c, kit, s, v); drawTackleArt(c, kit, s, v); drawWinchArt(c, kit, s, v, ITEM_COLOURS); drawGatesArt(c, s, v); drawFloodlightArt(c, s, v); drawNestArt(c, kit, s, v, s.t); ART.drawRackArt(c, kit, s, v); drawBucket(c, s, v, kit); ART.drawDebrisArt(c, kit, s, v); ART.drawBranchesArt(c, kit, s, v); drawPower(c, kit, s, v, s.t); drawStructure(c, s, v, s.t, true); drawSockets(c, s.world, v, s.t, s.player.carry); }
+        : (c, v) => { drawRamps(c, level.ramps, v); drawBridge(c, s, v); drawPulley(c, s, v, ITEM_COLOURS); drawWinchArt(c, null, s, v, ITEM_COLOURS); drawGatesArt(c, s, v); drawFloodlightArt(c, s, v); drawNestArt(c, null, s, v, s.t); drawRacks(c, s, v, ITEM_COLOURS); drawBucket(c, s, v); drawBranches(c, s, v); drawPower(c, null, s, v, s.t); drawStructure(c, s, v, s.t); drawSockets(c, s.world, v, s.t, s.player.carry); } });
       addLayer({ order: LAYER.ENTITIES, parallax: 1, draw: kit
-        ? (c, v, a) => { ART.drawStationsArt(c, kit, s.world, v); ART.drawPickupsArt(c, kit, s.world, v, s.t); ART.drawItemsArt(c, kit, s.world, v, ITEM_COLOURS); ART.drawRaccoonsArt(c, kit, s.world, v, s.t); drawSquirrelsArt(c, kit, s, v, s.t); drawLootArt(c, s, v, s.t); drawHornArt(c, s, v, s.t); drawCrowsArt(c, s, v, s.t); drawCoyotesArt(c, s, v, s.t); if (lukeView) lukeView.draw(c, s.player, v, a, kit); else drawPlayer(c, s.player, v, a); }
+        ? (c, v, a) => { ART.drawStationsArt(c, kit, s.world, v); ART.drawPickupsArt(c, kit, s.world, v, s.t); ART.drawItemsArt(c, kit, s.world, v, ITEM_COLOURS); ART.drawRaccoonsArt(c, kit, s.world, v, s.t); drawSquirrelsArt(c, kit, s, v, s.t); drawLootArt(c, s, v, s.t); drawCrowsArt(c, kit, s, v, s.t); drawCoyotesArt(c, kit, s, v, s.t); if (lukeView) lukeView.draw(c, s.player, v, a, kit); else drawPlayer(c, s.player, v, a); }
         : (c, v, a) => { drawStations(c, s.world, v, 'front'); drawPickups(c, s.world, v, s.t); drawItems(c, s.world, v); drawRaccoons(c, s.world, v); drawSquirrels(c, s, v); drawCrows(c, s, v); drawCoyotes(c, s, v); drawPlayer(c, s.player, v, a); } });
       addLayer(particles);
       addLayer({ order: LAYER.FOREGROUND, parallax: 1, draw: (c, v) => { drawForeground(c, s, v, VIEW, kit?.bushes); drawLeaves(c, s, VIEW, v, s.t); } });
@@ -149,9 +150,9 @@ export function createPlayScene(game) {
 /** Bake the art kit and load Luke's sheet; null (greybox) when anything fails. */
 async function bakeKit(game, level, themeDef) {
   try {
-    const json = await game.assets.json('atlas:luke', 'assets/sprites/luke.json');
-    const image = json ? await game.assets.image('sprite:luke', 'assets/sprites/luke.png') : null;
-    return createArtKit(level, themeDef, json && image?.width > 1 ? { image, json } : null);
+    const art = await loadArt(game.assets);
+    if (!art) { console.warn('[art] a sheet or texture is missing, drawing greybox'); return null; }
+    return createArtKit(level, themeDef, art);
   } catch (e) {
     console.warn('[art] bake failed, drawing greybox', e);
     return null;

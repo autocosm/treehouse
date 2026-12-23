@@ -82,7 +82,7 @@ export const carryingSystem = {
     setMods(p, T);
     if (p.fsm.state === 'ride' || p.offBoard) { p.locked = false; p.offBoard = false; return; }
     const fx = p.body.x + p.body.w / 2, fy = p.body.y + p.body.h;
-    const head = { x: fx, y: p.body.y - 18 };
+    const head = { x: fx, y: p.body.y - T.ui.labelRise };
     p.nearSupplies = false;
 
     // ---- a timed action in progress (hold to keep going, release to cancel)

@@ -80,7 +80,7 @@ Debug keys are compiled in but disabled unless the URL has `?debug`.
 
 ## Physics and movement model
 
-Movement is a kinematic platformer model, not a rigid-body sim: tight and readable by default, with modifiers that make it heavier, floatier or shakier depending on the player’s state. Units are pixels at the 640×360 internal resolution, 32 px tiles, seconds for time. Luke is about 60 px tall (just under 2 tiles).
+Movement is a kinematic platformer model, not a rigid-body sim: tight and readable by default, with modifiers that make it heavier, floatier or shakier depending on the player’s state. Units are pixels at the 640×360 internal resolution, 32 px tiles, seconds for time. Luke’s body is about 60 px tall (just under 2 tiles) and he is drawn about 74 px tall.
 
 **Simulation rules**
 
@@ -300,7 +300,7 @@ Each level’s base map is authored with the earlier additions in place or reser
 
 ## Graphics layering and rendering strategy
 
-The game draws at 640×360 into an offscreen canvas, then scales it to the window by the largest whole number that fits (2× at 1280×720, 3× at 1080p, 4× at 1440p, 6× at 4K), with smoothing off and letterboxing. At this size Luke is about a sixth of the screen height, close to the concept art, and the view shows 20×11 tiles. All world positions are rounded to whole pixels at draw time to avoid shimmer.
+The game draws a 640×360 view into an offscreen canvas that holds 2 image pixels per game pixel (1280×720 since art pass 2), then scales it to the window by the largest whole number of game pixels that fits (2× at 1280×720, 3× at 1080p, 4× at 1440p, 6× at 4K), letterboxed. Smoothing is off when that number is even and on when it is odd (3× at 1080p is 1.5 screen pixels per image pixel). At this size Luke is about a fifth of the screen height, close to the concept art, and the view shows 20×11 tiles. All world positions are rounded to whole pixels at draw time to avoid shimmer.
 
 | Order | Layer | Parallax | Source | Notes |
 | --- | --- | --- | --- | --- |
@@ -329,16 +329,16 @@ The game draws at 640×360 into an offscreen canvas, then scales it to the windo
 
 ## Performance budget
 
-The 640×360 spec is comfortably within Canvas 2D’s reach: it is 230,400 pixels a frame, 1.8× the 480×270 draft, and the expensive step (scaling to the screen) is one GPU-backed image copy whatever the window size. The target is a steady 60 fps on a 2020-era laptop with integrated graphics, with half the 16.7 ms frame left as headroom.
+The frame is 1280×720 image pixels (921,600, four times the first version’s 640×360), still a normal size for Canvas 2D, and the expensive step (scaling to the screen) is one GPU-backed image copy whatever the window size. The target is a steady 60 fps on a 2020-era laptop with integrated graphics, with half the 16.7 ms frame left as headroom.
 
 | Area | Budget per frame | How we stay inside it |
 | --- | --- | --- |
 | Simulation update | ≤ 3 ms | Fixed 60 Hz step; the rope bridge is 12 points × 8 solver passes; under 50 live entities |
-| Rendering | ≤ 6 ms | About 8–10 full-screen layers of fill (≈ 2.3 M pixels) at internal resolution, then one scaled copy |
+| Rendering | ≤ 6 ms | About 8–10 full-screen layers of fill (≈ 9 M pixels) at internal resolution, then one scaled copy |
 | Draw calls | ≤ 1,500 drawImage | Static tile layers pre-drawn into 512 px chunk canvases (4–6 draws instead of \~720 tiles); sprites from one atlas |
 | Particles | ≤ 400 live | Fixed pool, no allocation per frame; rain switches to a scrolling texture past the cap |
 | Lighting | ≤ 1 ms | Built at half resolution (320×180), at most 24 lights on screen |
-| Image memory | ≤ 64 MB decoded | A level of about 3×2 screens: 5 parallax plates at roughly 5.5 MB each, Luke’s sheet 1.3 MB (384×832), tilesets about 1 MB each |
+| Image memory | ≤ 96 MB decoded (was 64 at 1× density) | Baked canvases: 36 MB in Level 1, 50 MB in Level 4, 72 MB in Level 6 (44 tiles tall); sprite sheets, textures and plates are on top. Tile chunks are cut to the tiles they hold and empty ones are skipped |
 | Load time | ≤ 2 s | Under 8 MB of PNG per level; plates load per level, not up front |
 
 **Rules that keep it there**

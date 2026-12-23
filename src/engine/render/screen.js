@@ -1,19 +1,20 @@
 // Pixel-perfect output: the game draws into a fixed-size offscreen canvas, which is copied to the
 // visible canvas at the largest whole-number scale that fits the window x devicePixelRatio, less any
-// side insets (debug panels).
+// side insets (debug panels). The buffer can hold `density` buffer pixels per game pixel: game code
+// keeps drawing in game pixels (the renderer scales the context), and finer art shows its detail.
 
 /**
  * @param {HTMLCanvasElement} visible
- * @param {{width: number, height: number}} size internal resolution (640x360)
+ * @param {{width: number, height: number, density?: number}} size game resolution (640x360) and buffer pixels per game pixel
  */
-export function createScreen(visible, { width, height }) {
+export function createScreen(visible, { width, height, density = 1 }) {
   const buffer = document.createElement('canvas');
-  buffer.width = width; buffer.height = height;
+  buffer.width = width * density; buffer.height = height * density;
   const ctx = buffer.getContext('2d');
   ctx.imageSmoothingEnabled = false;
   const out = visible.getContext('2d');
   const insets = { left: 0, right: 0 };
-  const screen = { width, height, ctx, buffer, scale: 1, resize, present, setInsets };
+  const screen = { width, height, density, ctx, buffer, scale: 1, resize, present, setInsets };
 
   /** Keep side panels (debug readout left, tunables right) clear of the game: shrink and re-centre. */
   function setInsets(left = 0, right = 0) {
@@ -30,7 +31,8 @@ export function createScreen(visible, { width, height }) {
     visible.width = width * fit; visible.height = height * fit;
     visible.style.width = `${(width * fit) / dpr}px`;
     visible.style.height = `${(height * fit) / dpr}px`;
-    out.imageSmoothingEnabled = false;
+    out.imageSmoothingEnabled = fit % density !== 0; // an uneven step (1.5x) would drop or double pixel rows
+    out.imageSmoothingQuality = 'high';
   }
   /** Copy the buffer to the screen: one scaled drawImage per frame. */
   function present() { out.drawImage(buffer, 0, 0, visible.width, visible.height); }
