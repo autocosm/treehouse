@@ -2,7 +2,7 @@
 import { test, eq, ok } from '../harness.js';
 import { loadDefs, makeSim, readJson, DT } from './helpers.js';
 import { createAutopilot } from '../../src/game/demo/autopilot.js';
-import { floorOf, planRoute, createNav } from '../../src/game/demo/navigate.js';
+import { floorOf, planRoute, createNav, onSpan, toSpan } from '../../src/game/demo/navigate.js';
 import { LEVEL_ORDER } from '../../src/game/progression.js';
 import { exitPressed } from '../../src/game/demo/demo-mode.js';
 
@@ -86,5 +86,17 @@ test('every demo script builds every objective its level lists', async () => {
     const demo = await readJson(`data/demo/level-0${n}.json`), def = await readJson(`data/levels/level-0${n}.json`), steps = new Set(demo.steps.map((s) => s.build));
     const missed = def.objects.filter((o) => o.type === 'socket' && !steps.has(o.id)).map((o) => o.id);
     eq(missed.join(), '', `level ${n}`);
+  }
+});
+
+test('a load knocked onto the rope bridge: the demo walks out along the bridge to it, from a deck or from the ground', async () => {
+  const L9 = await loadDefs('level-09'), D9 = await readJson('data/demo/level-09.json');
+  for (const [px, py] of [[1700, 1088], [1900, 1344]]) {
+    const sim = makeSim(L9), nav = createNav(D9), s = sim.bridge.surface, x = (s.x0 + s.x1) / 2, b = sim.player.body;
+    ok(onSpan(sim, x, s.heightAt(x)), 'on the planks'); ok(!onSpan(sim, x, s.heightAt(x) + 200), 'not on the ground below');
+    b.x = px - b.w / 2; b.y = py - b.h;
+    let there = false;
+    for (let f = 0; f < 40 * 60 && !there; f++) { const keys = {}; there = toSpan(nav, sim, x, keys, DT) === 'arrived'; sim.input.setScript(keys); sim.input.sample(DT); sim.step(DT); }
+    ok(there && sim.player.ramp?.kind === 'bridge' && Math.abs(b.x + b.w / 2 - x) < 12, `from ${px},${py}: ${Math.round(b.x)}`);
   }
 });

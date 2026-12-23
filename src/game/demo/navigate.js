@@ -111,3 +111,19 @@ export function navigate(nav, sim, target, keys, dt) {
   }
   return 'moving';
 }
+
+/** Does (x, y) lie on the rope bridge? (A load knocked out of Luke's hands halfway over.) */
+export const onSpan = (sim, x, y) => { const s = sim.bridge?.surface; return !!s && x > s.x0 && x < s.x1 && Math.abs(y - s.heightAt(x)) < sim.T.demo.spanReach; };
+
+/** One step toward a spot on the bridge: to the end that is quicker to reach, then out along it. @returns {'arrived'|'moving'|'blocked'} */
+export function toSpan(nav, sim, x, keys, dt) {
+  const b = sim.player.body, fx = b.x + b.w / 2, floor = floorOf(nav.floors, fx, b.y + b.h), D = sim.T.demo;
+  const ends = nav.links.filter((l) => l.kind === 'bridge' && linkOpen(l, sim));
+  if (onBridge(sim) || (!nav.link && ends.some((l) => l.from === floor))) {
+    nav.link = null; nav.status = 'out along the bridge';
+    return walkTo(sim, x, keys, D.arriveTol) ? 'arrived' : 'moving';
+  }
+  const cost = (l) => planRoute(nav, sim, floor, fx, l.from)?.cost ?? Infinity;
+  const end = floor ? ends.sort((a, c) => cost(a) - cost(c))[0] : ends[0];
+  return end ? navigate(nav, sim, { x: end.at, floor: end.from }, keys, dt) : 'blocked';
+}

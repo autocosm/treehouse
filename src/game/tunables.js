@@ -81,9 +81,9 @@ export const tunables = {
   crow: { speed: 150, firstDelay: 9, every: 20, range: 700, steal: 2, grabReach: 12, giveUp: 6, sulk: 22, dropHeight: 30 },
   // the hawk dives (Mike, 2026-12-23): speed px/s home and up to its place, first and repeat attack delays s, range from the perch, sulk s, give up after s,
   hawk: { speed: 170, stageSpeed: 220, firstDelay: 14, every: 15, range: 700, sulk: 22, giveUp: 6,
-    // the dive: how far up and out to the side it starts (px, least..most: 35 to 60 degrees), s it hovers first, speed px/s,
+    // the dive: how far up and out to the side it starts (px, least..most: 35 to 60 degrees), s it hovers first (low enough to stay on screen beside Luke), speed px/s,
     // s of Luke's run it leads by, s to pull out, passes before it goes home, touching distance px, quarters its talons cost, share of the usual knockback
-    diveUp: 170, diveOut: [100, 230], hover: 0.55, diveSpeed: 430, lead: 0.2, pullTime: 0.5, passes: 2, reach: 12, talons: 2, knock: 0.6 },
+    diveUp: 92, diveOut: [66, 130], hover: 0.7, diveSpeed: 430, lead: 0.2, pullTime: 0.5, passes: 2, reach: 12, talons: 2, knock: 0.6 },
   // M14 block and tackle: load capacity, rope speed and stamina as shares of the crate pulley's
   tackle: { capacity: 9, speed: 0.5, stamina: 0.5 },
   // M15 electric winch: load capacity, rope speed as a share of the crate's; no stamina, it runs off the breaker (power.loads.winch while it hauls)
@@ -202,8 +202,8 @@ export const tunables = {
   frame: { shed: 0.35 },
   // demo mode autopilot (src/game/demo/): title idle s before the demo starts (0 = off), s on the
   // level-complete card, walk / link tolerances, give-up times (linkKnocked: s before standing at a link's start again means he was knocked off it), the crate pulley's
-  // route cost in px of walking (pulleyCost), bedMargin: s to spare when it heads home to bed, bedPace: trip time over a flat run; rest at a ladder foot below climbRest stamina, brace above this sway, set a load down when a raccoon is this close
-  demo: { attractAfter: 30, completeHold: 5, arriveTol: 4, settleSpeed: 60, linkTimeout: 30, linkKnocked: 1.5, stepTimeout: 150, pulleyCost: 300, climbRest: 0.75, braceSway: 0.45, guardRange: 110, repair: 1, seed: 1,
+  // route cost in px of walking (pulleyCost), bedMargin: s to spare when it heads home to bed, bedPace: trip time over a flat run; rest at a ladder foot below climbRest stamina, brace above this sway, spanReach: px off the rope bridge's planks that still count as lying on it, set a load down when a raccoon is this close
+  demo: { attractAfter: 30, completeHold: 5, arriveTol: 4, settleSpeed: 60, linkTimeout: 30, linkKnocked: 1.5, stepTimeout: 150, pulleyCost: 300, climbRest: 0.75, braceSway: 0.45, spanReach: 14, guardRange: 110, repair: 1, seed: 1,
     bedMargin: 12, bedPace: 1.5, hopMin: 220, hopNear: 90, hopTol: 20, hopShort: 56, stormNails: 2 }, // Mike (2026-12-22, demos with boardHops): ride the board for runs over hopMin px when it is within hopNear; step off hopShort px early; M17: restock in a storm below stormNails
 
   // M13: look up while climbing, down while holding S / descending (px); the sky deepens as the view climbs skyRange px above the ground view

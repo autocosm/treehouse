@@ -16,7 +16,7 @@
 // line (a demo link of kind zip). Evenings, Luke goes home to bed before
 // lights out (demo/bedtime.js). Feel values: tunables.demo. Milestone: demo.
 
-import { createNav, navigate, floorAt, planRoute, floorOf } from './navigate.js';
+import { createNav, navigate, floorAt, planRoute, floorOf, onSpan, toSpan } from './navigate.js';
 import { onBridge } from '../entities/bridge.js';
 import { BIRDS } from '../entities/birds.js';
 import { weakSpots } from '../systems/structure.js';
@@ -126,7 +126,8 @@ function fetch(bot, sim, kind, keys, dt, want = 1) {
   for (const e of sim.world.query('item', 'body')) {
     if (sim.world.get(e, 'item').kind !== kind) continue;
     const b = sim.world.get(e, 'body');
-    if (floorAt(bot.def.floors, centre(b), b.y + b.h)) loose.push({ x: centre(b), y: b.y + b.h });
+    const x = centre(b), y = b.y + b.h, span = onSpan(sim, x, y); // or knocked out of his hands on the bridge
+    if (span || floorAt(bot.def.floors, x, y)) loose.push({ x, y, span });
   }
   const piles = [];
   for (const e of sim.world.query('pile')) { const pl = sim.world.get(e, 'pile'); if (pl.kind === kind && pl.count > 0) piles.push({ x: pl.x + pl.w / 2, y: pl.y }); }
@@ -139,7 +140,7 @@ function fetch(bot, sim, kind, keys, dt, want = 1) {
   const src = cart && (!near || Math.abs(cart.x - fx) < Math.abs(near.x - fx)) ? cart : near;
   if (!src) { bot.goal = `no ${kind} left`; return 'blocked'; }
   bot.goal = `take a ${kind}`;
-  if (goTo(bot, sim, src.x, src.y, keys, dt) === 'arrived') tap(bot, keys, 'interact');
+  if ((src.span ? toSpan(bot.nav, sim, src.x, keys, dt) : goTo(bot, sim, src.x, src.y, keys, dt)) === 'arrived') tap(bot, keys, 'interact');
   return 'moving';
 }
 
