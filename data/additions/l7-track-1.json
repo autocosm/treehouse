@@ -1,0 +1,38 @@
+{
+  "level": 7,
+  "tiles": [],
+  "id": "l7-track-1",
+  "name": "board track, berm 1",
+  "load": 1,
+  "capacity": 12,
+  "requires": [],
+  "spawns": [
+    {
+      "type": "ramp",
+      "kind": "terrain",
+      "surface": "smooth",
+      "art": "boardwalk",
+      "id": "l7-track-1@3216",
+      "x0": 3216,
+      "y0": 1344,
+      "x1": 3264,
+      "y1": 1328
+    },
+    {
+      "type": "ramp",
+      "kind": "terrain",
+      "surface": "smooth",
+      "art": "boardwalk",
+      "id": "l7-track-1@3264",
+      "x0": 3264,
+      "y0": 1328,
+      "x1": 3344,
+      "y1": 1328
+    },
+    {
+      "type": "track",
+      "x0": 3216,
+      "x1": 3344
+    }
+  ]
+}

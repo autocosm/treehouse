@@ -1,0 +1,33 @@
+{
+  "level": 7,
+  "tiles": [],
+  "id": "l7-outlet",
+  "name": "shed outlet",
+  "load": 0,
+  "requires": [],
+  "spawns": [
+    {
+      "type": "cable",
+      "run": "l7-shed-cable",
+      "points": [
+        [
+          2850,
+          1324
+        ],
+        [
+          2900,
+          1338
+        ],
+        [
+          2970,
+          1320
+        ]
+      ]
+    },
+    {
+      "type": "shedOutlet",
+      "x": 2976,
+      "y": 1344
+    }
+  ]
+}

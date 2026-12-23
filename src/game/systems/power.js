@@ -83,6 +83,7 @@ function deviceLoad(sim) {
   let n = 0;
   for (const d of sim.power.devices) n += d.kind === 'floodlight' ? (d.lit > 0 ? L.floodlight : 0) : L[d.kind] ?? 0;
   if (sim.winch?.hoisting) n += L.winch; // M15: the winch's motor while it hauls
+  for (const o of sim.outlets ?? []) if (o.power && o.charging) n += L.outlet; // M16: the shed outlet charging a board
   for (const id of sim.world.query('deco')) if (sim.world.get(id, 'deco').type === 'lights') n += L.lights;
   return n;
 }
