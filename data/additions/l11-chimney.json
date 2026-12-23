@@ -1,0 +1,22 @@
+{
+  "level": 11,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "oven",
+      "part": "chimney",
+      "x": 3354,
+      "y": 832,
+      "deck": "l7-syc-floor",
+      "x0": 3206,
+      "x1": 3318
+    }
+  ],
+  "id": "l11-chimney",
+  "name": "oven chimney",
+  "load": 1,
+  "capacity": 6,
+  "requires": [
+    "l11-dome"
+  ]
+}

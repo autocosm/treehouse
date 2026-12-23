@@ -1,0 +1,17 @@
+{
+  "level": 11,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "antenna",
+      "x": 1470,
+      "y": 512
+    }
+  ],
+  "id": "l11-antenna",
+  "name": "antenna",
+  "load": 0,
+  "requires": [
+    "l6-nest"
+  ]
+}

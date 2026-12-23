@@ -86,7 +86,8 @@ const JUMPS = [
   { label: 'Intermission (after Level 7)', scene: 'intermission', from: 'level-07', next: 'level-08' },
   { label: 'Intermission (after Level 8)', scene: 'intermission', from: 'level-08', next: 'level-09' },
   { label: 'Intermission (after Level 9)', scene: 'intermission', from: 'level-09', next: 'level-10' },
-  { label: 'Intermission (after Level 10)', scene: 'intermission', from: 'level-10', next: null },
+  { label: 'Intermission (after Level 10)', scene: 'intermission', from: 'level-10', next: 'level-11' },
+  { label: 'Intermission (after Level 11)', scene: 'intermission', from: 'level-11', next: null },
   { label: 'Test room', scene: 'play', level: 'test-room' },
   { label: 'Limb room (M13)', scene: 'play', level: 'limb-room' },
 ];

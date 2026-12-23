@@ -1,0 +1,18 @@
+{
+  "level": 11,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "guestChair",
+      "x": 2428,
+      "y": 1088,
+      "ladder": 2384
+    }
+  ],
+  "id": "l11-chair",
+  "name": "front-row chair",
+  "load": 0,
+  "requires": [
+    "l3-second-platform"
+  ]
+}

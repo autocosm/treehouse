@@ -4,7 +4,7 @@
 // sparks at speed, leaves off the oaks in wind. Lights (after dusk): string-light bulbs, the house
 // and playhouse windows, the pulley lamp. Level 4: the work lamp, string lights only while the power
 // is live (in a level with a generator), sparks at live frays, a puff on a thwack. M17: the lightning's flash, splashes under leaks, shoveled
-// snow, the lantern and the heater; no house or window lights once the street is dark. Milestone: M6, Level 4.
+// snow, the lantern and the heater; M20: the television's flicker, the oven and its embers; no house or window lights once the street is dark. Milestone: M6, Level 4.
 
 import { stand } from '../engine.js';
 import { lightsPath } from './supports.js';
@@ -33,6 +33,9 @@ export function createEffects(sim, { particles, lighting, presets, rand }) {
   sim.events.on('acornBat', ({ x, y }) => P('acornBits', x, y));
   sim.events.on('splat', ({ x, y }) => P('splatDust', x, y));
   sim.events.on('heartContainer', ({ x, y }) => P('heartPop', x, y - 16));
+  sim.events.on('stamp', ({ x, y }) => P('landDust', x, y));
+  sim.events.on('tvCrack', ({ x, y }) => P('hurtSpark', x, y - 30, 16));
+  sim.events.on('pizzaServed', ({ x, y }) => P('heartPop', x, y - 40));
   sim.events.on('power:short', ({ x, y }) => P('hurtSpark', x, y - 6, 12));
 
   return {
@@ -77,6 +80,13 @@ function addLights(sim, L, view = null) {
   if (sim.power?.live) for (const d of sim.power.devices) if (d.kind === 'loftLight') L.addLight(d.x, d.y + 40, 130, 1, '#ffe2a8'); // M19
   for (const d of sim.power?.devices ?? []) if (d.kind === 'floodlight' && d.lit > 0) { L.addLight(d.x, d.y, 60, 1, '#fffbe8'); L.addLight((d.x0 + d.x1) / 2, d.groundY - 30, 230, 0.95, '#fff4d0'); } // M15: the motion floodlight
   for (const f of pestsOf(sim)) if (f.c.scared && sim.t - (f.c.spookAt ?? -9) < sim.T.foes.flashTime) L.addLight(f.x, f.y - 12, sim.T.foes.flashGlow, 0.9, '#ffd24a'); // a fright shows in the dark too
+  const tv = sim.telly?.hung;
+  if (tv?.on && sim.power.live) { // M20: the movie lights itself, and flickers over the seats
+    const f = 0.85 + 0.15 * Math.sin(sim.t * 7) * Math.sin(sim.t * 2.3);
+    for (const dx of [-34, 0, 34]) L.addLight(tv.x + dx, tv.y - 30, 62, 1, '#dce6ff');
+    L.addLight(tv.x, tv.y + 50, 170, 0.8 * f, '#a8c0ff');
+  }
+  if (sim.oven?.parts.chimney) { L.addLight(sim.oven.x, sim.oven.y - 46, 90, 1, '#ffb060'); for (const s of sim.oven.sparks) L.addLight(s.x, sim.oven.y - 6, 18, 0.8, '#ff8a3a'); }
   const dark = !!sim.weather?.outage; // M17
   if (lampLit(sim) && sim.applied.includes('l8-walls')) { const r = sim.weather.def.roof; L.addLight((r.x0 + r.x1) / 2, r.y + 50, 150, 1, '#ffe2a8'); }
   if (heaterOn(sim)) for (const d of sim.power.devices) if (d.kind === 'heater') L.addLight(d.x, d.y - 12, 70, 0.9, '#ff9a5a');
@@ -101,7 +111,8 @@ function addLights(sim, L, view = null) {
 export function drawForeground(ctx, sim, view, VIEW, bushes = null) {
   const p = sim.player, px = p.body.x + p.body.w / 2, py = p.body.y + p.body.h / 2;
   const W = sim.weather?.def, cut = W && sim.applied.includes('l8-walls'); // M17: the leaves in front of the cabin were cut back
-  const inCabin = (x, y) => cut && x + view.x > W.roof.x0 - 60 && x + view.x < W.roof.x1 + 60 && y + view.y > W.roof.y - 20 && y + view.y < W.cabin.floor + 20;
+  const F = sim.telly?.frame; // M20: and in front of the screen
+  const inCabin = (x, y) => (F && x + view.x > F.x0 - 60 && x + view.x < F.x1 + 60 && y + view.y > F.top - 40 && y + view.y < F.floor + 40) || cut && x + view.x > W.roof.x0 - 60 && x + view.x < W.roof.x1 + 60 && y + view.y > W.roof.y - 20 && y + view.y < W.cabin.floor + 20;
   for (const id of sim.world.query('deco')) {
     const d = sim.world.get(id, 'deco');
     if (d.type !== 'oak' && d.type !== 'poplar') continue; // M9: the stair tree's high canopy too

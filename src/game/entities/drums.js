@@ -34,7 +34,7 @@ export const muffle = (sim) => (sim.drums?.proof.quilts ? sim.T.drums.quilts : 1
 /** The open sound check socket, or null. */
 function soundCheck(sim) {
   let out = null; const filled = new Set();
-  for (const id of sim.world.query('socket')) { const s = sim.world.get(id, 'socket'); if (s.filled) filled.add(s.id); else if (s.play) out = s; }
+  for (const id of sim.world.query('socket')) { const s = sim.world.get(id, 'socket'); if (s.filled) filled.add(s.id); else if (s.play === true) out = s; }
   return out && out.requires.every((r) => filled.has(r)) ? out : null;
 }
 

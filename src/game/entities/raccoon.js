@@ -5,10 +5,12 @@
 // when bold) until scared off. A swung plank thwacks it: knocked back, dazed, then it flees and hides
 // longer. Feel values: tunables.raccoon. Milestone: M4, M5 (gnawing), Level 4 (thwack). M17: one spawned
 // with `arrives: 'storm'` stays away until the rain, then paws at the cabin door (`gnaws`, `gnawAt`) to get in.
+// M20: `arrives: 'movie'` comes for the pizza on the bench (systems/movie.js).
 
 import { createBody, integrate, moveAndCollide, terrainUnder, rampHeightAt, approach, createFSM } from '../engine.js';
 import { blowOf, struck, spook, shoo, calm, held, runOver } from '../systems/foes.js';
 import { RACCOON_ATTACKS, hangOn } from './raccoon-attacks.js';
+import { troubleNow } from '../systems/movie.js';
 
 export function spawnRaccoon(sim, def) {
   const R = sim.T.raccoon;
@@ -39,8 +41,8 @@ function gnawTarget(c) {
   return c.def.gnawAt ?? sim.bridgeAnchor?.stake?.x ?? null;
 }
 
-/** M17: out of its own hours (a raccoon that `arrives` with the storm, and it isn't raining)? */
-const away = (c) => c.def.arrives === 'storm' && c.sim.weather?.phase !== 'storm';
+/** Out of its own hours: one that `arrives` with the storm when it isn't raining (M17), or with the movie before it smells pizza (M20)? */
+const away = (c) => (c.def.arrives === 'storm' ? c.sim.weather?.phase !== 'storm' : c.def.arrives === 'movie' && !troubleNow(c.sim, 'raccoon'));
 
 const STATES = {
   patrol: {

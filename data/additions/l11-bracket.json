@@ -1,0 +1,18 @@
+{
+  "level": 11,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "tvBracket",
+      "x": 2624,
+      "y": 990
+    }
+  ],
+  "id": "l11-bracket",
+  "name": "TV bracket",
+  "load": 1,
+  "capacity": 12,
+  "requires": [
+    "l11-frame"
+  ]
+}

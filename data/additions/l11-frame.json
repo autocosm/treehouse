@@ -1,0 +1,32 @@
+{
+  "level": 11,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "tvFrame",
+      "x0": 2574,
+      "x1": 2674,
+      "top": 926,
+      "floor": 1088
+    },
+    {
+      "type": "reinforce",
+      "pieces": {
+        "l3-second-platform": 10
+      }
+    }
+  ],
+  "id": "l11-frame",
+  "name": "TV frame",
+  "load": 1,
+  "capacity": 14,
+  "requires": [
+    "l3-second-platform"
+  ],
+  "span": {
+    "x": 2574,
+    "y": 1088,
+    "w": 100,
+    "h": 8
+  }
+}

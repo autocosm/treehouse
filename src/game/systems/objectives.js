@@ -11,6 +11,7 @@ import { truckLine } from './deliveries.js';
 import { stormLine } from './weather.js';
 import { neighborLine } from '../entities/neighbor-yard.js';
 import { boardsLeft, frameLine } from './frame.js';
+import { movieLine } from './movie.js';
 
 /** Fail the objective: back to the checkpoint, no life lost. */
 export function failObjective(sim, reason) {
@@ -26,19 +27,21 @@ export const counts = (sim, s) => s.required || !!sim.level.def.objectives;
 /** M19: what a crow is flying off with is not lost. */
 function crowLoot(sim) { const out = []; for (const id of sim.world.query('crow')) { const kind = sim.world.get(id, 'crow').loot?.item; if (kind) out.push({ kind }); } return out; }
 
+const MADE = new Set(['pizza']); // M20: things the treehouse makes, never lost for good
+
 /** Material still needed by the open objectives, and what is left (piles, loose, carried, crate). */
 function materialCounts(sim) {
   const need = {}, have = {};
   const { world, player: p } = sim;
   for (const id of world.query('socket')) {
     const s = world.get(id, 'socket');
-    if (counts(sim, s) && !s.filled && s.accepts) need[s.accepts] = (need[s.accepts] ?? 0) + s.need - s.have;
+    if (counts(sim, s) && !s.filled && s.accepts && !MADE.has(s.accepts)) need[s.accepts] = (need[s.accepts] ?? 0) + s.need - s.have;
   }
   for (const id of world.query('pile')) { const pl = world.get(id, 'pile'); have[pl.kind] = (have[pl.kind] ?? 0) + pl.count; }
   for (const id of world.query('item')) { const it = world.get(id, 'item'); have[it.kind] = (have[it.kind] ?? 0) + 1; }
   for (const id of world.query('station')) if (world.get(id, 'station').type === 'toolbox') have.toolbox = (have.toolbox ?? 0) + 1; // the workbench takes one
   if (p.carry) have[p.carry.kind] = (have[p.carry.kind] ?? 0) + 1;
-  for (const it of [...(sim.pulley?.stack ?? []), ...(sim.tackle?.stack ?? []), ...(sim.winch?.stack ?? []), ...(sim.racks ?? []).flatMap((r) => r.items), ...(sim.carts ?? []).flatMap((c) => c.stack), ...(sim.truck?.stack ?? []), ...crowLoot(sim)]) have[it.kind] = (have[it.kind] ?? 0) + 1; // M12: crate stack and racks; M14 tackle, M15 winch
+  for (const it of [...(sim.pulley?.stack ?? []), ...(sim.tackle?.stack ?? []), ...(sim.winch?.stack ?? []), ...(sim.racks ?? []).flatMap((r) => r.items), ...(sim.carts ?? []).flatMap((c) => c.stack), ...(sim.truck?.stack ?? []), ...(sim.truck?.orders ?? []), ...crowLoot(sim)]) have[it.kind] = (have[it.kind] ?? 0) + 1; // M12: crate stack and racks; M14 tackle, M15 winch
   return { need, have };
 }
 
@@ -108,6 +111,8 @@ export function objectiveLines(sim) {
   if (boards) lines.push({ ...boards, extra: true });
   const nap = neighborLine(sim); // M19
   if (nap) lines.push({ ...nap, extra: true, timer: true });
+  const movie = movieLine(sim); // M20
+  if (movie) lines.push({ ...movie, extra: true, timer: true });
   for (const id of sim.world.query('socket')) {
     const s = sim.world.get(id, 'socket');
     if (!s.required) lines.push({ text: sim.strings.get(s.id), done: s.filled, extra: true });

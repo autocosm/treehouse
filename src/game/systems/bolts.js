@@ -17,6 +17,20 @@ export function createBolts(saved = {}) {
 /** Bolts in Luke's pocket. */
 export const boltsInHand = (sim) => Math.max(0, sim.bolts.found.size - sim.bolts.set.size);
 
+/** M20: does a socket's cost (nails, rope, tape, or `bolts`) fit what he has? @returns {[string, number]|null} what is short, for the prompt */
+export function shortOf(sim, s) {
+  const bolted = sim.bolts.set.has(s.addition); // built before and bolted then: the bolt is still in it
+  return Object.entries(s.cost).find(([k, n]) => (k === 'bolts' ? !bolted && boltsInHand(sim) < n : sim.player.inv[k] < n)) ?? null;
+}
+
+/** Pay for a socket. A bolt goes into the piece itself: it comes up bolted. */
+export function payFor(sim, s) {
+  for (const [k, n] of Object.entries(s.cost)) {
+    if (k !== 'bolts') sim.player.inv[k] -= n;
+    else if (!sim.bolts.set.has(s.addition)) { sim.bolts.set.add(s.addition); sim.events.emit('boltSet', { id: s.addition }); }
+  }
+}
+
 /** Luke walked over the bolt pickup `id`. */
 export function findBolt(sim, id) {
   sim.bolts.found.add(id); sim.bolts.got++;

@@ -1,0 +1,18 @@
+{
+  "level": 11,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "television",
+      "x": 2624,
+      "y": 1000
+    }
+  ],
+  "id": "l11-tv",
+  "name": "television",
+  "load": 3,
+  "capacity": 9,
+  "requires": [
+    "l11-bracket"
+  ]
+}

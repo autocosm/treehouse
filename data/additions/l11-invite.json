@@ -1,0 +1,13 @@
+{
+  "level": 11,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "invite"
+    }
+  ],
+  "id": "l11-invite",
+  "name": "invitation",
+  "load": 0,
+  "requires": []
+}

@@ -1,7 +1,7 @@
 // The simulation for one level: all state plus the systems, in a fixed order. No DOM and no fetch,
 // so tests drive exactly the code the game runs. Step order:
 //   player -> items -> raccoons -> squirrels -> acorns -> crows -> hawks -> coyotes -> clock -> workday -> weather -> wind -> values -> bridge -> stamina -> haste -> carrying ->
-//   precarity -> grip -> board -> cart -> zip -> elevator -> limbs -> pulley -> loads -> rack -> bucket -> power -> drums -> repair -> pickups -> nest -> deliveries -> guard rails -> damage ->
+//   precarity -> grip -> board -> cart -> zip -> elevator -> limbs -> pulley -> loads -> rack -> bucket -> power -> television -> oven -> movie -> drums -> repair -> pickups -> nest -> deliveries -> guard rails -> damage ->
 //   frame -> structure -> checkpoints ->
 //   objectives -> neighbor -> texts -> camera
 // Milestone: M3 (carrying), M4 (raccoons, health, structure, clock, neighbor), M5 (wind, bridge,
@@ -13,7 +13,7 @@
 // electric winch, the floodlight, the crow's nest's telescope and vane, the lunch cooler), M16 (the
 // lumber cart, the truck at the far curb, mud and the board track, the zip line, the shed outlet), M17 (the
 // storm: weather, the cabin's leaks and snow load), M18 (the elevator, the fire pole, guard rails, the old
-// frame's worn boards and reinforcements), M19 (the neighbor in the yard, the drums, the workshop's bench and chain hoist).
+// frame's worn boards and reinforcements), M19 (the neighbor in the yard, the drums, the workshop's bench and chain hoist), M20 (the television, the antenna, the pizza oven, movie night).
 
 import { createWorld, createSystems, createPrompts, createEvents } from './engine.js';
 import { createPlayer, updatePlayer, centre } from './entities/player.js';
@@ -68,6 +68,10 @@ import { spawnYardNeighbor, updateYardNeighbor, neighborSpawners } from './entit
 import { drumSpawners, drumsSystem } from './entities/drums.js';
 import { workshopSpawners } from './systems/workshop.js';
 import { createStorm, weatherSystem } from './systems/weather.js';
+import { createTelevision, televisionSystem } from './entities/television.js';
+import { antennaSpawners } from './entities/antenna.js';
+import { ovenSpawners, ovenSystem } from './entities/oven.js';
+import { createMovie, movieSystem } from './systems/movie.js';
 
 /**
  * @param {{level: object, T: object, input: object, rng: object, strings: object, additions: Record<string, object>, events?: object, camera?: object, inherited?: string[], hearts?: string[], bolts?: {found: string[], set: string[]}}} o
@@ -117,6 +121,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
   sim.noise = createNoise(sim);
   const structure = createStructureGlue(sim);
   createStorm(sim); // M17
+  createTelevision(sim); createMovie(sim); Object.assign(sim.spawners, antennaSpawners(sim), ovenSpawners(sim)); // M20
   for (const o of level.def.objects ?? []) {
     if (o.type === 'socket') spawnSocket(world, o);
     else if (o.type === 'item') spawnItem(world, o.kind, o.x, o.y);
@@ -183,6 +188,9 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
   systems.add(rackSystem);
   systems.add({ name: 'bucket', update: updateBucket });
   systems.add(powerSystem);
+  systems.add(televisionSystem); // M20: knocks, before the drums clear his landing speed
+  systems.add(ovenSystem);
+  systems.add(movieSystem);
   systems.add(drumsSystem);   // M19: crashes, the kit shaking the decks
   systems.add(repairSystem);
   systems.add(pickupsSystem);

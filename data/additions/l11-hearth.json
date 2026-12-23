@@ -1,0 +1,29 @@
+{
+  "level": 11,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "oven",
+      "part": "hearth",
+      "x": 3354,
+      "y": 832,
+      "deck": "l7-syc-floor",
+      "x0": 3206,
+      "x1": 3318
+    }
+  ],
+  "id": "l11-hearth",
+  "name": "oven hearth",
+  "load": 4,
+  "capacity": 14,
+  "requires": [
+    "l7-syc-floor",
+    "l11-brace"
+  ],
+  "span": {
+    "x": 3324,
+    "y": 832,
+    "w": 60,
+    "h": 8
+  }
+}

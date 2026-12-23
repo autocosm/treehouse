@@ -1,0 +1,24 @@
+{
+  "level": 11,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "ramp",
+      "kind": "terrain",
+      "surface": "smooth",
+      "art": "boardwalk",
+      "id": "l11-ramp@0",
+      "x0": 3456,
+      "y0": 1344,
+      "x1": 3376,
+      "y1": 1320,
+      "lip": true,
+      "throws": true
+    }
+  ],
+  "id": "l11-ramp",
+  "name": "return ramp",
+  "load": 1,
+  "capacity": 10,
+  "requires": []
+}

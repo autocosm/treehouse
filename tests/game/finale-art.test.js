@@ -1,4 +1,4 @@
-// The art for Levels 10 to 12 (Level 10 loads neighbor, luke_show and soundcheck; the rest waits for its level) and the hawk. Mike, 2026-12-23.
+// The art for Levels 10 to 12 (Level 10 loads neighbor, luke_show and soundcheck, Level 11 movienight and family; the rest waits for its level) and the hawk. Mike, 2026-12-23.
 import { test, eq, ok } from '../harness.js';
 import { readJson } from './helpers.js';
 import { createAtlas } from '../../src/game/engine.js';

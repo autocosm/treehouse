@@ -17,6 +17,7 @@ const X = (v, view) => Math.round(v - view.x), Y = (v, view) => Math.round(v - v
 const onScreen = (x0, x1, view) => x1 >= view.x - 60 && x0 <= view.x + 700;
 const DECK = 17, HATCH = 44, GANTRY = 66;   // px: a deck's depth, a hatch's width, the hoist's gantry over the top deck
 const DOOR_FROM = 150, DOOR_OPEN = 80;      // px from the doorway's middle: the doors start to swing, stand open
+const EDGE = 36;                            // px, a television's box seen from the end
 const QUILTS = [26, 176], MATTRESS = 208;   // px from the loft's left wall: the quilts' middles, the mattress standing on its end
 const PART_AT = { kick: [8, 0], toms: [-22, 0], cymbals: [32, 0] }; // px from the kit's middle, before it is one kit
 
@@ -89,7 +90,11 @@ export function drawChainHoist(ctx, kit, sim, view) {
   cord(ctx, [[x + sway - 17, y - 5], [x + sway, rim], [x + sway + 17, y - 5]], 1.5, '#8a94a0', '#1c1a20');
   if (kit) stand(ctx, kit.sprites.hoist, x, head + 4 + imgH(kit.sprites.hoist)); else box(ctx, x - 6, head + 4, 12, 20, '#d8a030');
   let up = 0;
-  for (const it of c.stack) { drawCarried(ctx, kit, it.kind, x + sway, y - 5 - up); up += 9; }
+  for (const it of c.stack) {
+    const big = kit && it.kind === 'tv' ? kit.items.tv : null; // M20: it only fits the hatch edge on
+    if (big) ctx.drawImage(big, x + sway - EDGE / 2, y - 5 - up - imgH(big), EDGE, imgH(big)); else drawCarried(ctx, kit, it.kind, x + sway, y - 5 - up);
+    up += 9;
+  }
   if (kit) blit(ctx, kit.timber(40, 6, 3), x + sway - 20, y - 5); else box(ctx, x + sway - 20, y - 5, 40, 5, '#9a7040');
 }
 

@@ -4,7 +4,7 @@
 // one item every truck.loadEvery s. At the leave hour it drives off with whatever is still in the bed,
 // and comes back truck.returnAfter game hours later (next morning if that is past lights out) to wait
 // truck.wait hours more. So on the board, towing the cart, Luke makes it; on foot he doesn't.
-// Milestone: M16.
+// M20: orderIn() puts something on the next morning's truck. Milestone: M16.
 
 import { cartFits, cartLoad } from '../entities/cart.js';
 import { clockLabel } from './clock.js';
@@ -17,7 +17,7 @@ export const absHour = (sim) => ((sim.day ?? 1) - 1) * 24 + sim.clock.t * 24;
 /** @param {object} sim @param {{x: number, y: number, load: string[], leave: number}} def */
 export function spawnTruck(sim, def) {
   sim.truck = { x: def.x, y: def.y, tail: def.x - TAIL, stack: (def.load ?? []).map((kind) => ({ kind })), here: true, done: false,
-    leaveAt: def.leave, backAt: null, loadT: 0, loaded: 0, leaves: 0, drive: 0 };
+    leaveAt: def.leave, backAt: null, orders: [], loadT: 0, loaded: 0, leaves: 0, drive: 0 };
   return sim.truck;
 }
 
@@ -26,6 +26,18 @@ function daytime(sim, h) {
   const W = sim.T.workday, hod = h % 24;
   if (hod >= W.quitHour - 1 || hod < W.wakeHour) return Math.floor(h / 24 + (hod >= W.wakeHour ? 1 : 0)) * 24 + W.wakeHour + 1;
   return h;
+}
+
+/** M20: another `kind` comes on the truck the next morning (the television cracked). */
+export function orderIn(sim, kind) { sim.truck?.orders.push({ kind, at: (sim.day ?? 1) * 24 + sim.T.workday.wakeHour + 1 }); }
+
+/** Orders due: the truck is there with them, whatever it was doing. */
+function bringOrders(sim, tr, h) {
+  const due = tr.orders.filter((o) => h >= o.at);
+  if (!due.length) return;
+  tr.orders = tr.orders.filter((o) => h < o.at);
+  tr.stack.push(...due.map(({ kind }) => ({ kind })));
+  if (tr.here) tr.leaveAt = Math.max(tr.leaveAt, h + sim.T.truck.wait); else { tr.backAt = h; tr.done = false; }
 }
 
 /** The cart at the tailgate, standing still, or null. */
@@ -54,6 +66,7 @@ export const deliveriesSystem = {
     if (!tr) return;
     const h = absHour(sim);
     tr.drive = Math.max(0, tr.drive - dt);
+    bringOrders(sim, tr, h); // M20
     if (tr.here) {
       if (!tr.stack.length) { tr.here = false; tr.done = true; tr.drive = 2; sim.events.emit('truckLeft', { left: 0 }); return; }
       if (h >= tr.leaveAt) {
@@ -82,8 +95,9 @@ export const deliveriesSystem = {
 /** HUD line: when the truck leaves (or comes back). null once it is empty and gone. */
 export function truckLine(sim) {
   const tr = sim.truck;
-  if (!tr || tr.done) return null;
+  if (!tr || (tr.done && !tr.orders.length)) return null;
   const at = (h) => clockLabel((h % 24) / 24);
+  if (tr.done) return sim.strings.get('l7.truck.away').replace('{t}', at(tr.orders[0].at)); // M20: tomorrow
   return tr.here ? sim.strings.get('l7.truck.leaves').replace('{t}', at(tr.leaveAt)) : sim.strings.get('l7.truck.away').replace('{t}', at(tr.backAt));
 }
 
@@ -95,7 +109,7 @@ export function debugDeliveries(sim, overlay) {
   overlay.section('EXPRESS');
   const h = absHour(sim);
   const secs = (hours) => Math.round((hours * sim.T.clock.dayLengthSec) / 24 / (sim.clock.rate || 1));
-  overlay.value('truck', tr.done ? 'done' : tr.here ? `here, leaves in ${secs(tr.leaveAt - h)} s` : `away, back in ${secs(tr.backAt - h)} s`);
+  overlay.value('truck', tr.done ? `done${tr.orders.length ? `, ${tr.orders.length} on order` : ''}` : tr.here ? `here, leaves in ${secs(tr.leaveAt - h)} s` : `away, back in ${secs(tr.backAt - h)} s`);
   if (!tr.done && tr.here) overlay.meter('truck wait', Math.min(1, tr.leaveAt - h), { note: `${(tr.leaveAt - h).toFixed(2)} h` });
   overlay.value('truck bed', `${tr.stack.length} left, ${tr.loaded} loaded${tr.loadT > 0 ? ' (loading)' : ''}`);
 }
