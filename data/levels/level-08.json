@@ -548,9 +548,26 @@
     {
       "type": "pickup",
       "kind": "heart",
+      "id": "bridge",
+      "x": 2510,
+      "y": 1088,
+      "note": "at the second oak's end of the rope bridge"
+    },
+    {
+      "type": "pickup",
+      "kind": "heart",
+      "id": "nest",
       "x": 1500,
       "y": 512,
       "note": "up in the crow's nest"
+    },
+    {
+      "type": "pickup",
+      "kind": "heart",
+      "id": "sycamore",
+      "x": 3300,
+      "y": 832,
+      "note": "on the sycamore's landing, at the top of the express lane"
     },
     {
       "type": "item",

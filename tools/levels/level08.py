@@ -10,7 +10,7 @@ door and the squirrel off the wiring in the walls. Overnight it snows. Next morn
 hang her lantern. Extras: gutters, a space heater."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from yard import built
+from yard import built, heart_at
 from trees import post
 L7 = json.load(open('data/levels/level-07.json'))
 T, GY, PLATEAU, MAIN_Y = 32, 1344, 1312, 1088
@@ -34,7 +34,7 @@ objects += [
     {"type": "pickup", "kind": "hat", "x": 610, "y": PLATEAU},
     {"type": "pickup", "kind": "bolt", "id": "bolt-8a", "x": 3350, "y": 832, "note": "up in the sycamore, out in the storm"},
     {"type": "pickup", "kind": "rubber", "x": 1850, "y": MAIN_Y},
-    {"type": "pickup", "kind": "heart", "x": 1500, "y": 512, "note": "up in the crow's nest"},
+    heart_at("bridge", MAIN_Y), heart_at("nest", 512), heart_at("sycamore", 832),
     {"type": "item", "kind": "tarp", "x": 3024, "y": GY, "note": "by the shed"},
     {"type": "item", "kind": "battery", "x": 2950, "y": GY, "note": "the battery bank, in the shed's doorway"},
     {"type": "item", "kind": "gascan", "x": 2780, "y": GY},

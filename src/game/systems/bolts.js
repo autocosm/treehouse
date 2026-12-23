@@ -7,7 +7,7 @@
 
 import { repair } from '../engine.js';
 
-const VERB = 'Bolt it down (hold)';
+const verb = (n) => `Bolt (hold): ${n.meta.name}`; // names the piece: several can meet underfoot
 
 /** @param {{found?: string[], set?: string[]}} [saved] save.bolts */
 export function createBolts(saved = {}) {
@@ -60,7 +60,7 @@ export function boltInteract(sim, head, dt) {
   if (!I.held('down') || !boltsInHand(sim)) return false;
   const n = boltTarget(sim);
   if (!n) return false;
-  sim.prompts.show('J', VERB, head);
+  sim.prompts.show('J', verb(n), head);
   if (!I.held('tool')) return false; // let go early: the swing code sees the tap
   p.toolHold += dt;
   if (p.toolHold >= B.holdStart) { p.toolHold = 0; p.repairing = { bolt: n.id, t: 0 }; p.locked = true; p.body.vx = 0; }
@@ -69,7 +69,8 @@ export function boltInteract(sim, head, dt) {
 
 /** The job in progress (repair.js counts its time). */
 export function finishBolt(sim, id) {
-  if (driveBolt(sim, id)) sim.prompts.used(VERB);
+  const n = sim.structure.get(id);
+  if (driveBolt(sim, id)) sim.prompts.used(verb(n));
 }
 
 /** Two steel bolt heads on every bolted piece. */

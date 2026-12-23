@@ -134,7 +134,7 @@ Every state is a number, usually 0 to 1, with named bands derived from it for HU
 | Value | Range | Driven by | Effects |
 | --- | --- | --- | --- |
 | Health | Hearts in quarter steps | Damage in ¼–1 heart steps; armor and defense subtract quarters | 0 hearts: −1 life, checkpoint, small cost |
-| Heart containers | Count | Functional rewards | Max hearts, kept for every later level |
+| Heart containers | Count | Functional rewards | Max hearts, kept for every later level; three in the game, 3 to 6 hearts |
 | Stamina | 0–1 | Carrying, uphill, climbing, running, big swings, hoisting; rests on solid ground | At 0: no jump or climb, half speed until 0.35 |
 | Lag bolts | Count, kept across levels | Found once each, at least one a level | Hold S + J on a built piece: it never wears again, in any level |
 | Haste | 0–1 | Running, running with a load, racing the sunset | Stumbles drop the item where it falls; rushed builds are faster but start weaker and wear fast |
@@ -152,7 +152,7 @@ Every state is a number, usually 0 to 1, with named bands derived from it for HU
 
 **Time.** A day clock moves the sun. Night makes raccoons bolder and the neighbor angrier. Later levels add a longer time scale (ordering deliveries, seasons, weather).
 
-**Rewards.** No score. Hard achievements give functional upgrades: an extra heart container, defense, longer board battery. Lag bolts are optional pickups, scarce on purpose: each makes one built piece permanent, so the choice is which piece deserves it.
+**Rewards.** No score. Hard achievements give functional upgrades: a heart container (three in the whole game), defense, longer board battery. Lag bolts are optional pickups, scarce on purpose: each makes one built piece permanent, so the choice is which piece deserves it.
 
 **Failure.** Hearts at 0: −1 life, back to the last checkpoint, carried item returns to its pile, −2 nails. Lives at 0: game over, the level restarts, earlier levels’ additions are kept. An addition whose integrity hits 0 collapses with physics and its socket reopens.
 

@@ -3,7 +3,7 @@ Reads data/levels/level-02.json for the shared geometry, so run level02.py first
 root: python3 tools/levels/level03.py. Writes data/levels/level-03.json and the l3-* additions."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from yard import built, HOUSE, LEFT, SPAWN, at, beam_pile, plank_pile, house_front, stations
+from yard import built, heart_at, HOUSE, LEFT, SPAWN, at, beam_pile, plank_pile, house_front, stations
 from trees import scaffold_decor, PERCH_SUPPORTS, ledger
 L2 = json.load(open('data/levels/level-02.json'))
 W, H, T, GY = 100, 22, 32, 640
@@ -57,6 +57,7 @@ objects = [
   {"type": "pickup", "kind": "hat", **at(HOUSE["x"] + 26)},
   {"type": "pickup", "kind": "gloves", "x": 2120, "y": GY},
   {"type": "pickup", "kind": "bolt", "id": "bolt-3a", "x": 2470, "y": 384},
+  heart_at("bridge", 384),
 ]
 lvl = {"id": "level-03", "name": "Expansion Phase", "theme": "overcast",
   "clock": {"start": 0.45, "rate": 1, "cloud": 0.4},

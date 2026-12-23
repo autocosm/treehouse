@@ -16,12 +16,12 @@ board. Extra: a kicker ramp that jumps the mud. All four pests are out: raccoon,
 coyote."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from yard import built
+from yard import built, heart_at
 from trees import post
 L6 = json.load(open('data/levels/level-06.json'))
 T, MORE = 32, 16
 W, H = L6['width'] + MORE, L6['height']           # 116 x 44
-GY, MAIN_Y, DECK_Y, DECK_ROW = 1344, 1088, 832, 26
+GY, MAIN_Y, DECK_Y, DECK_ROW, NEST_Y = 1344, 1088, 832, 26, 512
 MUD = (3216, 3424)
 SYC_X, SYC_W = 3300, 56                            # the sycamore stands in the mud
 DECK_X, DECK_X1 = 3200, 3392                       # the tower deck: a top step at col 100, joists over cols 101-105
@@ -47,7 +47,7 @@ objects += [
     {"type": "pickup", "kind": "hat", "x": 610, "y": 1312},
     {"type": "pickup", "kind": "bolt", "id": "bolt-7a", "x": 1544, "y": 512, "note": "up in the crow's nest"},
     {"type": "pickup", "kind": "horn", "x": 2240, "y": GY},
-    {"type": "pickup", "kind": "heart", "x": 3300, "y": DECK_Y, "note": "up in the sycamore"},
+    heart_at("bridge", MAIN_Y), heart_at("nest", NEST_Y), heart_at("sycamore", DECK_Y),
     {"type": "cart", "x": 840, "y": 1312, "note": "the lumber cart, by the house: S + L hitches it"},
     {"type": "truck", "x": TRUCK_X, "y": GY, "load": ["beam", "beam", "trolley", "plank", "plank", "plank", "plank", "plank", "plank"],
      "leave": 7.75, "note": "the lumber truck at the far curb: it loads the cart only, and leaves at 7:45 AM"},

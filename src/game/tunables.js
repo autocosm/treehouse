@@ -54,7 +54,7 @@ export const tunables = {
   lives: { start: 3, nailCost: 2, koTime: 1.3 }, // koTime: s he lies there after a deadly fall
   // the heart meter: s a lost quarter flashes, s a healed heart swells and by how much, s a new container bursts, quarters it beats from, beats per s
   heartMeter: { loss: 0.6, gain: 0.35, swell: 0.22, burst: 0.9, lowAt: 4, beat: 1.6 },
-  hearts: { start: 3, max: 8 },                 // heart containers; damage is in quarters
+  hearts: { start: 3, max: 6 },                 // three heart containers in the whole game; damage is in quarters
   armor: { hatDefense: 1, glovesBlockRopeBurn: 1 }, // quarters subtracted / 1 = gloves stop rope burn; rubber gloves stop shocks; the hat does nothing for a shock
   fall: { safeDrop: 6 * TILE, deadly: VIEW.h },  // px of drop before fall damage (damage.fall quarters), and the drop that takes a life outright (a whole screen, Mike 2026-12-23)
   hazardKnock: 420,

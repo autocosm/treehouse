@@ -15,7 +15,7 @@ the ground alone. At the top, two of the oak's upper limbs reach west under E2's
 and tape; falling leaves keep slicking the decks. Extra: a staging rack by the tackle (1 plank)."""
 import json, math, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from yard import built, BEAM_PILE_X, at
+from yard import built, heart_at, BEAM_PILE_X, at
 from trees import post, ledger, support
 L4 = json.load(open('data/levels/level-04.json'))
 DY, T = 320, 32
@@ -86,7 +86,7 @@ objects += [
     {"type": "lumberPile", "x": 904, "y": Y(608), "material": "plank", "count": 5, "w": 40},
     {"type": "pickup", "kind": "hat", **{**at(584 + 26), "y": Y(608)}},
     {"type": "pickup", "kind": "bolt", "id": "bolt-5a", "x": 1320, "y": 512},
-    {"type": "pickup", "kind": "heart", "x": 1900, "y": 448},
+    heart_at("bridge", MAIN_Y),
     {"type": "toolbox", "x": 1880, "y": MAIN_Y, "note": "Mike (2026-12-22, a shorter Level 5): nails up on the main platform, no trip down for every restock"},
     {"type": "acornSpot", "x": 1884, "y": 500, "w": 80, "note": "over the loft, under the new storey"},
     {"type": "limb", "id": "acorn-bough-1", "x0": 1970, "y0": 290, "x1": 1776, "y1": 252, "r": 5, "state": "dormant"},
