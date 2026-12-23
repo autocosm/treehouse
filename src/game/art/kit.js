@@ -9,6 +9,7 @@ import * as P from './bake-props.js';
 import { bakeOak, bakePoplar, bakeLimb, bakeBushes, boardImg, hookImg } from './bake-trees.js';
 import { bakeStats, baked } from './pixelbuffer.js';
 import { tinted, litWindows } from './sprites.js';
+import { stormItems, panelPileImg } from './bake-storm.js';
 
 const DEFAULT_ART = { leaf: '#4a7a30', trunk: '#5a3e28', grass: '#6a9a3a', dirt: '#5a4028', rim: '#fff0c0', fg: '#142014', lit: '#f2e8b8', wall: '#c8c0b0', roof: '#5a4a4a', trim: '#ffffff' };
 /** Lumber as carried: a 4x4 beam and a 2x6 plank, in px. */
@@ -25,7 +26,7 @@ export function createArtKit(level, themeDef, art) {
   const light = (name) => baked(`tint:${name}:${A.wall}`, () => tinted(sprites[name], A.wall === DEFAULT_ART.wall ? '#ffffff' : A.wall, 0.55)); // big buildings take the theme's light
   const kit = {
     A, tex, tiles, sprites, outlet: P.outletImg(),
-    items: { beam: P.beamImg(...BEAM), plank: P.beamImg(...PLANK_SIZE), ...sprites },
+    items: { beam: P.beamImg(...BEAM), plank: P.beamImg(...PLANK_SIZE), ...sprites, ...(level.def.weather ? stormItems() : {}) }, // M17: the storm's loads
     luke: art.luke, raccoon: art.raccoon, coyote: art.coyote, squirrel: art.squirrel, crow: art.crow,
     paint: createTilePainter(tex, tiles, level.ramps ?? [], T, decor.filter((d) => d.type === 'limb')),
     bushes: bakeBushes(A),
@@ -40,7 +41,7 @@ export function createArtKit(level, themeDef, art) {
     board: (len, th, k) => boardImg(len, th, k),
     timber: (w, h, k) => P.timberImg(w, h, k),
     hook: hookImg(),
-    pile: (p) => P.pileImg(p.w - 8, p.count, p.kind),
+    pile: (p) => (p.kind === 'panel' ? panelPileImg(p.w, p.count) : P.pileImg(p.w - 8, p.count, p.kind)),
     bridgePlank: (w, k) => P.bridgePlankImg(w, k),
     stats: bakeStats,
   };

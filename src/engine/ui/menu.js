@@ -1,4 +1,4 @@
-// Keyboard-driven menus (title, pause, settings, key remap) drawn on canvas with a pixel font;
+// Keyboard-driven menus (title, pause, settings, key remap) drawn on canvas with a text font;
 // navigates with actions, never keys. Items: {label, run?, value?, adjust?, disabled?}. Up/down
 // moves (skipping disabled items, wrapping), left/right adjusts a value, ok runs, back reports.
 // Milestone: M8.

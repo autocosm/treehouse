@@ -2,7 +2,10 @@
 // Listens to sim events (hurt, socket filled, swing, collapse, level complete, stumble) and watches
 // the player for jumps, landings, pickups and the saw. Never changes the simulation. Footsteps come
 // from Luke's animation frame events. Level 4: thwack, zap (shock, short), breaker trip, the
-// generator's engine thrum near it. Workday: the evening chime and the late bell. Milestone: M7, Level 4.
+// generator's engine thrum near it. Workday: the evening chime and the late bell. M17: rain,
+// thunder after a flash, drips, the shovel. Milestone: M7, Level 4.
+
+import { outdoors } from './weather.js';
 
 /**
  * @param {object} sim
@@ -30,6 +33,12 @@ export function createSound(sim, sfx) {
   const strike = (name, n, gap, pitches) => { for (let i = 0; i < n; i++) bells.push({ t: i * gap, name, opts: { pitch: pitches[i % pitches.length] } }); };
   ev.on('evening', () => strike('chime', 2, 0.45, [1.25, 1]));
   ev.on('lateHour', () => strike('bell', 4, 0.4, [1.2, 1]));
+  // M17: thunder follows the flash (close: at once), leaks, the shovel, the rain itself
+  ev.on('lightning', ({ strength, near }) => { bells.push({ t: near ? 0.05 : 0.6 + (1 - strength) * 1.6, name: 'thunder', opts: { volume: near ? 1 : 0.35 + strength * 0.4, pitch: near ? 1.3 : 0.9 } }); bells.sort((a, b) => a.t - b.t); });
+  ev.on('leak', () => play('drip'));
+  ev.on('leak:patched', () => play('hammer', { pitch: 0.9 }));
+  ev.on('shovel', () => play('shovel'));
+  let rainT = 0, dripT = 0;
   let engineT = 0;
 
   return {
@@ -49,6 +58,9 @@ export function createSound(sim, sfx) {
       for (const e of events) if (e === 'step' && (st === 'ground' || st === 'ramp')) play('step', { volume: p.running ? 0.9 : 0.6 });
       const g = sim.power?.gen; // the generator thrums when Luke is near it
       if (g?.running) { engineT -= dt; const d = Math.abs(g.x - (p.body.x + p.body.w / 2)); if (engineT <= 0 && d < 400) { play('engine', { volume: 1 - d / 400 }); engineT = 0.55; } }
+      const sky = sim.weather?.sky;
+      if (sky?.rain > 0.05) { rainT -= dt; if (rainT <= 0) { play('rain', { volume: sky.rain, pitch: outdoors(sim) ? 1 : 0.6 }); rainT = 0.5; } } // softer, lower under the steel roof
+      if (sim.weather?.leaks.some((l) => l.open)) { dripT -= dt; if (dripT <= 0) { play('drip', { volume: 0.5, pitch: 0.9 + ((sim.t * 7) % 1) * 0.3 }); dripT = 0.9; } }
       creakT -= dt; // weak additions creak now and then
       if (creakT <= 0) {
         creakT = 3;

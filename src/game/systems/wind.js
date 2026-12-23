@@ -2,9 +2,11 @@
 // Luke's horizontal push. Exposure: open ground, more with precarity (height), most on the bridge;
 // a shelter tile behind Luke blocks it; bracing on the railing cancels the push. Standing still on
 // solid footing, wind under wind.footing can't slide him (as in the sandbox). Milestone: M5, QA after M7.
+// M17: driving rain pushes along with it, and a roofing panel in Luke's arms is a sail unless he holds it flat (S).
 
 import { createWind, FLAG } from '../engine.js';
 import { onBridge } from '../entities/bridge.js';
+import { outdoors } from './weather.js';
 
 /** @param {object} def level JSON `wind` block (or undefined = still air) */
 export function createLevelWind(def) {
@@ -29,6 +31,10 @@ export const windSystem = {
     const climbing = p.fsm.state === 'climb' || p.locked;
     p.exposure = climbing ? 0 : exposureOf(sim);
     p.windForce = sim.wind.force(p.exposure, W.baseForce, W.gustMax);
+    if (sim.weather && !climbing && outdoors(sim)) p.windForce += sim.weather.sky.force(sim.wind.dir, 1, sim.T.storm.rainForce);
+    const panel = p.carry?.kind === 'panel' && !climbing;
+    p.sail = panel ? (sim.input.held('down') && p.onGround ? sim.T.panel.flat : sim.T.panel.sail) : 1;
+    p.windForce *= p.sail;
     p.windPush = p.windForce * W.pushScale;
   },
 };

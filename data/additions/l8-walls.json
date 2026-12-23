@@ -1,0 +1,53 @@
+{
+  "level": 8,
+  "tiles": [
+    {
+      "layer": "geometry",
+      "x": 55,
+      "y": 23,
+      "w": 5,
+      "h": 3,
+      "type": "wall"
+    }
+  ],
+  "spawns": [
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 1910,
+      "y0": 749,
+      "x1": 1910,
+      "y1": 832,
+      "owner": "l8-walls"
+    },
+    {
+      "type": "cable",
+      "run": "l8-wall-cable",
+      "points": [
+        [
+          1904,
+          1048
+        ],
+        [
+          1926,
+          846
+        ],
+        [
+          1912,
+          826
+        ],
+        [
+          1846,
+          826
+        ]
+      ]
+    }
+  ],
+  "id": "l8-walls",
+  "name": "cabin walls",
+  "load": 1,
+  "capacity": 10,
+  "requires": [
+    "l8-posts"
+  ]
+}

@@ -85,7 +85,7 @@ export const RIDE_STATE = {
       body.vx = approach(body.vx, dir * top, B.accel * dt);
     } else if (dir) {
       if (along > B.pivotSpeed) { // leaning back at speed: brake; a hard stop costs balance
-        body.vx = approach(body.vx, 0, B.brake * dt);
+        body.vx = approach(body.vx, 0, B.brake * (p.iceBrake ?? 1) * dt); // M17: wet and ice, longer stops
         if (along > top * 0.5) r.balance -= B.turnBrake * 0.25 * dt;
       } else if (along > -B.pivotSpeed && !isStair(r.surface)) r.pivotT = B.pivotTime; // slow enough: pivot round (not mid-flight)
       else body.vx = approach(body.vx, dir * top, B.accel * dt); // already rolling tail first

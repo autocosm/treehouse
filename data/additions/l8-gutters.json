@@ -1,0 +1,11 @@
+{
+  "level": 8,
+  "tiles": [],
+  "spawns": [],
+  "id": "l8-gutters",
+  "name": "gutters",
+  "load": 0,
+  "requires": [
+    "l8-rafters"
+  ]
+}

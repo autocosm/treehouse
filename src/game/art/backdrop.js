@@ -30,10 +30,10 @@ export function createBackdrop(theme, { viewY = 0 } = {}) {
     layers: [...(sky ? [sky] : []), ...land.map((l) => l.layer)],
     phase: { from: 'day', to: 'day', k: 0 },
     windows: 0,
-    /** @param {number} light 0..1 @param {number} t time of day 0..1 @param {object} T tunables.backdrop */
-    update(light, t, T) {
+    /** @param {number} light 0..1 @param {number} t time of day 0..1 @param {object} T tunables.backdrop @param {boolean} [outage] M17: the street's power is out */
+    update(light, t, T, outage = false) {
       const ph = B.phase = dayPhase(light, t, T);
-      B.windows = Math.max(0, Math.min(1, (T.windowsAt - light) / T.windowsFade));
+      B.windows = outage ? 0 : Math.max(0, Math.min(1, (T.windowsAt - light) / T.windowsFade));
       const main = ph.k >= 1 ? ph.to : ph.from, fade = ph.k > 0 && ph.k < 1;
       if (sky) { sky.image = skyOf(main); sky.over = fade && skyOf(ph.to) !== sky.image ? [{ image: skyOf(ph.to), alpha: ph.k }] : []; }
       for (const l of land) {

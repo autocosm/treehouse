@@ -1,13 +1,13 @@
-// The HUD in the concept-art layout, on the pixel font and engine/ui widgets. Panels live in HUD
+// The HUD in the concept-art layout, in the shared text font and engine/ui widgets. Panels live in HUD
 // slots that fade in only when relevant: objectives (top left), the day and clock at the top right in a
-// 2x font (yellow from 8 PM, red from 10 PM, blinking as it changes), the bottom HUD (ui/hud-bottom.js: portrait, lives, hearts, worn items,
+// larger font (yellow from 8 PM, red from 10 PM, blinking as it changes), the bottom HUD (ui/hud-bottom.js: portrait, lives, hearts, worn items,
 // the carried item), supplies near a toolbox / socket / weak spot, wind above breezy, board charge and
 // balance while riding, the level-complete
 // banner (the level-complete screen takes over after it, M8) and
 // the lights-out card while Luke sleeps. World-anchored: stamina ring under ui.ringBelow, "!!" at critical
 // haste, build / cut progress, weak-spot and carry-target arrows at the screen edge, and one-liners
 // as speech bubbles. Precarity is never shown. Level 4: the power panel (state, fuel, load against
-// capacity) once the generator has started. Milestone: M3, M4, M6 (pixel font, slots, bubbles), Level 4.
+// capacity) once the generator has started. Milestone: M3, M4, M6 (slots, bubbles), Level 4.
 // Mike (2026-12-22): no integrity meter (weak spots keep their markers and edge arrows), no pickup bubbles.
 
 import { gustWarning } from '../entities/nest.js';
@@ -18,6 +18,7 @@ import { weakSpots } from '../systems/structure.js';
 import { clockLabel } from '../systems/clock.js';
 import { workdayOn, hourBand, bedOpen, houseDoor } from '../systems/workday.js';
 import { drawBottomHud } from './hud-bottom.js';
+import { breakerLimit } from '../systems/power.js';
 import { ITEM_COLOURS } from '../entities/player.js';
 
 const { panel, meter, ring } = widgets;
@@ -25,8 +26,8 @@ const INK = '#e8e0d0', DIM = '#b8b0c8', GOOD = '#8fe08a', WARN = '#ffb45a', HEAR
 const CLOCK = { day: INK, evening: '#ffd84a', late: '#ff5a4a' }; // Mike (2026-12-23): yellow from 8 PM (bed is open), red from 10 PM
 
 /**
- * @param {object} sim @param {ReturnType<import('../engine.js').createPixelFont>} font
- * @param {{w: number, h: number}} VIEW @param {object} [big] a 2x pixel font for the clock (default: font)
+ * @param {object} sim @param {ReturnType<import('../engine.js').createTextFont>} font
+ * @param {{w: number, h: number}} VIEW @param {object} [big] a larger font for the clock (default: font)
  */
 export function createGameHud(sim, font, VIEW, big = font) {
   const hud = createHud({ rate: 5 });
@@ -66,12 +67,16 @@ export function createGameHud(sim, font, VIEW, big = font) {
   hud.slot('power', (ctx) => {
     const P = sim.power, W = T.power, y = 16 + LH * 3; // under the 2x clock
     const state = P.tripped ? 'TRIPPED' : P.live ? 'ON' : P.energized ? 'ready' : 'off';
-    panel(ctx, VIEW.w - 120, y, 114, LH * 3 + 8);
-    font.draw(ctx, `power ${state}`, VIEW.w - 115, y + 3, P.tripped ? '#ff6a4a' : P.live ? GOOD : INK);
+    panel(ctx, VIEW.w - 120, y, 114, LH * (P.battery ? 4 : 3) + 8);
+    font.draw(ctx, `power ${P.backup ? 'BATTERY' : state}`, VIEW.w - 115, y + 3, P.tripped ? '#ff6a4a' : P.live ? GOOD : INK);
     meter(ctx, VIEW.w - 115, y + 4 + LH, 60, 5, P.gen.fuel, { fill: '#e0a04a', warn: '#ff6a4a', warnBelow: 0.2 });
     font.draw(ctx, 'fuel', VIEW.w - 50, y + 1 + LH, DIM);
-    meter(ctx, VIEW.w - 115, y + 4 + LH * 2, 60, 5, Math.min(1, P.load / W.capacity), { fill: P.load > W.capacity * 0.85 ? WARN : '#9fd0ff' });
+    meter(ctx, VIEW.w - 115, y + 4 + LH * 2, 60, 5, Math.min(1, P.load / breakerLimit(sim)), { fill: P.load > breakerLimit(sim) * 0.92 ? WARN : '#9fd0ff' });
     font.draw(ctx, 'load', VIEW.w - 50, y + 1 + LH * 2, DIM);
+    if (P.battery) { // M17: amber while it carries what the breaker can't
+      meter(ctx, VIEW.w - 115, y + 4 + LH * 3, 60, 5, P.battery.charge, { fill: P.battery.using ? WARN : '#7ad0c0', warn: '#ff6a4a', warnBelow: 0.15 });
+      font.draw(ctx, 'battery', VIEW.w - 50, y + 1 + LH * 3, DIM);
+    }
   }, false);
   hud.slot('board', (ctx) => {
     const r = p.riding;
@@ -143,9 +148,17 @@ function bedMarker(ctx, sim, view, font) {
   if (late) edgeArrow(ctx, x, y + 50, CLOCK.late, (ax, ay) => font.draw(ctx, 'bed', ax, ay + 10, CLOCK.late, 'center'));
 }
 
+/** M17: in the storm, blue arrows point at open leaks and a red one at a tripped breaker. */
+function stormArrows(ctx, sim, view, font) {
+  for (const l of sim.weather.leaks) if (l.open) edgeArrow(ctx, l.x - view.x, l.y - 60 - view.y, '#7ac0ff', (x, y) => font.draw(ctx, '!', x - 1, y - 4, '#2a2236'));
+  const P = sim.power;
+  if (P?.tripped && P.breaker) edgeArrow(ctx, P.breaker.x - view.x, P.breaker.y - 30 - view.y, '#ff6a4a', (x, y) => font.draw(ctx, '!', x - 1, y - 4, '#2a2236'));
+}
+
 function drawWorldAnchored(ctx, sim, view, font) {
   const p = sim.player, T = sim.T;
   for (const w of weakSpots(sim)) edgeArrow(ctx, w.x - view.x, w.y - view.y, WARN, (x, y) => font.draw(ctx, '!', x - 1, y - 4, '#2a2236'));
+  if (sim.weather) stormArrows(ctx, sim, view, font);
   if (p.carry) for (const s of targetsFor(sim.world, p.carry)) edgeArrow(ctx, s.x + s.w / 2 - view.x, s.y - view.y, '#ffd24a');
   if (!p.carry || !targetsFor(sim.world, p.carry).length) for (const s of goalSockets(sim.world)) edgeArrow(ctx, s.x + s.w / 2 - view.x, s.y - view.y, '#ffffff'); // where the objective is built
   if (bedOpen(sim)) bedMarker(ctx, sim, view, font);

@@ -199,7 +199,7 @@ lukes-treehouse/
       assets/           # loader.js, atlas.js
       world/            # tilemap.js, collision.js, physics.js, verlet.js, wind.js
       ecs/              # entities.js, components.js, fsm.js
-      render/           # renderer.js, layers.js, camera.js, sprite.js, animation.js, lighting.js, particles.js, pixelfont.js
+      render/           # renderer.js, layers.js, camera.js, sprite.js, animation.js, lighting.js, particles.js, textfont.js
       audio/            # mixer.js, sfx.js
       ui/               # hud.js, widgets.js, bubbles.js, menu.js
       debug/            # overlay.js, tunables-panel.js, profiler.js
@@ -218,7 +218,7 @@ lukes-treehouse/
     plates/             # pre-made background layers, PNG
     sprites/            # sprite sheets + atlas JSON
     tiles/              # tilesets
-    fonts/              # pixel font sheet
+    fonts/              # Cabin woff2 files + license
   tools/
     serve.md            # how to run a static server; no tooling installed
 ```
@@ -315,7 +315,7 @@ The game draws a 640×360 view into an offscreen canvas that holds 2 image pixel
 | 9 | Particles | 1 | Code | Sawdust, leaves, debris, rain |
 | 10 | Foreground | 1.2 | Plate or sprites | Leaves and cables close to camera; fade when the player is behind them |
 | 11 | Lighting overlay | 1 | Code | Darkness layer with light cut-outs; off in daylight levels |
-| 12 | HUD and UI | 0 | Code + pixel font | Drawn in screen space |
+| 12 | HUD and UI | 0 | Code + bundled sans-serif | Drawn in screen space |
 | 13 | Debug overlay | 0 | Code | Boxes, triggers, labels, readouts |
 
 **How it works**
@@ -325,7 +325,7 @@ The game draws a 640×360 view into an offscreen canvas that holds 2 image pixel
 - Entities within layer 8 sort by a `z` value so the player can pass in front of or behind objects.
 - Lighting: a separate half-resolution canvas (320×180) filled with the ambient darkness colour; each light erases a radial gradient from it; the result is scaled up with smoothing on (soft light is fine blurry) and drawn over the world with multiply. Lightning is a one-frame flash of that canvas.
 - Camera: follows the player with a deadzone and look-ahead in the facing direction, clamps to level bounds, and supports shake and the precarity sway.
-- HUD uses a bitmap pixel font from a sprite sheet so text matches the art. DOM is used only for menus that need accessible text later.
+- HUD and menus use a bundled smooth sans-serif (Cabin), drawn at the display's resolution over the pixel art. DOM is used only for menus that need accessible text later.
 
 ## Performance budget
 
@@ -338,7 +338,7 @@ The frame is 1280×720 image pixels (921,600, four times the first version’s 6
 | Draw calls | ≤ 1,500 drawImage | Static tile layers pre-drawn into 512 px chunk canvases (4–6 draws instead of \~720 tiles); sprites from one atlas |
 | Particles | ≤ 400 live | Fixed pool, no allocation per frame; rain switches to a scrolling texture past the cap |
 | Lighting | ≤ 1 ms | Built at half resolution (320×180), at most 24 lights on screen |
-| Image memory | ≤ 96 MB decoded (was 64 at 1× density) | Baked canvases: 36 MB in Level 1, 50 MB in Level 4, 76 MB in Level 6 (44 tiles tall), 91 MB in Level 7 (16 columns wider), which from sunset on is 97 MB, about 1 over; tinted backdrop copies add up to 13 MB from sunset on (two parts of the day are kept at most); sprite sheets, textures and the backdrop pictures (about 23 MB decoded) are on top. Tile chunks are cut to the tiles they hold and empty ones are skipped |
+| Image memory | ≤ 96 MB decoded (was 64 at 1× density) | Baked canvases: 36 MB in Level 1, 50 MB in Level 4, 76 MB in Level 6 (44 tiles tall), 91 MB in Level 7 (16 columns wider), which from sunset on is 97 MB, about 1 over; 84 MB in Level 8 with the whole cabin up (measured in the storm); tinted backdrop copies add up to 13 MB from sunset on (two parts of the day are kept at most); sprite sheets, textures and the backdrop pictures (about 23 MB decoded) are on top. Tile chunks are cut to the tiles they hold and empty ones are skipped |
 | Load time | ≤ 2 s | Under 8 MB of PNG per level; plates load per level, not up front |
 
 **Rules that keep it there**
@@ -369,7 +369,7 @@ Eight milestones, each ending in something playable in the browser. Don’t star
 3. **Carrying and sockets:** materials, pick up, drop, place into sockets, additions patch the map, checkpoints. Done when Level 1’s goal is completable in greybox.
 4. **Raccoon, health, failure:** raccoon FSM, hearts, lives, game over, objective failure, structure load and collapse. Done when every row of the failure table can be triggered.
 5. **Level 2 systems:** verlet rope bridge, sway meter, wind, height precarity, persistent additions loaded from Level 1. Done when Level 2 is completable in greybox on top of a saved Level 1.
-6. **Rendering pass:** layer stack, parallax, camera polish, particles, lighting overlay, HUD with pixel font. Done when greybox levels read clearly with placeholder plates.
+6. **Rendering pass:** layer stack, parallax, camera polish, particles, lighting overlay, HUD. Done when greybox levels read clearly with placeholder plates.
 7. **Art and audio:** plates, sprites, tiles, animations, procedural sound effects. Done when both levels are fully dressed.
 8. **MVP wrap:** title screen, level-complete screen, save and load, settings for volume and key remapping. Done when a friend can play both levels from a fresh browser without help.
 

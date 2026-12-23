@@ -44,7 +44,7 @@ export function drawDecorArt(ctx, kit, world, view, sim = null) {
 function building(ctx, kit, name, x, bottom, sim) {
   stand(ctx, kit[name], x, bottom);
   const dusk = Math.min(1, Math.max(0, 1.6 - 2 * (sim?.values.light ?? 1)));
-  if (dusk <= 0) return;
+  if (dusk <= 0 || sim?.weather?.outage) return; // M17: the lightning took the street's power
   ctx.save(); ctx.globalAlpha = dusk; stand(ctx, kit.windows[name], x, bottom); ctx.restore();
 }
 

@@ -1,6 +1,6 @@
 // The simulation for one level: all state plus the systems, in a fixed order. No DOM and no fetch,
 // so tests drive exactly the code the game runs. Step order:
-//   player -> items -> raccoons -> squirrels -> crows -> coyotes -> clock -> workday -> wind -> values -> bridge -> stamina -> haste -> carrying ->
+//   player -> items -> raccoons -> squirrels -> crows -> coyotes -> clock -> workday -> weather -> wind -> values -> bridge -> stamina -> haste -> carrying ->
 //   precarity -> grip -> board -> cart -> zip -> limbs -> pulley -> loads -> rack -> bucket -> power -> repair -> pickups -> nest -> deliveries -> damage ->
 //   structure -> checkpoints ->
 //   objectives -> neighbor -> texts -> camera
@@ -11,7 +11,8 @@
 // the camera looking up and down a tall level), M14 (crows, the block and tackle, falling leaves,
 // taller levels: inherited additions lowered by the level's `raise`), M15 (the coyote, stair gates, the
 // electric winch, the floodlight, the crow's nest's telescope and vane, the lunch cooler), M16 (the
-// lumber cart, the truck at the far curb, mud and the board track, the zip line, the shed outlet).
+// lumber cart, the truck at the far curb, mud and the board track, the zip line, the shed outlet), M17 (the
+// storm: weather, the cabin's leaks and snow load).
 
 import { createWorld, createSystems, createPrompts, createEvents } from './engine.js';
 import { createPlayer, updatePlayer, centre } from './entities/player.js';
@@ -55,6 +56,7 @@ import { trackSpawners, removeTrack } from './entities/track.js';
 import { spawnCart, cartSystem } from './entities/cart.js';
 import { ziplineSpawners, zipSystem } from './entities/zipline.js';
 import { spawnTruck, deliveriesSystem } from './systems/deliveries.js';
+import { createStorm, weatherSystem } from './systems/weather.js';
 
 /**
  * @param {{level: object, T: object, input: object, rng: object, strings: object, additions: Record<string, object>, events?: object, camera?: object, inherited?: string[]}} o
@@ -97,6 +99,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
   createPower(sim);
   sim.noise = createNoise(sim);
   const structure = createStructureGlue(sim);
+  createStorm(sim); // M17
   for (const o of level.def.objects ?? []) {
     if (o.type === 'socket') spawnSocket(world, o);
     else if (o.type === 'item') spawnItem(world, o.kind, o.x, o.y);
@@ -135,6 +138,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
   systems.add(clockSystem);
   const workday = createWorkday(sim);
   systems.add(workday);
+  systems.add(weatherSystem); // M17: before the wind it stirs up
   systems.add(windSystem);
   systems.add({ name: 'values', update: (s, dt) => couple(s.values, s.T, dt) });
   systems.add(bridgeSystem);

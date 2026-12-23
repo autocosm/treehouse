@@ -66,6 +66,8 @@ When a level is done, the level-complete screen lists what you built and what yo
 - **Falling leaves** (Level 5) pile up on the decks again after you sweep them, faster in wind. Low grip makes stops long and can slip a beam out of your hands.
 - **The coyote** (Level 6) comes out of its den by the back fence at dusk. It gets bolder in the dark, stalks Luke on the ground and up the stairs (never ladders), lunges for 3/4 of a heart and drags off anything left in the yard, the lunch cooler too. A swing scares it off half the time, the board outruns it, a stair gate keeps it off the stairs, a motion floodlight sends it running, and the air horn (J near it) always does, though the neighbor hears.
 - **Mud** (Level 7) in the back lot slows you on foot and bogs the board down until the board track covers it. **The lumber truck** waits at the far curb only until 7:45 AM and loads the cart only: tow it out on the board. A loaded cart spills off drops and hard stops.
+- **The storm** (Level 8) hits at 5 PM. Leaks and open sides soak the cabin: J under a leak patches it, and a cabin soaked through puts Luke back at the checkpoint. Lightning trips the breaker, and it's too dark to patch without the lamp. Not closed in by 8 PM? The storm is back the next day. **Wet and icy** decks and stairs are slippery, so don't rush them, and a steel panel is a sail in a gust (S holds it flat). **Snow** on the roof caves it in unless Luke shovels it (J with the shovel in hand).
+- **The battery bank** (Level 8) comes with a bigger breaker. It covers short overloads and keeps the lamp lit in an outage; the third bar on the power panel is its charge.
 - **Wear.** Pieces wear under load and collapse at 0 integrity. Repair weak spots with J.
 - **Live wires** (Level 4) shock you when they are frayed. Rubber gloves stop the shock, and tape fixes the fray. Too much load, or a dead short, trips the breaker.
 - **Bedtime.** A level can take several days. At 8 PM the clock turns yellow and chimes: from then on, L at the house door sends Luke to bed. He's up at 7 AM, rested, with a heart back if the neighbor never had to complain. At 10 PM the clock turns red, a bell rings and a red arrow points home. At 11 PM he nods off wherever he is, sleeps in to 9 AM, starts the day tired, and the neighbor has a word. Lumber arrives at the curb at 11 AM from day 2.
@@ -101,7 +103,7 @@ The toolbar's Level button jumps straight to any level, any level on the default
 | 3 | Carrying and sockets | Done: Level 2 completable in greybox |
 | 4 | Raccoon, health, failure | Done |
 | 5 | Level 3 systems | Done: Level 3 completable in greybox on top of Level 2 |
-| 6 | Rendering pass | Done: plates, lighting, particles, pixel-font HUD |
+| 6 | Rendering pass | Done: plates, lighting, particles, HUD |
 | 7 | Art and audio | Done: baked pixel art for the world, Luke animated, procedural sound |
 | 8 | MVP wrap | Done: title, pause, settings and key remap, level complete, intermission, save v2 |
 | - | Level 3 tuning | Done: 4 lumber needed, slower wear, 11 PM lights out, sleep, 11 AM delivery |
@@ -116,6 +118,7 @@ The toolbar's Level button jumps straight to any level, any level on the default
 | - | Whole list, bedtime | Done: every objective is needed to finish a level (demos too), go to bed at the house door from 8 PM, evening clock colors and chimes |
 | 15 | Level 6: Crow's Nest | Done: the coyote and its counters, the electric winch, the tower frame and crow's nest, telescope, weather vane, lunch cooler, demo |
 | 16 | Level 7: Express Lane | Done: the back lot, the lumber cart and the timed truck, mud and the board track, the kicker, the sycamore tower in framing order, the shed outlet, the zip line and brake board, demo |
+| 17 | Level 8: Storm Season | Done: rain, snow and lightning, the cabin (roof, walls, pink door), leaks and soaking, the battery bank, ice, snow on the roof, pests indoors, demo |
 | - | Art pass 2 | Done: double the pixel detail, larger characters, thicker lumber and limbs, framed decks |
 
 Details and checks are in [docs/MILESTONES.md](docs/MILESTONES.md). Per-engine status is in [src/engine/README.md](src/engine/README.md).
@@ -137,7 +140,7 @@ There is no compile step. `dist/` is a checked copy of `index.html`, `styles.css
 | `src/engine/` | The 14 game-agnostic engines, one folder each with an `index.js` public API |
 | `src/game/` | Everything specific to Luke's Treehouse: tunables, scenes, entities, systems, HUD layout, procedural art, the demo autopilot |
 | `data/` | Levels, additions, demo scripts, themes, sound presets and strings, all JSON |
-| `assets/` | Shipped static files: AI background pictures per season and time of day, sprite sheets, tiles, pixel fonts |
+| `assets/` | Shipped static files: AI background pictures per season and time of day, sprite sheets, tiles, the text font |
 | `tools/` | Checks, build, local server notes, and the dev-time art and level generators |
 | `tests/` | Zero-dependency tests that run in Node and in the browser |
 | `docs/` | The spec, architecture, milestones, design decisions, asset pipeline |

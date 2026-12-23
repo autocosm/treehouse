@@ -2,7 +2,8 @@
 // runs laid across its patrol (fray; a live run frayed through is a dead short, which trips the
 // breaker and zaps the squirrel), and drops acorns on Luke when he walks below (the hard hat blocks
 // them). A swing in reach shoos it up the trunk; a swung plank thwacks it off the deck. It hides
-// in the canopy for a while, then comes back down. Feel values: tunables.squirrel. Milestone: Level 4.
+// in the canopy for a while, then comes back down. M17: one with a `nest` lives in the cabin's walls while it
+// storms, and chews the wiring from inside. Feel values: tunables.squirrel. Milestone: Level 4.
 
 import { createBody, integrate, moveAndCollide, approach, createFSM, FLAG } from '../engine.js';
 import { hurt } from '../systems/damage.js';
@@ -13,7 +14,8 @@ export function spawnSquirrel(sim, def) {
   const Q = sim.T.squirrel;
   const c = { kind: 'squirrel', body: createBody(def.x - Q.w / 2, def.y - Q.h, Q.w, Q.h), face: -1, home: { x: def.home ?? def.x, y: def.y },
     patrol: def.patrol ?? [def.x - 120, def.x + 120], chewCool: 2, acornCool: 2, target: null, sim, tv: 0, hideMult: 1 };
-  c.fsm = createFSM(STATES, 'patrol', c);
+  c.nest = def.nest ?? null; // M17: moves in once this addition stands and the rain drives it inside
+  c.fsm = createFSM(STATES, c.nest ? 'hidden' : 'patrol', c);
   sim.world.spawn({ squirrel: c }, ['squirrel']);
   sim.acorns ??= [];
   sim.events.on('swing', (s) => {
@@ -94,7 +96,7 @@ const STATES = {
   },
   hidden: {
     enter(c) { c.body.x = c.home.x - c.body.w / 2; c.body.y = c.home.y - c.body.h; c.body.vx = c.body.vy = 0; c.chewing = false; },
-    update(c, dt, f) { c.tv = 0; if (f.time > c.sim.T.squirrel.hideTime * c.hideMult) { c.hideMult = 1; c.chewCool = c.sim.T.squirrel.chewCooldown; return 'patrol'; } },
+    update(c, dt, f) { c.tv = 0; if (c.nest && !(c.sim.weather?.phase === 'storm' && c.sim.applied.includes(c.nest))) return; if (f.time > c.sim.T.squirrel.hideTime * c.hideMult) { c.hideMult = 1; c.chewCool = c.sim.T.squirrel.chewCooldown; return 'patrol'; } },
   },
 };
 

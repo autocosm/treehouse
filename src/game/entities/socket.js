@@ -23,7 +23,7 @@ export function spawnSocket(world, def) {
 export function socketOpen(world, s) {
   if (s.filled) return false;
   return s.requires.every((rid) => {
-    if (rid.startsWith('prune:')) return false; // M14: that limb is still in the way
+    if (rid.startsWith('prune:') || rid.startsWith('weather:')) return false; // M14: that limb is still in the way; M17: the storm isn't through (systems/weather.js)
     for (const id of world.query('socket')) { const o = world.get(id, 'socket'); if (o.id === rid) return o.filled; }
     return true;
   });

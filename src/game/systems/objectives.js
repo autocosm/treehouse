@@ -8,6 +8,7 @@
 import { respawn } from './checkpoints.js';
 import { spawnItem } from '../entities/material.js';
 import { truckLine } from './deliveries.js';
+import { stormLine } from './weather.js';
 
 /** Fail the objective: back to the checkpoint, no life lost. */
 export function failObjective(sim, reason) {
@@ -94,6 +95,8 @@ export function objectiveLines(sim) {
   if (main) lines.push({ text: sim.strings.get(main), done: sim.complete || (sim.progress.required > 0 && sim.progress.filled === sim.progress.required), progress: sim.progress });
   const truck = truckLine(sim); // M16: the timed delivery
   if (truck) lines.push({ text: truck, done: false, extra: true, timer: true });
+  const storm = stormLine(sim); // M17
+  if (storm) lines.push({ ...storm, extra: true, timer: !storm.done });
   for (const id of sim.world.query('socket')) {
     const s = sim.world.get(id, 'socket');
     if (!s.required) lines.push({ text: sim.strings.get(s.id), done: s.filled, extra: true });

@@ -4,12 +4,14 @@
 // The saw cut is handled in carrying.js (it needs a beam in hand). With a plank in hand, J swings the
 // plank instead: longer reach, and a raccoon or squirrel it hits is thwacked (knocked flying, hides
 // longer). Luke keeps the plank. Milestone: M4, Level 4 (plank thwack). M13: at a limb marked for
-// pruning, hold J (empty hands) to saw it off; it falls as a branch.
+// pruning, hold J (empty hands) to saw it off; it falls as a branch. M17: under a leak, hold J to patch it
+// (not in the dark); with the snow shovel in hand, J shovels (and shoos).
 
 import { repair } from '../engine.js';
 import { weakSpots } from './structure.js';
 import { fraySpots, tapeFray } from './power.js';
 import { prunableNear, dropLimb } from '../entities/limb.js';
+import { leakNear, patchLeak, shovelAt, tooDark } from './cabin.js';
 
 export const repairSystem = {
   name: 'repair',
@@ -22,6 +24,10 @@ export const repairSystem = {
       r.t += dt; p.locked = true;
       if (r.prune) { // M13: sawing off a marked limb
         if (r.t >= T.limb.pruneTime) { const l = sim.limbs.find((q) => q.id === r.prune); if (l && !l.flex.broken) dropLimb(sim, l, 'cut'); p.repairing = null; p.locked = false; sim.prompts.used('Prune (hold)'); }
+        return;
+      }
+      if (r.leak) { // M17: a leak in the cabin roof
+        if (r.t >= T.cabin.patchTime) { p.inv.nails -= T.repair.nails; patchLeak(sim, r.leak); p.repairing = null; p.locked = false; sim.prompts.used('Patch leak'); sim.say(p, 'Patched.'); }
         return;
       }
       if (r.fray) { // taping a frayed cable run (Level 4)
@@ -41,12 +47,24 @@ export const repairSystem = {
       if (I.pressed('tool') && p.swingT <= 0 && p.stamina > 0) plankSwing(sim);
       return;
     }
+    if (p.carry?.kind === 'shovel' && !p.action && p.onGround) { // M17
+      p.toolHold = 0;
+      if (I.pressed('tool') && p.swingT <= 0 && p.stamina > 0) shovelStroke(sim);
+      return;
+    }
     if (p.action || p.carry || !p.onGround) { p.toolHold = 0; return; }
     const fx = p.body.x + p.body.w / 2, fy = p.body.y + p.body.h, head = { x: fx, y: p.body.y - T.ui.labelRise };
     const limb = prunableNear(sim, fx, fy); // M13: a limb marked for the saw
     if (limb) {
       sim.prompts.show('J', 'Prune (hold)', head);
       if (I.pressed('tool')) { p.repairing = { prune: limb.id, t: 0 }; p.locked = true; p.body.vx = 0; }
+      return;
+    }
+    const leak = leakNear(sim, fx, fy); // M17
+    if (leak) {
+      const why = tooDark(sim) ? 'Too dark: need power' : p.inv.nails < T.repair.nails ? `Need ${T.repair.nails} nails` : null;
+      sim.prompts.show('J', why ?? 'Patch leak', head, !!why);
+      if (!why && I.pressed('tool')) { p.repairing = { leak, t: 0 }; p.locked = true; p.body.vx = 0; }
       return;
     }
     const spot = weakSpots(sim).find((w) => Math.abs(w.x - fx) < T.repair.reach + 40 && Math.abs(w.y - fy) < T.repair.reach);
@@ -93,4 +111,12 @@ function plankSwing(sim) {
   sim.noise(T.neighbor.hammerNoise * 0.4);
   const fx = p.body.x + p.body.w / 2, fy = p.body.y + p.body.h;
   sim.events.emit('swing', { x: fx, y: fy, facing: p.facing, reach: T.swing.plankReach, big: true, plank: true });
+}
+
+/** M17: one stroke of the snow shovel; it scares a pest off like a big swing. */
+function shovelStroke(sim) {
+  const p = sim.player, T = sim.T, fx = p.body.x + p.body.w / 2, fy = p.body.y + p.body.h;
+  p.swingT = T.shovel.time; p.swingBig = true; p.swingPlank = false;
+  p.stamina = Math.max(0, p.stamina - T.shovel.stamina);
+  if (!shovelAt(sim, fx, fy)) sim.events.emit('swing', { x: fx, y: fy, facing: p.facing, reach: T.raccoon.bigReach, big: true });
 }

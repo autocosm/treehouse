@@ -1,0 +1,40 @@
+{
+  "level": 8,
+  "tiles": [
+    {
+      "layer": "geometry",
+      "x": 54,
+      "y": 22,
+      "w": 6,
+      "h": 1,
+      "type": "frame"
+    }
+  ],
+  "spawns": [
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 1734,
+      "y0": 713,
+      "x1": 1734,
+      "y1": 832,
+      "owner": "l8-posts"
+    },
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 1914,
+      "y0": 713,
+      "x1": 1914,
+      "y1": 832,
+      "owner": "l8-posts"
+    }
+  ],
+  "id": "l8-rafters",
+  "name": "cabin rafters",
+  "load": 1,
+  "capacity": 20,
+  "requires": [
+    "l8-beam"
+  ]
+}

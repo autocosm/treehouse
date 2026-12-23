@@ -27,6 +27,7 @@ import { bedOpen } from '../systems/workday.js';
 import { hoists, winchPowered } from '../entities/pulley.js';
 import { fits } from '../systems/loads.js';
 import { expressSteps, cartSource, byCart } from './express.js';
+import { stormSteps, panelReflex } from './storm.js';
 
 const centre = (b) => b.x + b.w / 2;
 
@@ -234,7 +235,7 @@ const STEPS = {
     return 'moving';
   },
 };
-Object.assign(STEPS, expressSteps({ goTo, tap })); // M16: hitch, unhitch, load (demo/express.js)
+Object.assign(STEPS, expressSteps({ goTo, tap }), stormSteps({ goTo, tap, restock, fetch })); // M16: hitch, unhitch, load (demo/express.js); M17: storm, shovel (demo/storm.js)
 const kindOf = (s) => Object.keys(STEPS).find((k) => k in s) ?? 'caption';
 function countItems(sim, kind) { let n = 0; for (const e of sim.world.query('item')) if (sim.world.get(e, 'item').kind === kind) n++; return n; }
 
@@ -268,7 +269,7 @@ function reflex(bot, sim, keys, dt) {
     if ((p.swingT ?? 0) <= 0) tap(bot, keys, 'tool');
     return 'shoo the crow';
   }
-  if (p.carry) return '';
+  if (p.carry) return panelReflex(sim, keys); // M17
   const spot = D.repair && weakSpots(sim).find((w) => Math.abs(w.x - fx) < sim.T.repair.reach && Math.abs(w.y - fy) < sim.T.repair.reach);
   if (spot && p.inv.nails >= sim.T.repair.nails) { tap(bot, keys, 'tool'); return `patch ${spot.id}`; }
   const fray = (p.armor.rubber || !sim.power?.energized) && p.inv.tape >= sim.T.power.tape && fraySpots(sim).find((w) => Math.abs(w.x - fx) < sim.T.repair.reach && Math.abs(w.y - fy) < 30);
