@@ -1,6 +1,6 @@
 {
   "level": "level-07",
-  "notes": "Happy path for Level 7 on top of Levels 1-6. Hitch the cart at the house, ride the board out to the truck at the far curb before 8 AM (the driver loads the cart only), ride back to the sycamore and park the cart. Unloads in stack order: the beams first (posts, then the beam on top: Luke's deck-framing order), then the trolley (set down), then the planks: both track berms, joists, flooring, the zip line. Restock at the shed and wire its outlet on the way, and take a plank up the sycamore and down the zip to build the brake board on the second platform. Rides the board on long ground runs (boardHops).",
+  "notes": "Happy path for Level 7 on top of Levels 1-6. Hitch the cart at the house, ride the board out to the truck at the far curb before 8 AM (the driver loads the cart only), ride back to the sycamore and park the cart. Unloads in stack order: the beams first (posts, then the beam on top: Luke's deck-framing order), then the trolley (set down), then the planks: both track berms, joists, flooring, the zip line. Restock at the shed, wire its outlet and build the kicker (every objective, extras too), and take a plank up the sycamore and down the zip to build the brake board on the second platform. Rides the board on long ground runs (boardHops).",
   "boardHops": true,
   "hoistCost": 100,
   "floors": {
@@ -11,7 +11,7 @@
       ],
       "x": [
         0,
-        4440
+        3680
       ]
     },
     "landing1": {
@@ -120,8 +120,8 @@
         840
       ],
       "x": [
-        3712,
-        3936
+        3168,
+        3424
       ]
     }
   },
@@ -384,8 +384,8 @@
       "from": "ground",
       "to": "syc",
       "kind": "ladder",
-      "at": 3920,
-      "exit": 3900,
+      "at": 3184,
+      "exit": 3204,
       "hold": [
         "up"
       ],
@@ -395,8 +395,8 @@
       "from": "syc",
       "to": "ground",
       "kind": "ladder",
-      "at": 3920,
-      "exit": 3920,
+      "at": 3184,
+      "exit": 3184,
       "hold": [
         "down"
       ],
@@ -406,7 +406,7 @@
       "from": "syc",
       "to": "top2",
       "kind": "zip",
-      "at": 3730,
+      "at": 3218,
       "exit": 2650,
       "hold": [
         "interact"
@@ -427,7 +427,7 @@
     {
       "caption": "demo.l7.ride",
       "ride": {
-        "x": 4248,
+        "x": 3508,
         "floor": "ground",
         "tol": 10
       }
@@ -439,7 +439,7 @@
     {
       "caption": "demo.l7.ride",
       "ride": {
-        "x": 3790,
+        "x": 3120,
         "floor": "ground",
         "tol": 16
       }
@@ -454,6 +454,10 @@
     {
       "caption": "demo.l7.outlet",
       "build": "l7-outlet"
+    },
+    {
+      "caption": "demo.l7.kicker",
+      "build": "l7-kicker"
     },
     {
       "caption": "demo.l7.posts",
@@ -473,17 +477,17 @@
     {
       "caption": "demo.l7.joists",
       "build": "l7-syc-joists",
-      "at": 3888
+      "at": 3216
     },
     {
       "caption": "demo.l7.floor",
       "build": "l7-syc-floor",
-      "at": 3888
+      "at": 3216
     },
     {
       "caption": "demo.l7.zip",
       "build": "l7-zip",
-      "at": 3740
+      "at": 3228
     },
     {
       "caption": "demo.l7.ridezip",

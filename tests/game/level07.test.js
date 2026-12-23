@@ -1,4 +1,4 @@
-// M16: Level 7 (Express Lane). The long yard, the lumber truck's deadline (won on the board with the
+// M16: Level 7 (Express Lane). The back lot, the lumber truck's deadline (won on the board with the
 // cart in tow, lost on foot), the cart (hitching, loading, tipping), the back lot's mud and the board
 // track over it, the kicker, the sycamore tower in Luke's framing order, the shed outlet, the zip line
 // and its brake board, and the demo's happy path.
@@ -28,22 +28,22 @@ function race(onBoard) {
   return { sim, p, c, tr };
 }
 
-test('Level 7 follows Level 6: 40 columns wider, the same height, Levels 1-6 standing', () => {
+test('Level 7 follows Level 6: only 16 columns wider (dense, not sprawling), the same height, Levels 1-6 standing', () => {
   eq(nextLevel('level-06'), 'level-07');
   const sim = makeSim(L7, calm);
-  eq(sim.level.map.width, 140); eq(sim.level.map.height, 44);
+  eq(sim.level.map.width, 116); eq(sim.level.map.height, 44);
   ok(sim.applied.includes('l6-nest') && sim.applied.includes('l5-storey'), 'Levels 1-6 inherited');
-  eq(sim.level.map.typeAt(99, 40), 'empty', "Level 6's east wall is gone"); eq(sim.level.map.typeAt(139, 40), 'solid', 'a new one past the alley');
+  eq(sim.level.map.typeAt(99, 40), 'empty', "Level 6's east wall is gone"); eq(sim.level.map.typeAt(115, 40), 'solid', 'a new one past the alley');
   eq(sim.truck.stack.length, 9); eq(sim.carts.length, 1);
   let failed = 0; sim.events.on('objectiveFailed', () => failed++); sim.run(30 * 60); eq(failed, 0, 'no false shortfall: the truck and the cart count');
 });
 
 test('the truck deadline: on the board with the cart in tow Luke makes it and the driver loads the cart; on foot the truck leaves first', () => {
   const won = race(true);
-  ok(won.tr.here, 'there before 8 AM'); eq(won.tr.stack.length, 0, 'the bed is empty'); eq(won.c.stack.length, 9, 'all of it in the cart');
+  ok(won.tr.here, 'there before 7:45'); eq(won.tr.stack.length, 0, 'the bed is empty'); eq(won.c.stack.length, 9, 'all of it in the cart');
   ok(won.sim.clock.t * 24 < 7.6, `with time to spare (${(won.sim.clock.t * 24).toFixed(2)})`);
   const lost = race(false);
-  ok(!lost.tr.here, 'gone at 8 AM'); eq(lost.tr.stack.length, 9, 'with the lumber'); eq(lost.c.stack.length, 0);
+  ok(!lost.tr.here, 'gone at 7:45'); eq(lost.tr.stack.length, 9, 'with the lumber'); eq(lost.c.stack.length, 0);
   ok(mid(lost.p.body) < lost.tr.tail - 200, `Luke still on his way (${Math.round(mid(lost.p.body))})`);
   const back = lost.tr.backAt; ok(back > 8 && back <= 12, `back at ${back}`);
   lost.sim.clock.t = (back + 0.01) / 24; lost.sim.run(2); ok(lost.tr.here, 'it comes back'); ok(lost.tr.leaveAt > back, 'and waits');
@@ -69,8 +69,8 @@ test('the cart: S + L hitches it, it trails on foot at a crawl, L loads and unlo
   sim.tap({ interact: true }); eq(p.carry?.kind, 'plank', 'the top one comes out first');
   p.carry = null;
   fill(sim, 'l7-syc-posts');
-  const cart = sim.carts[0]; cart.x = 3880; cart.y = 1344; sim.put(3900, 1344); sim.run(5); sim.tap({ down: true, interact: true }); ok(cart.hitched);
-  sim.put(3920, 1344); sim.run(5); sim.run(60, { up: true }); eq(p.fsm.state, 'climb'); ok(!cart.hitched, 'the ladder leaves it behind');
+  const cart = sim.carts[0]; cart.x = 3140; cart.y = 1344; sim.put(3160, 1344); sim.run(5); sim.tap({ down: true, interact: true }); ok(cart.hitched);
+  sim.put(3184, 1344); sim.run(5); sim.run(60, { up: true }); eq(p.fsm.state, 'climb'); ok(!cart.hitched, 'the ladder leaves it behind');
 });
 
 test('a loaded cart spills off a drop and on a hard stop; an empty one just rattles', () => {
@@ -89,9 +89,9 @@ test('a loaded cart spills off a drop and on a hard stop; an empty one just ratt
 
 test('the back lot is mud: slow on foot, a bog on the board; the board track covers it', () => {
   const sim = makeSim(L7, calm), p = sim.player;
-  sim.put(3300, 1344); sim.run(60 * 2, { right: true });
+  sim.put(3230, 1344); sim.run(60, { right: true });
   ok(p.slow.mud && Math.abs(p.body.vx) < sim.T.runSpeed * 0.6, `bogged on foot (${Math.round(p.body.vx)})`);
-  fill(sim, 'l7-track-1'); sim.put(3300, 1320); sim.run(20, { right: true });
+  fill(sim, 'l7-track-1'); fill(sim, 'l7-track-2'); sim.put(3280, 1320); sim.run(20, { right: true });
   ok(!p.slow.mud && feet(p.body) < 1344 - 8, 'up on the boardwalk, clear of the mud');
   ok(Math.abs(p.body.vx) > sim.T.runSpeed * 0.9, `full speed (${Math.round(p.body.vx)})`);
 });
@@ -100,8 +100,8 @@ test('the kicker: off its lip the board flies', () => {
   const sim = makeSim(L7, calm), p = sim.player;
   fill(sim, 'l7-kicker');
   let air = 0; sim.events.on('kicker', () => air++);
-  sim.put(2700, 1344); sim.run(5);
-  const board = [...sim.world.query('item', 'board')][0], b = sim.world.get(board, 'body'); b.x = 2690; b.y = 1344 - b.h; b.vx = 0;
+  sim.put(2610, 1344); sim.run(5);
+  const board = [...sim.world.query('item', 'board')][0], b = sim.world.get(board, 'body'); b.x = 2600; b.y = 1344 - b.h; b.vx = 0;
   sim.run(5); sim.tap({ interact: true }); eq(p.fsm.state, 'ride');
   let top = 1344;
   for (let i = 0; i < 60 * 3; i++) { sim.run(1, { right: true }); top = Math.min(top, feet(p.body)); }
@@ -112,12 +112,12 @@ test('the sycamore tower goes up in Luke\'s order: posts and ladder, beam, joist
   const sim = makeSim(L7, calm), m = sim.level.map;
   const open = (id) => { for (const e of sim.world.query('socket')) { const s = sim.world.get(e, 'socket'); if (s.id === id) return !s.filled && s.requires.every((r) => sim.applied.includes(r)); } return false; };
   ok(open('l7-syc-posts') && !open('l7-syc-beam') && !open('l7-syc-joists'), 'posts first');
-  fill(sim, 'l7-syc-posts'); eq(m.typeAt(122, 30), 'ladder'); eq(m.typeAt(121, 26), 'oneway', 'a top step');
+  fill(sim, 'l7-syc-posts'); eq(m.typeAt(99, 30), 'ladder'); eq(m.typeAt(100, 26), 'oneway', 'a top step');
   ok(open('l7-syc-beam') && !open('l7-syc-joists')); fill(sim, 'l7-syc-beam');
-  ok(open('l7-syc-joists')); fill(sim, 'l7-syc-joists'); eq(m.typeAt(118, 26), 'frame', 'bare joists');
-  sim.put(3860, 832); sim.run(30); sim.run(60, { left: true });
+  ok(open('l7-syc-joists')); fill(sim, 'l7-syc-joists'); eq(m.typeAt(103, 26), 'frame', 'bare joists');
+  sim.put(3370, 832); sim.run(30); sim.run(60, { left: true });
   ok(sim.player.onGround && feet(sim.player.body) === 832, 'they hold Luke'); ok(Math.abs(sim.player.body.vx) < sim.T.runSpeed * 0.5, `slowly (${Math.round(sim.player.body.vx)})`);
-  ok(open('l7-syc-floor')); fill(sim, 'l7-syc-floor'); eq(m.typeAt(118, 26), 'oneway', 'decked');
+  ok(open('l7-syc-floor')); fill(sim, 'l7-syc-floor'); eq(m.typeAt(103, 26), 'oneway', 'decked');
 });
 
 test('the shed outlet charges a board only while the generator runs, and loads it', () => {
@@ -155,9 +155,10 @@ test('the zip line: a plank rides, a beam is refused; without the brake board th
   eq(p.carry?.kind, 'plank', 'still holding the plank');
 });
 
-test('Level 7 demo: the truck run, track, tower, outlet, zip and brake board, no step skipped', () => {
+test('Level 7 demo: the truck run, track, tower, outlet, kicker, zip and brake board, no step skipped', () => {
   const sim = makeSim(L7), bot = createAutopilot(D7, sim);
   for (let f = 0; f < 60 * 400 && !bot.done && !sim.over; f++) { sim.input.setScript(bot.tick(DT)); sim.input.sample(DT); sim.step(DT); }
   ok(sim.complete, `complete (${sim.progress.filled}/${sim.progress.required}, step ${bot.i + 1}: ${bot.goal})`); eq(bot.skipped, 0);
   eq(sim.truck.leaves, 0, 'made the truck');
+  ok(sim.applied.includes('l7-kicker'), 'the extra too: every objective on the list');
 });

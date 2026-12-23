@@ -12,10 +12,10 @@
       "kind": "terrain",
       "surface": "smooth",
       "art": "boardwalk",
-      "id": "l7-track-2@3460",
-      "x0": 3460,
+      "id": "l7-track-2@3344",
+      "x0": 3344,
       "y0": 1328,
-      "x1": 3640,
+      "x1": 3376,
       "y1": 1328
     },
     {
@@ -23,16 +23,16 @@
       "kind": "terrain",
       "surface": "smooth",
       "art": "boardwalk",
-      "id": "l7-track-2@3640",
-      "x0": 3640,
+      "id": "l7-track-2@3376",
+      "x0": 3376,
       "y0": 1328,
-      "x1": 3700,
+      "x1": 3424,
       "y1": 1344
     },
     {
       "type": "track",
-      "x0": 3460,
-      "x1": 3700
+      "x0": 3344,
+      "x1": 3424
     }
   ]
 }

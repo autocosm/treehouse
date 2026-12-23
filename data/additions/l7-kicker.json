@@ -12,10 +12,10 @@
       "kind": "terrain",
       "surface": "smooth",
       "art": "boardwalk",
-      "id": "l7-kicker@3110",
-      "x0": 3110,
+      "id": "l7-kicker@3040",
+      "x0": 3040,
       "y0": 1344,
-      "x1": 3214,
+      "x1": 3142,
       "y1": 1316,
       "lip": true
     }

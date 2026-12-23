@@ -42,14 +42,15 @@ function drawSycamore(ctx, d, view) {
 }
 
 function drawBackFence(ctx, d, view) {
-  if (!onScreen(d.x - 300, d.x + 300, view)) return;
+  const w = d.w ?? 300;
+  if (!onScreen(d.x - w, d.x + 300, view)) return;
   const y = Y(d.y, view);
-  for (let x = d.x - 300; x < d.x + 40; x += 12) {
+  for (let x = d.x - w; x < d.x + 40; x += 12) {
     if (x >= d.gate[0] && x < d.gate[1]) continue; // the gate stands open
     ctx.fillStyle = '#9a7a5a'; ctx.fillRect(X(x, view), y - 64, 10, 64);
     ctx.fillStyle = '#7a5a3a'; ctx.fillRect(X(x, view), y - 66, 10, 3);
   }
-  ctx.fillStyle = '#7a5a3a'; ctx.fillRect(X(d.x - 300, view), y - 48, 280, 4); ctx.fillRect(X(d.x - 300, view), y - 18, 280, 4);
+  ctx.fillStyle = '#7a5a3a'; ctx.fillRect(X(d.x - w, view), y - 48, w - 20, 4); ctx.fillRect(X(d.x - w, view), y - 18, w - 20, 4);
   ctx.fillStyle = '#9a7a5a'; ctx.fillRect(X(d.gate[1] - 4, view), y - 62, 6, 62); // the open gate, side on
 }
 
