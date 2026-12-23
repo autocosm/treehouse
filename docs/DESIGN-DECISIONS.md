@@ -42,8 +42,25 @@ Concept-art layout. Prompts are a key glyph plus one verb and fade after use. We
 - Luke keeps blonde hair and a graying blond beard, glasses, black tee, jeans, boots.
 - Nothing hangs from nothing (Mike, 2026-12-19; M9): every structure visibly attaches to a tree, a post or the house, and trees run above the top of the level. The stair tree is a tall tulip poplar (Q2.1: Mike took the default) standing in the scaffold; landings ledger into it or stand on posts; string lights hang from a cup hook on it to the house gutter. Limbs are authored as `limb` objects, `dormant` (art only) until later phases make them surfaces.
 - Canvas 2D through the MVP. WebGL only later, as an optional post-process pass, if Level 3 needs it.
-- Procedural art is baked to offscreen canvases at level load. Pixel fonts everywhere.
-- Only spec layers 1-4 (sky, far, town, near) are AI-generated, in three themes (dusk, overcast, afternoon). Night stays procedural. They ship as separate PNGs under assets/plates/, never embedded in code.
+- Art pass 2 (Mike, 2026-12-23: closer to the concept images, "if Luke is 16 bit, increase to 32 bit", Luke and enemies a bit larger, boards, ramps and limbs thicker). The frame is 1280x720 image pixels over the same 640x360 game pixels (`VIEW.density` 2). Drawing only: collision, walk lines and levels are unchanged.
+  - Drawn sizes, old -> new (game px): Luke about 60 -> 74 tall; raccoon, coyote and squirrel about 1.3-1.4x; crow 18 -> 25-38 wide; decks 9 -> 17 deep; stair flights 7 -> 14; posts 4-6 -> 8-10; ledgers 6 -> 10; braces 4 -> 8; bridge planks 5 -> 8; ladder rails 4 -> 6; handrails 3 -> 5; limbs 1.6x; beam 72x8 -> 76x12; plank 40x6 -> 44x9.
+  - Action labels, speech bubbles and the action bar moved up to clear his taller head (`ui.labelRise` 31, was 18; `ui.bubbleRise` 40, was 26; `ui.meterRise` 47, was 34).
+- Decks are drawn as real framing (Luke's input, approved by Mike 2026-12-23): thin flooring, square joist ends, a solid lengthwise beam, then posts on concrete footings, with a ledger where a deck meets a tree. On braced limbs the limbs are the beams. Stairs keep their stringer and treads.
+- Structures are baked to offscreen canvases at level load. Pixel fonts everywhere.
+- Spec layers 1-4 (sky, far, town, near) are AI-generated pictures. Since art pass 2 the sprites and material textures also start from AI images. All of it ships as separate PNGs under assets/, never embedded in code.
+- Backdrops by season and hour (Mike, 2026-12-23: higher resolution, "consider the different environments, times of day, and seasons"). Pictures went from 1 to 2 image pixels per game pixel. Night used to fade the plates to 25% over a gradient sky; now evening and night have their own skies and the land is tinted, with its windows lit. The town and valley no longer sink with their sideways parallax when the camera climbs (up and down: valley 0.1 -> 0.02, town 0.3 -> 0.12, street 0.5 unchanged), so height gives a view. The seasons run once round, spring to spring, as planned for each level (the story itself spans years). `afternoon` (a green summer street) stays for the test rooms.
+
+| Level | Theme | Season and place | Day -> evening -> night |
+| --- | --- | --- | --- |
+| 1 Breaking Ground | `spring` (was `afternoon`) | Early spring, blossom | Spring day -> sunset -> moonlit night |
+| 2 Ground Work | `dusk` | Summer street | Sunset -> twilight -> moonlit night |
+| 3 Expansion Phase | `overcast` | Summer, windy and grey | Overcast -> stormy night |
+| 4 Electrification | `dusk` | Summer street | Sunset -> twilight -> moonlit night |
+| 5 Going Up | `autumn` | Peak autumn colour | Clear morning -> windy sunset -> moonlit night |
+| 6 Crow's Nest | `lateautumn` (was `autumn`) | Bare trees | Windy sunset -> twilight -> moonlit night |
+| 7 Express Lane (M16) | `frost` | First frost, bare trees, white lawns and roofs | Pink sunrise -> clear cold day -> sunset -> moonlit night |
+| 8 Storm Season (planned) | `winter` | Snow | Snow clouds -> stormy night |
+| 9 Up to Code (planned) | `spring` | Spring again | Spring day -> sunset -> night |
 
 ## Story
 Quirky, escalating in absurdity. One-liners only. Cinematic intermissions (the daughter growing up). The neighbor is comic relief; the HOA comes later.

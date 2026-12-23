@@ -152,5 +152,5 @@ function drawWorldAnchored(ctx, sim, view, font) {
   const px = Math.round(p.body.x + p.body.w / 2 - view.x), py = Math.round(p.body.y - view.y);
   if (p.stamina < T.ui.ringBelow || p.exhausted) ring(ctx, px + 22, py + 6, 6, p.stamina, p.exhausted ? '#e05a4a' : GOOD, 3);
   if (p.haste >= T.haste.criticalAt) font.draw(ctx, '!!', px - 22, py - 2, WARN);
-  if (p.action) meter(ctx, px - 16, py - 34, 32, 5, Math.min(1, p.action.t / p.action.dur), { fill: '#ffffff', track: 'rgba(0,0,0,0.6)' });
+  if (p.action) meter(ctx, px - 16, py - T.ui.meterRise, 32, 5, Math.min(1, p.action.t / p.action.dur), { fill: '#ffffff', track: 'rgba(0,0,0,0.6)' });
 }

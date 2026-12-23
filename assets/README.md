@@ -4,7 +4,8 @@ Static files shipped as-is. Nothing here is generated at runtime; see [docs/ASSE
 
 | Folder | Contents |
 | --- | --- |
-| `plates/<theme>/` | AI background plates (sky, far, town, near) for dusk, overcast, afternoon, with `plates.json` positions |
-| `sprites/` | `luke.png` + `luke.json` (sheet v3, 44 frames, 64x64; run and carry_run frames carry `"event": "step"` for footstep sounds, written by tools/art/luke_v3.py) |
-| `tiles/` | Tilesets (M7) |
+| `plates/<season>/` | Land for one season (afternoon, dusk, overcast, autumn, lateautumn, frost, winter, spring): `far`, `town`, `near` pictures, `town_lit` and `near_lit` (the windows after dark) and `plates.json` positions. 2 image pixels per game pixel |
+| `plates/skies/` | One sky per season (`morning` is the frost sunrise), and the shared `twilight`, `night` and `stormnight` |
+| `sprites/` | One sheet and atlas per character (`luke`, `raccoon`, `coyote`, `squirrel`, `crow`) and `props` (items, stations, buildings, people as named rects). 2 image pixels per game pixel. Step frames carry `"event": "step"` for footstep sounds |
+| `textures/` | `wood`, `bark`, `leaves` material textures and `textures.json` (regions); tinted to the theme at load |
 | `fonts/` | Pixel fonts as glyph-row JSON |

@@ -21,6 +21,7 @@ Useful URL flags:
 | `?debug` | Debug toolbar and keys (see [Debug tools](#debug-tools)) |
 | `?level=level-04` | Skip the title and start a level (with the save's earlier builds, or the defaults) |
 | `?level=test-room` | The movement test room |
+| `?theme=winter` | Show the level in another season (`afternoon`, `dusk`, `overcast`, `autumn`, `lateautumn`, `frost`, `winter`, `spring`) |
 | `?demo` | Start the autoplay demo |
 | `?mute` | Start muted |
 | `?scene=boot` | The M1 engine smoke test |
@@ -115,6 +116,7 @@ The toolbar's Level button jumps straight to any level, any level on the default
 | - | Whole list, bedtime | Done: every objective is needed to finish a level (demos too), go to bed at the house door from 8 PM, evening clock colors and chimes |
 | 15 | Level 6: Crow's Nest | Done: the coyote and its counters, the electric winch, the tower frame and crow's nest, telescope, weather vane, lunch cooler, demo |
 | 16 | Level 7: Express Lane | Done: the back lot, the lumber cart and the timed truck, mud and the board track, the kicker, the sycamore tower in framing order, the shed outlet, the zip line and brake board, demo |
+| - | Art pass 2 | Done: double the pixel detail, larger characters, thicker lumber and limbs, framed decks |
 
 Details and checks are in [docs/MILESTONES.md](docs/MILESTONES.md). Per-engine status is in [src/engine/README.md](src/engine/README.md).
 
@@ -123,7 +125,7 @@ Details and checks are in [docs/MILESTONES.md](docs/MILESTONES.md). Per-engine s
 ```sh
 node tools/check.mjs    # syntax, layering rules, JSON, READMEs, tests
 tools/build.sh          # shell only: checks (if Node is installed), then assemble dist/ (the folder to deploy)
-tools/build.sh --art    # also regenerate art from tools/art/ (python3 + Pillow)
+tools/build.sh --art    # also regenerate art from tools/art/ (python3 + Pillow + numpy, and the raw images)
 ```
 
 There is no compile step. `dist/` is a checked copy of `index.html`, `styles.css`, `src/`, `data/` and `assets/`. Tests also run in the browser at `/tests/`.
@@ -135,7 +137,7 @@ There is no compile step. `dist/` is a checked copy of `index.html`, `styles.css
 | `src/engine/` | The 14 game-agnostic engines, one folder each with an `index.js` public API |
 | `src/game/` | Everything specific to Luke's Treehouse: tunables, scenes, entities, systems, HUD layout, procedural art, the demo autopilot |
 | `data/` | Levels, additions, demo scripts, themes, sound presets and strings, all JSON |
-| `assets/` | Shipped static files: AI background plates, sprite sheets, tiles, pixel fonts |
+| `assets/` | Shipped static files: AI background pictures per season and time of day, sprite sheets, tiles, pixel fonts |
 | `tools/` | Checks, build, local server notes, and the dev-time art and level generators |
 | `tests/` | Zero-dependency tests that run in Node and in the browser |
 | `docs/` | The spec, architecture, milestones, design decisions, asset pipeline |

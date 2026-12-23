@@ -3,7 +3,7 @@
 # The game runs straight from the repo; dist/ is the exact folder to deploy (GitHub Pages or any host).
 #   tools/build.sh            checks if Node is installed (skipped with a note if not), then assemble dist/
 #   tools/build.sh --no-check skip the checks
-#   tools/build.sh --art      also regenerate art from tools/art/ (needs python3 + Pillow; dev machines only)
+#   tools/build.sh --art      also regenerate art from tools/art/ (needs python3, Pillow and numpy; dev machines only)
 # Without Node you can still run the tests in a browser at /tests/.
 set -eu
 cd "$(dirname "$0")/.."

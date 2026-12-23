@@ -1,33 +1,50 @@
-// Themes (data/themes/*.json): sky gradient stops, plate set (assets/plates/<theme>/ with
-// plates.json placement), haze, ambient darkness and grade. loadTheme() fetches the JSON and the
-// plate PNGs (a missing plate is skipped, never fatal). skyAt() blends the day sky toward the night
-// theme as light falls, so the clock drives the sky. Milestone: M6.
+// Themes (data/themes/*.json): sky gradient stops, land plates (assets/plates/<set>/ with plates.json
+// placement), the skies for each part of the day (assets/plates/skies/), tints, and the `art` palette.
+// loadTheme() fetches the JSON and the pictures (a missing one is skipped, never fatal). skyAt()
+// blends the gradient sky, the fallback under the pictures, toward night; dayPhase() says which two
+// parts of the day to blend and how far. art/backdrop.js draws them. Milestone: M6, seasons 2026-12.
 
 import { mixColor } from '../engine.js';
 
 export const PLATE_ORDER = ['far', 'town', 'near']; // back to front (sky is drawn separately)
-/** Parallax per plate: distant hills, the neighborhood, near trees (spec "Graphics layering"). */
+/** Sideways parallax per plate: the valley, the town, the street (spec "Graphics layering"). */
 export const PLATE_PARALLAX = { far: 0.1, town: 0.3, near: 0.5 };
+export const PHASES = ['dawn', 'day', 'evening', 'night'];
 
 /**
  * @param {string} name
  * @param {ReturnType<import('../engine.js').createLoader>} assets
- * @returns {Promise<{def: object, plates: Record<string, {image: object, y: number}>, sky: object|null}>}
+ * @returns {Promise<{def: object, plates: Record<string, {image: object, lit: object|null, y: number, mirror: boolean}>, skies: Record<string, object>}>}
  */
 export async function loadTheme(name, assets) {
   const def = (await assets.json(`theme:${name}`, `data/themes/${name}.json`).catch(() => null)) ?? { id: name, sky: [[0, '#5a9ad8'], [1, '#cfe6f4']] };
-  const out = { def, plates: {}, sky: null };
+  const out = { def, plates: {}, skies: {} };
+  const picture = async (path, density) => {
+    const img = await assets.image(`plate:${path}`, `assets/plates/${path}.png`, { w: 1, h: 1, color: 'rgba(0,0,0,0)' });
+    if (!img?.width || img.width <= 1) return null;
+    img.density = density;
+    return img;
+  };
+  await Promise.all(PHASES.map(async (p) => { const s = def.skies?.[p]; if (s) out.skies[p] = await picture(`skies/${s}`, 2); }));
   if (!def.plates) return out;
-  const place = await assets.json(`plates:${name}`, `${def.plates}plates.json`).catch(() => null);
-  if (!place) return out;
-  for (const k of ['sky', ...PLATE_ORDER]) {
-    if (!place[k]) continue;
-    const img = await assets.image(`plate:${name}:${k}`, `${def.plates}${k}.png`, { w: 1, h: 1, color: 'rgba(0,0,0,0)' });
-    if (!img?.width || img.width <= 1) continue;
-    if (k === 'sky') out.sky = { image: img, y: place.sky.y ?? 0 };
-    else out.plates[k] = { image: img, y: place[k].y };
-  }
+  const place = await assets.json(`plates:${def.plates}`, `assets/plates/${def.plates}/plates.json`).catch(() => null);
+  await Promise.all(PLATE_ORDER.map(async (k) => {
+    const at = place?.[k], image = at && await picture(`${def.plates}/${k}`, place.density ?? 1);
+    if (image) out.plates[k] = { image, y: at.y, mirror: at.mirror ?? true, lit: at.lit ? await picture(`${def.plates}/${k}_lit`, place.density ?? 1) : null };
+  }));
   return out;
+}
+
+/**
+ * The two parts of the day to blend for this light and time, and how far toward the second (0..1).
+ * Full day above `dayAt`; low light is dawn before noon and evening after it; night below `nightAt`.
+ * @param {number} light 0..1 @param {number} t time of day 0..1 @param {{dayAt: number, lowAt: number, nightAt: number}} B
+ * @returns {{from: string, to: string, k: number}}
+ */
+export function dayPhase(light, t, B) {
+  const low = t < 0.5 ? 'dawn' : 'evening', c = (v) => Math.max(0, Math.min(1, v));
+  if (light >= B.lowAt) return { from: 'day', to: low, k: c((B.dayAt - light) / (B.dayAt - B.lowAt)) };
+  return { from: low, to: 'night', k: c((B.lowAt - light) / (B.lowAt - B.nightAt)) };
 }
 
 /** Colour of a gradient at offset o (0..1). */
@@ -57,6 +74,3 @@ export function skyHigh(stops, a, stretch) {
   const q = Math.round(a * 20) / 20;
   return q ? stops.map(([o, c]) => [Math.min(1, o * (1 + q * stretch)), c]) : stops;
 }
-
-/** Daylight plate alpha: AI plates fade out toward night (night stays the gradient + lighting). */
-export const plateAlpha = (light) => Math.max(0.25, Math.min(1, (light - 0.1) / 0.5));

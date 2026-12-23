@@ -79,7 +79,7 @@ objects += [
     {"type": "socket", "id": "l7-kicker", "x": 3064, "y": GY, "w": 56, "accepts": "beam", "cost": {"nails": 1}, "addition": "l7-kicker",
      "requires": [], "required": False, "verb": "Build kicker", "note": "a kicker ramp: the board jumps the mud"},
 ]
-lvl = {"id": "level-07", "name": "Express Lane", "theme": "afternoon",
+lvl = {"id": "level-07", "name": "Express Lane", "theme": "frost",
   "clock": {"start": 7 / 24, "rate": 0.4, "cloud": 0.1},
   "wind": {"seed": 7, "base": 0.2, "gusts": [{"at": 120, "strength": 0.6, "duration": 3}, {"at": 260, "strength": 0.6, "duration": 3}]},
   "supplies": {"rope": True, "tape": True},

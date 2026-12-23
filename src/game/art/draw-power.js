@@ -1,9 +1,11 @@
 // Level 4 drawing: the shed, the generator (shakes while it runs), cable runs (along the bridge's
 // live deck), the breaker box (lever and trip light), the work lamp with its glow, the mini fridge,
-// sparking frays, the squirrel and its acorns. With a baked kit (bake-power.js) it blits sprites;
+// sparking frays, the squirrel and its acorns. With the art kit it draws the sheet's sprites;
 // without one (greybox) it draws boxes. Render-side only. Milestone: Level 4.
 
-import { blit } from '../engine.js';
+import { stand, drawFrame } from '../engine.js';
+import { frameAt } from './sprites.js';
+import { box, cord } from './draw-lines.js';
 import { fraySpots } from '../systems/power.js';
 import { drawAcorns } from '../entities/squirrel.js';
 
@@ -14,7 +16,7 @@ export function drawShed(ctx, kit, world, view) {
   for (const id of world.query('deco')) {
     const d = world.get(id, 'deco');
     if (d.type !== 'shed') continue;
-    if (kit) { const img = kit.shed(d.w, d.h); blit(ctx, img, X(d.x - 8, view), Y(d.y - img.height + 1, view)); continue; }
+    if (kit) { stand(ctx, kit.shed, X(d.x + d.w / 2, view), Y(d.y + 1, view)); continue; }
     ctx.fillStyle = '#8a5a3a'; ctx.fillRect(X(d.x, view), Y(d.y - d.h, view), d.w, d.h);
     ctx.fillStyle = '#5a4a52'; ctx.fillRect(X(d.x - 8, view), Y(d.y - d.h - 10, view), d.w + 16, 12);
     ctx.fillStyle = '#1a1210'; ctx.fillRect(X(d.x + 18, view), Y(d.y - d.h + 30, view), 40, d.h - 30);
@@ -38,11 +40,10 @@ export function drawPower(ctx, kit, sim, view, t) {
   const g = P.gen, shake = g.running ? (Math.floor(t * 30) % 2) : 0;
   for (const r of Object.values(P.runs)) {
     const pts = cablePoints(sim, r);
-    ctx.strokeStyle = '#1e1418'; ctx.lineWidth = 3; line(ctx, pts, view);
-    ctx.strokeStyle = P.energized ? '#f0a040' : '#b06a2a'; ctx.lineWidth = 1; line(ctx, pts, view);
+    cord(ctx, pts.map(([x, y]) => [x - view.x, y - view.y]), 2, P.energized ? '#f0902a' : '#a85a20', '#241410');
   }
   ctx.lineWidth = 1;
-  if (kit) blit(ctx, kit.sprites.generator, X(g.x - 26, view) + shake, Y(g.y - 35, view));
+  if (kit) stand(ctx, kit.sprites.generator, X(g.x, view) + shake, Y(g.y + 1, view));
   else { ctx.fillStyle = '#c8402a'; ctx.fillRect(X(g.x - 24, view) + shake, Y(g.y - 32, view), 48, 32); }
   if (g.running) { // exhaust puffs
     for (let i = 0; i < 3; i++) {
@@ -55,9 +56,9 @@ export function drawPower(ctx, kit, sim, view, t) {
   for (const d of P.devices) {
     if (d.kind === 'lamp') drawLamp(ctx, kit, d, P.live, view, t);
     else if (d.kind === 'fridge') {
-      if (kit) blit(ctx, kit.sprites.fridgeBox, X(d.x - 14, view), Y(d.y - 35, view) + (P.surge > 0 ? Math.floor(t * 20) % 2 : 0));
+      if (kit) stand(ctx, kit.sprites.fridge, X(d.x, view), Y(d.y + 1, view) + (P.surge > 0 ? Math.floor(t * 20) % 2 : 0));
       else { ctx.fillStyle = '#e8ecf0'; ctx.fillRect(X(d.x - 13, view), Y(d.y - 34, view), 26, 34); }
-      if (P.live) { ctx.fillStyle = '#8fe08a'; ctx.fillRect(X(d.x + 8, view), Y(d.y - 30, view), 2, 2); }
+      if (P.live) { ctx.fillStyle = '#8fe08a'; ctx.fillRect(X(d.x + 9, view), Y(d.y - 36, view), 2, 2); }
     }
   }
   drawFrays(ctx, sim, view, t);
@@ -71,11 +72,11 @@ function line(ctx, pts, view) {
 
 function drawBreaker(ctx, kit, P, view, t) {
   const b = P.breaker, x = X(b.x - 10, view), y = Y(b.y - 40, view);
-  if (kit) blit(ctx, kit.sprites.breakerBox, x, y); else { ctx.fillStyle = '#9aa0a8'; ctx.fillRect(x, y, 20, 26); }
-  ctx.fillStyle = '#2a2a30'; ctx.fillRect(x + 16, y + 6, 3, 10);
-  ctx.fillStyle = P.on && !P.tripped ? '#e8e4dc' : '#c04030'; ctx.fillRect(x + 15, P.on && !P.tripped ? y + 5 : y + 12, 5, 3); // main lever up = on
+  if (kit) stand(ctx, kit.sprites.breaker, x + 9, y + 28); else { ctx.fillStyle = '#9aa0a8'; ctx.fillRect(x, y, 20, 26); }
+  const on = P.on && !P.tripped;
+  box(ctx, x + 17, y + 6, 3, 11, '#2a2a30'); box(ctx, x + 16, on ? y + 6 : y + 13, 5, 3, on ? '#e8e4dc' : '#d04a34'); // main lever up = on
   const lit = P.tripped ? (Math.floor(t * 4) % 2 ? '#ff4a3a' : '#601a14') : P.live ? '#8fe08a' : '#3a3a40';
-  ctx.fillStyle = lit; ctx.fillRect(x + 4, y + 21, 3, 2);
+  box(ctx, x + 3, y + 21, 4, 3, lit);
 }
 
 function drawLamp(ctx, kit, d, live, view, t) {
@@ -86,7 +87,7 @@ function drawLamp(ctx, kit, d, live, view, t) {
     ctx.fillStyle = `rgba(255,230,150,${(0.18 * flick).toFixed(2)})`;
     ctx.beginPath(); ctx.moveTo(x - 6, y + 14); ctx.lineTo(x + 6, y + 14); ctx.lineTo(x + 34, y + 44); ctx.lineTo(x - 34, y + 44); ctx.closePath(); ctx.fill();
   }
-  if (kit) blit(ctx, kit.sprites.lampHung, x - 9, y); else { ctx.fillStyle = '#c0c8d0'; ctx.fillRect(x - 7, y + 4, 14, 8); }
+  if (kit) stand(ctx, kit.sprites.lamp, x, y + 17); else { ctx.fillStyle = '#c0c8d0'; ctx.fillRect(x - 7, y + 4, 14, 8); }
   ctx.fillStyle = live ? '#fff8d0' : '#6a6a60'; ctx.fillRect(x - 3, y + 13, 6, 2);
 }
 
@@ -107,9 +108,8 @@ export function drawSquirrelsArt(ctx, kit, sim, view, t) {
   for (const id of sim.world.query('squirrel')) {
     const c = sim.world.get(id, 'squirrel'), st = c.fsm.state;
     if (st === 'hidden') continue;
-    const img = st === 'zapped' ? kit.squirrel('zapped', 0) : c.chewing ? kit.squirrel('busy', Math.floor(t * 8) % 2)
-      : Math.abs(c.body.vx) > 5 ? kit.squirrel('walk', Math.floor(t * 14) % 4) : kit.squirrel('idle', 0);
-    blit(ctx, img, X(c.body.x + c.body.w / 2 - 12, view), Y(c.body.y + c.body.h - 21, view), c.face > 0);
+    const S = kit.squirrel, f = frameAt(S, st === 'zapped' ? 'zapped' : c.chewing ? 'busy' : Math.abs(c.body.vx) > 5 ? 'walk' : 'idle', t);
+    drawFrame(ctx, S, f, c.body.x + c.body.w / 2 - view.x, c.body.y + c.body.h - view.y + 1, c.face > 0);
   }
   drawAcorns(ctx, sim, view);
 }

@@ -17,6 +17,6 @@ Useful URL flags:
 | `?seed=7` | Seed for the simulation RNG |
 | `?demo` | Start the autoplay demo (Levels 1, 2 and 3 in turn); with `?level=level-04` the demo starts at that level |
 | `?level=test-room` | Start a given level (default: the movement test room) |
-| `?plates=proc` | Procedural plates instead of the AI plates (from M6) |
+| `?theme=winter` | Show the level in another season (names in data/themes/) |
 
 Tests run in the browser at `/tests/` or in Node with `node tests/run.js`. `node tools/check.mjs` runs every check. `tools/build.sh` needs only a shell: it runs the checks when Node is present and assembles `dist/`.

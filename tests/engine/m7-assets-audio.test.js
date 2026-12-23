@@ -1,6 +1,6 @@
 import { test, eq, ok } from '../harness.js';
 import { createAtlas } from '../../src/engine/assets/index.js';
-import { createAnimator } from '../../src/engine/render/index.js';
+import { createAnimator, imgW, imgH } from '../../src/engine/render/index.js';
 import { createMixer, createSfx, resolvePreset } from '../../src/engine/audio/index.js';
 import { readJson } from '../game/helpers.js';
 
@@ -17,6 +17,12 @@ test('atlas: frames, pivot, named rects; unknown clips fall back instead of thro
   ok(createAtlas(null, {}).anim('x').frames.length === 1, 'empty atlas still answers');
 });
 
+test('art density: sizes come back in game px, frames keep their anchor points, still rects are found by name', () => {
+  eq(imgW({ width: 80, density: 2 }), 40); eq(imgH({ height: 30 }), 30, 'density defaults to 1');
+  const a = createAtlas(null, { meta: { density: 2, frameSize: [20, 20] }, rects: { box: { x: 4, y: 0, w: 10, h: 6 } }, animations: { stand: { frames: [{ x: 0, y: 0, ms: 50, head: [1.5, -9] }] } } });
+  eq(a.density, 2); eq(a.anim('stand').frames[0].head.join(), '1.5,-9'); eq(a.rect('box').w, 10);
+});
+
 test('animator: loops, holds the last frame, reports frame events, speed scales time', () => {
   const an = createAnimator(createAtlas(null, JSON_), 'walk');
   eq(an.update(0.05).length, 0); eq(an.index, 0);
@@ -31,7 +37,7 @@ test('luke.json: every clip exists with frames on the sheet grid, run has footst
   const a = createAtlas(null, await readJson('assets/sprites/luke.json'));
   for (const n of ['idle', 'run', 'jump', 'fall', 'land', 'climb', 'carry_idle', 'carry_run', 'interact', 'hammer', 'hurt', 'balance', 'ko']) ok(a.has(n), n);
   ok(a.anim('run').frames.some((f) => f.event === 'step'), 'footstep events');
-  for (const n of a.names) for (const f of a.anim(n).frames) ok(f.x % 64 === 0 && f.y % 64 === 0, `${n} on grid`);
+  for (const n of a.names) for (const f of a.anim(n).frames) ok(f.x % a.meta.frameSize[0] === 0 && f.y % a.meta.frameSize[1] === 0, `${n} on grid`);
 });
 
 test('sfx presets resolve to sane numbers; without Web Audio everything is a silent no-op', async () => {

@@ -4,20 +4,43 @@ Nothing is generated at runtime. Everything under `assets/` is a static file; pr
 
 | Folder | Contents | Made by |
 | --- | --- | --- |
-| `assets/plates/<theme>/` | `sky.png`, `far.png`, `town.png`, `near.png` and `plates.json` (each plate's y, w, h) for dusk, overcast and afternoon | Figma AI images, processed by `tools/art/plates/process.py` |
-| `assets/sprites/` | `luke.png` + `luke.json` (atlas), more sheets per character | `tools/art/luke_v3.py` |
-| `assets/tiles/` | 32 px tilesets matching the plate palette | to do (M7) |
+| `assets/plates/<season>/` | `far.png`, `town.png`, `near.png`, `town_lit.png`, `near_lit.png` and `plates.json` (density, and each plate's y, w, h, mirror, lit) for 8 seasons | Figma AI images, processed by `tools/art/plates/process.py` |
+| `assets/plates/skies/` | 12 skies, 1280x720 | the same script |
+| `assets/sprites/` | A sheet + atlas each for Luke, raccoon, coyote, squirrel, crow; `props.png` + `props.json` (named rects) | Figma AI images, processed by `tools/art/sprites/process.py` |
+| `assets/textures/` | `wood.png`, `bark.png`, `leaves.png`, `textures.json` | the same script |
 | `assets/fonts/` | `pixel-5x7.json`, `pixel-3x5.json` glyph rows | extracted from the sandbox v4 fonts |
 
 ## Plates
-Spec layers 1-4 only (sky 0, far 0.1, town 0.3, near 0.5 parallax). Each plate is drawn next to its mirror image so the seam always lines up. Night is procedural (lit windows, stars and moon follow the clock) and fades in over the AI plates at dusk. `?plates=proc` forces procedural plates. To regenerate, put the raw Figma PNGs (`<layer>_<theme>.png`) in a folder and run `PLATES_RAW=/path tools/build.sh --art`. The raw images are kept in the project files, not in the repo, to keep it small.
+The backdrop is a sky picture and three land plates, all at 2 image pixels per game pixel:
+
+| Plate | Shows | Parallax across | Parallax up and down (`tunables.backdrop`) |
+| --- | --- | --- | --- |
+| sky | The whole frame | 0 | 0 |
+| far | The valley from its ridge down | 0.1 | 0.02 |
+| town | The skyline, on a bank of treetops | 0.3 | 0.12 |
+| near | The street, or the back lots, with a ground strip below | 0.5 | 0.5 |
+
+The valley and the town sink more slowly than the street, so climbing opens a view over the roofs.
+
+**Seasons and hours.** A theme (`data/themes/*.json`) names a land set (`plates`) and a sky for each part of the day (`skies`: dawn, day, evening, night; a missing one is the day's). `src/game/art/backdrop.js` blends the two parts of the day nearest to the clock's light. The land is one picture per season: `tint` multiplies it for dawn, evening and night, and `moonlit` lifts the valley and town a little at night. `moon` is where the night sky's moon sits, so the lighting can glow round it. Lit windows are a separate `_lit.png` that fades in after dark. Which level uses which season is in [DESIGN-DECISIONS.md](DESIGN-DECISIONS.md). `?theme=winter` shows any level in another season.
+
+**Seams.** `far` and `near` are drawn next to their mirror image, so the seam always lines up. `town` ships at double width with its mirrored half baked in, because steeples and water towers are erased from that half (`LANDMARKS`).
+
+**First frost** has no raw pictures of its own: `frost.py` makes it from the late autumn land (less orange, white on roofs, lawns and upper edges) and the autumn sky.
+
+**Night skies** are saved brighter than they look in play: the lighting overlay darkens the whole frame at night (`NIGHT_GAIN`).
+
+To regenerate, put the raw Figma PNGs in a folder and run `PLATES_RAW=/path tools/build.sh --art`. The raw images are kept in the project files, not in the repo, to keep it small. To add a season: `far_`, `town_`, `near_` and `sky_<name>.png` raws, a row in `THEMES` (process.py), window boxes in `windows.py`, and a theme JSON.
+
+## Sprites and textures
+Sheets hold 2 image pixels per game pixel (`meta.density`), which matches the 1280x720 frame buffer. Game code keeps drawing in 640x360 game pixels. Lumber, decks, stairs, ground and trees are not sprites: they are painted at level load from the textures in the theme's colours, so any length or slope works. To regenerate, run `SPRITES_RAW=/path tools/build.sh --art`; the raw images are kept in the project files.
 
 ## Atlas JSON
 ```json
-{ "meta": { "image": "luke.png", "frameSize": [64, 64], "pivot": [32, 63], "facing": "right" },
-  "animations": { "idle": { "loop": true, "frames": [{ "x": 0, "y": 0, "w": 64, "h": 64, "ms": 220 }] } } }
+{ "meta": { "image": "luke.png", "density": 2, "frameSize": [160, 168], "pivot": [74, 165], "facing": "right" },
+  "animations": { "idle": { "loop": true, "frames": [{ "x": 320, "y": 168, "head": [1.2, -73.5], "grip": [-0.5, -55.4], "ms": 620 }] } } }
 ```
-Frames face right; flip for left. The pivot is between the feet. Luke's atlas also has a `portrait` rect for the HUD. A frame may carry `"event": "step"` (or any name): the animator reports it when the frame starts, for footstep sounds.
+`x`, `y`, `frameSize` and `pivot` are image pixels; the pivot is between the feet. Any other `[x, y]` key on a frame is an anchor in game pixels from the feet, facing the sheet's way: Luke has `head` (hat, overhead items) and `grip` (lumber), the coyote has `eye`. `meta.facing` says which way the frames look; flip for the other. A frame may carry `"event": "step"` (or any name): the animator reports it when the frame starts, for footstep sounds.
 
 ## Fallbacks
 Every image load has a coloured-box fallback (`engine/assets/fallback.js`), so a missing file never stops the game, and the game is fully playable in greybox before any art exists.

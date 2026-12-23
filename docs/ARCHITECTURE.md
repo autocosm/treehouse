@@ -60,7 +60,7 @@ A filled socket applies an addition from `data/additions/` (tile patches, spawns
 
 ## Build
 
-There is no compile step; the repo root runs as-is from any static server. `tools/build.sh` runs `tools/check.mjs` (syntax, layering, no global random in simulation, JSON, tests, file length) and then copies `index.html`, `styles.css`, `src/`, `data/` and `assets/` into `dist/`, the folder to deploy. `tools/build.sh --art` first regenerates the Luke sheet and the AI plates with the Python scripts in `tools/art/`.
+There is no compile step; the repo root runs as-is from any static server. `tools/build.sh` runs `tools/check.mjs` (syntax, layering, no global random in simulation, JSON, tests, file length) and then copies `index.html`, `styles.css`, `src/`, `data/` and `assets/` into `dist/`, the folder to deploy. `tools/build.sh --art` first regenerates the sprites, textures and AI plates with the Python scripts in `tools/art/`.
 
 ## File tree
 
@@ -70,11 +70,10 @@ treehouse/
 │   ├── fonts/
 │   │   ├── pixel-3x5.json
 │   │   └── pixel-5x7.json
-│   ├── plates/   dusk/ overcast/ afternoon/: sky, far, town, near .png + plates.json
+│   ├── plates/   one folder per season: far, town, near, town_lit, near_lit .png + plates.json; skies/
 │   ├── sprites/
-│   │   ├── luke.json
-│   │   └── luke.png
-│   ├── tiles/
+│   │   └── luke, raccoon, coyote, squirrel, crow, props: .png + .json
+│   ├── textures/   wood, bark, leaves .png + textures.json
 │   └── README.md
 ├── data/
 │   ├── additions/
@@ -101,10 +100,7 @@ treehouse/
 │   ├── strings/
 │   │   └── en.json
 │   ├── themes/
-│   │   ├── afternoon.json
-│   │   ├── dusk.json
-│   │   ├── night.json
-│   │   └── overcast.json
+│   │   └── afternoon, dusk, overcast, autumn, lateautumn, frost, winter, spring, night .json
 │   └── README.md
 ├── docs/
 │   ├── ARCHITECTURE.md
@@ -196,6 +192,7 @@ treehouse/
 │   ├── game/
 │   │   ├── art/
 │   │   │   ├── README.md
+│   │   │   ├── backdrop.js
 │   │   │   ├── bake-creatures.js
 │   │   │   ├── bake-env.js
 │   │   │   ├── bake-ground.js
@@ -275,15 +272,12 @@ treehouse/
 ├── tools/
 │   ├── art/
 │   │   ├── plates/
-│   │   │   ├── meta_afternoon.json
-│   │   │   ├── meta_dusk.json
-│   │   │   ├── meta_overcast.json
-│   │   │   └── process.py
+│   │   │   ├── frost.py
+│   │   │   ├── process.py
+│   │   │   └── windows.py
+│   │   ├── sprites/   process.py, characters.py, props.py, textures.py
 │   │   ├── README.md
-│   │   ├── build-art.sh
-│   │   ├── luke64.py
-│   │   ├── luke_sprites.py
-│   │   └── luke_v3.py
+│   │   └── build-art.sh
 │   ├── levels/
 │   │   ├── README.md
 │   │   ├── level01.py

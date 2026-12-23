@@ -1,0 +1,7 @@
+{ "meta": {"image": "coyote.png", "density": 2, "frameSize": [148, 96], "pivot": [70, 93], "name": "coyote", "facing": "right"},
+"animations": {
+  "trot": {"loop": true, "frames": [{"x": 0, "y": 0, "eye": [22.0, -29.0], "ms": 100}, {"x": 148, "y": 0, "eye": [19.0, -30.0], "ms": 100}, {"x": 296, "y": 0, "eye": [23.5, -33.0], "ms": 100}, {"x": 148, "y": 0, "eye": [19.0, -30.0], "ms": 100}]},
+  "stand": {"loop": true, "frames": [{"x": 0, "y": 96, "eye": [18.0, -32.0], "ms": 400}]},
+  "stalk": {"loop": true, "frames": [{"x": 148, "y": 96, "eye": [20.0, -14.0], "ms": 400}]},
+  "lunge": {"loop": false, "frames": [{"x": 296, "y": 96, "eye": [24.0, -30.0], "ms": 300}]}
+} }

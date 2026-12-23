@@ -5,7 +5,7 @@
 // When you change a value, note old -> new and why in the commit message.
 
 export const TILE = 32;
-export const VIEW = { w: 640, h: 360 };
+export const VIEW = { w: 640, h: 360, density: 2 }; // game px, and buffer px per game px (matches art/pixelbuffer.js)
 
 export const tunables = {
   // movement (px/s, px/s²)
@@ -102,6 +102,8 @@ export const tunables = {
     // charge drain on a climb, and the stall: slower than stallSpeed up a flight after stallGrace s puts Luke on foot
     haul: { plank: 1, beam: 0 }, carryPlankBalance: 0.25, climbChargeMult: 2.5, stallSpeed: 40, stallGrace: 0.6 },
 
+  // the backdrop: light levels where the day, the low sun and night take over; how far each land plate sinks as the camera climbs; windows light up
+  backdrop: { dayAt: 0.7, lowAt: 0.42, nightAt: 0.16, farY: 0.02, townY: 0.12, nearY: 0.5, windowsAt: 0.55, windowsFade: 0.25, moonGlow: 150, dawnLift: 0.7 },
   clock: { dayLengthSec: 480, sunrise: 0.25, sunset: 0.8, nightLight: 0.06 },
   // lights out at quitHour (hard stop), lumber from day 2 at deliveryHour (Mike 2026-12-19). Mike 2026-12-23: from bedHour L at the house
   // door (within doorReach px) ends the day: up at wakeHour, full stamina, and restQuarters of health back if the neighbor never had to
@@ -151,7 +153,7 @@ export const tunables = {
     creakAt: 0.5, pruneTime: 1.6, pruneReach: 24, branchGravity: 0.6, branchMaxFall: 700, branchLinger: 4 },
   // M13 grip: litter 1 -> grip 1 - litterLoss; stopping rate lost at grip 0; a beam slips (per s, scaled by how far under slipBelow) above slipSpeed x run; a swing sweeps
   grip: { litterLoss: 0.8, stopLoss: 0.75, slipBelow: 0.5, slipSpeed: 0.5, slipRate: 2.5, sweep: 0.35, bigSweep: 2, leafWind: 1.5 }, // M14: leaf fall x (1 + leafWind x wind)
-  ui: { clockFlash: 3, promptFadeAfter: 3, promptHideAfter: 6, ringBelow: 0.4, sweatBelow: 0.6 },
+  ui: { clockFlash: 3, promptFadeAfter: 3, promptHideAfter: 6, ringBelow: 0.4, sweatBelow: 0.6, labelRise: 31, bubbleRise: 40, meterRise: 47 }, // *Rise: px above Luke's body box
 };
 
 /** Slider ranges for the tunables panel: path -> [min, max, step]. Values not listed get a range around their start. */

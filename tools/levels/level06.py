@@ -89,7 +89,7 @@ objects += [
     {"type": "socket", "id": "l6-flood", "x": 1536, "y": MAIN_Y, "w": 32, "accepts": None, "cost": {"nails": 1}, "addition": "l6-floodlight",
      "requires": [], "required": False, "verb": "Mount light", "note": "a motion floodlight on the stair tree over the stairs' foot (breaker load while lit)"},
 ]
-lvl = {"id": "level-06", "name": "Crow's Nest", "theme": "autumn",
+lvl = {"id": "level-06", "name": "Crow's Nest", "theme": "lateautumn",
   "clock": {"start": 0.72, "rate": 0.5, "cloud": 0.3},  # rate 0.4 -> 0.5 (2026-12-23): the build runs into a second day
   "wind": {"seed": 6, "base": 0.4, "gusts": [{"at": 60, "strength": 0.75, "duration": 3}, {"at": 150, "strength": 0.8, "duration": 3},
                                                {"at": 240, "strength": 0.8, "duration": 3}]},

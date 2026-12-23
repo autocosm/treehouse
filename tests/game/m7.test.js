@@ -3,7 +3,8 @@ import { ramp, mix, pack, unpack, vnoise, fbm, dith, MATERIALS } from '../../src
 import { createPixelBuffer } from '../../src/game/art/pixelbuffer.js';
 import { lukeClip } from '../../src/game/art/luke.js';
 import { createSound } from '../../src/game/systems/sound.js';
-import { loadDefs, makeSim, DT } from './helpers.js';
+import { createAtlas } from '../../src/game/engine.js';
+import { loadDefs, makeSim, readJson, DT } from './helpers.js';
 
 test('palette: hue-shifted ramps, packing round trip, wrapping noise, ordered dither', () => {
   const r = ramp('#b98a55', 5);
@@ -25,6 +26,21 @@ test('pixel buffer: rect, disc, poly, line, outline, all without a DOM', () => {
   pb.line(0, 19, 19, 19, '#ffffff'); ok(pb.has(10, 19));
   const before = pb.opaque(); pb.outline('#000000'); ok(pb.opaque() > before, 'outline adds a ring');
   pb.set(-1, -1, '#ffffff'); pb.set(99, 0, '#ffffff'); // out of range is ignored
+  const fine = createPixelBuffer(4, 4), seen = new Set(); // shapes rasterise at 2 pixels per game pixel
+  fine.fill(0, 0, 4, 1, (x) => { seen.add(x); return x < 1 ? '#ff0000' : null; });
+  ok(seen.has(0.5), 'callbacks get half steps'); eq(fine.W, 8); eq(fine.opaque(), 1, 'areas stay in game px');
+});
+
+test('drawn sheets: Luke has his anchors, every creature its clips, every item its picture', async () => {
+  const sheet = async (n) => createAtlas(null, await readJson(`assets/sprites/${n}.json`));
+  const luke = await sheet('luke');
+  for (const n of luke.names) for (const f of luke.anim(n).frames) ok(f.head?.length === 2 && f.grip?.length === 2, `${n} head and grip`);
+  ok(luke.anim('idle').frames[0].head[1] < -70 && luke.anim('idle').frames[0].head[1] > -80, 'about 74 px tall');
+  for (const [n, clips] of Object.entries({ raccoon: ['walk', 'busy', 'idle', 'startled'], coyote: ['trot', 'stand', 'stalk', 'lunge'], squirrel: ['walk', 'busy', 'idle', 'zapped'], crow: ['perch', 'fly'] })) {
+    const a = await sheet(n); for (const c of clips) ok(a.has(c), `${n} ${c}`);
+  }
+  const props = (await readJson('assets/sprites/props.json')).rects;
+  for (const k of ['toolbox', 'saw', 'sawhorse', 'crate', 'board', 'hat', 'gloves', 'rubber', 'gascan', 'cable', 'breaker', 'lamp', 'fridge', 'generator', 'winch', 'cooler', 'horn', 'bucket', 'lights', 'hammock', 'sign', 'token', 'heart', 'telescope', 'house', 'playhouse', 'shed', 'fence', 'neighbor1', 'neighbor2', 'handL', 'handR', 'portrait']) ok(props[k]?.w > 0, k);
 });
 
 const P = (over = {}) => ({ fsm: { state: 'ground' }, body: { vx: 0, vy: 0 }, quarters: 12, carry: null, action: null, swingT: 0, riding: null, ...over });

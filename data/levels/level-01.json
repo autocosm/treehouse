@@ -1,7 +1,7 @@
 {
   "id": "level-01",
   "name": "Breaking Ground",
-  "theme": "afternoon",
+  "theme": "spring",
   "clock": {
     "start": 0.45,
     "rate": 0.5,
