@@ -1,0 +1,47 @@
+{
+  "level": 9,
+  "tiles": [
+    {
+      "layer": "geometry",
+      "x": 41,
+      "y": 16,
+      "w": 3,
+      "h": 1,
+      "type": "oneway"
+    }
+  ],
+  "spawns": [
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 1316,
+      "y0": 521,
+      "x1": 1316,
+      "y1": 1344,
+      "owner": "l9-rails"
+    },
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 1372,
+      "y0": 521,
+      "x1": 1372,
+      "y1": 1344,
+      "owner": "l9-rails"
+    },
+    {
+      "type": "elevatorRails",
+      "x": 1344,
+      "stops": [
+        1344,
+        896,
+        512
+      ]
+    }
+  ],
+  "id": "l9-rails",
+  "name": "elevator rails",
+  "load": 2,
+  "capacity": 30,
+  "requires": []
+}

@@ -15,6 +15,7 @@ import { rackLoads } from '../entities/rack.js';
 import { stackWeight } from './loads.js';
 import { snowLoads } from './cabin.js';
 import { rainWear } from './weather.js';
+import { shedLoad } from './frame.js';
 import { drawBolts, returnBolt } from './bolts.js';
 
 export function createStructureGlue(sim) {
@@ -33,7 +34,7 @@ export function createStructureGlue(sim) {
       meta: { rects, quality: quality ?? 1, name: def.name ?? def.id, ramps, fallsWith: def.fallsWith ?? [], metal: !!def.metal, underfoot: false } });
     S.get(def.id).fixed = sim.bolts.set.has(def.id); // a lag bolt from earlier (bolts.js)
   });
-  sim.events.on('structure:collapse', ({ id }) => collapse(id));
+  sim.events.on('structure:collapse', ({ id }) => { if (!shedLoad(sim, id, collapse)) collapse(id); }); // M18: an old deck sheds what was built on it
 
   function collapse(id) {
     const n = S.get(id);

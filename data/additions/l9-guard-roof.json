@@ -1,0 +1,21 @@
+{
+  "level": 9,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "guardrail",
+      "x": 1920,
+      "y": 704,
+      "side": 1,
+      "x0": 1732,
+      "x1": 1920
+    }
+  ],
+  "id": "l9-guard-roof",
+  "name": "roof rail",
+  "load": 1,
+  "capacity": 6,
+  "requires": [
+    "l8-roofing"
+  ]
+}
