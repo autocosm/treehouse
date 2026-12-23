@@ -13,7 +13,7 @@ Zero-dependency tests that run in Node (`node tests/run.js`, also part of `tools
 | [`game/m4.test.js`](game/m4.test.js) | hearts, armor, lives, game over, fall damage, raccoon knock and scare, structure load, collapse cascade, repair, objective failure, light, neighbor |
 | [`engine/m5-engine.test.js`](engine/m5-engine.test.js) | verlet sag, load, determinism; wind determinism and gusts |
 | [`game/m5.test.js`](game/m5.test.js) | Level 3 inherits Level 2, rope sockets, bridge walk, sway stumble and brace, rope burn and gloves, wind exposure and shelter, gnawing and collapse, pulley, board ride / bail / carry / outlet, precarity, save, Level 3 completion |
-| [`engine/m6-render.test.js`](engine/m6-render.test.js) | particle pool, wind, determinism; pixel font measure; HUD slot easing; bubbles; sky blending |
+| [`engine/m6-render.test.js`](engine/m6-render.test.js) | particle pool, wind, determinism; pixel font measure; HUD slot easing; bubbles; sky blending, day phases; lights cleared per step |
 | [`game/m6.test.js`](game/m6.test.js) | effects: sawdust, the sim is untouched by effects, night lights and ambient, build puff, landing dust |
 | [`engine/m7-assets-audio.test.js`](engine/m7-assets-audio.test.js) | atlas parsing and fallbacks, animator loop / hold / events / speed, luke.json clips on the grid, 2x density sheets keep their game size, sfx presets resolve, audio is a silent no-op without Web Audio |
 | [`game/m7.test.js`](game/m7.test.js) | palette ramps, packing, wrapping noise, dither; pixel buffer drawing without a DOM (half steps at 2x density); every clip and prop the game asks for is on its sheet; Luke's clip choice; sound plays on jumps, landings and events and never changes the sim |

@@ -1,6 +1,6 @@
 import { test, eq, ok, near } from '../harness.js';
 import { createRng } from '../../src/engine/core/index.js';
-import { createParticles, createPixelFont, mixColor } from '../../src/engine/render/index.js';
+import { createParticles, createPixelFont, createLighting, mixColor } from '../../src/engine/render/index.js';
 import { createHud, createBubbles } from '../../src/engine/ui/index.js';
 import { skyAt, sampleStops, dayPhase } from '../../src/game/art/themes.js';
 import { readJson } from '../game/helpers.js';
@@ -53,4 +53,11 @@ test('dayPhase: day, then dawn or evening by the clock, then night', () => {
   const n = dayPhase(0.1, 0.9, B); eq(n.from, 'evening'); eq(n.to, 'night'); eq(n.k, 1);
   // no jump where the two halves meet
   eq(dayPhase(0.4, 0.8, B).k, 1); near(dayPhase(0.3999, 0.8, B).k, 0, 1e-2);
+});
+test('lighting: each update starts a fresh set of lights, however often it is drawn', () => {
+  const L = createLighting({ width: 640, height: 360 }), view = { x: 0, y: 0 };
+  L.update(1 / 60); L.addLight(10, 10, 20); L.draw(null, view, 1);
+  eq(L.count, 1, 'a second draw of the same step still has its light');
+  L.update(1 / 60); L.addLight(10, 10, 20);
+  eq(L.count, 1, 'a step that was never drawn leaves nothing behind');
 });
