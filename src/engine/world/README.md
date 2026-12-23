@@ -1,6 +1,6 @@
 # engine/world/ · Tilemap, collision, physics, verlet (engines 4-7)
 
-Units are pixels at 640x360 with 32 px tiles. **Status:** tilemap, collision, slopes, bodies, verlet chains, wind and flexing surfaces done.
+Units are pixels at 640x360 with 32 px tiles. **Status:** tilemap, collision, slopes, bodies, verlet chains, wind, flexing surfaces and rides done.
 
 | File | Job | Status |
 | --- | --- | --- |
@@ -10,6 +10,7 @@ Units are pixels at 640x360 with 32 px tiles. **Status:** tilemap, collision, sl
 | [`physics.js`](physics.js) | Kinematic bodies: gravity, velocity caps (half a tile per step), forces, modifier stacking, interpolation | done (M2) |
 | [`verlet.js`](verlet.js) | Point-and-stick chains (pinned ends, loads, external lift, fixed iterations): `heightAt` makes one walkable; `chainSway` 0..1 | done (M5) |
 | [`flex.js`](flex.js) | A flexing walkable segment (M13): dips with the moment of its loads (`give`, `stiffness`), sways with wind, wears when the stress passes 1 and breaks; `heightAt` makes it walkable, null once broken | done (M13) |
+| [`ride.js`](ride.js) | Rides (M16): a line between two anchors that sags (`createLine`, `lineY`, `lineSlope`), a rider sliding along it under gravity, friction and drag up to a top speed (`stepAlong`), and `surfaceY`, the ground under a wheeled thing (terrain ramps and tile tops) | done (M16) |
 | [`wind.js`](wind.js) | Wind value 0..1 from base + seeded value noise + scripted gusts; `force(exposure, base, gustMax)` | done (M5) |
 
 Import from [`index.js`](index.js) (game code goes through `src/game/engine.js`).

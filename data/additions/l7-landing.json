@@ -1,0 +1,23 @@
+{
+  "level": 7,
+  "tiles": [],
+  "id": "l7-landing",
+  "name": "zip landing brake board",
+  "load": 0,
+  "requires": [
+    "l7-zip"
+  ],
+  "span": {
+    "x": 2594,
+    "y": 1088,
+    "w": 72,
+    "h": 8
+  },
+  "spawns": [
+    {
+      "type": "zipBrake",
+      "x": 2660,
+      "y": 1088
+    }
+  ]
+}

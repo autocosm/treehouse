@@ -32,7 +32,7 @@ export const tunables = {
   carry: { speedMult: 0.7, jumpMult: 0.75, climbMult: 0.7, accelMult: 0.75, ladderMaxWeight: 0.8,
     reach: 30, dropToss: 60 },
   // weight per material, in "units" that scale the carry penalties (multiplier ^ weight)
-  materials: { beam: 1.0, plank: 0.4, lights: 0.2, sign: 0.3, hammock: 0.5, gascan: 0.5, cable: 0.6, breaker: 0.3, lamp: 0.3, fridge: 1.2, toolbox: 1.2, bucket: 0.3, winch: 1.2, cooler: 0.5 }, // M12: the toolbox is too heavy for ladders and the board // L4: the fridge is too heavy for ladders
+  materials: { beam: 1.0, plank: 0.4, lights: 0.2, sign: 0.3, hammock: 0.5, gascan: 0.5, cable: 0.6, breaker: 0.3, lamp: 0.3, fridge: 1.2, toolbox: 1.2, bucket: 0.3, winch: 1.2, cooler: 0.5, trolley: 0.4 }, // M12: the toolbox is too heavy for ladders and the board // L4: the fridge is too heavy for ladders
   supplies: { toolboxReach: 12, nailsStart: 4, nailsMax: 10, boltsStart: 0, boltsMax: 4, ropeStart: 0, ropeMax: 4, tapeStart: 0, tapeMax: 4 },
   strength: { steps: 5, tokensPerStep: 3, mitigationPerStep: 0.12 },
   stamina: { carryDrain: 0.04, uphillDrain: 0.06, // 0.10 / 0.40 before 15° switchbacks (longer climbs)
@@ -49,7 +49,7 @@ export const tunables = {
     windLift: 1400, loadPull: 2600, swayThreshold: 0.55, swayWear: 0.012, stumbleCooldown: 2.5, braceSway: 0.4 },
 
   hurt: { knockback: 10 * TILE, iFrames: 1.0, stun: 0.3 },
-  damage: { bite: 2, fallingObject: 2, ropeBurn: 1, fall: 4, fallMinPx: 6 * TILE, bail: 1, shock: 3, acorn: 1, branch: 3 }, // quarters of a heart
+  damage: { bite: 2, fallingObject: 2, ropeBurn: 1, fall: 4, fallMinPx: 6 * TILE, bail: 1, shock: 3, acorn: 1, branch: 3, zipSlam: 1 }, // quarters of a heart
   lives: { start: 3, nailCost: 2 },
   hearts: { start: 3, max: 8 },                 // heart containers; damage is in quarters
   armor: { hatDefense: 1, glovesBlockRopeBurn: 1 }, // quarters subtracted / 1 = gloves stop rope burn; rubber gloves stop shocks; the hat does nothing for a shock
@@ -66,7 +66,7 @@ export const tunables = {
   // hoist slowdown and stamina per beam's worth of weight over one beam (a single beam hoists as in M5), rope wear per unit while hoisting, wind swing (px at full wind and a
   // full crate), a rushed load (haste over spillHaste) is loose with chance haste * spillChance and slips out halfway up,
   // and how close to its old spot a set-down toolbox becomes a restock point again
-  load: { weight: { plank: 1, beam: 3, toolbox: 3, gascan: 2, fridge: 3, cable: 1, lights: 1, sign: 1, hammock: 1, breaker: 1, lamp: 1, bucket: 1, winch: 3, cooler: 1 },
+  load: { weight: { plank: 1, beam: 3, toolbox: 3, gascan: 2, fridge: 3, cable: 1, lights: 1, sign: 1, hammock: 1, breaker: 1, lamp: 1, bucket: 1, winch: 3, cooler: 1, trolley: 1 },
     crateCapacity: 3, hoistSlow: 0.25, hoistStamina: 0.25, ropeWear: 0.002, windSwing: 6, swingRate: 2.2, spillHaste: 0.5, spillChance: 0.6, homeReach: 40 },
   rack: { slots: 6, reach: 10, loadPerWeight: 0.3, nightLight: 0.35, raccoonReach: 40, knockEvery: 6, holds: { plank: 1, beam: 1, cable: 1, gascan: 1 } },
   bucket: { nails: 6, reach: 24, haulSpeed: 90, staminaDrain: 0.05, lowerSpeed: 160 },
@@ -116,16 +116,30 @@ export const tunables = {
   // Level 4 power: capacity in load units; fuel 0..1 drains at fuelDrain x (idleFuel + load) per s;
   // over capacity for tripAfter s trips; frays past frayAt spark (sparkLoad each, shock within shockReach px)
   power: { capacity: 1, fuelDrain: 0.0025, idleFuel: 0.2, tripAfter: 0.8, sparkLoad: 0.15, frayAt: 0.6, shockReach: 26,
-    rushedFray: 1.5, loads: { lamp: 0.3, lights: 0.15, fridge: 0.25, winch: 0.3, floodlight: 0.2 }, surgeEvery: 18, surgeLoad: 0.25, surgeTime: 1.5,
+    rushedFray: 1.5, loads: { lamp: 0.3, lights: 0.15, fridge: 0.25, winch: 0.3, floodlight: 0.2, outlet: 0.2 }, surgeEvery: 18, surgeLoad: 0.25, surgeTime: 1.5,
     reach: 36, refuelBelow: 0.9, pullTime: 1.2, pullStamina: 0.15, genNoise: 0.01, tapeTime: 1.0, tape: 1 },
   // squirrel (Level 4): runs its deck, chews cable (fray per s), drops acorns on Luke below (every s, x reach), hides up the trunk
   squirrel: { speed: 170, fleeSpeed: 280, w: 18, h: 14, chewRate: 0.02, aggroRange: 150, acornEvery: 3.5, acornRange: 64,
     acornGravity: 900, dropTime: 0.5, hideTime: 10, zapTime: 1.2, scareReach: 52, chewCooldown: 8 },
   objective: { lostBelow: 64 },
 
+  // M16 Express Lane. Mud (level `mud` spans, covered by the board track): foot speed and board top speed multipliers, board balance
+  // cost per s at full speed in it; a kicker ramp's lip throws the board up at speed x slope x kick; bare joists (tile type frame) x frame on foot
+  mud: { foot: 0.55, board: 0.35, balance: 0.3, kick: 4.5, frame: 0.45 },
+  // lumber cart: capacity in load units, tow bar px, reach px for L / S+L; towed on foot it tops out at footMax px/s (less loadSlow x load share);
+  // on the board, top speed x boardTop and charge drain x boardDrain at a full cart (emptyDrain empty); falls at gravity; the load tips on a
+  // spring (spring, damp) kicked by bumps (rad per px/s of landing speed) and hard braking (rad per px/s² over brakeFree); spills past spill rad
+  cart: { capacity: 14, hitch: 40, reach: 30, footMax: 60, loadSlow: 0.3, boardTop: 0.75, boardDrain: 2.5, emptyDrain: 1.3, gravity: 1800,
+    spring: 30, damp: 5, bump: 0.015, brake: 0.008, brakeFree: 1200, spill: 0.55, unhitchRise: 40 },
+  // the lumber truck: loads one item into a cart at its tailgate every loadEvery s (reach px); comes back returnAfter game hours after it
+  // leaves and waits wait hours
+  truck: { loadEvery: 0.5, reach: 70, returnAfter: 3, wait: 1 },
+  // zip line: gravity share along the rope, rolling friction px/s², air drag per px, top speed, grab reach px, hands px below the rope,
+  // what rides along (1 yes), the brake board's stop decel, a stop without it: damage above slamSpeed; the trolley reels back in returnTime s
+  zip: { gain: 1, friction: 20, drag: 0.0011, maxSpeed: 520, reach: 28, hang: 6, carry: { plank: 1, trolley: 1 }, brakeDecel: 1400, slamSpeed: 160, returnTime: 4 },
   // demo mode autopilot (src/game/demo/): title idle s before the demo starts (0 = off), s on the
   // level-complete card, walk / link tolerances, give-up times, the crate pulley's
-  // bedMargin: s to spare when it heads home to bed, bedPace: trip time over a flat run; route cost in px of walking, rest at a ladder foot below climbRest stamina, brace above this sway, set a load down when a raccoon is this close
+  // route cost in px of walking (pulleyCost), bedMargin: s to spare when it heads home to bed, bedPace: trip time over a flat run; rest at a ladder foot below climbRest stamina, brace above this sway, set a load down when a raccoon is this close
   demo: { attractAfter: 30, completeHold: 5, arriveTol: 4, settleSpeed: 60, linkTimeout: 30, stepTimeout: 150, pulleyCost: 300, climbRest: 0.75, braceSway: 0.45, guardRange: 110, repair: 1, seed: 1,
     bedMargin: 12, bedPace: 1.5, hopMin: 220, hopNear: 90, hopTol: 20, hopShort: 56 }, // Mike (2026-12-22, demos with boardHops): ride the board for runs over hopMin px when it is within hopNear; step off hopShort px early
 

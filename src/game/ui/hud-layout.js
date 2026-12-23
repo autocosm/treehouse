@@ -37,11 +37,11 @@ export function createGameHud(sim, font, VIEW, big = font) {
 
   hud.slot('objectives', (ctx) => {
     const lines = objectiveLines(sim).map((l) => ({
-      ...l, s: `${l.done ? '✓' : '→'} ${l.text}${l.progress && !l.done ? ` (${l.progress.filled}/${l.progress.required})` : ''}`,
+      ...l, s: `${l.done ? '✓' : l.timer ? '·' : '→'} ${l.text}${l.progress && !l.done ? ` (${l.progress.filled}/${l.progress.required})` : ''}`,
     }));
     objW = Math.max(...lines.map((l) => font.measure(l.s))) + 10;
     panel(ctx, 6, 6, objW, 6 + lines.length * LH);
-    lines.forEach((l, i) => font.draw(ctx, l.s, 11, 9 + i * LH, l.done ? GOOD : '#ffffff'));
+    lines.forEach((l, i) => font.draw(ctx, l.s, 11, 9 + i * LH, l.done ? GOOD : l.timer ? DIM : '#ffffff'));
   });
   hud.slot('clock', (ctx) => { // far right, 2x
     const wd = workdayOn(sim), cl = `${wd ? `day ${sim.day}  ` : ''}${clockLabel(sim.clock.t)}`, cw = big.measure(cl) + 14;

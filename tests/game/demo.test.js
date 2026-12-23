@@ -3,6 +3,7 @@ import { test, eq, ok } from '../harness.js';
 import { loadDefs, makeSim, readJson, DT } from './helpers.js';
 import { createAutopilot } from '../../src/game/demo/autopilot.js';
 import { floorOf, planRoute, createNav } from '../../src/game/demo/navigate.js';
+import { LEVEL_ORDER } from '../../src/game/progression.js';
 import { exitPressed } from '../../src/game/demo/demo-mode.js';
 
 const L2 = await loadDefs('level-02'), L3 = await loadDefs('level-03');
@@ -81,7 +82,7 @@ test('Level 4 demo started at 9 PM: home to bed in time and still powers up', ()
 });
 
 test('every demo script builds every objective its level lists', async () => {
-  for (let n = 1; n <= 6; n++) {
+  for (let n = 1; n <= LEVEL_ORDER.length; n++) {
     const demo = await readJson(`data/demo/level-0${n}.json`), def = await readJson(`data/levels/level-0${n}.json`), steps = new Set(demo.steps.map((s) => s.build));
     const missed = def.objects.filter((o) => o.type === 'socket' && !steps.has(o.id)).map((o) => o.id);
     eq(missed.join(), '', `level ${n}`);

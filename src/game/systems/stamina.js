@@ -13,7 +13,7 @@ export const staminaSystem = {
     const moving = Math.abs(p.body.vx) > 10;
     const w = p.carry?.weight ?? 0;
     let drain = 0;
-    if (p.carry && (moving || p.fsm.state === 'climb')) drain += S.carryDrain * w;
+    if (p.carry && (moving || (p.fsm.state === 'climb' && p.body.vy !== 0))) drain += S.carryDrain * w; // M16: hanging still with a plank rests too (it never did)
     if (p.fsm.state === 'ramp' && moving && rampClimbSign(p.ramp, p.body.vx) > 0) drain += S.uphillDrain;
     if (p.fsm.state === 'ramp' && moving && rampSurface(p.ramp) === 'rough') drain += T.slope.roughDrain; // M10: bare stringer
     if (p.fsm.state === 'climb' && p.body.vy !== 0) drain += S.climbDrain * (1 + w);

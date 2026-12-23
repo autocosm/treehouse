@@ -1,0 +1,30 @@
+{
+  "level": 7,
+  "tiles": [],
+  "id": "l7-zip",
+  "name": "zip line",
+  "load": 1,
+  "capacity": 10,
+  "requires": [
+    "l7-syc-floor"
+  ],
+  "span": {
+    "x": 3200,
+    "y": 832,
+    "w": 40,
+    "h": 8
+  },
+  "spawns": [
+    {
+      "type": "zipline",
+      "x0": 3218,
+      "y0": 762,
+      "x1": 2650,
+      "y1": 1018,
+      "sag": 24,
+      "top": 832,
+      "bottom": 1088,
+      "brake": "l7-landing"
+    }
+  ]
+}

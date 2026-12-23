@@ -5,7 +5,7 @@
 // pulley crate and the board (ride / carry). M11: a plank in hand rides the board (board.haul).
 // M12: the crate stacks (entities/pulley.js), lumber racks and the tool bucket hook in here; S + L
 // at a toolbox picks it up (heavy: no ladders, no board); it restocks again once set on a workbench
-// socket or back down where it started.
+// socket or back down where it started. M16: the lumber cart, the truck's tailgate and the zip line's top hook in too.
 
 import { socketOpen } from '../entities/socket.js';
 import { spawnItem } from '../entities/material.js';
@@ -18,6 +18,9 @@ import { rackInteract } from '../entities/rack.js';
 import { bucketInteract } from '../entities/bucket.js';
 import { spawnStation } from '../entities/stations.js';
 import { bedInteract } from './workday.js';
+import { cartInteract } from '../entities/cart.js';
+import { zipInteract } from '../entities/zipline.js';
+import { truckInteract } from './deliveries.js';
 
 const near = (fx, fy, x0, x1, y, reach) => fx >= x0 - reach && fx <= x1 + reach && Math.abs(fy - y) <= 40;
 
@@ -42,7 +45,7 @@ export function dropCarried(sim, toss = 0) {
 function setMods(p, T) {
   const C = T.carry;
   const w = (p.carry?.weight ?? 0) * Math.max(0, 1 - T.strength.mitigationPerStep * (p.strength - 1)); // strength softens the load
-  p.mods.speed = Math.pow(C.speedMult, w) * (p.exhausted ? T.stamina.exhaustedSpeed : 1);
+  p.mods.speed = Math.pow(C.speedMult, w) * (p.exhausted ? T.stamina.exhaustedSpeed : 1) * (p.slow?.foot ?? 1); // M16: mud
   p.mods.jump = Math.pow(C.jumpMult, w);
   p.mods.climb = Math.pow(C.climbMult, w);
   p.mods.accel = Math.pow(C.accelMult, w);
@@ -81,7 +84,7 @@ export const carryingSystem = {
   update(sim, dt) {
     const { player: p, T, input: I, world } = sim;
     setMods(p, T);
-    if (p.fsm.state === 'ride' || p.offBoard) { p.locked = false; p.offBoard = false; return; }
+    if (p.fsm.state === 'ride' || p.fsm.state === 'zip' || p.offBoard) { p.locked = false; p.offBoard = false; return; }
     const fx = p.body.x + p.body.w / 2, fy = p.body.y + p.body.h;
     const head = { x: fx, y: p.body.y - 18 };
     p.nearSupplies = false;
@@ -131,6 +134,9 @@ export const carryingSystem = {
       }
       return;
     }
+    if (zipInteract(sim, head, fx, fy, grounded)) return; // M16
+    if (truckInteract(sim, head, fx, fy, grounded)) return;
+    if (cartInteract(sim, head, fx, fy, grounded)) return;
     if (p.carry) {
       if (tool?.type === 'saw' && p.carry.kind === 'beam' && grounded) {
         if (spareOf(sim, 'beam') < 1) { sim.prompts.show('J', 'Needed for the build', head, true); return; } // no spare: cutting would strand the goal

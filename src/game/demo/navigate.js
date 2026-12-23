@@ -21,6 +21,7 @@ export function linkOpen(link, sim) {
   if (link.kind === 'ladder' && p.carry && p.carry.weight > C.ladderMaxWeight) return false; // spent: rest at the foot instead (navigate)
   if (link.needs === 'bridge' && !sim.bridge) return false;
   if (link.needs && link.needs !== 'bridge' && !sim.applied.includes(link.needs)) return false; // an addition id (the loft ladder)
+  if (link.kind === 'zip' && (sim.zip?.trolley !== 'top' || (p.carry && !sim.T.zip.carry[p.carry.kind]))) return false; // M16: trolley up top, a load it takes
   return true;
 }
 
