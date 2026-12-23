@@ -1,0 +1,799 @@
+{
+  "id": "level-08",
+  "name": "Storm Season",
+  "theme": "winter",
+  "clock": {
+    "start": 0.375,
+    "rate": 0.75,
+    "cloud": 0.2
+  },
+  "wind": {
+    "seed": 8,
+    "base": 0.2,
+    "gusts": [
+      {
+        "at": 45,
+        "strength": 0.6,
+        "duration": 3
+      },
+      {
+        "at": 110,
+        "strength": 0.7,
+        "duration": 3
+      }
+    ]
+  },
+  "weather": {
+    "seed": 8,
+    "at": 17,
+    "strikeAt": 18.4,
+    "coldAt": 19.2,
+    "end": 20,
+    "tarp": "l8-tarp",
+    "gutters": "l8-gutters",
+    "roof": {
+      "id": "l8-roofing",
+      "x0": 1728,
+      "x1": 1920,
+      "y": 704,
+      "drifts": 4
+    },
+    "cabin": {
+      "floor": 832,
+      "leaks": [
+        1768,
+        1820,
+        1872
+      ],
+      "closed": [
+        "l8-roofing",
+        "l8-walls",
+        "l8-door"
+      ]
+    }
+  },
+  "supplies": {
+    "rope": true,
+    "tape": true
+  },
+  "delivery": {
+    "plank": 1,
+    "beam": 1
+  },
+  "tileSize": 32,
+  "width": 116,
+  "height": 44,
+  "left": 576,
+  "spawn": {
+    "x": 750,
+    "y": 1312
+  },
+  "raise": {
+    "5": 320,
+    "6": 384
+  },
+  "inherits": [
+    "level-01",
+    "level-02",
+    "level-03",
+    "level-04",
+    "level-05",
+    "level-06",
+    "level-07"
+  ],
+  "defaultInherited": {
+    "level-01": [
+      "l1-landing-1",
+      "l1-landing-2",
+      "l1-flight-a",
+      "l1-treads-a",
+      "l1-flight-b",
+      "l1-treads-b",
+      "l1-flight-c",
+      "l1-treads-c",
+      "l1-top-deck",
+      "l1-handrail",
+      "l1-string-lights"
+    ],
+    "level-02": [
+      "l2-platform-1",
+      "l2-platform-2",
+      "l2-platform-3",
+      "l2-board-lane",
+      "l2-keep-out-sign"
+    ],
+    "level-03": [
+      "l3-board-lane",
+      "l3-bridge-anchor",
+      "l3-bridge-planks",
+      "l3-bridge-railing",
+      "l3-pulley",
+      "l3-second-platform",
+      "l3-hammock",
+      "l3-lumber-rack",
+      "l3-workbench"
+    ],
+    "level-04": [
+      "l4-bucket-rope",
+      "l4-loft",
+      "l4-loft-ladder",
+      "l4-generator-fuel",
+      "l4-generator-start",
+      "l4-cable-ground",
+      "l4-cable-trunk",
+      "l4-cable-bridge",
+      "l4-breaker",
+      "l4-lamp",
+      "l4-power-on",
+      "l4-fridge"
+    ],
+    "level-05": [
+      "l5-flight-1",
+      "l5-treads-1",
+      "l5-flight-2",
+      "l5-treads-2",
+      "l5-flight-3",
+      "l5-treads-3",
+      "l5-flight-4",
+      "l5-treads-4",
+      "l5-tackle",
+      "l5-brace-1",
+      "l5-brace-2",
+      "l5-storey",
+      "l5-staging-rack"
+    ],
+    "level-06": [
+      "l6-cable",
+      "l6-winch",
+      "l6-tower-1",
+      "l6-tower-2",
+      "l6-tower-3",
+      "l6-nest",
+      "l6-telescope",
+      "l6-vane",
+      "l6-gate",
+      "l6-floodlight"
+    ],
+    "level-07": [
+      "l7-track-1",
+      "l7-track-2",
+      "l7-outlet",
+      "l7-syc-posts",
+      "l7-syc-beam",
+      "l7-syc-joists",
+      "l7-syc-floor",
+      "l7-zip",
+      "l7-landing",
+      "l7-kicker"
+    ]
+  },
+  "power": {
+    "route": [
+      "l4-cable-ground",
+      "l4-cable-trunk",
+      "l4-cable-bridge"
+    ]
+  },
+  "mud": [
+    {
+      "x0": 3216,
+      "x1": 3424,
+      "y": 1344
+    }
+  ],
+  "litter": [],
+  "tileTypes": {
+    ".": "empty",
+    "#": "solid",
+    "=": "oneway",
+    "H": "ladder",
+    "^": "hazard",
+    "s": "shelter"
+  },
+  "typeFlags": {
+    "frame": 2,
+    "wall": 32
+  },
+  "ramps": [
+    {
+      "x0": 1143.4,
+      "y0": 1344,
+      "x1": 1024,
+      "y1": 1312,
+      "kind": "terrain",
+      "note": "hill down from the house"
+    }
+  ],
+  "layers": [
+    {
+      "name": "geometry",
+      "rows": [
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################.................................................................................................#",
+        "##################..............................H=........................H=====...................................#",
+        "##################..............................H.........................H........................................#",
+        "##################..............................H.........................H.........sss............................#",
+        "##################..............................H.........................H.........sss............................#",
+        "##################..............................H.........................H.........sss............................#",
+        "##################..............................H.........................H.........sss............................#",
+        "##################..............................H.........................H.........sss............................#",
+        "################################................H.........................H.........sss............................#",
+        "####################################################################################################################",
+        "####################################################################################################################"
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "type": "house",
+      "x": 584,
+      "y": 1312,
+      "w": 224,
+      "h": 160
+    },
+    {
+      "type": "poplar",
+      "id": "stair-tree",
+      "species": "tulip poplar",
+      "x": 1508,
+      "y": 1344,
+      "trunkW": 48,
+      "canopyY": 700,
+      "canopyW": 260,
+      "canopyH": 180,
+      "note": "M15: its crown sits between the spiral stair's top and the crow's nest, a mast above it"
+    },
+    {
+      "type": "support",
+      "kind": "ledger",
+      "x0": 1572,
+      "y0": 1100,
+      "x1": 1526,
+      "y1": 1100,
+      "note": "the old ladder's top step"
+    },
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 2406,
+      "y0": 1097,
+      "x1": 2406,
+      "y1": 1344,
+      "knees": "right"
+    },
+    {
+      "type": "support",
+      "kind": "post",
+      "x0": 2554,
+      "y0": 1097,
+      "x1": 2554,
+      "y1": 1344,
+      "knees": "left"
+    },
+    {
+      "type": "oak",
+      "x": 2010,
+      "y": 1344,
+      "trunkW": 80,
+      "canopyY": 764,
+      "canopyW": 460,
+      "canopyH": 520
+    },
+    {
+      "type": "oak",
+      "x": 2690,
+      "y": 1344,
+      "trunkW": 90,
+      "canopyY": 984,
+      "canopyW": 460,
+      "canopyH": 280
+    },
+    {
+      "type": "playhouse",
+      "x": 1860,
+      "y": 1344
+    },
+    {
+      "type": "shed",
+      "x": 2920,
+      "y": 1344,
+      "w": 150,
+      "h": 112
+    },
+    {
+      "type": "generator",
+      "x": 2830,
+      "y": 1344
+    },
+    {
+      "type": "saw",
+      "x": 1150,
+      "y": 1344
+    },
+    {
+      "type": "toolbox",
+      "x": 1220,
+      "y": 1344
+    },
+    {
+      "type": "toolbox",
+      "x": 2160,
+      "y": 1344
+    },
+    {
+      "type": "toolbox",
+      "x": 2884,
+      "y": 1344
+    },
+    {
+      "type": "outlet",
+      "x": 650,
+      "y": 1312
+    },
+    {
+      "type": "board",
+      "x": 700,
+      "y": 1312
+    },
+    {
+      "type": "neighborFence",
+      "x": 3140,
+      "y": 1344
+    },
+    {
+      "type": "limb",
+      "id": "l5-oak-limb-1",
+      "tree": "oak",
+      "x0": 1972,
+      "y0": 846,
+      "x1": 1736,
+      "y1": 836.8,
+      "r": 8,
+      "state": "active",
+      "litter": 0.3
+    },
+    {
+      "type": "limb",
+      "id": "l5-oak-limb-2",
+      "tree": "oak",
+      "x0": 1972,
+      "y0": 860,
+      "x1": 1790,
+      "y1": 852.1,
+      "r": 6,
+      "state": "active"
+    },
+    {
+      "type": "toolbox",
+      "x": 1880,
+      "y": 1088,
+      "note": "Mike (2026-12-22, a shorter Level 5): nails up on the main platform, no trip down for every restock"
+    },
+    {
+      "type": "sycamore",
+      "id": "sycamore",
+      "species": "American sycamore",
+      "x": 3300,
+      "y": 1344,
+      "trunkW": 56,
+      "canopyY": 600,
+      "canopyW": 260,
+      "canopyH": 200,
+      "note": "M16: the big tree in the back lot; the tower frames round it"
+    },
+    {
+      "type": "backFence",
+      "x": 3448,
+      "y": 1344,
+      "w": 120,
+      "gate": [
+        3428,
+        3488
+      ],
+      "note": "the back fence, its gate onto the alley"
+    },
+    {
+      "type": "alley",
+      "x": 3488,
+      "y": 1344,
+      "note": "the far curb: gravel alley where the truck parks"
+    },
+    {
+      "type": "cart",
+      "x": 840,
+      "y": 1312,
+      "note": "the lumber cart, by the house: S + L hitches it"
+    },
+    {
+      "type": "lumberPile",
+      "x": 968,
+      "y": 1312,
+      "material": "beam",
+      "count": 1,
+      "w": 56,
+      "curb": true
+    },
+    {
+      "type": "lumberPile",
+      "x": 904,
+      "y": 1312,
+      "material": "plank",
+      "count": 1,
+      "w": 40,
+      "curb": true
+    },
+    {
+      "type": "lumberPile",
+      "x": 1592,
+      "y": 1088,
+      "material": "beam",
+      "count": 2,
+      "w": 56,
+      "note": "the cabin kit, on the main platform by the winch"
+    },
+    {
+      "type": "lumberPile",
+      "x": 1672,
+      "y": 1088,
+      "material": "plank",
+      "count": 3,
+      "w": 40
+    },
+    {
+      "type": "lumberPile",
+      "x": 1724,
+      "y": 1088,
+      "material": "panel",
+      "count": 2,
+      "w": 44,
+      "note": "steel roofing: a sail in the wind"
+    },
+    {
+      "type": "toolbox",
+      "x": 1664,
+      "y": 832
+    },
+    {
+      "type": "pickup",
+      "kind": "hat",
+      "x": 610,
+      "y": 1312
+    },
+    {
+      "type": "pickup",
+      "kind": "rubber",
+      "x": 1850,
+      "y": 1088
+    },
+    {
+      "type": "pickup",
+      "kind": "heart",
+      "x": 1500,
+      "y": 512,
+      "note": "up in the crow's nest"
+    },
+    {
+      "type": "item",
+      "kind": "tarp",
+      "x": 3024,
+      "y": 1344,
+      "note": "by the shed"
+    },
+    {
+      "type": "item",
+      "kind": "battery",
+      "x": 2950,
+      "y": 1344,
+      "note": "the battery bank, in the shed's doorway"
+    },
+    {
+      "type": "item",
+      "kind": "gascan",
+      "x": 2780,
+      "y": 1344
+    },
+    {
+      "type": "item",
+      "kind": "door",
+      "x": 1830,
+      "y": 1344,
+      "note": "the old pink door, against the playhouse: too heavy for a ladder"
+    },
+    {
+      "type": "item",
+      "kind": "gutter",
+      "x": 1100,
+      "y": 1304,
+      "note": "lands on the slope below the house"
+    },
+    {
+      "type": "item",
+      "kind": "heater",
+      "x": 880,
+      "y": 1312
+    },
+    {
+      "type": "item",
+      "kind": "shovel",
+      "x": 796,
+      "y": 1312,
+      "note": "the snow shovel, by the house door"
+    },
+    {
+      "type": "item",
+      "kind": "lantern",
+      "x": 1636,
+      "y": 832,
+      "note": "hers"
+    },
+    {
+      "type": "raccoonSpawn",
+      "x": 1560,
+      "y": 832,
+      "patrol": [
+        1548,
+        1716
+      ],
+      "arrives": "storm",
+      "gnaws": "l8-door",
+      "gnawAt": 1748,
+      "note": "comes in out of the rain: paws at the cabin door"
+    },
+    {
+      "type": "squirrelSpawn",
+      "x": 1890,
+      "y": 832,
+      "patrol": [
+        1740,
+        1912
+      ],
+      "home": 1900,
+      "nest": "l8-walls",
+      "note": "nests in the wall insulation when it storms, and chews the wiring in there"
+    },
+    {
+      "type": "socket",
+      "id": "l8-tarp",
+      "x": 2806,
+      "y": 1344,
+      "w": 48,
+      "accepts": "tarp",
+      "cost": {
+        "rope": 1
+      },
+      "addition": "l8-tarp",
+      "requires": [],
+      "required": true,
+      "verb": "Tie tarp",
+      "note": "the generator, out of the rain: bare, it trips"
+    },
+    {
+      "type": "socket",
+      "id": "l8-battery",
+      "x": 1912,
+      "y": 1088,
+      "w": 32,
+      "accepts": "battery",
+      "cost": {
+        "tape": 1
+      },
+      "addition": "l8-battery",
+      "requires": [],
+      "required": true,
+      "verb": "Wire battery",
+      "note": "the power upgrade (Mike): a battery bank and a bigger breaker: more load before it trips, and the lamp stays lit in an outage"
+    },
+    {
+      "type": "socket",
+      "id": "l8-posts",
+      "x": 1740,
+      "y": 832,
+      "w": 48,
+      "accepts": "beam",
+      "cost": {
+        "nails": 2
+      },
+      "addition": "l8-posts",
+      "requires": [],
+      "required": true,
+      "verb": "Set posts",
+      "ghost": {
+        "type": "deck",
+        "y": 704,
+        "h": 8
+      },
+      "note": "the cabin's corner posts, and a ladder up the west side"
+    },
+    {
+      "type": "socket",
+      "id": "l8-beam",
+      "x": 1800,
+      "y": 832,
+      "w": 48,
+      "accepts": "beam",
+      "cost": {
+        "nails": 2
+      },
+      "addition": "l8-beam",
+      "requires": [
+        "l8-posts"
+      ],
+      "required": true,
+      "verb": "Set beam",
+      "ghost": {
+        "type": "deck",
+        "y": 712,
+        "h": 8
+      },
+      "note": "the roof beam across the post tops"
+    },
+    {
+      "type": "socket",
+      "id": "l8-rafters",
+      "x": 1728,
+      "y": 704,
+      "w": 64,
+      "accepts": "plank",
+      "cost": {
+        "nails": 2
+      },
+      "addition": "l8-rafters",
+      "requires": [
+        "l8-beam"
+      ],
+      "required": true,
+      "verb": "Lay rafters",
+      "note": "one plank for the row of rafters: walkable, slowly"
+    },
+    {
+      "type": "socket",
+      "id": "l8-roofing",
+      "x": 1728,
+      "y": 704,
+      "w": 192,
+      "accepts": "panel",
+      "cost": {
+        "nails": 1
+      },
+      "addition": "l8-roofing",
+      "requires": [
+        "l8-rafters"
+      ],
+      "required": true,
+      "verb": "Screw down",
+      "count": 2,
+      "note": "two sheets of steel roofing"
+    },
+    {
+      "type": "socket",
+      "id": "l8-walls",
+      "x": 1784,
+      "y": 832,
+      "w": 72,
+      "accepts": "plank",
+      "cost": {
+        "nails": 1
+      },
+      "addition": "l8-walls",
+      "requires": [
+        "l8-roofing"
+      ],
+      "required": true,
+      "verb": "Board up",
+      "count": 2,
+      "note": "the walls, insulated and wired from the breaker"
+    },
+    {
+      "type": "socket",
+      "id": "l8-door",
+      "x": 1728,
+      "y": 832,
+      "w": 32,
+      "accepts": "door",
+      "cost": {
+        "nails": 1
+      },
+      "addition": "l8-door",
+      "requires": [
+        "l8-walls"
+      ],
+      "required": true,
+      "verb": "Hang door",
+      "note": "the playhouse's pink door"
+    },
+    {
+      "type": "socket",
+      "id": "l8-lantern",
+      "x": 1684,
+      "y": 832,
+      "w": 32,
+      "accepts": "lantern",
+      "cost": {},
+      "addition": "l8-lantern",
+      "requires": [
+        "l8-door",
+        "weather:storm",
+        "weather:clear"
+      ],
+      "required": true,
+      "verb": "Hang lantern",
+      "note": "her lantern on the porch, once the storm and the snow are dealt with"
+    },
+    {
+      "type": "socket",
+      "id": "l8-gutters",
+      "x": 1890,
+      "y": 832,
+      "w": 40,
+      "accepts": "gutter",
+      "cost": {
+        "nails": 1
+      },
+      "addition": "l8-gutters",
+      "requires": [
+        "l8-roofing"
+      ],
+      "required": false,
+      "verb": "Hang gutter",
+      "note": "fewer leaks, and less ice on the stairs"
+    },
+    {
+      "type": "socket",
+      "id": "l8-heater",
+      "x": 1868,
+      "y": 832,
+      "w": 24,
+      "accepts": "heater",
+      "cost": {},
+      "addition": "l8-heater",
+      "requires": [
+        "l8-walls"
+      ],
+      "required": false,
+      "verb": "Plug in",
+      "note": "dries the cabin and melts some of the snow; hauling on the winch beside it overloads the breaker (the battery bank covers it for a while)"
+    }
+  ],
+  "objectives": {
+    "main": "l8-main",
+    "extras": [
+      "l8-gutters",
+      "l8-heater"
+    ]
+  },
+  "beat": "l8.beat.storm",
+  "teaser": "l9.teaser.code",
+  "notes": "M17. Level 7's map, no bigger. A cabin on the second storey: posts, beam, rafters, steel roofing, walls, the playhouse's pink door; a tarp on the generator, a battery bank on the breaker. Rain at 5 PM, a lightning strike at 6:24 (the street goes dark, the breaker trips), snow from 8 PM. Next morning: shovel the roof, hang the lantern. Extras: gutters, space heater."
+}

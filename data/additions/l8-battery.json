@@ -1,0 +1,15 @@
+{
+  "level": 8,
+  "tiles": [],
+  "spawns": [
+    {
+      "type": "battery",
+      "x": 1928,
+      "y": 1088
+    }
+  ],
+  "id": "l8-battery",
+  "name": "battery bank",
+  "load": 0,
+  "requires": []
+}

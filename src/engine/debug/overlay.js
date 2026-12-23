@@ -37,6 +37,8 @@ export function createOverlay({ root = null, onShow = null } = {}) {
     value(name, v, sec = section) { put(sec, name, { text: typeof v === 'number' && !Number.isInteger(v) ? v.toFixed(2) : String(v) }); },
     /** A 0..1 meter row with its value, an optional note (band, units) and colour. */
     meter(name, v, { note = '', color = null, sec = section } = {}) { put(sec, name, { v: Math.max(0, Math.min(1, Number(v) || 0)), note, color }); },
+    /** A small line graph row. @param {string} name @param {{color: string, values: number[]}[]} lines each 0..1, oldest first */
+    graph(name, lines, sec = section) { put(sec, name, { text: '', lines }); },
     /** The rows as plain data (tests, and the panel). */
     /** Rows set in the last ~half second (stale ones, like the board after stepping off, drop out). */
     rows: () => [...rows].map(([sec, m]) => ({ section: sec, rows: [...m].filter(([, r]) => tick - r.tick < 30).map(([name, r]) => ({ name, ...r })) })).filter((s) => s.rows.length),
@@ -85,6 +87,7 @@ function drawPanel(panel, g, sections) {
         g.fillStyle = r.color ?? meterColor(r.v); g.fillRect(x + 78, y - 7, Math.round(64 * r.v), 7);
         g.fillStyle = '#f4ead2'; g.fillText(r.v.toFixed(2), x + 148, y);
         g.fillStyle = '#ffe25a'; g.fillText(String(r.note).slice(0, 10), x + 182, y);
+      } else if (r.lines) { y = drawGraph(g, r.lines, x + 78, y);
       } else {
         g.fillStyle = '#f4ead2';
         g.fillText(r.text.slice(0, 28), x + 78, y);
@@ -93,4 +96,16 @@ function drawPanel(panel, g, sections) {
     }
     y += 4;
   }
+}
+
+/** Lines over time in a 160 x 32 box; returns the y the next row starts from. */
+function drawGraph(g, lines, x, y) {
+  const w = 160, h = 32, top = y - 7;
+  g.fillStyle = '#2a2533'; g.fillRect(x, top, w, h);
+  for (const l of lines) {
+    g.strokeStyle = l.color; g.beginPath();
+    l.values.forEach((v, i) => { const px = x + (i / Math.max(1, l.values.length - 1)) * w, py = top + h - Math.max(0, Math.min(1, v)) * h; if (i) g.lineTo(px, py); else g.moveTo(px, py); });
+    g.stroke();
+  }
+  return y + h - 8;
 }

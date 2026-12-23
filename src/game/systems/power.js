@@ -9,7 +9,9 @@
 // M15 (Level 6): the electric winch draws power.loads.winch while it hauls, and the motion
 // floodlight (addition spawn {type: 'floodlight', x, y, x0, x1, groundY}) lights for flood.hold s after
 // motion in its cone at night (Luke, or the coyote, which it scares off), drawing loads.floodlight.
-// Feel values: tunables.power, tunables.flood. Milestone: Level 4, M15.
+// M17 (Level 8): the space heater draws power.loads.heater all the time but in eco mode, so hauling on the
+// winch beside it trips the breaker. The battery bank (Mike, 2026-12-23) comes with a bigger breaker, and covers load over the breaker's capacity
+// until it is flat, charges from what is spare, and keeps the lamp lit while the power is out. Feel values: tunables.power, battery, flood. Milestone: Level 4, M15.
 
 import { hurt } from './damage.js';
 
@@ -26,6 +28,8 @@ export function createPower(sim) {
     lamp: (sp) => { P.devices.push({ kind: 'lamp', x: sp.x, y: sp.y, wire: sp.wire ?? null }); },
     fridge: (sp) => { P.devices.push({ kind: 'fridge', x: sp.x, y: sp.y }); },
     floodlight: (sp) => { P.devices.push({ kind: 'floodlight', x: sp.x, y: sp.y, x0: sp.x0, x1: sp.x1, groundY: sp.groundY, lit: 0 }); }, // M15
+    battery: (sp) => { P.battery = { x: sp.x, y: sp.y, charge: sim.T.battery.start, using: false }; }, // M17
+    heater: (sp) => { P.devices.push({ kind: 'heater', x: sp.x, y: sp.y }); }, // M17
   });
   sim.events.on('additionApplied', ({ def, quality }) => {
     for (const sp of def.spawns ?? []) {
@@ -81,7 +85,8 @@ export function chewRun(sim, id, amount) {
 function deviceLoad(sim) {
   const L = sim.T.power.loads;
   let n = 0;
-  for (const d of sim.power.devices) n += d.kind === 'floodlight' ? (d.lit > 0 ? L.floodlight : 0) : L[d.kind] ?? 0;
+  const eco = sim.power.surge > 0 || sim.power.devices.some((d) => d.kind === 'floodlight' && d.lit > 0); // M17: the heater's eco mode gives way to those two, not to the winch
+  for (const d of sim.power.devices) n += d.kind === 'floodlight' ? (d.lit > 0 ? L.floodlight : 0) : d.kind === 'heater' && eco ? 0 : L[d.kind] ?? 0;
   if (sim.winch?.hoisting) n += L.winch; // M15: the winch's motor while it hauls
   for (const o of sim.outlets ?? []) if (o.power && o.charging) n += L.outlet; // M16: the shed outlet charging a board
   for (const id of sim.world.query('deco')) if (sim.world.get(id, 'deco').type === 'lights') n += L.lights;
@@ -132,6 +137,7 @@ export const powerSystem = {
     if (g.running && g.fuel <= 0) { g.running = false; sim.say(sim.player, 'Out of gas.'); sim.events.emit('power:out', {}); }
     P.energized = g.running && !P.tripped;
     P.live = P.energized && connected(sim) && !!P.breaker && P.on;
+    P.backup = !P.live && P.on && P.battery?.charge > 0; // M17: the battery keeps the lamp lit while the breaker or the generator is out
     // the fridge's compressor kicks in now and then
     const fridge = P.live && P.devices.some((d) => d.kind === 'fridge');
     P.surgeT = fridge ? P.surgeT + dt : 0;
@@ -141,7 +147,8 @@ export const powerSystem = {
     if (P.energized && Object.values(P.runs).some((r) => r.fray >= 1)) { trip(sim, 'Short circuit!'); P.energized = P.live = false; } // a run frayed through
     const sparks = P.energized ? fraySpots(sim) : [];
     P.load = (P.live ? deviceLoad(sim) + (P.surge > 0 ? W.surgeLoad : 0) : 0) + sparks.length * W.sparkLoad;
-    if (P.energized && P.load > W.capacity) { P.over += dt; if (P.over >= W.tripAfter) trip(sim, 'Overload! Breaker tripped.'); }
+    const over = runBattery(sim, dt);
+    if (P.energized && over) { P.over += dt; if (P.over >= W.tripAfter) trip(sim, 'Overload! Breaker tripped.'); }
     else P.over = 0;
     if (g.running) { g.fuel = Math.max(0, g.fuel - W.fuelDrain * (W.idleFuel + P.load) * dt); sim.noise(W.genNoise * dt); }
     // live sparks bite
@@ -151,10 +158,32 @@ export const powerSystem = {
       if (p.armor.rubber) continue;
       if (hurt(sim, T.damage.shock, 'shock', s.x)) sim.say(p, 'ZZT! Live wire!');
     }
-    sim.values.load = P.load / W.capacity;
+    sim.values.load = P.load / breakerLimit(sim);
     sim.values.fuel = g.fuel;
   },
 };
+
+/** What the breaker carries before it is overloaded: more once the battery bank and its bigger breaker are wired in (M17). */
+export const breakerLimit = (sim) => sim.T.power.capacity + (sim.power?.battery ? sim.T.battery.breaker : 0);
+
+/**
+ * M17: the battery bank. Load over the breaker's capacity comes out of it, so nothing trips until it is flat; spare capacity charges
+ * it back up. While the power is out it runs the lamp. @returns {boolean} overloaded with nothing left to cover it
+ */
+function runBattery(sim, dt) {
+  const P = sim.power, B = P.battery, K = sim.T.battery, extra = P.load - breakerLimit(sim);
+  if (!B) return extra > 0;
+  B.using = false;
+  if (P.backup) { B.using = true; B.charge = Math.max(0, B.charge - (K.lamp / K.size) * dt); return false; }
+  if (!P.energized) return false;
+  if (extra <= 0) { B.charge = Math.min(1, B.charge + (Math.min(-extra, K.chargeMax) / K.size) * dt); return false; }
+  B.using = B.charge > 0;
+  B.charge = Math.max(0, B.charge - (extra / K.size) * dt);
+  return !B.using;
+}
+
+/** Is the lamp lit: mains, or the battery bank's backup? */
+export const lampLit = (sim) => !!(sim.power?.live || sim.power?.backup);
 
 /** M15: motion in a floodlight's cone at night (Luke, or a coyote out of its den) lights it for flood.hold s. */
 function updateFloodlights(sim, dt) {
@@ -176,8 +205,10 @@ export function debugPower(sim, overlay) {
   overlay.section('POWER');
   overlay.value('generator', `${P.gen.running ? 'running' : P.gen.started ? 'stalled' : 'off'}${P.tripped ? ' · TRIPPED' : ''}${P.live ? ' · live' : ''}`);
   overlay.meter('fuel', P.gen.fuel, { color: '#e0a04a' });
-  overlay.meter('load', Math.min(1, P.load / W.capacity), { note: `${P.load.toFixed(2)}/${W.capacity}${P.over > 0 ? ' OVER' : ''}`, color: P.load > W.capacity ? '#ff5a4a' : '#8fe08a' });
+  const cap = breakerLimit(sim);
+  overlay.meter('load', Math.min(1, P.load / cap), { note: `${P.load.toFixed(2)}/${cap.toFixed(2)}${P.over > 0 ? ' OVER' : ''}`, color: P.load > cap ? '#ff5a4a' : '#8fe08a' });
   for (const r of Object.values(P.runs)) overlay.meter(r.id.replace('l4-cable-', 'fray '), r.fray, { color: r.fray >= W.frayAt ? '#ff5a4a' : '#ffd24a' });
+  if (P.battery) overlay.meter('battery', P.battery.charge, { color: '#7ad0c0', note: P.backup ? 'BACKUP' : P.battery.using ? 'covering' : '' });
   overlay.value('breaker', P.breaker ? (P.on ? 'on' : 'off') : 'not mounted');
   if (P.lastTrip) overlay.value('last trip', P.lastTrip);
   for (const d of P.devices) if (d.kind === 'floodlight') { overlay.box(d.x0, d.y, d.x1 - d.x0, d.groundY - d.y, d.lit > 0 ? '#ff0' : '#776'); overlay.label(d.x0, d.y - 10, `flood ${d.lit > 0 ? `lit ${d.lit.toFixed(1)}s` : 'dark'}`); }

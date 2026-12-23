@@ -6,6 +6,8 @@
 // M14: falling leaves. A level's `leaves` {rate} drops litter on every span all the time, faster in
 // wind (up to each span's `max`, default 1), so a swept deck gets slick again; sweeping is upkeep.
 
+import { weatherGrip } from './weather.js';
+
 /** Litter under the feet: a span on this walk line, or the live limb Luke is on. */
 function litterAt(sim, fx, fy) {
   const p = sim.player;
@@ -36,7 +38,7 @@ export function createGrip(sim) {
       if (fall) { const k = fall * (1 + s.T.grip.leafWind * (s.values.wind ?? 0)) * dt; for (const q of s.litter) q.amount = Math.min(q.max ?? 1, q.amount + k); s.leafFall = fall * (1 + s.T.grip.leafWind * (s.values.wind ?? 0)); }
       const p = s.player, G = s.T.grip, fx = p.body.x + p.body.w / 2, fy = p.body.y + p.body.h;
       const here = p.onGround ? litterAt(s, fx, fy) : null;
-      p.grip = here ? gripFor(s.T, here.amount) : 1;
+      p.grip = (here ? gripFor(s.T, here.amount) : 1) * weatherGrip(s); // M17: wet and icy decks
       s.values.grip = p.grip;
       // a beam can slip on bad footing while moving
       if (p.carry?.kind === 'beam' && p.grip < G.slipBelow && Math.abs(p.body.vx) > s.T.runSpeed * G.slipSpeed) {

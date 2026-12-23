@@ -1,0 +1,22 @@
+{
+  "level": 8,
+  "tiles": [
+    {
+      "layer": "geometry",
+      "x": 54,
+      "y": 22,
+      "w": 6,
+      "h": 1,
+      "type": "oneway"
+    }
+  ],
+  "spawns": [],
+  "id": "l8-roofing",
+  "name": "cabin roof",
+  "load": 2,
+  "capacity": 8,
+  "requires": [
+    "l8-rafters"
+  ],
+  "metal": true
+}

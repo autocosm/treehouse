@@ -14,5 +14,6 @@ Never call getImageData, ctx.filter or shadowBlur during play; round every draw 
 | [`pixelfont.js`](pixelfont.js) | Bitmap font from assets/fonts JSON: per-colour atlas baked on first use, measure without a canvas, align, lowercase fallback | done (M6) |
 | [`lighting.js`](lighting.js) | Half-resolution darkness overlay: ambient fill, coloured radial light cut-outs (max 24), multiplied over the world, lightning flash | done (M6) |
 | [`particles.js`](particles.js) | Fixed pool (default 400), data presets, wind push, seeded rand passed in (render side) | done (M6) |
+| [`precip.js`](precip.js) | `drawPrecip` (M17): rain streaks and snowflakes at two depths, worked out from the time alone (no pool), slanted by the wind, kept out of `covers` rects | done (M17) |
 
 Import from [`index.js`](index.js) (game code goes through `src/game/engine.js`).

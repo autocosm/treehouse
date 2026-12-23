@@ -4,7 +4,7 @@ import { createBackdrop } from '../../src/game/art/backdrop.js';
 import { PHASES, PLATE_ORDER } from '../../src/game/art/themes.js';
 import { tunables } from '../../src/game/tunables.js';
 
-const LEVELS = ['level-01', 'level-02', 'level-03', 'level-04', 'level-05', 'level-06', 'level-07'];
+const LEVELS = ['level-01', 'level-02', 'level-03', 'level-04', 'level-05', 'level-06', 'level-07', 'level-08'];
 const SETS = ['afternoon', 'dusk', 'overcast', 'autumn', 'lateautumn', 'frost', 'winter', 'spring'];
 const isNode = typeof process !== 'undefined' && process.versions?.node;
 const exists = async (rel) => {

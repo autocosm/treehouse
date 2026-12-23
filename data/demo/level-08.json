@@ -1,0 +1,526 @@
+{
+  "level": "level-08",
+  "notes": "Happy path for Level 8 on top of Levels 1-7. Ride the board to the shed, tarp the generator, then the cabin from the kit on the main platform (winch the beams up): posts, beam, rafters, roofing, walls. Carry the pink door up the stairs, hang the gutters and plug in the heater (extras too). Ride out the storm (leaks, breaker, pests), go to bed at 8 PM, shovel the roof in the morning and hang the lantern.",
+  "boardHops": true,
+  "hoistCost": 100,
+  "floors": {
+    "ground": {
+      "y": [
+        1300,
+        1404
+      ],
+      "x": [
+        0,
+        3680
+      ]
+    },
+    "landing1": {
+      "y": [
+        1240,
+        1256
+      ],
+      "x": [
+        1630,
+        1762
+      ]
+    },
+    "landing2": {
+      "y": [
+        1144,
+        1160
+      ],
+      "x": [
+        1340,
+        1442
+      ]
+    },
+    "top": {
+      "y": [
+        1080,
+        1096
+      ],
+      "x": [
+        1530,
+        1956
+      ]
+    },
+    "top2": {
+      "y": [
+        1080,
+        1096
+      ],
+      "x": [
+        2362,
+        2700
+      ]
+    },
+    "loft": {
+      "y": [
+        952,
+        968
+      ],
+      "x": [
+        1760,
+        1920
+      ]
+    },
+    "w1": {
+      "y": [
+        1016,
+        1032
+      ],
+      "x": [
+        1204,
+        1484
+      ]
+    },
+    "e1": {
+      "y": [
+        952,
+        968
+      ],
+      "x": [
+        1526,
+        1740
+      ]
+    },
+    "w2": {
+      "y": [
+        888,
+        904
+      ],
+      "x": [
+        1268,
+        1484
+      ]
+    },
+    "storey": {
+      "y": [
+        822,
+        846
+      ],
+      "x": [
+        1526,
+        1996
+      ]
+    },
+    "nest": {
+      "y": [
+        504,
+        520
+      ],
+      "x": [
+        1404,
+        1604
+      ]
+    },
+    "syc": {
+      "y": [
+        824,
+        840
+      ],
+      "x": [
+        3168,
+        3424
+      ]
+    },
+    "roof": {
+      "y": [
+        696,
+        712
+      ],
+      "x": [
+        1690,
+        1930
+      ]
+    }
+  },
+  "links": [
+    {
+      "from": "ground",
+      "to": "landing1",
+      "kind": "stair",
+      "at": 1284,
+      "exit": 1640,
+      "hold": [
+        "up"
+      ]
+    },
+    {
+      "from": "landing1",
+      "to": "landing2",
+      "kind": "stair",
+      "at": 1740,
+      "exit": 1386,
+      "hold": [
+        "up"
+      ]
+    },
+    {
+      "from": "landing2",
+      "to": "top",
+      "kind": "stair",
+      "at": 1364,
+      "exit": 1599,
+      "hold": [
+        "up"
+      ]
+    },
+    {
+      "from": "top",
+      "to": "landing2",
+      "kind": "stair",
+      "at": 1595,
+      "exit": 1360,
+      "hold": [
+        "down"
+      ]
+    },
+    {
+      "from": "landing2",
+      "to": "landing1",
+      "kind": "stair",
+      "at": 1389,
+      "exit": 1744,
+      "hold": [
+        "down"
+      ]
+    },
+    {
+      "from": "landing1",
+      "to": "ground",
+      "kind": "stair",
+      "at": 1635,
+      "exit": 1280,
+      "hold": [
+        "down"
+      ]
+    },
+    {
+      "from": "ground",
+      "to": "top",
+      "kind": "ladder",
+      "at": 1552,
+      "exit": 1552,
+      "hold": [
+        "up"
+      ]
+    },
+    {
+      "from": "top",
+      "to": "ground",
+      "kind": "ladder",
+      "at": 1552,
+      "exit": 1552,
+      "hold": [
+        "down"
+      ]
+    },
+    {
+      "from": "top",
+      "to": "top2",
+      "kind": "bridge",
+      "at": 1946,
+      "exit": 2404,
+      "hold": [
+        "right"
+      ],
+      "needs": "bridge"
+    },
+    {
+      "from": "top2",
+      "to": "top",
+      "kind": "bridge",
+      "at": 2404,
+      "exit": 1946,
+      "hold": [
+        "left"
+      ],
+      "needs": "bridge"
+    },
+    {
+      "from": "ground",
+      "to": "top2",
+      "kind": "ladder",
+      "at": 2384,
+      "exit": 2384,
+      "hold": [
+        "up"
+      ]
+    },
+    {
+      "from": "top2",
+      "to": "ground",
+      "kind": "ladder",
+      "at": 2384,
+      "exit": 2384,
+      "hold": [
+        "down"
+      ]
+    },
+    {
+      "from": "top",
+      "to": "loft",
+      "kind": "ladder",
+      "at": 1776,
+      "exit": 1776,
+      "hold": [
+        "up"
+      ],
+      "needs": "l4-loft-ladder"
+    },
+    {
+      "from": "loft",
+      "to": "top",
+      "kind": "ladder",
+      "at": 1776,
+      "exit": 1776,
+      "hold": [
+        "down"
+      ],
+      "needs": "l4-loft-ladder"
+    },
+    {
+      "from": "top",
+      "to": "w1",
+      "kind": "stair",
+      "at": 1637,
+      "exit": 1402,
+      "hold": [
+        "up"
+      ],
+      "needs": "l5-flight-1"
+    },
+    {
+      "from": "w1",
+      "to": "top",
+      "kind": "stair",
+      "at": 1405,
+      "exit": 1641,
+      "hold": [
+        "down"
+      ],
+      "needs": "l5-flight-1"
+    },
+    {
+      "from": "w1",
+      "to": "e1",
+      "kind": "stair",
+      "at": 1371,
+      "exit": 1607,
+      "hold": [
+        "up"
+      ],
+      "needs": "l5-flight-2"
+    },
+    {
+      "from": "e1",
+      "to": "w1",
+      "kind": "stair",
+      "at": 1602,
+      "exit": 1367,
+      "hold": [
+        "down"
+      ],
+      "needs": "l5-flight-2"
+    },
+    {
+      "from": "e1",
+      "to": "w2",
+      "kind": "stair",
+      "at": 1637,
+      "exit": 1402,
+      "hold": [
+        "up"
+      ],
+      "needs": "l5-flight-3"
+    },
+    {
+      "from": "w2",
+      "to": "e1",
+      "kind": "stair",
+      "at": 1405,
+      "exit": 1641,
+      "hold": [
+        "down"
+      ],
+      "needs": "l5-flight-3"
+    },
+    {
+      "from": "w2",
+      "to": "storey",
+      "kind": "stair",
+      "at": 1371,
+      "exit": 1607,
+      "hold": [
+        "up"
+      ],
+      "needs": "l5-flight-4"
+    },
+    {
+      "from": "storey",
+      "to": "w2",
+      "kind": "stair",
+      "at": 1602,
+      "exit": 1367,
+      "hold": [
+        "down"
+      ],
+      "needs": "l5-flight-4"
+    },
+    {
+      "from": "storey",
+      "to": "nest",
+      "kind": "ladder",
+      "at": 1584,
+      "exit": 1584,
+      "hold": [
+        "up"
+      ],
+      "needs": "l6-tower-3"
+    },
+    {
+      "from": "nest",
+      "to": "storey",
+      "kind": "ladder",
+      "at": 1584,
+      "exit": 1584,
+      "hold": [
+        "down"
+      ],
+      "needs": "l6-tower-3"
+    },
+    {
+      "from": "ground",
+      "to": "syc",
+      "kind": "ladder",
+      "at": 3184,
+      "exit": 3204,
+      "hold": [
+        "up"
+      ],
+      "needs": "l7-syc-posts"
+    },
+    {
+      "from": "syc",
+      "to": "ground",
+      "kind": "ladder",
+      "at": 3184,
+      "exit": 3184,
+      "hold": [
+        "down"
+      ],
+      "needs": "l7-syc-posts"
+    },
+    {
+      "from": "syc",
+      "to": "top2",
+      "kind": "zip",
+      "at": 3218,
+      "exit": 2650,
+      "hold": [
+        "interact"
+      ],
+      "needs": "l7-zip",
+      "cost": 100
+    },
+    {
+      "from": "storey",
+      "to": "roof",
+      "kind": "ladder",
+      "at": 1712,
+      "exit": 1712,
+      "hold": [
+        "up"
+      ],
+      "needs": "l8-posts"
+    },
+    {
+      "from": "roof",
+      "to": "storey",
+      "kind": "ladder",
+      "at": 1712,
+      "exit": 1712,
+      "hold": [
+        "down"
+      ],
+      "needs": "l8-posts"
+    }
+  ],
+  "steps": [
+    {
+      "caption": "demo.l8.intro",
+      "wait": 2.5
+    },
+    {
+      "caption": "demo.l8.tarp",
+      "take": "tarp"
+    },
+    {
+      "build": "l8-tarp"
+    },
+    {
+      "caption": "demo.l8.battery",
+      "build": "l8-battery"
+    },
+    {
+      "caption": "demo.l8.posts",
+      "build": "l8-posts",
+      "haul": 2
+    },
+    {
+      "caption": "demo.l8.beam",
+      "build": "l8-beam"
+    },
+    {
+      "caption": "demo.l8.rafters",
+      "build": "l8-rafters",
+      "haul": 3
+    },
+    {
+      "caption": "demo.l8.roofing",
+      "build": "l8-roofing"
+    },
+    {
+      "caption": "demo.l8.walls",
+      "build": "l8-walls"
+    },
+    {
+      "restock": true
+    },
+    {
+      "caption": "demo.l8.door",
+      "build": "l8-door"
+    },
+    {
+      "caption": "demo.l8.gutters",
+      "build": "l8-gutters"
+    },
+    {
+      "caption": "demo.l8.heater",
+      "build": "l8-heater"
+    },
+    {
+      "restock": true
+    },
+    {
+      "caption": "demo.l8.storm",
+      "storm": true
+    },
+    {
+      "bed": true
+    },
+    {
+      "caption": "demo.l8.shovel",
+      "shovel": true
+    },
+    {
+      "caption": "demo.l8.lantern",
+      "build": "l8-lantern"
+    },
+    {
+      "caption": "demo.l8.done",
+      "wait": 3
+    }
+  ]
+}

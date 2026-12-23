@@ -41,7 +41,7 @@ for (const id of LEVEL_ORDER) {
     ok(clean(sim), `start: ${report(sim)}`);
     let n = 0;
     for (let pass = 0; pass < 4; pass++) for (const s of sockets(sim)) { // sockets in an order their requirements allow
-      if (s.filled || (s.requires ?? []).some((r) => !r.startsWith('prune:') && !sim.applied.includes(sockets(sim).find((o) => o.id === r)?.addition))) continue;
+      if (s.filled || (s.requires ?? []).some((r) => !/^(prune|weather):/.test(r) && !sim.applied.includes(sockets(sim).find((o) => o.id === r)?.addition))) continue;
       s.filled = true; s.have = s.need; sim.applyAddition(s.addition); n++;
       ok(clean(sim), `after ${s.id}: ${report(sim)}`);
     }

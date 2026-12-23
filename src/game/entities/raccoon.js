@@ -3,7 +3,8 @@
 // carried item and keep their distance otherwise; bold ones bite. A swing in reach scares them off.
 // A raccoon with `gnaws` (an addition id) goes to that piece's ground stake and chews it (wear, faster
 // when bold) until scared off. A swung plank thwacks it: knocked back, dazed, then it flees and hides
-// longer. Feel values: tunables.raccoon. Milestone: M4, M5 (gnawing), Level 4 (thwack).
+// longer. Feel values: tunables.raccoon. Milestone: M4, M5 (gnawing), Level 4 (thwack). M17: one spawned
+// with `arrives: 'storm'` stays away until the rain, then paws at the cabin door (`gnaws`, `gnawAt`) to get in.
 
 import { createBody, integrate, moveAndCollide, terrainUnder, rampHeightAt, approach, createFSM } from '../engine.js';
 import { hurt } from '../systems/damage.js';
@@ -12,7 +13,7 @@ export function spawnRaccoon(sim, def) {
   const R = sim.T.raccoon;
   const c = { kind: 'raccoon', body: createBody(def.x - R.w / 2, def.y - R.h, R.w, R.h), face: -1, home: { x: def.x, y: def.y },
     patrol: def.patrol ?? [def.x - 150, def.x + 150], cool: 0.5, def, gnaws: def.gnaws ?? null, sim };
-  c.fsm = createFSM(STATES, 'patrol', c);
+  c.fsm = createFSM(STATES, def.arrives ? 'hidden' : 'patrol', c); // M17: one that only comes in the rain
   sim.world.spawn({ raccoon: c }, ['raccoon']);
   sim.events.on('swing', (s) => {
     if (c.fsm.state === 'hidden' || c.fsm.state === 'flee') return;
@@ -33,12 +34,16 @@ const wants = (c) => { const { player: p, values: v, T } = c.sim; return p.carry
 function gnawTarget(c) {
   const { sim } = c;
   if (!c.gnaws || !sim.structure?.has(c.gnaws)) return null;
-  return sim.bridgeAnchor?.stake?.x ?? null;
+  return c.def.gnawAt ?? sim.bridgeAnchor?.stake?.x ?? null;
 }
+
+/** M17: out of its own hours (a raccoon that `arrives` with the storm, and it isn't raining)? */
+const away = (c) => c.def.arrives === 'storm' && c.sim.weather?.phase !== 'storm';
 
 const STATES = {
   patrol: {
     update(c) {
+      if (away(c)) return 'flee';
       const R = c.sim.T.raccoon, x = c.body.x + c.body.w / 2;
       if (x <= c.patrol[0]) c.face = 1; else if (x >= c.patrol[1]) c.face = -1;
       c.tv = c.face * R.speed * 0.5;
@@ -84,7 +89,7 @@ const STATES = {
   },
   hidden: {
     enter(c) { c.body.x = c.home.x; c.body.y = c.home.y - c.body.h; c.body.vx = c.body.vy = 0; },
-    update(c, dt, f) { c.tv = 0; if (f.time > c.sim.T.raccoon.hideTime * (c.hideMult ?? 1)) { c.hideMult = 1; return 'patrol'; } },
+    update(c, dt, f) { c.tv = 0; if (away(c)) return; if (f.time > c.sim.T.raccoon.hideTime * (c.hideMult ?? 1)) { c.hideMult = 1; return 'patrol'; } },
   },
 };
 

@@ -338,7 +338,7 @@ The frame is 1280×720 image pixels (921,600, four times the first version’s 6
 | Draw calls | ≤ 1,500 drawImage | Static tile layers pre-drawn into 512 px chunk canvases (4–6 draws instead of \~720 tiles); sprites from one atlas |
 | Particles | ≤ 400 live | Fixed pool, no allocation per frame; rain switches to a scrolling texture past the cap |
 | Lighting | ≤ 1 ms | Built at half resolution (320×180), at most 24 lights on screen |
-| Image memory | ≤ 96 MB decoded (was 64 at 1× density) | Baked canvases: 36 MB in Level 1, 50 MB in Level 4, 76 MB in Level 6 (44 tiles tall), 91 MB in Level 7 (16 columns wider), which from sunset on is 97 MB, about 1 over; tinted backdrop copies add up to 13 MB from sunset on (two parts of the day are kept at most); sprite sheets, textures and the backdrop pictures (about 23 MB decoded) are on top. Tile chunks are cut to the tiles they hold and empty ones are skipped |
+| Image memory | ≤ 96 MB decoded (was 64 at 1× density) | Baked canvases: 36 MB in Level 1, 50 MB in Level 4, 76 MB in Level 6 (44 tiles tall), 91 MB in Level 7 (16 columns wider), which from sunset on is 97 MB, about 1 over; 84 MB in Level 8 with the whole cabin up (measured in the storm); tinted backdrop copies add up to 13 MB from sunset on (two parts of the day are kept at most); sprite sheets, textures and the backdrop pictures (about 23 MB decoded) are on top. Tile chunks are cut to the tiles they hold and empty ones are skipped |
 | Load time | ≤ 2 s | Under 8 MB of PNG per level; plates load per level, not up front |
 
 **Rules that keep it there**
