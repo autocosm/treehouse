@@ -389,8 +389,10 @@
     {
       "type": "pickup",
       "kind": "heart",
-      "x": 1900,
-      "y": 448
+      "id": "bridge",
+      "x": 2510,
+      "y": 704,
+      "note": "at the second oak's end of the rope bridge"
     },
     {
       "type": "toolbox",

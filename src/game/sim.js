@@ -61,7 +61,7 @@ import { createStorm, weatherSystem } from './systems/weather.js';
 
 /**
  * @param {{level: object, T: object, input: object, rng: object, strings: object, additions: Record<string, object>, events?: object, camera?: object, inherited?: string[], hearts?: string[]}} o
- *   hearts: ids of the levels whose heart container Luke already has (save.hearts)
+ *   hearts: ids of the heart containers Luke already has (save.hearts: bridge, nest, sycamore)
  *   inherited: addition ids from earlier levels to re-apply first (progression.inheritedFor)
  */
 export function createSim({ level, T, input, rng, strings, additions, events = createEvents(), camera = null, inherited = [], hearts = [] }) {
@@ -69,7 +69,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
   const world = createWorld();
   const sim = {
     level, T, input, rng, events, strings, world, camera, additions,
-    player: createPlayer(level.spawn, T, hearts.length), heartsHad: hearts,
+    player: createPlayer(level.spawn, T, hearts.length),
     promptOpts: { get fadeAfter() { return T.ui.promptFadeAfter; }, get hideAfter() { return T.ui.promptHideAfter; }, font: null }, // scene sets font
     values: createValues(),
     clock: createClock(level.def.clock),
@@ -115,7 +115,7 @@ export function createSim({ level, T, input, rng, strings, additions, events = c
     else if (o.type === 'truck') spawnTruck(sim, o);
     else if (o.type === 'generator') spawnGenerator(sim, o);
     else if (o.type === 'neighborFence') spawnNeighbor(sim, o);
-    else if (o.type === 'pickup') spawnPickup(world, o);
+    else if (o.type === 'pickup') { if (o.kind !== 'heart' || !hearts.includes(o.id)) spawnPickup(world, o); } // a heart container he already has is gone
     else if (o.type === 'board') spawnBoard(world, o.x, o.y, o.charge ?? 1);
     else { if (o.type === 'outlet') sim.outlets.push({ x: o.x, y: o.y }); spawnStation(world, o); }
   }
